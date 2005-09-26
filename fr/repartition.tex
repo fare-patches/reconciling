@@ -1,0 +1,58 @@
+\chapter{Construction de Systèmes Répartis}
+
+\exergue{
+Zut si c'est cassé!
+}
+
+
+\section{Domaines}
+
+
+\section{Migration}
+
+Mécanisme général combinant réification, déplacement, absorption.
+Les trois étapes peuvent être avantageusement repliées
+en une seule par évaluation partielle.
+
+GC. Load-balancing. Mécanismes d'accès sécurisé (vérifications diverses).
+
+
+\section{Synchronisation}
+
+poignée de main répartie.
+
+élimination dynamique des synchronisations inutiles.
+
+Évaluation optimiste en attendant la synchronisation.
+
+
+\section{Réplication}
+
+À base de synchronisation et migration,
+maintenir des répliques cohérentes d'un objet.
+
+replay: se souvenir de l'historique.
+Sert aussi pour faire de l'explication,
+ou du débogage interactif.
+Selon les frontières de l'objet (voir domaine ci-haut).
+
+
+\section{Interfaçage}
+
+CORBA, XMI, etc.
+
+
+\section{Évolution}
+
+\EXERGUE{
+Software entities are more complex for their size than perhaps any other human
+construct because no two parts are alike.  If they are, we make the two
+similar parts into a subroutine -- open or closed.  In this respect, software
+systems differ profoundly from computers, buildings, or automobiles, where
+repeated elements abound.
+}{Fred Brooks, Jr.}
+
+Mise à jour automatique.
+Évolution de schéma.
+Résolution de conflits, interactive ou par lot
+(aspect dynamique de l'interaction vs atomicité).

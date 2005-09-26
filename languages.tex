@@ -1,0 +1,108 @@
+% -*- LaTeX -*-
+% $Id: appendixa.tex,v 1.9 2001/12/12 14:47:20 fare Exp $
+
+\chapter{Semantics of bootstrapped languages}
+
+Here are the details explaining the bootstrapped languages.
+
+More information will be available on my web site
+as soon as available: \\
+\myurl{http://fare.tunes.org/phdthesis/}.
+
+% L4: LAMP: LAnguage Meta Programming %
+% L3: KLINK: Kernel LISP Implementation Named KLINK % Has Tail-recursion!
+% L2: TAGLL: Tree And Graph Linear Language %
+% L1: LAP: LISP Assembly Programming % 
+
+\section{L4: LAMP}
+
+Level 4 language (L4 dans \ref{bootstrap plan}),
+LAMP: LAnguage Meta-Programming.
+It is a functional language meant to manipulate other languages,
+whose initial primary purpose is to write the compilers in the system.
+
+At its core is a functional language based
+on rewriting with abstract patterns.
+\TODO{
+These patterns can express objects in arbitrary computation categories;
+any pattern is statically tied to its defining category,
+and dynamically mapped into lower-level resources in a well-founded way.
+
+As an example of meta-programming features,
+the language will later be later extended with logic programming
+and declarative features.
+
+\cite{hak}
+}
+
+% Patterns
+
+
+\section{L3: KLINK}
+
+A level 3 langage (L3 in the \ref{bootstrap plan}),
+KLINK: Kernel LISP Implementation Named KLINK.
+A tail-recursive minimal LISP, with a set of core features
+on which to build the rest of the system.
+
+KLINK features a notion of linear domain,
+that serves as the basis for a module system,
+
+Minimal LISP dialect with domains.
+
+Pivotal operational point of the system.
+
+It's a high-level operational language
+(i.e. not very declarative;
+the operational semantics is clearly defined).
+Capable of expressing, through reflection,
+arbitrary invariants (very important point).
+
+Essentially, a graph reduction language.
+
+In the initial bootstrap compiler,
+all domains are managed by the metasystem's resource managers (GC, etc.).
+
+\section{L2: TAGLL}
+
+Level 2 language (L2 in the \ref{bootstrap plan}):
+a low-level algebraic language.
+
+Provides an abstraction of the processor.
+
+Explicit linear variables.
+
+Annotations to decompile or edit links with L3.
+
+\section{L1: LAP}
+
+Level 1 language (L1 in the \ref{bootstrap plan}):
+LAP, LISP Assembly Programming.
+It is a (macro)assembler embedded in the LISP language.
+
+Besides obligatory recognition of the architecture-dependent instruction set,
+it is based on a library that manages segments of binary data
+and symbol tables.
+
+\TODO{
+Partial evaluation of patterns by the rewrite system
+as a way to compile the symbolic assembly pattern matcher
+into an efficient binary assembler.
+
+Constraint solver to optimize relative location of segments,
+their content (when multiple options are available),
+their encoding (when some can be uncompressed or compressed,
+swapped in or out, compiled in or out), etc.
+With respect to size constraints,
+processor mode available for decoding,
+cache conflict avoidance, etc.
+}
+
+\scheme{(+ 1 1)}
+
+\begin{schemedisplay}
+(define (y f)
+  (lambda (x)
+    (f (lambda (x) ((y f) x))
+       x)))
+\end{schemedisplay}

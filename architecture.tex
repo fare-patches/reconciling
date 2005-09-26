@@ -1,0 +1,803 @@
+% -*- LaTeX -*-
+% $Id: architecture.tex,v 1.22 2003/07/19 02:04:29 fare Exp $
+
+\chapter{Architecture of a Reflective System}
+\label{chapter:Architecture}
+
+\EXERGUE{Foo!}{bar}
+
+\TODO{
+Starting from the conclusions of our previous chapter on CS.
+Software engineering rather than CS point of view;
+or rather, a dynamic point of view of computer system programming.
+
+Paradigm of interaction between human programmers and the computer system.
+Universal system for such a paradigm, to maximize expressiveness.
+[Though tuning parameters vary depending on relative knowledge and strength
+of various humans and computers, and help identify the shape of the
+universal system (defined up to transformation, with quite some liberty).
+
+}
+
+\section{System Architecture in Concurrent Systems}
+
+\TODO{
+Include architecture1.tex et architecture2.tex
+
+}
+
+\subsection{}
+
+\TODO{
+
+Must consider...
+
+Ultimately, this is software engineering.
+
+Conclusion: No kernel.
+}
+
+\subsection{Security}
+
+A programmer wants to program his application
+in as high a level of abstraction that suits his needs as possible.
+However, security is an overall property of a system,
+that can be defeated by people having access to effects that are hidden
+by the abstraction level for which the secure system was designed.
+A system that is ``secure'' for some abstraction level
+might not be secure anymore when attacked with lower-level effects
+that evade its abstract model of security.
+
+\subsubsection{Integrity Breach Through Invisible Effects}
+\label{integrity-breach}
+
+When security is specified at too high an abstraction level,
+invisible low-level effects can be used breach the integrity of data.
+
+A well-known trick to access data that is meant to stay secret
+by using lower-level effects than considered by the security model
+is measure the power consumption of a smartcard
+while it is multiplying two numbers.
+Indeed, multiplication is typically done by repeating the loop
+of adding the multiplicand to the result if the multiplicator's low bit is set
+then shift multiplicand left and multiplicator right.
+Since adding consumes more current than not adding,
+one can thus easily identify the bits in the multiplicator
+on the power consumption curve.
+\TODO{cite}
+
+Some password systems, safe locks, etc., are also known to have been cracked
+by measuring the time, number of cache misses, etc., needed to reject a
+login attempt.
+\TODO{cite}
+
+In a purportedly secure system that accepted as extension
+arbitrary code that is ``provably secure'' according to some abstract model
+of security, it is similarly possible to have certified code
+actively reveal secret data and breaching the system's integrity.
+By using low-level effects such as delays and cache misses,
+the innocuous-looking program could communicate secret data
+on a subliminal channel while still respecting abstract security invariants.
+
+This would be a non-trivial feat,
+and might slow things down enough to be noticeable.
+On the other hand, when spying cryptographic communications,
+it is often only needed transmit a 56- to 256- bit session key
+once in a while, so if one manages to interleave
+the subliminal message with normal use, there is no need for a high bit rate.
+A program with more access rights on the same system
+could observe this information and relay it on other channels,
+possibly with subliminal channels on other media.
+
+\subsubsection{Temporary Tampering}
+\label{temporary-tampering}
+
+In a setting where security is specified at too high an abstraction level
+that ignores some hidden side-effects, ``provably secure'' code could also
+temporarily alter variables between stable states.
+
+Malicious code that can communicate with external programs
+and interact with them as if it were in a stable state,
+can for all practical purpose alter sensitive variables.
+It might have to restore the safety invariants
+before next stable state is reached,
+but by postponing reaching such a stable state long enough (or indefinitely),
+it can take control of the system's sensitive data until it is too late.
+
+And of course, linking to external code that is not proven correct at all,
+or removing safety checks for ``efficiency'' reasons can allow malicious code
+to enter an otherwise secure system.
+
+\subsubsection{Secure multi-level architecture}
+
+The possibility of these attacks does not mean that it is impossible
+to secure a system with multiple abstraction levels,
+or that such a system is intrinsically less secure than one with just
+one abstraction level.
+On the contrary, security is something intrinsically complex,
+and factoring the system into levels of abstractions allows to keep it
+as simple as possible, though no simpler.
+
+\subsubsection{Preventing Lower-Level Effects}
+
+Preventing lower-level effects:
+ensure that all code except some kernel
+is written at higher-levels of the system;
+audit the kernel.
+This prevents malicious software from running,
+but doesn't prevent loss of integrity through lower-level observation.
+
+So that the compiler doesn't introduce insecurity,
+have a macro-expansion model of compilation from high-level to low-level,
+together with a set of allowed transformations (potential optimizations)
+that reduce the set of potentially problematic effects, never increases it.
+
+\section{Reflective Development Methodology}
+
+\EXERGUE{%
+The complexity of software is an essential property, not an accidental one.
+Hence, descriptions of a software entity that abstract away its complexity
+often abstract away its essence.
+}{Fred Brooks, Jr.}
+
+\TODO{
+\noindent
+There is an intrinsic complexity in software development,
+and an extrinsic complexity.
+Reflection allows to define a process to minimize extrinsic complexity.
+}
+
+\subsection{}
+
+\EXERGUE{%
+Software development consists in incrementally debugging the empty program.
+}{(inspired by) Ehud Shapiro, Algorithmic Program Debugging}
+\TODO{find original citation by Ehud Shapiro}
+
+\section{Expert Systems}
+
+\subsection{AI vs IA}
+
+\EXERGUE{%
+The meta-Turing test counts a thing as intelligent if it seeks to apply
+Turing tests to objects of its own creation.
+}{Lew Mammel, Jr.}
+
+\offensive{
+When such thing as basing a computing system on an expert system is considered,
+many people are upset \NOP{(freak out)} and start expressing their fear and
+disbelief with respect to the possibility of an Artificial Intelligence (AI).
+They contend that an AI is impossible and that therefore,
+such an ``AI'' approach of things is doomed to fail.
+
+Now, these fears stem from a fundamental misunderstanding
+of what expert systems are and try to be.
+Actually, despite their legacy as systems intended to build an ``AI'',
+expert systems can be seen as tools that can incrementally enhance
+the behavior of systems facing complex situations:
+they needn't ever achieve a state of autonomous ``intelligence''
+(hopefully, someday, they might, but they needn't);
+they may serve as a tool for Intelligence Amplification (IA),
+that extend the reach and power of the human developers' intelligence,
+by automating ``trivial'' tasks and ``grunt work'',
+and thus letting the human focus on the important things.
+
+\TODO{ cf Kimbly vs Kennel debate on comp.lang.misc, january 2001.}
+As an example, it has been suggested that Expert Systems be used
+to determine the proper low-level encoding for some high-level user-specified
+abstract data structure. Some compilers already do some of it
+using such techniques as deforestation \cite{deforestation},
+and other formalized techniques are known to enhance cache locality
+and decrease memory-to-disk swapping in programs ``crunching''
+large bodies of data \cite{largememory}, etc.
+People who oppose this reality will invoke
+the uncomputability of Kolmogorov complexity
+to argue that optimization is impossible.
+But, the word ``optimization'' is a misnomer:
+the ``optimizer'' doesn't try find the ``best'' possible implementation,
+merely one that is allegedly much better than a naïve interpretation,
+and hopefully good enough for the task at hand.
+
+As Peter Norvig puts it \cite{NorvigIEEE}, even though known optimization
+algorithms have dismal worst-case behavior, in practice, there most often
+exists a good enough algorithm among known ones, particularly
+The problem is to find a good enough one with an affordable cost,
+as small as possible (in economic term,
+considering overall human work and capital).
+
+If these people's argument was truly valid, ``optimizing'' compilers
+wouldn't be possible either; yet they are possible, and in daily use.
+These people are blinded and fail to see that ``optimizer'' is a marketing
+term that refers to a program that searches for a better result
+(as compared to what a naïve approach would yield, in practical situations),
+not for the ``best'' result (which would require a sensible framework
+to make such absolute statements, to begin with).
+Finding "good enough" program can be done as a routine task most of the time.
+Just like so called "optimizers" (who's the <censored/> who originally
+misapplied this term?) do not and cannot produce "optimal" programs,
+but only "fairly good" programs, by whatever dynamic standard emerges
+from competition.
+Just like Solomonoff induction is impossible, yet
+brains can pretty well induce properties from loads of samples.
+
+Thus, ``Expert System'' is a matter of point of view on software:
+existing compilers already do with their hardwired algorithms and heuristics
+a lot of things that used to be to be done in expert systems only.
+The difference is that with expert systems,
+you consider expertise as dynamically, incrementally, enhanceable knowledge,
+whereas compilers are generally intended as static entities
+with fixed knowledge.
+Now, in our architecture, you can dynamically compile code
+that will thereupon remain static,
+so that you can get the best of both approaches:
+the dynamic evolvability of expert systems,
+and the efficiency of statically compiled compilers.
+
+The specific data structures used in programs come
+as a result of an enormous history of deep human thought and progress.
+But this doesn't mean
+that any particular hacker really understands this history,
+or that any program really takes advantage of it all.
+Indeed, few people really master the wide diversity
+of algorithms relating to any particular subject,
+including their tradeoffs and optimization opportunities;
+and even fewer people master the algorithms relating to several subjects
+(exceptions like Donald Knuth receive Turing Awards).
+For each subject, there might be a handful of them at most worldwide,
+and even they will fail to be consistently good
+at programming more than very few projects at a time.
+Unless you want to restrict the number of programs written in the whole world
+to a handful, there is quite a room for expert systems that will automate
+the application of program-writing knowledge to the ``optimization'' of
+common programs.
+
+The ability to combine formalized knowledge from many domains,
+if implemented, might thus enable the development
+of a large body of multi-domain software
+that was previously too complex or expensive,
+involving the cooperation of too many very specialized experts,
+even though this formalized knowledge in each domain
+is only a small part of what experts know.
+
+AI-completeness of the task?
+Some might contend that for the expert-system approach to actually yield
+the best possible results in all cases is an AI-complete task
+(i.e. a satisfying expert system existed, one could extract
+an Artificial Intelligence out of it,
+so that the system cannot exist before AI is realized, if ever).
+However, ``best'' results are hardly ever needed,
+so there is no requirement for a strong AI.
+``good enough'' results is what is required for the approach to be useful,
+and pretty stupid systems are sufficient for that, as prove all
+the tools that have already been developed and used
+to help us develop programs,
+instead of having to switch binary code directly into the machine's memory,
+as seen in computers from the 1940's.
+}
+
+\TODO{
+Good example target for metaprogramming expert system: Garbage Collection.
+
+cggc (gaga): GC is typically a domain where people will manually
+propagate a lot of constraints all over the place.
+Moreover, efficient implementations rely on ``puns'',
+tightly matching the encoding of tags and the implementation of locks
+with the available instruction set and addressing modes,
+and on lots of tweaking with encoding, buffer sizes, etc.
+Finally, it has to be part of an integrated multi-layer design.
+All these just {\em call} for automation.
+
+}
+
+\section{Software Deployment from a Reflective Point of View}
+
+\TODO{
+Applying the above-described methodology to software deployment strategies.
+
+With a reflective system, there is no more need for binary compatibility,
+except in very marginal fringe cases necessary for bootstrap and interchange:
+there needs be a set of base meta-protocols used
+to dynamically negociate a common protocol between parties.
+
+This is about Communication Protocols in general,
+not just communication of executable code.
+}
+
+\subsection{Analyzing existing strategies}
+
+
+\subsubsection{Binary Compatibility}
+\TODO{understood as: at the Hardware-Executable Machine-Code Level}
+
+\EXERGUE{%
+As long as there is proprietary software,
+there will be binary compatibility;
+as long as there is binary compatibility,
+there will be x86 and similar horrors.
+}{}
+
+\noindent
+Programmers often complain about the inefficiency,
+complexity and/or lack of foresight
+of legacy hardware architectures (PC compatibility) or
+communication protocols (SMB, IIOP, XML-RPC), etc.
+Indeed, it is easy, with hindsight, to see the shortcomings
+of such legacy solutions as currently dominate the market;
+yet, by the mere inertia of the need
+to be binary-compatible with them, bit for bit,
+these legacy architectures and protocols persist,
+and prevent progress through the advent of new protocols.
+It is interesting to understand whence stems this inertia,
+and what positive counterparts make us accept to pay this price,
+so that we could devise a system architecture
+that would bring the same benefits without having the same problems.
+
+Obviously, binary compatibility is a technical measure
+that is as much beyond the understanding of the most numerous customers
+who participate in establishing its supremacy,
+as it is despised and superfluous to the lead technicians
+who complain about the limitations it imposes.
+Binary compatibility is thus not a goal per se,
+but a means to a goal, a device by which customers and technicians alike
+fulfill a goal that actually matter to them.
+This important goal is {\em the perennity of digital information},
+that is, the robustness of programs and data alike
+against changes in the execution environment
+due to diversity in space and time.
+Users, whether neophytes or specialists, want to not have to care
+about technical details of hardware and software compatibility.
+{\em Caring about compatibility, like caring about much anything, costs
+a lot of time that they prefer to spend solving their own problems instead.}
+
+Binary compatibility is a solution to the problem
+of having to care about hardware and software compatibility.
+When a set of computers are binary compatible,
+programs written for one can run on another;
+when a set of programs are designed to conform to
+the application binary interface for an architecture,
+they will run on any computer that provides said architecture.
+binary compatibility architectures thus provide a reference standard
+such that hardware manufacturers can produce hardware
+without having to worry too much about software support,
+software publishers can write software
+without to having to worry too much about hardware support,
+and computer users can easily buy hardware and software,
+either as a combination or as an independent upgrade,
+without having to worry too much about compatibility.
+Out of competing solutions, the market will quickly select,
+by a network effect, the economically most attractive solution,
+which is a priori distinct from the solution that experts
+would deem ``best'' on technical merits alone.
+
+if the architecture that supports the common binary compatibility
+is widely supported enough and perennial enough,
+programs written for one can be acquired once,
+and deployed many times over, without loss of either
+processing capability or accumulated data.
+Programs are assured to run at a partner's or a customer's,
+and to still run after an upgrade;
+conversely, computers built to standard specifications
+are assured to run anyone's programs,
+as long as they respect the compatible application binary interface (ABI).
+
+The principle of binary compatibility
+--- impliedly ``at the hardware executable level'' ---
+
+
+
+Indeed  defines a standard interface
+on both sides of which clearly defined competitive markets can evolve
+with the mutual insurance that the other side is strong.
+
+a lower-level compatibility that leaves part of the architecture unspecified
+introduces friction in the market
+(CP/M, graphics in PC-DOS, );
+
+reducing friction due to conflict of interest between 
+providers and users of 
+Interface... ABI...
+
+In the legal context of proprietary software,
+where vendors deploy black-box binary programs to the mass consumer market,
+and users are never sure they will be able to or want to get or afford
+binary upgrades (or whether the ``upgrade'' would suit them),
+binary compatibility is just a fact of life
+--- the only way to ensure perennity of software.
+
+However binary compatibility has many drawbacks.
+Mainly, it induces great inertia in software infrastructure,
+which prevents progress.
+That is, it forces any new version of the system to support all interfaces
+exactly as is.
+\TODO{
+forces low-level interfaces, which means different programs
+either inefficient marshalling or insecure sharing;
+compatibility with low-level programs means that only trivial invariants hold,
+so you can trust noone to respect your high-level invariants;
+choice of ABIs is mostly an ignorant precocious commitment;
+....
+}
+
+Now, this binary compatibility is not the only
+technical solution to the problem of software perennity,
+and other techniques already exist that palliate all its shortcomings.
+The justification behind the extreme dominance of binary compatibility
+has to be sought in legal issues, not in technical issues.
+However, the legal context of proprietary software sold for the masses
+isn't the only context for software deployment,
+nor might it survive in the long run.
+
+\subsubsection{Source Compatibility}
+
+Source compatibility takes an opposite point of view.
+The source code, as worked on by the original developers,
+is made available for users so they can taylor them to their changing needs.
+Proficient users can modify code themselves,
+and other ones can hire experts to do that for them.
+This supposes a completely different legal context with respect to software
+development than mass-licensed proprietary software.
+
+Technically, ....
+
+Fix the bugs rather than work around them.
+When they really must be worked around,
+do it in a taylored specific way.
+Contain bugs.
+
+The more standard the language,
+the more compatible the implementation,
+and the less work is required for porting.
+In the best cases, recompilation happens seamlessly.
+
+The work of making source adaptions can be nicely packaged and shared at large.
+
+
+
+However, source code without the right to modify it is mostly useless;
+it is even more useless than binary code that you can hack.
+Source code whose modifications you cannot share is prohibitively expensive,
+because you can't share the cost of modifying it.
+Indeed, with Free Software operating systems like GNU/Linux, FreeBSD, etc.,
+source-code compatibility has attained a high-level of stability
+and ease-of-
+If the source code is Free Software
+\TODO{find proper citation}
+rather than simply ``shared source'',
+\TODO{find proper citation}
+then 
+
+Pre-compiled, pre-packaged binaries (debian, rpm)
+Compilation at installation-time (c-l-c).
+
+
+\subsubsection{Virtual Machines}
+
+....
+
+Features moving from software to hardware,
+from hardware to software.
+Floating-Point calculations were typically done in software
+until FPU became the norm, and are now done in hardware.
+On the other hand, the RISC concept has been to move
+many complex instructions from hardware to software.
+The whole m68k-based architecture was done in hardware
+in early Macintosh computers,
+and was done in software and in latter PowerMacintosh machines;
+the same happened for the x86 architecture with PC emulators,
+and with the recent Transmeta series of processors,
+where software serves to translate the x86 instruction set
+into hidden native instructions.
+\TODO{find proper citation}
+
+It takes some finite time (though not negligible)
+to rebuild executable ``native'' code from virtual machine code.
+This can be done on the fly, with dynamic translators, JIT, etc.
+Or this can be done in advance.
+It's all a matter of cacheing.
+Generic techniques can be applied to evaluate the right
+behaviour, considering expected tradeoffs.
+
+Transparent recompilation by the system is way of achieving
+the speed of native code compilation with the portability advantage
+of Virtual Machines.
+ANDF made it an explicit install-time feature,
+so did the Windows NT/Alpha x86 compatibility layer
+(optionally, for speed);
+Java JIT compilers make it an implicit run-time feature.
+
+So as to be really portable, virtual machines require
+a language with well-defined semantics,
+like Java, as opposed to C.
+The well-definedness requirements are even stricter
+if dynamic run-time mobility of data (or better, code),
+and not just static launch-time portability, is required.
+This is to be decoupled from the requirement of being high-level or low-level,
+that gives more or less freedom and responsibility for implementers
+to develop sophisticated efficient translation layer
+between the human specification and the machine implementation.
+x86 as a VM -- CISC instructions hardware translated RISC core,
+or software translated to a VLIW core.
+
+
+
+users care that their airline booking systems still work,
+that their payroll systems pay them the right amount every month,
+that their pacemakers beep at the appropriate intervals
+-- Dan Barlow
+
+
+this is a one-time thing
+recompiling is done once, when upgrading hardware
+and recompiling can be \emph{fast}
+only tight loops need be superoptimized
+e.g. the ocaml compiler is relatively fast
+
+theran notes that all major Lisp implementations have a facility to
+precompile {\em method dispatch} because users of production systems
+don't want to wait for cache misses.
+
+people are ready to wait 4 hours for their windows to install on their
+upgraded hardware. Why wouldn't they wait 4 hours for their old games
+to recompile?
+
+theran- gimme a break.  Every time I update Linux to a version with yet
+another ABI, shit breaks left and right for weeks.
+
+wli- It's fairly easy, in a large application, to chew too much CPU and
+too much RAM, and end up in a situation where no single thing is the
+bottleneck, esp. after a round of going and identifying "tight loops"
+and superoptimizing them.
+
+wli- The thing will be big and slow and unwieldy
+and there is no single culprit.
+if you chew up too much RAM, then using interpreted bytecodes for most of your program is a big win
+dan: this is because they're other people. its actually quite normal for them to have other priorities
+
+besides, nothing prevents you from superoptimizing.
+even less in the background, while you run, and/or while you're idle.
+high-level bytecodes have better code density than assembly, and can save cache misses.
+wli- Code density is generally not the problem. The problem is usually data.
+So what if you've got 20MB of code when the data set is 3GB?
+Fare- if you have bad datastructures, then superoptimizing won't help.
+In any case, you don't need binary compatibility.
+Actually, you better have source compatibility, so you can recompile your
+source with a compiler that knows about optimizing
+data structure representation.
+
+Fare-
+binary compatibility is a low-level way of achieving upgrade-irrelevance to software deployment.
+what the users care is this irrelevance, not the means to it.
+JVM bytecodes achieve the same hardware-irrelevance, and are accepted just as much.
+What users want is to copy around, archive and install packages,
+without having to worry about low-level compatibility details.
+binary-compatible hardware achieves that, at the cost of limiting hardware options.
+source-compatible software achieves that, at the cost of having to hack the source once in a while.
+the crux of compatibility is not hardware/software -- it's about
+what was once software is now hardware -- FPU operations.
+
+JVM bytecodes sure won't bring you performance.
+But Oberon/Tube bytecodes could.
+instead of having a virtual-machine with byte instructions,
+they encoded compressed high-level parse trees that they compile on the fly.
+no semantic loss, no performance loss.
+if ever you can get so much performance with oberon,
+you can get as much with their portable bytecode.
+the same principle applies to whatever language you want.
+They call it "slim" binaries
+-- only the essential performance gain as compared to what?
+it IS native code generation!
+Because I want to go the other direction. Not away from the machine, but toward it.
+wli- Sounds to me like you have the overhead of generating code at runtime in
+      addition to running the program.
+the portable bytecode is just a portable ENCODING for high-level
+       programs.
+the programs get compiled
+to native code.
+the oberon people did it at load time and showed it could be done
+       faster than the disk or network could feed bytecodes.
+matju- the JIT stuff could also work "on install", or a cached-to-disk
+	variant of "on load".
+besides, Java is giving a bad name to JIT, because efficient JITs must
+       decompile their bytecode into high-level code before to recompile it
+       down to native code
+with slim binary, no need to decompile.
+moreover, you can 1) cache precompiled packages 2) use "fit"
+       binaries instead of slim binaries.
+
+except it can be done in a declarative way that the system handles for
+       you, with a fallback in slim binary form, should your platform not have
+       special fat tactics
+wli- machine code generation operates on basic blocks, so you basically have
+      an expression dag where the live-outs are the roots of the dag and the
+      live-ins are the leaves.
+
+\subsubsection{The essence of software deployment}
+
+Three independent problems.
+
+compatibility ultimately only means that ...
+the best-defined the semantics, the easier is compatibility
+
+efficiency -- can itself be divided into complementary (not opposite)
+run-time and compile-time problems.
+
+run-time efficiency -- problem of adaptation between declared semantics
+and underlying hardware. The highest-level the semantics,
+the most opportunity for the adapter to make things efficient.
+If the declared semantics are too low-level,
+any gap between it and that of the underlying hardware
+makes implementation slow (abstraction inversion).
+
+compile-time efficiency -- the compromise is opposite
+however, compile-time can be reduced by cacheing
+(worst case: recompile at every run -- interpreter;
+next worst, recompile at every load -- JIT;
+then recompile at install, on every computer --
+then recompile at distribution-making, on  and for all).
+
+compromise of defining the abstraction level of the declared semantics.
+
+If you look at it carefully, just any compatibility is virtual machine,
+and virtual machine is always binary.
+Even source code has a binary ASCII representation
+with which you're compatible.
+Explicitly compiling it before execution
+is a matter of explicit or implicit cacheing infrastructure
+for efficient execution.
+
+According to a different point of view, ultimately,
+everything in a computer is binary code,
+yet you want to interoperate in compatible ways.
+But this isn't ``binary compatibility'' as we know it anymore.
+This is just interoperability.
+The binary code isn't the rigid ``don't touch, don't even look inside''
+immutable chunk of vendor-supplied code it used to be --
+it's a trustable intentional object
+whose pattern of bits evolve with circumstances.
+
+
+\subsection{A Reflective Approach}
+
+\subsubsection{Principles of Automation}
+
+\begin{itemize}
+\item
+The only incompressible user action is to express
+the intent of using some piece of software.
+\item
+Anything detail beyond that expression of intent
+must be automated away from the user's care,
+in as much as it can be done in a way efficient enough
+so the user won't want to work around it.
+\item
+Advanced users who have more specific needs
+and know how to precisely enough describe them
+must be able to do so as efficiently as possible.
+\item
+Implementation decisions should be taken dynamically and automatically,
+after sufficient information is available to take them;
+not statically and manually when onl wild guesses are possible.
+\end{itemize}
+
+\subsubsection{FIT binaries}
+
+FIT binaries are not FAT binaries; they are not Slim binaries.
+FIT is just a combination of both:
+have the software be generally Slim
+but add a tad of FAT in hot spots.
+That is, provide a portable high-level semantic description of the program,
+but also add architecture-dependent highly-optimized version
+of small parts of the program, so as to solve performance bottlenecks.
+These FAT portions can depend on fine-grained runtime configuration
+(precise processor model and stepping, availability of extension boards,
+various hardware or software options), and are typically precompiled
+with a expensive optimization settings or even hand-tuned in assembly.
+
+Such techniques are already done in unsystematic, ad-hoc ways
+that provide little portability and are not automatically reusable,
+for such things as graphics libraries in PC games,
+with bummed
+\TODO{find proper citation}
+versions of the rendering code depending on available vendor-specific
+instruction set extensions (MMX, 3DNow!, etc) or graphics accelerator hardware.
+
+The interface between Slim and FAT portions of code
+abide by some common ABI.
+
+
+\subsubsection{Protocol Negociation}
+
+With FIT binaries, we saw that the execution infrastructure
+had to have some sophistication in choosing how to implement
+such and such part of some software,
+rather than blindly jumping into a program,
+dispatching between several programs depending on the architecture,
+or using a black-box compiler.
+Once you accept the principle that the execution infrastructure
+can have any sophistication in selecting implementation strategies,
+you realize that there is no reason to stop here.
+
+
+
+
+
+\subsubsection{Reflective Architecture}
+
+What we're left at is a Meta-Protocol for protocol negociation,
+and a base protocol for bootstrapping the negociation
+(that needs be simple and straightforward rather than super-efficient).
+
+That's automating the choice abstraction level 
+
+\subsubsection{Obstacles to implementation}
+
+The Oberon Tube people have implemented their Slim binaries;
+\TODO{find proper citation}
+it could be argued that Microsoft's .NET infrastructure
+follows this principle.
+FAT binaries are implemented in MacOS 8 and 9.
+Precompilation of binaries is implemented in WindowsNT/Alpha.
+Negociation protocols are as old as telnet.
+\TODO{find proper citation}
+Efficient search of an implementation path is trivial in Prolog,
+and is the basis of many instruction selection algorithm
+within compilers.
+\TODO{find proper citation}
+All these techniques already exist.
+Combining them would be a mild engineering feat,
+but would by no means be considered conceptually difficult by anyone.
+
+The obstacle to their deployment is not technical --
+all of these techniques 
+if it ever was conceptual, it is no more, by this very chapter;
+the real obstacle is legal:
+proprietary software makes it binary compatibility almost a necessity,
+and biases the market strongly toward a dominant architecture.
+
+The residual Free Software market seens both its objectives and means
+shifted away from concerns that would lead to reflective solutions:
+\begin{itemize}
+\item
+the dominance of binary-compatible hardware due to proprietary software
+provides an easy way-out for free software developers seeking compatibility,
+and makes it uneconomical to seek better long-term solutions.
+\item
+non-modifiable proprietary software forces ignorant early commitment.
+\end{itemize}
+
+\TODO{
+We start from the specification of compilation of a programming language,
+and elaborate towards specification of reflective programming systems.
+We then generalize the approach towards specification
+	of correct metaprograms,
+and revisit existing techniques used
+	in the field of ``reflective'' and object-oriented programming.
+}
+
+\subsection{A MOP based on Implementation Theory}
+\TODO{
+
+Note that the above axioms do have an operational interpretation.
+
+Safety corresponds to interpretation of synchronization points
+(reifying the abstract state of the computation).
+
+Soundness corresponds to achieving synchronization
+(sending a signal to the implementation so it synchronizes).
+
+Completeness corresponds to implementing evaluation strategies
+(useful for interactive debugging and existential program proofs alike).
+
+Liveness corresponds to detecting advance of computation
+(useful for committing choices
+
+For {\em every} aspect $A$ that our concrete system $C$ is implementing,
+(including independent aspects, including synchronized aspects),
+we have an function $\phi_A : C \rightarrow A$ and the primitives
+corresponding to
+
+}
+
+\EXERGUE{%
+Reality is that which, when you stop believing in it, doesn't go away.
+}{Philip K. Dick}

@@ -1,0 +1,67 @@
+% -*- LaTeX -*-
+% Main style file for hevea
+% $Id: common.hva,v 1.6 2003/04/27 11:13:04 fare Exp $
+
+\usepackage[english]{babel}
+\usepackage[latin1]{inputenc}
+\usepackage{amsmath,amstext,amssymb}
+\usepackage{hevea,hyperref,verbatim}
+\usepackage{pstricks,pstcol,pst-coil,pst-node,pst-eps}
+\input{fare.sty} % for some reason (symlink?), \usepackage{fare} won't work
+
+\newcommand{\FRRDVB}{François-René {\sc Rideau\ Dang-Vu} Bân}
+\newcommand{\sembrack}[1]{[|#1|]}
+\renewcommand{\myurl}[1]{\ahrefurl{#1}}
+\newenvironment{schemedisplay}{\verbatim}{\endverbatim}
+\newcommand{\scheme}[1]{\tt #1}
+%\newcommand{\Box}{[]} %%% FIXME
+%\newcommand{\coqq}{\verbatim} %%% FIXME
+%\newcommand{\endcoqq}{\endverbatim} %%% FIXME
+%\mycolor %%% FIXME
+\newcommand{\implies}{\Rightarrow}
+
+
+\newcommand{\makequote}[2]%
+{\begin{quotation}\noindent #1 \\
+\begin{flushright} --- #2\end{flushright}\end{quotation} }
+\newcommand{\exergue}[1]{%
+\begin{minipage}[b]{\exerguelength}%
+\begin{quote}%
+\exerguestyle{#1}%
+\end{quote}%
+\end{minipage}\\[1em]%
+}
+\newcommand{\EXERGUE}[2]{\exergue{\makequote{#1}{#2}}}
+
+%\newcommand{\myfig}[1]{\imgsrc{#1.png}{}}
+\newcommand{\xtoimage}[1]{\begin{toimage}#1\end{toimage}\imageflush}
+\newcommand{\thfig}[1]{\begin{center}\xtoimage{$$#1$$}\end{center}}
+\input{out.tex}
+
+
+%\newcommand{\mycounter}{\nedstatbasic{AB1t3gTL63YpE53UXWKTuSxJGlCQ}}
+\newcommand{\mycounter}{}
+\newcommand{\myfooter}[1]{
+\begin{rawhtml}
+<br><hr width="100%"><p>
+<font size="-1"><a href="http://fare.tunes.org/">Faré Rideau</a> &mdash; <a href="http://fare.tunes.org/pictures/fare4.jpg">François-René Rideau</a> &mdash; <a href="http://dang-vu.org/">&#272;&#7863;ng-V&#361; B&acirc;n</a>
+\end{rawhtml}
+#1\@print{</p>}}
+\newcommand{\nedstatbasic}[1]{
+\@print{<script language="JavaScript" src="http://m1.nedstatbasic.net/basic.js"></script><script language="JavaScript">
+<!--
+  nedstatbasic("}\@getprint{#1}\@print{", 0);
+// -->
+</script><noscript><a target="_blank" href="http://v1.nedstatbasic.net/stats?}\@getprint{#1}\@print{"><img src="http://m1.nedstatbasic.net/n?id=}\@getprint{#1}\@print{" border="0" nosave width="18" height="18"></a>
+</noscript>
+</p>
+}}
+\def\@final@footer{\myfooter{\mycounter}}
+
+%\renewenvironment{equation}{
+%\par \begin{flushright} \begin{toimage}
+%    \begin{equation}{}{#1}\end{equation}
+%\end{toimage} \imageflush \end{flushright} \par}
+
+%\def\topng#1#2{\newcommand#1{\@print{<IMG SRC="#2.gif" ALT="#2">}}}
+%\togif{\alpha}{alpha}

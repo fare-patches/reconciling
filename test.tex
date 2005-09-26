@@ -1,0 +1,22 @@
+\documentclass[12pt]{book}
+\usepackage[latin1]{inputenc}
+\usepackage{amsmath,amstext,amssymb}
+\usepackage{pstricks,pstcol,pst-coil,pst-node} %pst-eps
+
+\newcommand{\mtsf}[1]{\text{\sffamily #1}}
+
+\tracingstats=2
+
+\input out.tex
+
+\begin{document}
+Test all figures: \\[0.5cm]
+
+\testallfigures
+
+% Note: if you experience LaTeX memory problem, increase main_memory
+% in /etc/texmf/texmf.cnf
+% and re-run initex. On debian, modify /etc/texmf/texmf.d/95NonPath
+% then run dpkg-reconfigure tetex-bin.
+
+\end{document}

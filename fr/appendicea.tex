@@ -1,0 +1,68 @@
+\chapter{Sémantique des langages amorcés}
+
+Voici les détails expliquant le langage amorcé.
+
+
+\section{L4}
+
+Langage de niveau 4 (L4 dans \ref{plan amorcage}):
+un dialect LISP avec pattern abstraits
+qui expriment des objets dans des catégories de calcul arbitraire,
+et l'association entre ces patterns et des ressources effectives.
+Un pattern est annoté par son niveau d'abstraction.
+
+Un langage logico-fonctionnel de haut niveau
+spécialisé dans l'écriture de compilateur.
+
+\begin{schemedisplay}
+(define-syntax setq
+  (syntax-rules ()
+    [(setq var val)
+     (begin (set! var val)
+            var)]))
+\end{schemedisplay}
+
+\scheme|(+ 1 1)|
+
+
+\section{L3}
+
+Langage de niveau 3 (L3 dans \ref{plan amorcage}):
+un dialecte LISP minimal avec domaines.
+
+C'est le pivot opérationnel du système.
+
+C'est un langage opérationnel
+(i.e. non déclaratif, dont la sémantique opérationnelle
+est clairement définie)
+de haut niveau,
+capable d'exprimer par réflexion des invariants arbitraires
+(point très important).
+
+Essentiellement un langage de réduction de graphe.
+
+Dans le compilateur d'amorçage initial,
+tous les domaines sont gérés par le GC du métasystème $M$.
+
+
+\section{L2}
+
+Langage de niveau 2 (L2 dans \ref{plan amorcage}):
+un langage algébrique de bas niveau.
+
+Abstraction du processeur.
+
+Variables linéaires explicites?
+
+Annotations pour décompiler et/ou éditer des liens au niveau L3.
+
+\section{L1}
+
+Langage de niveau 1 (L1 dans \ref{plan amorcage}):
+un (macro) assembleur.
+
+
+% L1: LAP
+% L2: 
+% L3: Kernel LISP Implementation Named KLINK % Has Tail-recursion!
+% L4: LAMP: LANguage Programming (N becomes M before P)

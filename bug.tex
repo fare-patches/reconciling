@@ -1,0 +1,75 @@
+% -*- LaTeX -*-
+% Test file for isolating bugs
+% $Id: bug.tex,v 1.5 2002/12/17 23:14:04 fare Exp $
+
+% file a bug against hevea:
+% 	`imagen -mag 2000 thesis` works
+% but `imagen -mag 4000 thesis` produces blank files.
+% (used to produce left side of the image only)
+
+\documentclass[12pt]{article}
+
+% null hevea command
+\newcommand{\xtoimage}[1]{#1}
+
+\usepackage[pdftitle={The Semantics of Reflective Systems},a4paper,
+	ps2pdf, % Whenever ps2pdf is used here, lines aren't cut in \url!!!!!
+%	psftex, % Whenever ps2pdf is used here, lines aren't cut in \url!!!!!
+	colorlinks=true,
+	breaklinks,
+	backref]{hyperref}
+%\newcommand{\href}[2]{#2}
+\usepackage{url}
+\usepackage{verbatim}
+
+\newcommand{\NOP}[1]{}
+\newcommand{\NNOP}[1]{#1}
+\newcommand{\myurl}[1]{{\tt \href{#1}{\urlfmt{#1}}}}
+\newcommand{\urlfmt}[1]{\url{#1}}
+\newcommand{\ahref}[2]{#2 \ahrefurl{#1}}
+\newcommand{\ahrefurl}[1]{{\tt <\myurl{#1}>}}
+
+\begin{document}
+
+\Huge
+This text is meant to show where the natural limit of the line is,
+so that you know where {\TeX} is justifying normal lines.
+Whenever text goes further than this paragraph, there should be a cut.
+
+0- no url and no href: {\sf tt}
+{\tt http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}
+
+1- Just the url without href: {\sf url}
+\url{http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}
+
+2- clickable w/o url: {\sf href tt}
+\href{http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}{\tt http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}
+
+3- Both href and url: {\sf href url}
+\href{http://tunes.org}{\url{http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}}
+
+4- Same using myurl: {\sf href url}
+\myurl{http://www.cl.cam.ac.uk/Research/SRG/opera/people/dah28/position-final/position-final.html}
+
+\Huge
+This doesn't work -- or does it? \href{http://tunes.org}{\url{tunes.org}}
+
+\Huge
+The command that fails
+\begin{verbatim}
+latex bug.tex &&
+dvips -z -Ppdf -o bug.ps bug.dvi &&
+ps2pdf bug.ps
+\end{verbatim}
+
+\NOP{
+\Huge
+PDFLaTeX works correctly on these cases,
+but fails to work with PSTricks, so I can't use it.
+\begin{verbatim}
+pdflatex bug.tex
+\end{verbatim}
+}
+
+\end{document}
+

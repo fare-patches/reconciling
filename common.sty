@@ -1,0 +1,118 @@
+% -*- LaTeX -*-
+% Common style file for the thesis when the backend
+% is one of LaTeX and PDF-LaTeX (as opposed to HeVeA)
+% $Id: common.sty,v 1.3 2003/02/14 22:53:52 fare Exp $
+
+\usepackage[latin1]{inputenc}
+%\usepackage[T1]{fontenc} % disables vector fonts! Particularly bad with PDF.
+\usepackage{aeguill} % makes do instead
+\usepackage{amsmath,amstext,amssymb}
+\usepackage{fare,faretex}
+
+%\usepackage[english]{babel} % ,french             %% Babel
+%\selectlanguage{english}
+%\def\selectlanguage#1{}
+
+\ifpdf
+%%%%% Using pdflatex %%%%%
+\usepackage[a4paper,colorlinks,breaklinks,pdftex,backref]{hyperref}
+\usepackage[pdftex]{color,graphicx}
+\NOP{
+\usepackage[noshell]{pdftricks}
+%\NoProcess[1,5-9]
+\begin{psinputs}
+\usepackage{amsmath,amstext,amssymb}
+\usepackage{pstricks,pst-coil,pst-node,pstcol}
+\end{psinputs}
+}
+\pdfcompresslevel 9
+%\setuppapersize[A4][A4] % use context.sty
+%%% pdfpic is broken: it wants to be at top level,
+%%% and can't guess correct bounding boxes, anyway.
+\newcommand{\thfig}[1]{
+%\begin{pdfpic}
+%\input{out.tex}
+%$$#1$$
+%\end{pdfpic}
+}
+\definecolor{mycolor}{rgb}{1.0,0.4,0.2}
+\newcommand{\mycolor}{\color{mycolor}}
+
+\else
+%%%%% Using plain latex %%%%%
+\usepackage{pstricks,pst-coil,pst-node,pstcol,farepst}
+\renewcommand{\frameitlength}{12cm}     % FIXME: multicol{2}
+
+\usepackage{url}
+\urlstyle{tt}
+\renewcommand{\myurl}[1]{\url{#1}} % do not use href until fixed
+
+\newcommand{\thfig}[1]{$$#1$$}
+\input out.tex % output of the figures generating program
+
+\NNOP{ % Should we use hyperref?
+\usepackage[a4paper,colorlinks=true,breaklinks,backref,ps2pdf]{hyperref}
+% dvips-based output prevents cutting lines within URLs!
+\hypersetup{
+  pdfauthor = {François-René Rideau},
+  pdftitle = {The Semantics of Reflective Systems},
+  pdfsubject = {Computer Science},
+  pdfkeywords = {Reflection, Semantics},
+  pdfcreator = {LaTeX + hyperref + PSTricks + figures.lisp + SLaTeX}
+  %pdfproducer = autofilled
+}
+\usepackage{marvosym}\newcommand{\urlsymbol}{\Pointinghand} %{\Mundus}
+\newcommand{\myUrl}{\begingroup \Url} % url.sty's \url w/o hyperref premption
+\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \myUrl{#1}}
+%\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \tt{#1}}
+}
+\fi %%% End of PDFLaTeX / LaTeX split %%%
+
+\myAfour
+%%% Exergue
+\renewcommand{\exerguelength}{12cm}
+\renewcommand{\exerguestyle}{\small\sffamily}
+
+% SLaTeX 2.4y incompatible with url.sty
+% replace \+ with \tabalignaux
+
+\usepackage{slatex}
+\ifslatex
+%%%%% SLaTeX stuff -- http://www.cs.rice.edu/CS/PLT/packages/slatex/ %%%%%
+% Syntactic categories
+\setkeyword{with-domain rules}
+\setvariable{foo bar baz}
+\setconstant{true false}
+\setdata{alaric basile corey david}
+\setspecialsymbol{lambda}{$\lambda$}
+\slatexseparateincludes
+\def\keywordfont#1{{\sf#1}}
+\def\constantfont#1{{\tt#1}}
+\def\variablefont#1{{\tt\em#1}}
+\def\datafont#1{{\tt#1}}
+\let\schemecodehook\tt
+%\unsetspecialsymbol{lambda}
+
+\else
+%%%%% Fall back when no SLaTeX %%%%%
+\def\scheme#1{\Qt{#1}}
+\def\schemedisplay{%
+\bgroup%\flushleft
+\tt%
+\parindent 0pt%
+\parskip 0pt%
+\catcode`\ \active%
+\catcode`\^^M=\active%
+%\let\do\@makeother\dospecials%
+\@vobeyspaces%
+%\catcode`\\=0%
+%\frenchspacing%
+%\let\\\@coqbackslash%
+}
+\def\endschemedisplay{%\endflushleft
+\egroup%\noindent%
+}
+\fi
+
+% null hevea command
+\newcommand{\xtoimage}[1]{#1}

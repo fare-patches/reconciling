@@ -1,0 +1,193 @@
+% -*- LaTeX -*-
+% Faré's .sty stuff, stolen from many sources.
+% $Id: fare.sty,v 1.37 2005/05/06 22:23:28 fare Exp $
+%\typeout{Document Style option fare.}
+
+\newcommand{\myAfour}{
+%            Letter    8.5x11in (216x279mm)
+%            A4        8.27x11.69in (210x297mm)
+%our size>>  Universal 8.27x11in (210x279mm)
+\setlength{\paperheight}{279mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\textheight}{210mm}
+\setlength{\textwidth}{145mm}
+\setlength{\hoffset}{0mm}
+\setlength{\voffset}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\headheight}{2\baselineskip}
+\setlength{\evensidemargin}{10mm}
+\setlength{\oddsidemargin}{10mm}
+%\setlength{\parskip}{5pt plus1pt minus1pt}
+}
+
+\newcommand{\firstpara}{\noindent} % default: in english
+%\renewcommand{\firstpara}{\relax} % in french
+
+
+\newcommand{\ID}[1]{#1}
+\newcommand{\NOP}[1]{}
+\newcommand{\NNOP}[1]{#1}
+%\newcommand{\comment}[1]{}
+%\newcommand{\uncomment}[1]{#1}
+
+
+\newcommand{\booktitle}[1]{{\it{#1}}} % style for citing a title (???)
+\newcommand{\bydef}[1]{{\em #1}}
+\newcommand{\pardef}[1]{{\em #1}}
+% souligner un mot à l'endroit où on l'introduit,
+% par définition formelle ou informelle.
+\newcommand{\exerguestyle}{\scriptsize} % \sffamily
+\newcommand{\swnamestyle}{\sffamily}
+\newcommand{\offensive}[1]{{\sl #1}}
+% Décommenter pour expurger le texte des remarques offensives:
+%\renewcommand{\offensive}[1]{}
+\newcommand{\legende}[1]{{\scriptsize #1}}
+\newcommand{\ToDo}[1]{{\slshape \sffamily %\scriptsize
+                {#1}}}
+\newcommand{\TODO}[1]{{\ToDo{#1%\flushright
+                }}}
+\newcommand{\NB}[1]{{\em Nota Bene :}{#1}}
+
+
+\newcommand{\HomeDir}{\char126}
+\newcommand{\xswap}[2]{{#2}{#1}}
+\newcommand{\xfootnote}[2]{\footnote{#2}{#1}}
+\newcommand{\myurl}[1]{\urlfmt{#1}}
+%\newcommand{\myurl}[1]{{\tt \href{#1}{\urlfmt{#1}}}}
+\newcommand{\urlfmt}[1]{\url{#1}}
+
+
+\newcommand{\QQ}[1]{{\coqq{}{#1}\endcoqq{}}}
+\newcommand{\QQQ}[1]{{\coq{}{#1}\endcoq{}}}
+\newcommand{\Qt}[1]{{\texttt{\QQ{#1}}}}
+\newcommand{\QQtt}[1]{{\texttt{\QQ{#1}}}}
+\newcommand{\QQQtt}[1]{{\texttt{\QQQ{#1}}}}
+
+
+\newcommand{\ttt}[1]{\text{\tt #1}}
+\newcommand{\mtt}[1]{\text{\tiny #1}}
+\newcommand{\mtsf}[1]{\text{\sffamily #1}}
+
+
+\newcommand{\swns}{\swnamestyle}
+\newcommand{\Cminmin}{{\swnamestyle C{-}{-}}}
+\newcommand{\Clang}{{\swnamestyle C}}
+\newcommand{\Cpluplu}{{\swnamestyle C{+}{+}}}
+\newcommand{\Java}{{\swnamestyle Java}}
+\newcommand{\Pliant}{{\swnamestyle Pliant}}
+\newcommand{\NativeOberon}{{\swnamestyle NativeOberon}}
+\newcommand{\Oberon}{{\swnamestyle Oberon}}
+\newcommand{\Retro}{{\swnamestyle Retro}}
+\newcommand{\Tunes}{{\swnamestyle Tunes}}
+\newcommand{\Marvel}{{\swnamestyle Marvel}}
+\newcommand{\Phenix}{{\swnamestyle Phenix}}
+\newcommand{\LISP}{{\swnamestyle LISP}}
+\newcommand{\CommonLISP}{{\swnamestyle CommonLISP}}
+\newcommand{\Scheme}{{\swnamestyle Scheme}}
+\newcommand{\OCaml}{{\swnamestyle OCaml}}
+\newcommand{\camlpQ}{{\swnamestyle camlp4}}
+\newcommand{\dotNET}{{\swnamestyle {.NET}}}
+\newcommand{\swGNU}{{\swnamestyle GNU}}
+\newcommand{\swGPL}{{\swnamestyle GPL}}
+\newcommand{\swGNUGPL}{{\swnamestyle GNU GPL}}
+\newcommand{\swPGP}{{\swnamestyle PGP}}
+\newcommand{\swOpenPGP}{{\swnamestyle OpenPGP}}
+\newcommand{\swSSL}{{\swnamestyle SSL}}
+\newcommand{\swSSH}{{\swnamestyle SSH}}
+\newcommand{\swOpenSSH}{{\swnamestyle OpenSSH}}
+\newcommand{\swLinux}{{\swnamestyle Linux}}
+\newcommand{\swBSD}{{\swnamestyle BSD}}
+\newcommand{\swGNULinux}{{\swnamestyle GNU/Linux}}
+\newcommand{\JoCaml}{{\swnamestyle JoCaml}}
+\newcommand{\Erlang}{{\swnamestyle Erlang}}
+
+
+\newcommand{\ldotsX}[4]{{#2}_{#3} #1 \ldots #1 {#2}_{#4}}
+\newcommand{\ldotsY}[3]{\ldotsX{}{#1}{#2}{#3}}
+\newcommand{\ldotsI}[2]{\ldotsY{#1}{1}{#2}}
+\newcommand{\ldotsIn}[1]{\ldotsI{#1}{n}}
+\newcommand{\ldotsXI}[3]{\ldotsX{#1}{#2}{1}{#3}}
+\newcommand{\ldotsXIn}[2]{\ldotsXI{#1}{#2}{n}}
+\newcommand{\nuple}{$n$-uple}
+
+\newcommand{\Forall}[1]{\forall #1\ }
+\newcommand{\Forallin}[2]{\forall #1 \in #2\ }
+
+
+%\renewcommand{\implies}{\Rightarrow}
+\newcommand{\iffi}{\Leftrightarrow}
+%\renewcommand{\implies}{\rightarrow}
+%\newcommand{\iffi}{\leftrightarrow}
+%\newcommand{\Hole}{\Box}
+\newcommand{\Hole}{\bullet}
+\newcommand{\Pair}[2]{\langle{#1},{#2}\rangle}
+
+%\newcommand{\arrowin}[1]{\stackrel{#1}{\longrightarrow}}
+\newcommand{\arrowin}[1]
+{\stackrel{\ }{\stackrel{{\displaystyle\longrightarrow}}{{}_{#1}}}}
+\newcommand{\fleche}[3]{$#2 \arrowin{#1} #3$}
+\newcommand{\flecheX}[4]{
+$#2 \arrowin{#1} #3 \arrowin{#1} #4$}
+\newcommand{\flecheXX}[5]{
+$#2 \arrowin{#1} #3 \arrowin{#1} #4 \arrowin{#1} #5$}
+
+\newcommand{\Inv}[1]{{{#1}^{-1}}}
+
+
+%%%%% En anglais %%%%%
+\newcommand{\lamcalc}{$\lambda$-calculus}
+\newcommand{\lamCalc}{$\lambda$-Calculus}
+\newcommand{\lamcalx}{$\lambda$-calculi}
+\newcommand{\lamCalx}{$\lambda$-Calculi}
+\newcommand{\picalc}{$\pi$-calculus}
+\newcommand{\piCalc}{$\pi$-Calculus}
+\newcommand{\picalx}{$\pi$-calculi}
+\newcommand{\piCalx}{$\pi$-Calculi}
+
+\newcommand{\nondeti}{non-de\-ter\-mi\-ni}
+\newcommand{\NonDeti}{Non-De\-ter\-mi\-ni}
+\newcommand{\NonDet}{{\NonDeti}sm}
+\newcommand{\nondet}{{\nondeti}sm}
+\newcommand{\nondetic}{{\nondeti}s\-tic}
+
+\newcommand{\nohyphens}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\hyphenation{
+   me-ta-sys-tem
+}
+
+\newcommand{\infrench}[1]{\NOP{#1}}
+\newcommand{\INFRENCH}[1]{ (#1)}
+
+\newcommand{\sys}{system}
+\newcommand{\struc}{structure}
+\newcommand{\metai}[1]{meta$^{#1}$-}
+\newcommand{\Metai}[1]{Meta$^{#1}$-}
+\newcommand{\meta}{\metai{}}
+\newcommand{\Meta}{\Metai{}}
+\newcommand{\metan}{\metai{n}}
+\newcommand{\metasys}{\meta\sys}
+\newcommand{\metaisys}[1]{\metai{#1}\sys}
+\newcommand{\metansys}{\metan\sys}
+
+\newcommand{\AOP}{Aspect-Oriented Programming}
+
+\newcommand{\xpnd}{partial {\nondetic}}
+\newcommand{\xpndf}{{\xpnd} function}
+\newcommand{\xpndfs}{{\xpndf}s}
+\newcommand{\pndf}{p.n.d.f.}
+\newcommand{\pndfs}{p.n.d.f.}
+
+\newcommand{\xiff}{if and only if}
+\newcommand{\IFF}{{\em iff}}
+
+\newcommand{\fq}[1]{«~#1~»}
+
+
+%%%%% En français %%%%%
+%\renewcommand{\ssi}{ssi}		% FIXME: ssi
+
+% macro to detect pdflatex
+\newif\ifpdf\ifx\pdfoutput\undefined\pdffalse\else\pdfoutput=1\pdftrue\fi
+
+% macro to detect slatex
+\newif\ifslatex\ifx\slatexversion\undefined\slatexfalse\else\slatextrue\fi

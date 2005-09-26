@@ -1,0 +1,170 @@
+% -*- LaTeX -*-
+% Faré's .sty stuff, stolen from many sources.
+% $Id: faretex.sty,v 1.8 2002/01/08 17:33:43 fare Exp $
+% notable sources are the COQ style and stuff from the ENS annuaire.
+
+%\typeout{Document Style option fare.}
+
+{\catcode`\^^M=\active %
+ \gdef\@coqinputline#1^^M{\tt Coq < #1\par} %
+ \gdef\@coqoutputline#1^^M{\tt#1\par} } %
+\def\@coqblankline{\medskip}
+\chardef\@coqbackslash="5C
+
+\def\coq{
+  \bgroup
+  \flushleft
+  \parindent 0pt
+  \parskip 0pt
+%  \let\do\@makeother\dospecials
+  \catcode`\^^M=\active
+  \catcode`\\=0
+  \catcode`\ \active
+  %\frenchspacing
+  \@vobeyspaces
+%  \let\?\@coqinputline
+%  \let\:\@coqoutputline
+%  \let\;\@coqblankline
+  \let\\\@coqbackslash
+}
+
+\def\endcoq{
+  \endflushleft
+  \egroup\noindent
+}
+
+%%% Faré's modifications:
+\def\coqq{%
+\bgroup%\flushleft
+\parindent 0pt%
+\parskip 0pt%
+%\let\do\@makeother\dospecials%
+\catcode`\^^M=\active%
+\catcode`\\=0%
+\catcode`\ \active%
+%\frenchspacing%
+\@vobeyspaces%
+\let\\\@coqbackslash}
+
+\def\endcoqq{%\endflushleft
+\egroup\noindent%
+}
+
+%I
+%I Vietnamien:
+%I ~~~~~~~~~~
+%I 
+%I * Usage: {\viet ...} ou \Viet{...}
+%I   (En fait cet usage n'est vraiment ne'cessaire que pour
+%I    pouvoir utiliser \? et \~ .)
+%I * Les outils pour le vietnamien se greffent sur la fonte latine
+%I   standard. Sont disponibles quelques lettres spe'ciales et
+%I   les diacritiques.
+%I * Lettres:
+%I    \dd  : d barre'
+%I    \DD  : D barre'
+%I    \uu  : u a` queue (apostrophe ?)
+%I    \UU  : U a` queue
+%I    \oo  : o a` queue
+%I    \OO  : O a` queue
+%I * Diacritiques simples:
+%I    \^{x}  : accent circonflexe au dessus de `x'
+%I    \'{x}  : accent aigu au dessus de `x'
+%I    \`{x}  : accent gra^ve au dessus de `x'
+%I    \?{x}  : apostrophe au dessus de `x' (a` droite)
+%I    \u{x}  : bre`ve au dessus de `x'
+%I    \~{x}  : tilde au dessus de `x'
+%I             attention: \~ n'a pas ici le me^me sens qu'ailleurs
+%I                        dans anntex!
+%I * Diacritiques allant autour d'une lettre portant de'ja`
+%I   un symbole diacritique (un circonflexe le plus souvent):
+%I   \sac{x} : accent aigu au dessus de `x'
+%I   \Sac{X} : idem si `X' est une majuscule
+%I   \huy{x} : accent gra^ve au dessus de `x'
+%I   \Huy{X} : idem si `X' est une majuscule
+%I   \hoi{x} : apostrophe en haut a` droite de `x'
+%I   \Hoi{x} : idem si `X' est une majuscule
+%I  \Hoiup{x}: idem, un peu plus haut
+%I   \nga{x} : tilde en haut a` droite de `x'
+%I   \Nga{x} : idem si `X' est une majuscule
+%I   \nan{x} : point au dessous de `x'
+%I * Exemples:
+%I   \'{i}        \u{a}       \nan{\^{e}}  \hoi{\^{o}}
+%I   \sac{\^{e}}  \nga{\uu}   \nan{\oo}    \huy{\u{a}}
+%I
+%    reprise des macros de VNTeX
+\font\vietmark=cmr8
+\def\dd{\kern.1em\hbox{d\raise.9ex\hbox{\kern-.3em -}}}
+\def\DD{\hskip.1pt\hbox{D\raise.3ex\hbox{\kern-.7em\char45}\kern.4em}}
+\def\uu{\hbox{u\raise.1ex\hbox{\kern-.22em\vietmark\char39}}}
+\def\UU{\hskip.1pt\hbox{U\raise.45ex\hbox{\kern-.3em\char39}}}
+\def\oo{\hbox{o\hbox{\kern-.15em\vietmark\char39}}}
+\def\OO{\hskip.1pt\hbox{O\raise.2ex\hbox{\kern-0.28em\char39}}}
+\def\sac#1{\hbox{\raise.5ex\hbox{\kern.1em\char19}\kern-.6em#1}}
+\def\huy#1{\hbox{\raise.5ex\hbox{\kern.1em\char18}\kern-.6em#1}}
+\def\hoi#1{\hbox{\raise.8ex\hbox{\kern.3em\vietmark\char39}\kern-.6em#1}}
+\def\nga#1{\hbox{\raise.0ex\hbox{\char126}\kern-.55em#1}}
+\def\nan#1{\oalign{#1\crcr\hidewidth.\hidewidth}}
+\def\Sac#1{\hskip.1pt\hbox{\raise1ex\hbox{\kern.6em\char19}\kern-.9em#1}}
+\def\Huy#1{\hskip.1pt\hbox{\raise1ex\hbox{\kern.6em\char18}\kern-.9em#1}}
+\def\Hoi#1{\hskip.01pt\hbox{\raise1.3ex\hbox{\kern.9em\vietmark\char39}\kern-.8e
+m#1}}
+\def\Hoiup#1{\hskip.1pt\hbox{\raise1.1ex\hbox{\kern1em\vietmark\char39}\kern-.8e
+m#1}}
+\def\Nga#1{\hskip.1pt\hbox{\raise1.1ex\hbox{\kern.6em\char126}\kern-.9em#1}}
+\def\viet{%
+        \def\?##1{\hbox{\raise.5ex\hbox{\kern.2em\mark\char39}\kern-.5em##1}}%
+        \let\~=\tilda%
+        }
+\def\Viet#1{{\viet #1}}
+
+\def\tilda#1{{\accent''7E #1}}
+%\let\percent\%
+
+\def\dangvu{\Viet{\DD\nan{\u{a}}ng-V\nga{u}}} %\tilda{U}}}
+\def\ban{\Viet{B\^an}}
+\newcommand{\FRRDVB}{François-René {\sc Rideau\ \dangvu} Bân}
+\newsavebox{\FRRDVBbox}
+\newcommand{\mkFRRDVB}[1]{\begin{lrbox}{\FRRDVBbox}#1\FRRDVB\end{lrbox}}
+\newcommand{\doFRRDVB}{\usebox{\FRRDVBbox}}
+\mkFRRDVB{}
+
+%\newcommand{\urlfmt}[1]{\url{#1}}
+\newcommand{\ahref}[2]{#2 \ahrefurl{#1}}
+\newcommand{\ahrefurl}[1]{{\tt <\myurl{#1}>}}
+
+\newcommand{\blankpage}{\newpage\thispagestyle{empty}~\newpage}
+
+\newcommand{\makequote}[2]%
+{\begin{quotation}\noindent #1 \\*[-1.5 \baselineskip]
+\begin{flushright} --- #2\end{flushright}\end{quotation} }
+\newcommand{\exerguelength}{8.3cm}      % FIXME: multicol{2}
+\newcommand{\exergue}[1]{%
+\hfill%
+\begin{minipage}[b]{\exerguelength}%
+\begin{quote}%
+\exerguestyle{#1}%
+\end{quote}%
+\end{minipage}\\[1em]%
+}
+\newsavebox{\saveexergue}
+\newcommand{\Exergue}[1]{%
+\begin{lrbox}{\saveexergue}%
+\exergue{#1}%
+\end{lrbox}%
+{\flushright\usebox{\saveexergue}\flushleft}%
+}
+\newcommand{\EXERGUE}[2]{\exergue{\makequote{#1}{#2}}}
+\newcommand{\NotaBene}[1]{{\em Nota Bene\,:}{#1}}
+
+\newcommand{\sembrack}[1]{[\![#1]\!]}
+
+%%% Mini-Diagrammes avec xypic
+\newcommand{\xyfleche}[3]{\xymatrixt{
+        {#2}
+                \ar@{->}[r]_*[o]{#1}
+&
+        {#3}
+}}
+\newcommand{\metarem}[1]{{#1}}
+

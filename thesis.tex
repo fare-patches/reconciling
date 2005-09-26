@@ -1,0 +1,43 @@
+%%%
+%%%     La Sémantique des Systèmes Réflexifs,
+%%%     appliquée à la construction de systèmes répartis
+%%%                     The Semantics of Reflective Systems,
+%%%                     as applied to Building Distributed Systems
+%%%
+%%% Thèse de Doctorat, École Nationale Supérieure des Télécommunications
+%%%
+%%% Copyright (c) 1998-2002 François-René Rideau <fare@tunes.org>
+%%%
+% $Id: thesis.tex,v 1.3 2003/02/15 04:07:30 fare Exp $
+
+\documentclass[10pt]{book}
+\usepackage{common} % dispatches stuff between hevea, latex, pdflatex
+
+\title{The Semantics of Reflective Systems}
+\author{François-René Rideau}
+
+% Choose between NOP or NNOP to delete or keep parts that are not
+% in an openly publishable form.
+\newcommand{\testonly}[1]{\NNOP{#1}}
+
+\begin{document}
+%\testonly
+{\include{front}}
+\include{contents}
+%\testonly
+{\include{introduction}}
+\setcounter{chapter}{1}
+\include{semantics}
+\testonly{
+\include{architecture}
+\include{conclusion}
+}
+\appendix
+\include{formalisms}
+\testonly{
+\include{bootstrap}
+\include{distribution}
+\include{languages}
+}
+\include{bibliography}
+\end{document}

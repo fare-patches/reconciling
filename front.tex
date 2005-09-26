@@ -1,0 +1,170 @@
+% -*- LaTeX -*-
+% $Id: front.tex,v 1.17 2003/10/13 14:42:56 fare Exp $
+%%% Title page
+%
+\def\TitreFR{La Sémantique des Systèmes Réflexifs}
+\def\SousTitreFR{appliquée à la Construction de Systèmes Répartis}
+\def\TitleEN{The Semantics of Reflective Systems}
+\def\SubTitleEN{as applied to Building Distributed Systems}
+\def\AuthorFirst{\FRRDVB}
+\def\AuthorLast{}
+\def\HostDepartment{Département Informatique et Réseau}
+\def\HostInstitution{École Nationale Supérieure des Télécommunications}
+\def\HostInstitutionLogo{~}
+\def\TheseFR{Thèse présentée pour l'obtention du grade de \\
+		Docteur en Informatique}
+\def\DateSoutenanceFR{À soutenir} % Soutenue le ...
+%
+\thispagestyle{empty}
+\begin{center}
+  \vfill
+  {% TITLE
+    \LARGE\bf\TitreFR \\%[0.2cm]
+    \large\bf\SousTitreFR \\
+    {~} \\[1cm]
+    \LARGE\bf\TitleEN \\%[0.2cm]
+    \large\bf\SubTitleEN \\
+    {~}
+  }\\[3cm]
+  {% AUTHOR
+    {\Large {\AuthorFirst} {\sc \AuthorLast}} \\
+    {~}
+  }\\[1cm]
+  {% INSTITUTION
+    {\large \HostInstitution} \\
+    {\large \HostDepartment} \\
+    %{~}\\[2cm \HostInstitutionLogo \\
+    {~}
+  }\\[2cm]
+  \vfill
+  {% ANNEXE
+    {\TheseFR}\\[0.5cm]
+    {\DateSoutenanceFR}
+  }
+\end{center}
+
+%%% This page left intentionally blank
+\blankpage
+
+%%% Quotations
+\thispagestyle{empty}
+\vspace{\stretch{2}}
+
+\EXERGUE{I know that I know not.}{Socrates}
+
+\vspace{\stretch{2}}
+
+\NOP{\em To Isis, goddess of creation.}
+
+\vspace{\stretch{2}}
+
+%%% This page left intentionally blank
+\blankpage
+
+
+% Credits
+\thispagestyle{empty}
+\section*{Credits}
+
+If I had to credit all the people who made this work possible,
+I would have to describe the contributions
+from millions of unsuspecting individuals who provided
+each of the components consumed along the way,
+from the ink and paper with which I printed this and other documents,
+to the woodcutters who harvested the trees used to make that paper,
+to the farmers whose crops fed the woodcutters,
+to the engineers who designed the bridges on which these crops travelled.
+Each of these contributions was arguably tiny,
+yet it is difficult to untangle any of them from the web of their interaction.
+yet all were significant enough to be necessary.
+Most of the contributors didn't have any good intentions regarding this thesis
+and actually most of them didn't even know about my existence;
+they were only concerned with themselves.
+But Leonard Read made a better case of it all than I could,
+in his short essay \cite{I, pencil}.
+Therefore, rather than thanking my contributors,
+I'll instead begin by thanking my continuators:
+all the fine people who will do something out of this work of mine;
+all those who will be enlightened by it,
+hopefully positively, but also possibly in a negative reaction to it;
+those who will start from this thesis and take its ideas further,
+and those who will go yet further away from there,
+without knowing about my thesis, and so on.
+In other words, I want foremost to thank those who will keep this work alive,
+through a tradition of which I will be proud
+of having been a significant contributor.
+
+Speaking of significant contributors,
+without which it couldn't be merely said that this work would be different,
+but that \emph{it} wouldn't have been at all
+--- though no doubt other works would eventually be achieved
+that would piecemeal cover all the original ideas I could produce if any,
+I can still name a few people to whom to express a particular gratitude.
+Firstly, I thank
+Jean-Bernard Stefani,
+who hosted me three years
+in the department ``Architecture des Systèmes Répartis'' (ASR)
+--- Architecture of Distributed Systems ---
+of the Direction des Techniques Logicielles (DTL)
+--- Direction of Software Techniques ---
+of France Télécom Recherche et Développement (formerly CNET).
+He helped me start this thesis,
+and oriented my reflections (pun intended)
+toward the study of distributed systems;
+I thank him a second time
+for making me the honor of presiding this jury.
+\\
+% Jacques Pitrat, Robert Strandh, Richard Connor ???
+%
+% I thank
+% Alan Turing, father of Computer Science, and
+% Douglas Hofstadter, Great Reflector
+% for accepting the charge of being rapporteur. % XXX
+% \\
+%
+% I thank
+% Jacques Brel, Singer,
+% Victor Hugo, National Poet,
+% for accepting to judge this work.
+% \\
+
+Then again, I thank
+Elie Najm, professor at ENST,
+who advised me during my thesis.
+\\
+
+%\NOP
+I wish to thank the whole team of DTL/ASR from France Télécom R\&D,
+then led by Jean-Bernard Stefani, who hosted me,
+for the warm welcome I had there.
+\\
+
+I wish to thank all my family, extended family and friends
+who supported me in my difficult moments.
+\\
+
+I also dearly thank the members of the TUNES project,
+for their interest, discussion, trust.
+I particularly thank David Manifold for the time resources he spent for me
+and the hardware and net connectivity he provided.
+Most of all, I wish to thank Basile Starynkevitch
+for his friendliest help when I needed it.
+\\
+
+\blankpage
+
+%%% Abstract
+\thispagestyle{plain}
+\vfill
+\section*{Abstract}
+\input{abstract}
+\vfill
+\section*{Résumé}
+%\selectlanguage{french}
+\input{resume}
+%\selectlanguage{english}
+~\\[2 cm]
+\vfill
+\pagestyle{plain}
+
+\blankpage

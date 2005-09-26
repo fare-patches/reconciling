@@ -1,0 +1,17 @@
+% Remarque méta sur le texte, par exemple, expliquant la démarche.
+% mettre en gris?
+\newgray{metaremgray}{0.25}
+
+%\newcommand{\frameitlength}{7.3cm}      % FIXME: multicol{2}
+\newcommand{\frameitlength}{15.3cm}    % FIXME: one column
+\newgray{mylightgray}{0.90}
+\newsavebox{\frameitbox}
+\newcommand{\makeframeit}[1]
+{\begin{lrbox}{\frameitbox}\begin{minipage}[b]{\frameitlength}#1%
+\end{minipage}\end{lrbox}}
+\renewcommand{\metarem}[1]
+{\makeframeit{#1}%
+{\begin{center}\psframebox*[fillcolor=mylightgray]{\usebox{\frameitbox}}%
+\end{center}}}
+%\newcommand{\metarem}[1]{{#1}}
+

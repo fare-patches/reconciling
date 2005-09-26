@@ -1,0 +1,3588 @@
+% -*- LaTeX -*-
+% $Id: semantics.tex,v 1.71 2004/07/05 00:46:55 fare Exp $
+
+\part{A Semantic Framework for Computational Reflection}
+\label{part:Semantics}
+
+\TODO{Split this chapter in two?
+
+Reflection: making more sense of the world
+by better knowing oneself.
+And indeed, to make sense out of the world
+is to be able to interact with it
+in ways that bring personal subjective satisfactions.
+}
+
+\EXERGUE{%
+  When words are unfit,
+  discourses are empty,
+  and actions are vain.
+}{Confucius} % in a translation as quoted by F.A. Hayek
+
+\noindent
+\TODO{Move the following paragraphs to the general introduction.}
+
+
+There exists no formal framework for reflection in general
+in the context of computer science,
+and the term ``reflection'' is used by commercial vendors and academics
+to describe a variety of features that span
+from the simple availability of dynamically typed access to data
+in an otherwise statically typed language
+\TODO{cite C++},
+to the existence of elaborate tower of metaprogramming levels
+in a proof system,
+from concrete running code \TODO{cite NuPRL}
+to ethereal philosophical musings \TODO{cite BCSmith-OriginsObjects}.
+
+We hereby propose a theoretical framework that allows
+the elucidation of key notions that hide behind this vague word ``reflection''.
+We most notably formalize notions of
+{\em computing system}, {\em implementation},
+{\em\metasys}, {\em representation}.
+\TODO{PLAN du chapitre...}
+Thence, we formalize the power and limits
+of various currently existing ``reflective'' systems and techniques,
+and we study what reflection as we conceive it
+can really bring to software engineering.
+
+Finally, we discuss a model for a new kind of ``reflective'' system
+that purports to be universal within the former framework,
+and to enable all the previously studied reflective techniques
+within a clean formalism.
+
+\TODO{
+Have a more detailed plan;
+a guide to the chapter, even.
+}
+
+\chapter{Modeling Computing Systems}
+
+\section{Intent}
+
+We aim at providing as generic a meta-level framework as possible
+	to internally express the notion of a computing system,
+	the properties of such systems,
+	the relationship between several systems,
+	the combinations of systems,
+	implementation of a higher-level ``abstract'' computing system
+	by means of a lower-level ``concrete'' computing system.
+Our framework attempts to provide insight
+	in programming from several points of view,
+	which covers concurrent and distributed programming
+	as well as programming using multiple different abstraction levels.
+
+By ``computing systems'', we mean anything
+	from abstract systems like
+	Turing-machines (universal or not) and variations
+	or {\lamcalx} or {\picalx}
+	to concrete systems like
+	binary executable code or semi-conductor devices,
+	from universal systems like
+	specific configurations of PC installed with GNU/Linux,
+	down to the most special-purpose devices
+	like router switches.
+Note that when formally discussing about systems,
+	there's always some abstraction involved
+	--- even when considering masks for engraving silicon,
+	any discussion supposes some abstract behavioral model
+	to describe the semantics of the resulting system.
+Similarly, the only way we can specify special-purpose devices
+	is by expressing their semantics into a more general,
+	universal formalism.
+
+We choose to use a notion of computing system
+	that is as simple and general as possible,
+	yet fulfills our goal of bringing insight
+	into meta-level architectures.
+It can be specialized to fit existing formalisms,
+	yet allow to relate, combine together and reuse
+	systems originally devised in different formalisms.
+We have not implemented this formalism in any computerized proof assistant.
+	However, we do not depend on any particular meta-formalism
+	(computerized or not),
+	and think the presented framework should pose no theorical problem
+	being expressed in any existing computerized formalism.
+
+\section{Categorical Approach}
+
+We use a very simple formalization of a computing system as
+a category $C$ whose objects (nodes) are the possible states of the system,
+and whose morphisms (arrows) are valid labelled transitions
+between states of the system\xfootnote{.}{
+We give in appendix \ref{appendix:Formalisms}
+a short but sufficient description of the formalisms we use,
+including the little we borrow from Category Theory.
+}
+
+For instance, the global state of an actual computer, would be the
+data of the state of each of its registers, memory banks, and peripherals;
+more abstract systems could be described in terms of a data heap,
+control stack, and program code;
+or in terms of environment, store, and continuation;
+or in terms of whatever concepts suit the system at hand.
+The very purpose of this abstract formalization
+will be to describe mappings between completely different systems,
+whose states may be described in completely different ways.
+
+So as to avoid confusion with other meanings of the word ``object''
+in computer science (some of which we'll use later on),
+we will herein use the layman terms ``node'' and ``arrow''
+instead of the more common respective terms ``object'' and ``morphism''
+used by category theorist.
+We still call ``functor'' an application from one category to another
+that preserves the composition of arrows.
+
+A common simplifying point of view is to identify every node
+with the trivial arrow corresponding to
+the identity morphism for considered object.
+This allows to only state many definitions, theorems and properties once,
+for arrows, in which case they naturally extend to nodes, too,
+instead of having to state them twice (or more),
+for each valid combination of some supposed parameters being node or arrow.
+
+\section{Operational Semantics}
+
+There are various possible refinements to this formalization,
+with which it is possible to retrieve well-known paradigms
+for expressing the operational semantics of computer systems:
+\begin{itemize}
+\item
+{\em Operational semantics}:
+nodes are the data of a system's state;
+arrows are operational transitions from past state to future states.
+A class of arrows that generates the category
+(but might not itself constitute a very structured subcategory)
+can be distinguished as atomic steps, so as to obtain small-step semantics.
+Big-step semantics skip intermediate small-steps and
+isolate those arrows interesting for observation.
+\TODO{find proper citation}
+\item
+{\em Rewrite systems}:
+the nodes are terms, and arrows are rewrites from term to term.
+Normal forms are terminal objects in the category.
+Closely matches small-step operational semantics.
+\TODO{find proper citation}
+\item
+{\em Abstract State Machines}:
+they are a particular case of operational semantics,
+where system state and transitions are described in finitary terms
+of variable to value associations.
+\TODO{find proper citation}
+\item
+{\em Labelled transition systems}:
+labels can be expressed as a labelling functor from $C$ to a monoid $M$
+(category with only one node, but many arrows).
+The subcategory of transitions with null label can be distinguished
+as that of ``internal'' computations, without input/output.
+\TODO{find proper citation}
+\item
+{\em Partial Order}:
+if we don't care about transition labels,
+and identify morphisms with common start and end objects,
+the category is a partial order,
+where $a \leq b$ iff $b$ is a valid future or specialization for $a$.
+This applies for systems where the state is completely internalized within
+the node-set and there is no need to distinguish I/O effects using arrows.
+\TODO{find proper citation}
+%Within this framework, it is possible to use Abstract Interpretation
+%and similar techniques ???
+\item
+{\em Modal Logic}:
+nodes can be considered as state of knowledge of the system,
+and arrows as modal events by which this knowledge evolves.
+Temporal logic quantifiers can be used to discuss possible futures of a state.
+Linear logic can model non-monotonous knowledge evolution.
+The subset of arrows with trivial modality represent
+internal manipulation of knowledge (deduction, etc.)
+without gain (or loss) of information.
+\item\TODO{ {\em Hidden Algebra} ?? Goguen et al.}
+\end{itemize}
+
+\section{Denotational Semantics}
+
+Denotational semantics can be deduced
+	from operational semantics in the usual way.
+Here is a summary of this mostly well-known process,
+	adapted to our general framework.
+\TODO{
+it subsumes similar processes for other less generic frameworks
+as described in \cite{XXX}
+}
+Starting from an algebra of syntactic terms
+	with an operational semantics as above,
+	we can define the following intermediate concepts,
+until we can associate to each term a meaning
+	and to each syntactic combinator from term to terms
+	a corresponding semantic combinator from meanings to meanings.
+
+\begin{itemize}
+\item
+  Suppose we have an algebra of syntactic terms
+  to which to attach a denotational semantics.
+  This algebra is called the source language
+  and its terms source code.
+\item
+  Suppose this source language is possibly extended with a few constructs,
+  so as to be able to build a bigger algebra of ground terms.
+  For instance, a ground term might include such things as
+  as an environment and a continuation, together with some source code,
+  which are not directly encodable in the source language.
+\item
+  Suppose that we have an operational semantics
+  for some subset of ground terms, called valid ground terms,
+  or running programs.
+\item
+  Suppose that we have defined a notion of ground observation
+  that associates to each valid ground term a unique semantic object,
+  called the answer of the running program.
+  (see below for how we can do it within our framework.)
+\item
+  Syntactic Combinators:
+  a $n$-ary syntactic combinator
+  from a {\nuple} of syntactic algebras $\ldotsXIn{,}{A}$
+  to a syntactic algebra $A$
+  is any term made from the same syntactic constructors as those of $A$
+  plus special nullary hole constructors $\ldotsIn{\Box}$
+  that each must be used exactly once.
+  Applying a syntactic combinator $k$ to a {\nuple} of terms
+  $(\ldotsXIn{,}{t})$
+  in $\ldotsXIn{\times}{A}$ consists in replacing in $\Gamma$ each hole
+  $\Box_i$ with the corresponding term $t_i$,
+  yielding a term $k \ldotsIn{t}$ in $A$
+  iff the result of this replacement is a valid term in $A$.
+\item
+  Contexts:
+  A context is a unary ($1$-ary) syntactic combinator
+  from source programs to valid ground terms.
+  $\Gamma$ is said to be a valid context for $t$
+  iff $\Gamma t$ is a well-defined valid ground term.
+\item
+  Observational equivalence:
+  two bits of source code $t$ and $t'$ are equivalent iff
+  for any context $\Gamma$,
+  $\Gamma t$ and $\Gamma t'$ are equally valid and
+  their ground observation leads to the same answers.
+  Another way to look at it is that we can always exchange $t$ and $t'$
+  in any context that yields a valid program,
+  and never find a way to observe a difference
+  by running the program.
+\item
+  Denotation $\sembrack{t}$ of a source code term $t$:
+  the denotation of a source code term $t$ is the application
+  that to a any given valid context $\Gamma$ for $t$ associates
+  the answer obtained from the operational semantics of $\Gamma t$,
+  By straightforward use of the definitions,
+  two source code terms have the same denotation
+  iff they are observationally equivalent.
+  Note that instead of an application from a selected set of contexts
+  to answers, we can equivalently consider
+  a partial function from the set of all contexts to answers
+  that is only defined for some contexts;
+  if answers are actually non-empty sets of basic answers,
+  we can consider instead relations between contexts and basic answers.
+\item
+  Syntactic invalidity vs semantic errors:
+  Note that in the above definition,
+  the fact that $\sembrack{t}$ be undefined for $\Gamma$
+  is notably different of $\sembrack{t}$ yielding for $\Gamma$
+  any answer of error or divergence that the operational semantics may define.
+  Often, terms can be grouped in types or annotated with types terms,
+  such that all terms in a given type have the same set of valid contexts,
+  and types are conserved by the operational semantics.
+\item
+  Denotational meaning of syntactic combinators:
+  given a syntactic combinator $k$, for terms $t_1,~t_2,~\ldots~t_n$,
+  the denotation of term $k~t_1~t_2~\ldots~t_n$ only depends
+  on the respective denotations of terms $t_1,~t_2,~\ldots~t_n$;
+  this stems from the above-mentionned fact
+  that if $\sembrack{t_i} = \sembrack{t'_i}$
+  then we can substitute $t_i$ by $t'_i$ in any context,
+  including the contexts obtained by using $k$
+  and other terms among the $t_j$ and $t'_j$ of same denotations.
+  Thus, the function that to $(t_1,~t_2,~\ldots~t_n)$
+  associates $\sembrack{k~t_1~t_2~\ldots~t_n}$ can be factored
+  through the quotient structure of terms up to observational equivalence.
+\item
+  We can thus define the denotational semantics
+  of arbitrary syntactic combinators in the algebra of terms
+  as functions from and to the semantic domain
+  of terms up to observational equivalence.
+\item
+  Such semantics has referential transparency by construction:
+  the meaning of a term $t$ is context-independent
+  (precisely because the context was abstracted from it),
+  so any term can be replaced by any other term of same denotational semantics
+  in any context, and yield the same ground observations.
+\item
+  Note: such a denotational semantics deduced from operational semantics
+  can be said to be pure
+  iff there is a ``canonical'' mapping from source terms to ground terms,
+  so that denotational semantics among source terms matches
+  equivalence of their operational semantics as ground terms.
+  This is a property associated to the data of the extension of the
+  source algebra into ground terms and its operational semantics,
+  and not of the denotational semantics in isolation,
+  since it is very well imaginable a priori that
+  an isomorphic denotational semantics could be deduced
+  from a same grammar extension with a weaker operational semantics,
+  or from a weaker grammar extension where not all terms are ground terms.
+\end{itemize}
+
+There remains to describe the notion of ground observation for ground terms.
+For this purpose, ground terms are identified
+to nodes in an Operational Category.
+\begin{itemize}
+\item
+  History Pre-order:
+  given two arrows $f$ and $g$,
+  $f < g$ iff there exists $h$ such that $f h = g$;
+  in other words, iff $g$ is a future for $f$.
+  We can similarly define a history pre-order on the action category.
+\NOP{
+\item
+  History-equivalence:  
+  $f$ and $g$ are said to be history-equivalent if $f < g$ and $g < f$.
+  By quotienting the set of arrows by this equivalence relation,
+  we can obtain a partial order.
+}
+\item
+  Future:
+  the future of an arrow $f$ is the set of all arrows $g$
+  such that $f < g$.
+\item
+  Basic Observations:
+  we suppose that we have a functor
+  from the operational category to a more abstract Action Category,
+  that represents observable interactions that can be done with the system.
+  Only properties directly or indirectly observable through interaction matter.
+\item
+  Interaction Theory:
+  supposing we have a logical theory of the Action Category,
+  we can extend it into a theory of the Operational Category,
+  by adding suitable syntactic and semantic constructs
+  to express the history preorder and the action functor.
+  Usually, this is a first order theory with equality
+  for the arrows in the action category;
+  it can be stronger (e.g. second order theory),
+  or weaker (e.g. observation through algorithmic filters only,
+  or probabilistic variants thereof).
+\item
+  Operational Equivalence:
+  two arrows are said to be operationally equivalent
+  iff their respective futures have the same interaction theory;
+  i.e. iff it isn't possible to distinguish them
+  by further observation of their future behaviour.
+\item
+  Ground Observation:
+  to any arrow, we can associate the logical interaction theory of its future,
+  that embodies the observations that can be done from this arrow.
+  For ground terms, this gives us a satisfactory ground observation
+  so as to define Denotational Semantics as explained above.
+  Two arrows have the same ground observation theory
+  if and only if they are operationally equivalent.
+\item
+  Operational Structure:
+  if interaction theories have a structure,
+  then a structure of the same kind can also be found
+  on the arrows considered up to operational equivalence,
+  which form a sub-structure thereof.
+  For instance, intuitionnistic truth values are ordered by implication,
+  probabilistic observations can be ordered variously, etc.
+\item
+  Termination vs Non-Termination:
+  there is no reason a priori why termination would be directly observable
+  in an interaction theory;
+  in presence of structural rewrites,
+  actual termination of the operational semantics
+  (lack of further rewrite rules)
+  is not even a good criterion to convey
+  successful termination of a computation, at a higher level.
+  If it is important to observe termination in a system, it is much better,
+  and much more in accordance with the practice of computer implementation,
+  to express termination explicitly within the system as special
+  observable transitions from potentially terminal states
+  to states of actual termination.
+\NOP{
+\item
+  History Comparability:
+  two arrows $f$ and $g$ are comparable iff
+  either $f < g$ or $g < f$.
+\item
+  History Beam:
+  a set of arrows such that any two arrows in it 
+  are compatible with each other.
+\item
+  Confluence: any two arrows starting from a same node are compatible.
+  The set of arrows history-wise greater than a given one is a beam.
+  In presence of I/O, usually only some subcategory is confluent,
+  the output-less subcategory, the I/O-less subcategory, or some such.
+  Confluence serves to model determinism in (part of) a computing system
+  where computations terminate.
+\item
+  History Chain:
+  a chain for the history pre-order, that is,
+  a totally pre-ordered set of arrows,
+  a set such that any two arrows in the set are comparable.
+  A chain is thus made of successive stages of computation
+  starting from the initial state.
+  When the category is freely generated by a finitary set of atoms,
+  the chain is either a finite sequence
+  or an infinite sequence of length $\omega$.
+\item
+  Chain inclusion:
+  inclusion is a partial order among chains.
+\item
+  First Order Theory of a Computing System:
+  the set of true 
+\item
+  Ending Intervals:
+  an non-empty subset $E$ of a chain $C$ such that
+  if $x \in E$, $y \in C$ and $x < y$ then $y \in E$.
+  $E$ is a chain.
+\item
+  Chain domination:
+  a history chain $C$ dominates a history chain $C'$
+  if there is an ending interval $E$ of $C$ and an ending interval $E'$ of $C'$
+  such that for any $f$ in $E'$, there exists $g$ in $E$ such that $f < g$.
+  That is, looking far enough in the future, $C$ consistently prolongs $C'$
+  into a further future.
+  Chain domination is a partial pre-order among chains.
+  consistently describes future computations as compared to $C$.
+  Given a chain of chains, their union dominates all of them.
+\item
+  Chain-compatibility, chain-comparability, chain-equivalence:
+  two chains are compatible if their union dominates them both;
+  they are comparable if one dominates the other;
+  they are equivalent if each dominates the other.
+\item
+  Maximal Chain:
+  a maximal history chain according to the above domination ordering.
+  The Zorn lemma (choice axiom) guarantees that in the general case,
+  any history chain can be extended into a maximal history chain;
+  in practice, we often deal with
+  systems freely generated from finitary axioms,
+  for which this result can be established without such a strong axiom.
+\item
+  Germs:
+  germs are maximal chains up to chain-equivalence.
+\item
+  Convergence:
+  maximal chains (and their germs) can be distinguished
+  as either convergent or divergent.
+  If a maximal chain is dominated by a singleton with unique arrow $m$,
+  then $m$ is then maximal up to history-equivalence,
+  and also unique up to history-equivalence in dominating the chain.
+  The chain is said to be convergent, and $m$ is said to be its limit.
+  Their germ of contains precisely those chains that contain $m$
+  and other arrows lesser than $m$.
+  Other maximal chains are said to diverge.
+\item
+  Answer:
+  a germ, up to observation.
+  Observation can consist in examining convergence vs divergence
+  (the only thing to observe, in absence of I/O),
+  and considering the image of the history
+  through the forgetful functor to the action category.
+  That is, answers are applications
+  from a totally ordered set (the history-ordered chain)
+  to the action category, considered up to isomorphism of the cpo.
+}
+\end{itemize}
+
+The problems that one will try to solve will usually be
+to identify the denotational semantics induced by the operational semantics
+with another denotational semantics obtained by other ways.
+For a given operational semantics,
+several slightly different denotational semantics can be obtained,
+and obtaining the expected one sometimes involves playing
+with the action category with which observations are done
+and the richness of the logical or computational structure
+of observations expressible over this action category,
+so as to semantically distinguish more or less ground terms, or
+with the grammar generating the algebra of terms so as to
+syntactically distinguish more or less terms and contexts.
+
+\NB{
+It is also usually possible to go
+from Denotational Semantics to Operational Semantics:
+using CPS transformation and other transformations into monadic combinators,
+embed the calculus into some variant of the {\picalc},
+where invoking a function is expressed by communicating to a process
+the function parameters together with
+a continuation and other environment information.
+Then syntactic combinations are replaced with some kind
+of semantic combinations making processes communicate run in parallel,
+which can be well-defined such that operational equivalence of the processes
+is the same as denotational equivalence of the original terms.
+}
+
+\section{Internal and External State}
+\label{ssec:Internal and External State}
+
+It is essential in our definition that the considered systems
+are closed worlds, as far as matters to their respective semantics,
+so that any relevant input or output is formalized into the system.
+The formalization of input and output (I/O) can be done
+by having (or adding) proper information
+either in the set of nodes of the category
+or in the set of arrows between each pair of nodes.
+Nodes can be seen as expressing the internal state of the system,
+whereas the choice of arrows between two nodes then expresses
+the possible computation paths that lead from one state to the other.
+Each of these paths may or may not involve
+interactions with the external world, as encoded by corresponding arrow.
+
+Often, to separate internal state from external state,
+we consider together with the computing system category
+an ``action category''.
+The action category is a simpler category
+whose arrows embody the possible observable interactions
+between the system and the external world;
+we relate the computing system to this action category
+with a functor from the system to this category that ``labels'' arrows
+with a visible action in a way that preserves arrow composition.
+Often the action category is a monoid, that is,
+a category with only one node (where two arrows can always be composed).
+Given two systems each endowed with its action category,
+a functor from one to the other will have to also be accompanied
+by a functor from the action category of the former to that of the latter,
+that makes the obvious diagram commute.
+For such purposes, we can identify a category without action category
+to a category whose action category is itself in a trivial way.
+
+Also, many of the properties below,
+and the constructions that depend on them,
+are expressed much simpler
+when this internalization is done through enriching the node-set
+rather than the arrow-set,
+that is, if the state involved is internal to the system rather than external.
+For instance, the state of the keyboard, frame-buffer,
+and any I/O device relevant to the specification of the implementation,
+can be encoded either by extending the internal state (node-set)
+with enough registers to encode the device state,
+or by enriching the external state (arrow-set) with enough transitions
+to encode communication with the device controller\xfootnote{.}
+{Note that it is trivial to implement the latter
+(system with extended arrow-set)
+with the former (system with extended node-set),
+with the below definition of ``implementation'',
+so that extending the node-set can rightly be considered as lower-level
+as extending the arrow-set.}
+
+\section{Combining Computing Systems}
+
+It is useful to study algebraic operations
+to obtain computing systems from existing ones,
+so they that can be used either as synthesis tools or as analysis tools.
+Here are a few common ones.
+
+\subsubsection{Subsystems and Supersystems}
+
+It is often useful to consider cases
+where a system is included into another.
+The included system is then called the subsystem,
+and the including system is called the supersystem.
+
+For instance, it is possible to model the fact
+of picking a specific program written in a generic language,
+or a specific set of programs run in an operating system,
+a specific configuration in an actual computer system,
+by considering the subsystem obtained
+by choosing a subset of the possible states for the system,
+and considering only nodes and morphisms reachable from these states
+--- that is, the possible future states of the system
+reachable by computing from these initial states.
+
+Hypotheses about the execution environment
+can be modeled by restricting the arrows in a supersystem
+(e.g. some erroneous transitions are assumed never to happen).
+We already saw that \bydef{internal} computations,
+those without any input/output,
+could be modeled by the subsystem of transitions with a null label.
+This can be generalized in various ways,
+to model \bydef{internally directed} computations,
+those that do not depend on any input/output operation
+not guaranteed to be feasible:
+for instance, input of ticks from the wall clock,
+read/write operations on persistent media,
+communication with trusted servers, etc., are allowed,
+but input from a human user or untrusted client are not considered.
+
+More subcategories can model various kinds of restrictions on computations:
+	resource limitations,
+	invariant preservations,
+	hypotheses about the external world,
+	effects previously approximated away,
+	``magic'' behavior,
+	etc.
+
+These concepts of subsystems will be used, but once again,
+this formalization is voluntarily large,
+so as to allow to express mappings between computing systems
+of various different abstraction levels.
+
+Formally, given a computing system $C$ as a category,
+a subsystem of $C$ is the data of a computing system $S$
+and a ``canonical'' embedding
+(i.e. injective functor)
+$j$ from $S$ into $C$.
+A subsystem is ``full'' if the embedding is ``full''
+in the usual categorical meaning:
+all the arrows between two reached nodes are also reached.
+A full subsystem is characterized by the set of nodes it contains.
+
+Note that whether adding arrows to a system to achieve a supersystem,
+or removing arrows from a system to achieve a subsystem,
+it is not just individual arrows, but a coherent set of arrows
+that must be added or removed,
+so that the resulting set does indeed constitute a category.
+A proper way to do that is to consider generators of the systems at hand
+(as in small step semantics), and add new generators in the case of extension,
+or restrict the product set of generators (plus possible identity transitions)
+in the case of restriction.
+
+\subsubsection{Concurrent Systems}
+\label{sssec:Concurrent Systems}
+
+A family of computing systems can be made to run in parallel.
+When the systems run independently, the resulting system
+consists in the usual cartesian product of the family of systems,
+considered as categories.
+\TODO{cite MEIJE ?}
+
+Expressing interaction between systems running in parallel
+can be expressed in two complementary ways.
+In the first approach to expressing interaction,
+we start from systems that do not include any arrows for I/O,
+an extend their cartesian product
+with arrows that express internal communication
+by simultaneously modifying the state of several systems.
+Arrows that do not involve such communication
+are called local transitions or communication-free arrows.
+Arrows added to the system are non-local transitions or communication arrows.
+In the second approach, we start from systems
+that each communicate with its outside world,
+and restrict their cartesian product
+so that the effect I/O operation done by one of them
+is reflected by simultaneous corresponding I/O operations in other ones.
+The cartesian product is called the free system,
+and its arrows that are removed are the desynchronized transitions;
+and the restricted system is called the constrained system,
+and its arrows the synchronized transitions.
+
+A concurrent system is a system thus achieved
+by modifying the arrow set of a cartesian product.
+The systems in the cartesian product are the components or processes.
+
+Note that being a concurrent system
+is not an intrinsic property of the system as a category,
+but an extrinsic property of its formalization,
+that depends on the way it is built or viewed
+as the modification of a cartesian product.
+Indeed, up to isomorphism,
+any system could be butchered into components in arbitrarily many ways,
+with ad-hoc arrows being added or removed to fit the desired system.
+Most such decompositions into components are useless;
+sometimes, several different decompositions of the same system
+as a concurrent system can be useful each to prove an appropriate property.
+We'll see examples of that in sections
+\ref{ssec:Concurrent Implementations} and \ref{ssec:GC} below.
+As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
+
+\chapter{Implementation}
+
+This section is mostly an extension
+of the formal parts of our 1999 article
+``Formalizing the Notion of Implementation'' \cite{RideauFNI99},
+and a generalization of its concept to systems with I/O.
+
+\section{Intent}
+
+An implementation is a correspondance between two computing systems,
+one being a higher-level ``abstract'' computing system
+and the other being a lower-level ``concrete'' computing system;
+it is then said that the latter implements the former.
+This correspondance somehow preserves
+the observational semantics of the abstract system:
+computations done by the concrete system
+lead to observations that are consistent
+with computations that would have been done by the abstract system.
+
+Typically, abstract systems of interest
+are modern high-level programming languages;
+for instance, dialects of LISP, ML, Prolog, Smalltalk, Java or C.
+``Language'' here must be understood in a large meaning
+that includes a language core, but also a suitable set
+of extensions, libraries and operating-system-dependent features,
+as needed to specify the behaviour of programs with the precision required
+for the application at hand.
+More specific abstract systems of interest are
+programs and configurations using these languages,
+that, as seen above, can be considered as subsystems
+of the larger systems defined by these languages.
+(Writing such programs is the very purpose of programming languages!)
+i\TODO{DUH!}
+
+Concrete systems of interest are modern microprocessor-based computers,
+or pools thereof, as programmed in assembly language.
+Often, these systems are too low-level for a problem at hand,
+they include too many details that are mostly irrelevant
+to the problem to solve.
+Thus, an implementation is often split into layers,
+factoring the correspondance through intermediate computing systems
+such as virtual machines or widely available low-level programming languages
+such as C.
+Each intermediate layer serves as a pivot so as to implement in a simpler way
+the layers above with the layers below.
+
+\section{Definition}
+
+Given a computing system $A$, and a computing system $C$,
+an implementation of $A$ by $C$ is the data of
+an application $\phi$ from a subsystem $O$ of $C$
+(as defined by its canonical full embedding $j$) to $A$.
+Another way of putting it is to consider the partial function
+$\Phi = \phi \circ \Inv j$ from $C$ to $A$,
+and its inverse, the non-deterministic function
+$I = \Inv\Phi = j \circ \Inv\phi$ from $A$ to $C$.
+All these ways can be visualized in the following diagram\xfootnote{:}
+{
+We remind our gentle reader
+that the basic notions on non-deterministic functions,
+as well as the graphical formalism we use
+are described in appendix \ref{appendix:Formalisms}.
+}
+\thfig{\implementationxIII}
+
+With respect to this relation of implementation,
+we say that $A$ is the \bydef{abstract system},
+and that its nodes and arrows are \bydef{abstract};
+we say that $C$ is the \bydef{concrete system}
+and that its nodes and arrows are \bydef{concrete};
+we say that $O$ is the system of \bydef{concrete observable states},
+and we usually identify elements of $O$ with $j$-corresponding elements of $C$.
+We call $\phi$ the \bydef{interpretation function},
+and $j$ the \bydef{canonical injection} from $O$ into $C$;
+we only speak about $\phi$ and $j$ when specifically needed in formulas.
+
+Given an arrow (resp. node) $o$ in $O$, and given $c = j(o)$ and $a = \phi(o)$,
+we say that the concrete arrow (resp. node) $c$ is \bydef{observable};
+we often identify $c$ and $o$, and say that
+$a$ is the abstract arrow (resp. node) corresponding to $c$ (or $o$), and that
+$c$ (or $o$) is \bydef{an implementation} of $a$.
+\thfig{\observableStatexI}
+
+If a concrete arrow (resp. node) $c'$ is not in the image-set of $j$,
+then we say that it is not observable.
+If there are arrows $c$ and $c''$ such that
+for $x = c c' c''$, $x$ is observable,
+we say that $c'$ is an \bydef{intermediate computation} (of $x$).
+
+Note that for the sake of being compatible with usual vocabulary,
+as well as of respecting our original intent, it is $I$
+that we call the \bydef{implementation} (of $A$ with $C$ through $O$),
+even though we'll soon see that
+it is its inverse $\Phi$ (actually $\phi$ and the implicit $j$)
+that will have the nicer structure-preservation properties.
+We call $\phi$ the \bydef{abstract interpretation} of $O$ with $A$,
+and by extension, we call $\Phi$
+the \bydef{partial abstract interpretation} of $C$ with $A$.
+\TODO{See relationship with abstract interpretation below...}
+For these reason, we often call $\Inv\Phi$ our implementations,
+insisting on the fact that we're actually interested
+in a structure-preserving partial function $\Phi$.
+We extend the name of a function to apply
+to the image of an arrow by said function:
+if $a = \phi(o)$ and $c = j(o)$, we say that
+$c$ is an implementation of $a$
+or that $a$ is the abstract interpretation of $c$.
+
+\section{System-specific Constraints}
+\label{ssec:System-specific Constraints}
+
+It is important to understand that, when specifying an implementation,
+the mapping between the abstract system's observable behaviour
+and the concrete system's is tightly constrained by external factors
+that cannot always be formalized, at least not without tremedous difficulty,
+their origin being informal in nature.
+For instance, the fact that
+the terminal I/O primitives of a programming language
+should be implemented in terms of electronic-level behaviour that leads to
+conventional characters being displayed on the computer's console
+is a constraint strongly tied to very {\em intent} of said primitives.
+It would be very easy to build an implementation
+that verified all (extensional) formal constraints,
+but failed to encapsulate anything useful,
+because it wouldn't embody the intentional constraints.
+
+In practice, this matching of intentional behaviour
+from abstract system to concrete system
+is specified with lots of ad-hoc axioms wherever they are needed;
+many of these axioms can be derived from formal and informal
+specifications and documentation about the source system being implemented
+and the target system being used for implementation.
+Particularly when computer-generated implementations are concerned
+(see Compilation below \ref{ssec:Interprepation and Compilation}),
+any informal intent will have been over-specified in terms
+of such ad-hoc axioms enforcing specific implementation choices,
+matching high-level primitives with proper low-level behaviour
+such as calls to standard library functions.
+
+\cite{cite Intentional Programming ?}
+
+\section{Properties of Implementations}
+
+Now that we have laid out the basic framework
+	for studying the notion of an implementation,
+we can formalize good properties that we expect from an implementation
+	so it be considered useful.
+Of course, depending on our (informal) intent for a given implementation,
+	we'll require a different set of properties
+		to be fulfilled by this implementation.
+In the rest of this subsection, we'll consider as defined above
+an implementation $\Inv\Phi$
+	of an abstract computing system $A$ with a concrete system $C$
+	with system of observable states $O$,
+	given by $\Phi = \phi \circ \Inv j$ with
+		the canonical injection $j : O \longrightarrow C$,
+		and an interpretation function $\phi: O \longrightarrow A$.
+
+\subsubsection{Safety}
+
+The most essential property,
+	that we will require from just every implementation
+		so it be considered correct,
+	is that of \bydef{safety}:
+any observable result that be yielded by concrete evaluation
+	must correspond to a valid abstract result
+		that could legally have been obtained
+			by evaluation in the abstract system.
+
+This corresponds to the following diagram:
+\thfig{\safety}
+
+This property can be equivalently restated in different ways:
+\begin{itemize}
+\item
+If by computing from an (observable)
+concrete implementation $c$ of $a$,
+we can observe an (intermediate or final) concrete state $c'$
+that can be interpretable as abstract state $a'$,
+then $a'$ must be a correct result that could have been found
+by doing computations purely within the abstract system.
+\item
+Any abstract observation made by observing and interpreting
+the concrete system must be valid in the abstract system.
+\item
+The basic reduction structure of the computing systems
+must be preserved by $\phi$.
+\item
+In categorical terms, this is summarized by saying that
+$\phi$ must be a (covariant) functor.
+\item
+All the answers computed thanks to the implementation are correct.
+\end{itemize}
+
+Let us remark the fact that structure preservation
+happens in a way contravariant to that of $\Inv\Phi$:
+the ``interpretation function'' $\phi$ that preserves structure
+goes in a direction opposite to that of the implementation $\Inv\Phi$.
+In categorical words, the theory of implementation
+is inherently {\em decompositional}, rather than compositional.
+We may argue that it explains the utter failure of so many attempts
+to build compositional meta-objects framework.
+Another way of seeing things is that this approach explores semantics
+in a way reverse to that followed
+by abstract interpretation and static analysis,
+that study interpretation functions and their nice properties.
+All this justifies our privileging $\Phi$ as the object of interest,
+as far as nice semantics are concerned.
+
+Note that by definition of $O$ as a subsystem,
+	it is given that $j$ be structure-preserving.
+
+Safety is a composable property:
+	if $\Inv\Phi$ is a safe implementation of $A$ with $C$,
+	and $\Inv\Psi$ is a safe implementation of $C$ with $D$,
+	then $\Inv\Psi \circ \Inv\Phi$
+	is a safe implementation of $A$ with $D$.
+
+To illustrate the difference between safe and unsafe,
+	consider computations on natural numbers,
+	where the states we observe are those when the system yields results.
+An implementation with fixed-precision integers
+	will be safe if it traps on overflow;
+	any result it will yield will be correct.
+An implementation with fixed-precision integers that silent wraps
+	computations that overflow is not safe
+	(at least, not in the eventuality of such overflow),
+	and may yield wrong results when initial conditions
+	imply too large numbers during computation.
+Note that safety does not mandate termination.
+It only mandates that in case of termination or legal observation,
+	the implementation yield a correct result.
+It is always safe (according to this definition)
+	for an implementation to not answer;
+	of course, answers are desirable when possible,
+	but misleading incorrect answers are worse than no answer.
+When designing mission-critical systems,
+	it is safe (according to this definition) not to come with a design,
+	but unsafe to come with a design that might erroneously kill people
+	under intended use conditions.
+
+This notion of safety is the same as found in works
+	by Lamport~\cite{LamportSpecify}.
+It is what Goerigk calls partial correctness~\cite{VerifixHonnef95},
+	``partial'' corresponding to the fact that
+	$\Phi$ be a partial function rather than a total function.
+
+Safety is a composable property:
+if $\Inv\Phi$ is a safe implementation of $A$ with $B$ and
+$\Inv\Psi$ is a safe implementation of $B$ with $C$,
+then $\Inv\Phi\circ\Inv\Psi$ is a safe implementation of $A$ with $C$.
+
+The computational content of safety is that
+we can use (partial) operational execution of the concrete computing system
+as a valid substitution (modulo translation via $\Phi$)
+to (partial) operational execution of the abstract computing system ---
+which is precisely what implementations are all about.
+
+Since safety is such an essential property,
+and since it fits very naturally the categorical framework that we use,
+from now on, we'll only consider safe implementations
+--- there is never a good reason to consider
+implementations that might give wrong answers, anyway.
+
+\subsubsection{Completeness}
+
+An interesting property that we may require from an implementation,
+is that of \bydef{completeness},
+whereby the abstract system is completely implemented by the underlying
+concrete system.
+
+Formally, a weak version of this property can be summarized by saying
+that the application $\phi$ be surjective,
+which can be expressed by the following diagram:
+\thfig{\completeness}
+
+This (Weak) Completeness is a composable property.
+Moreover, many other properties of implementations are preserved
+when composed with (weakly) complete implementations.
+Completeness is never a property of implementations
+of infinite abstract systems with finite concrete systems
+(by a simple counting argument).
+However, it is a useful property to have in most levels of
+a tower of successive implementations,
+so as to isolate the difficult problems relative to implementation properties
+to a few tricky levels.
+
+Completeness as is is mostly used in conjunction with other properties;
+its computational content is then that for any finite abstract computation,
+an implementation of it can be found in the concrete system.
+It can also be used as an argument to assess that
+the systems that it interacts with
+will have to be prepared for a large set of behaviours,
+and thus fulfill strong invariants.
+A variation of completeness with a stronger operational content
+is ``strong completeness'', as defined below.
+
+Variations include:
+\begin{itemize}
+\item \bydef{Totality} --- being able to implement all nodes,
+  but not forcibly all arrows.
+  In other words, $\phi$ is surjective on nodes, as per the following diagram:
+  \thfig{\totality}
+  This variation is notably interesting when implementing
+  non-computable abstract systems with computable ones.
+  Totality is a composable property.
+\item \bydef{Fullness} ---
+  being able to implement all arrows between implementable nodes.
+  This means that $\phi$ is a full functor,
+  and corresponds to the following diagram:
+  \thfig{\fullness}
+  This variation is notably interesting proving properties of
+  the implemention of a bigger system (e.g. programming language)
+  that will induce complete implementations of a variety smaller subsystems
+  (e.g. specific programs in the previous system).
+  Fullness is a composable property.
+\item \bydef{Strong Completeness}
+  The conjunction of fullness and totality is
+  a useful stronger variation on completeness that allows to filter out
+  those complete implementations that make ``early choices''
+  and lose completeness after choosing the initial state:
+  a weakly complete implementation could choose in advance
+  a maximum number of steps, or
+  some of the non-deterministic choices to be made,
+  whereas a strongly complete implementation must preserve the ability
+  to implement all pending abstract arrows from any observable concrete state.
+\item \bydef{Local Completeness}
+  --- being able to implement all ``atomic'' arrows from an implemented node,
+  assuming there is a notion of atomicity in $A$
+  (i.e. a generating subset $A_1$ of $A$), as per the following diagram:
+  \thfig{\localCompleteness}
+  This variation is helpful for implementing single-steppers.
+  It isn't composable.
+\item \bydef{Advance Preservation}
+  --- being able to implement at least one ``advancing'' arrow
+  from any implemented node, assuming there is a notion of advancement in $A$
+  (i.e. a subset $A^+$ of $A$)
+  and that abstract node has at least one outgoing arrow.
+  \thfig{\advancePreservation}
+  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+  that is, if the system can advance, it will advance,
+  but if there is any choice involved,
+  it may be following a path completely different
+  from any particular path one might desire.
+  This variation is helpful when implementing non-deterministic systems.
+  It isn't composable.
+\end{itemize}
+
+\subsubsection{Soundness}
+\label{sssec:Soundness}
+
+Another important property of implementations is that of \bydef{soundness}.
+An implementation is sound if and only if
+	any possible concrete transition path is somehow ``meaningful'',
+	and corresponds to part of an abstract transition path\xfootnote{.}
+{It so happens that logicians tend to call ``soundness''
+the property that we above called ``safety''~\cite{PfenningH92}.
+To avoid confusion, it might have been better to use another name
+for the present property.
+The names ``metastability'' and ``stabilizability'',
+albeit long and hard-sounding, have been proposed,
+since the property ensures that an external monitoring ``meta-object''
+may stabilize the state of the system
+so that concurrent internal activities will only make safe observations.
+We are not otherwise aware of this property having been given a name
+before our 1999 article \cite{RideauFNI99}.
+}
+
+This can be formalized by the following diagram,
+where $C_0$ is a suitably specified subsystem of $C$
+that abstrains from any high-level I/O:
+\thfig{\soundness}
+That is, if concrete computations starting from a stable state $c$
+have led to intermediate state $c'$,
+then they must lead from $c'$ to a further stable state $c''$
+without doing any unnecessary I/O.
+In other words,
+the concrete system mustn't have unsound meaningless transitions,
+whereby it would spontaneously and unrecoverably go wild or enter a deadlock,
+or require the external world to do special magic I/O so as to stabilize.
+Instead, starting from a stable state,
+it must always keep the possibility
+of evolving into a stable state, of ``stabilizing'',
+in a way that doesn't require the special knowledge by the external world.
+
+Soundness as such is not a composable property,
+since given a sound implementations $\Inv\Phi$ of $A$ with $C$
+and $\Inv\Psi$ of $C$ with $E$,
+we cannot know for sure without an additional hypothesis
+that the observable state in $C$ that we obtain
+	from invoking the soundness of $\Inv\Psi$
+is itself a stable state with respect to $\Inv\Phi$.
+However, there are several ways to obtain some degree of composability
+	for soundness results, by invoking additional properties.
+For instance, composition of a sound implementation of $A$ with $C$
+	with a sound and complete implementation of $C$ with $E$.
+Also, if $\Inv\Phi$ is an implementation of $A$ with $C$ through $O$,
+	and $\Inv\Psi$ is a sound implementation of $C$ with $E$
+	such that all image values of $\Psi$ in $C$ are also in $O$,
+	then $\Inv\Psi \circ \Inv\Phi$ is sound.
+
+Variations include:
+\begin{itemize}
+\item \bydef{Soundness for correct programs}:
+  In this weaker variation,
+  the concrete system is allowed to go wild
+  for abstract programs that do not satisfy some correctness property.
+  Usually, this is formalized by just considering an implementation
+  of the proper subsystem of $A$.
+\item \bydef{Real-Time Soundness} in particular
+  and \bydef{Resource-bounded Soundness} in general:
+  In such stronger variations,
+  assuming we have a notion of ``size'' or ``duration''
+  of transition paths between two states,
+  we require that the exhibited transition path from $c'$ to $c''$
+  be of duration less than some maximum admissible response time or
+  more generally of size less than some maximum pre-allocated
+  amount of resources.
+  Resource-bounded soundness is important for real-time applications,
+  particularly in presence of global synchronization of concurrent threads.
+  \TODO{ xref section on concurrent GC}
+\item \bydef{Strong Soundness}:
+  We may associate to each reachable state $c$ in $C$
+  the set of abstract states in $A$ that may be observed
+  in future executions in $C_0$ starting from $c$
+  (this set is a ``final section'' of the set of states,
+  i.e. it is a set $S$ such that $x \in S$ and $x \leq y$ implies $y \in S$).
+  We will call this set the set of (future) interpretations of $c$,
+  and we will call its elements interpretations of $c$.
+  Soundness states that for any $c$ that is reachable from $O$,
+  this set is non-empty.
+  Strong soundness is a stronger variation that requires
+  that the set of interpretations
+  of a reachable concrete state should not only be non-empty,
+  but also have a lower bound;
+  that is, for every reachable concrete state $c'$,
+  we can precisely identify an abstract state $a'$
+  that corresponds to $c'$, even if $c'$ is not stabilized yet.
+  Given strong soundness, we may extend $\phi$ from $O$
+  to the whole subset of elements in $C$ reachable from $O$.
+  Strong soundness may be useful when closely implementing
+  deterministic systems.
+\item \bydef{$B$-soundness}:
+  In this generalization, $a$ and $a''$ are constrained
+  to be in subsystem $B$ of $A$.
+  Thus plain soundness is the same as $A$-soundness.
+  This is most useful when composing implementations:
+  so as to achieve overall soundness
+  when composing an implementation $\Inv\Phi$ of $A$ with $C$ through $O$
+  with an implementation $\Inv\Psi$ of $C$ with $E$ through $Q$,
+  we will require $\Inv\Psi$ to be $O$-sound
+  rather than sound (i.e. $C$-sound), and if $\Inv\Phi$ is $B$-sound,
+  so will be $\Inv\Phi \circ \Inv\Psi$.
+  Other variations can usefully be generalized this way, too.
+\end{itemize}
+
+Note that previous properties (correctness and completeness) only involved
+observable elements of the concrete system:
+they only concerned relative properties of $O$ and $A$,
+notwithstanding any relationship between $C$ and $O$;
+they were property of $\phi$ alone, independently of $j$.
+By contrast, soundness really involves relative properties of $O$ and $C$,
+notwithstanding any relationship between $O$ and $A$;
+they were property of $j$ alone, independently of $\phi$.
+Note however that the generalization of soundness into $B$-soundness 
+does involve restricting the image-set of $\phi$ to $B$,
+(and hence, the definition domain of $j$) before applying
+the usual definition of soundness.
+
+Also note the temporal dissymmetry of the soundness diagram,
+whereas safety and completeness were symmetric with respect
+to the direction of arrows.
+The notion of implementation is meant to formalize
+efficient (or at least adequate) means
+of executing abstract programs with more concrete systems.
+Soundness is a property that is definitely oriented toward
+proper execution of programs,
+notwithstanding other properties of programs.
+If we wanted to capture the pure and perfect semantics
+of the abstract system or program,
+we would just stick to the pristine source in the original language,
+or go ``upwards'' toward more abstract concepts;
+going ``downwards'' toward more concrete implementations
+is done for execution purpose only or mainly.
+
+All in all, soundness is an essential notion for implementations,
+that involves the very essence of what to implement is about.
+It is a very interesting tool to formalize synchronization
+in concurrent or distributed systems
+or even within single-threaded systems designed in modular ways
+(see section \ref{ssec:Concurrent Implementations} below).
+It was the main contribution of our 1999 article.
+
+\subsubsection{Liveness}
+
+A useful property to require from an implementation
+	is that of \bydef{liveness}:
+any concrete evaluation must spontaneously advance.
+Considering a subset $A^+$ of computations that advance in $A$
+and a subset $C^+$ of computations that advance in $C$
+(excluding, for instance, identity arrows),
+liveness can be expressed by the following diagram:
+\thfig{\liveness}
+
+That is, for any infinite sequence of non-trivial computation
+there is an integer $n$ such that the abstract computation
+has strictly advanced before concrete computation reaches
+the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
+``go past'' more advanced abstract states as it itself advances
+(liveness could be named ``advance preservation'').
+
+Liveness is a composable property.
+If we look at temporal logic statements on transitions,
+liveness ensures preservation of increasing ``must'' statements by $\Phi$.
+
+Variations include:
+\begin{itemize}
+\item
+  \bydef{Conditional Liveness}:
+  the concrete system is only required to advance if the abstract system can,
+  by adding the hypothesis of an $a''$ as in advance-preservation above.
+  Conditional liveness implies advance-preservation,
+  and since it is weaker than liveness, so does liveness.
+  This abstract advance condition on the liveness requirement
+  can be added to other variations below, too.
+\item
+  \bydef{Real-Time Liveness}:
+  For ``real-time'' or otherwise bounded resource variations of liveness,
+  we strengthen the property by replacing
+	the hypothesis that the sequence $(c_k)$ be infinite,
+	with the hypothesis of the sequence being ``long enough'',
+	for some notion of ``length'', ``size'' or ``duration''
+	for concrete computations,
+	and similarly requiring that the length of
+	the deduced abstract computation from $a$ to $a'$
+	be longer than some minimum bound.
+Such variations compose when the notions of lengths match.
+\item
+  \bydef{Strong Liveness}:
+  assuming that we have a notion of ``atomic'' computations for $C$
+  and a notion of advancement for $A$,
+  and the sequence $(c_n)$ is linked by atomic arrows,
+  we demand that $c'=c_m$ in the liveness diagram.
+  That is, not only must the concrete system ``go past''
+	some abstract computation as it goes along,
+  but it must actually reach a stable state in a spontaneous manner.
+  One way to achieve strong liveness,
+	starting from a sound and live implementation,
+  is to run a job in parallel that once in a while
+	ensures that the implementation stabilizes.
+	\thfig{\strongLiveness}
+  Strong Liveness is a natural property to require
+  from single threaded implementations of a computing system,
+  but the requirement of spontaneous synchronization is so expensive
+  as to make it generally out of question
+  for concurrent and distributed implementations.
+\item
+  \bydef{Strong Step Preservation}:
+  assuming that we have notions of ``atomic'' computations
+	for $A$ as well as for $C$,
+  we strengthen strong liveness above by requiring
+  that the arrow from $a$ to $a'$ be atomic, too.
+  Strong Step Preservation is typically achieved by straightforward
+  ``virtual machine'' interpreters.
+\item
+  There are many other possible variations on the theme of liveness,
+  including combinations of the above.
+\end{itemize}
+
+\section{Combining Implementations}
+
+So as to build more complex ones from simpler ones,
+or conversely to analyze a complex implementation into simpler parts,
+it is most useful to examine ways that implementations can be combined.
+
+\subsubsection{Composition}
+
+A common and most priviledged way to combine implementations
+is to compose them.
+
+Formally, if $\Inv \Phi = j \circ \Inv \phi$
+is an implementation of $A$ with $C$ through $O$,
+and $\Inv{\Phi'} = j' \circ \Inv \phi'$
+is an implementation of $C$ with $C'$ through $O'$,
+then $\Inv{\Phi'} \circ \Inv \Phi = \Inv{(\Phi \circ \Phi')}$
+is an implementation of $A$ with $C'$ through $O''$,
+for a proper $O''$ defined below.
+\thfig{\implementationComposition}
+
+$O''$ is the full subcategory of $O'$ such that node-wise
+$O'' = \Inv \phi ( j(O) )$;
+$j_1$ is the canonical embedding of $O'$ into $O''$;
+and $\phi_1 = \Inv j \circ \phi' \circ j_1$.
+If we define $j'' = j' \circ j_1$ and $\phi'' = \phi \circ \phi_1$
+then $\Inv{\Phi''} = j'' \circ \Inv \phi''$ is the implementation sought after.
+Checking that this construction behaves correctly on arrows (safety)
+is left as an exercise to the reader,
+as the formal details of such demonstrations are not essential to this thesis;
+however, note that the fullness of $j$ is essential in establishing
+that the above construction for $\phi_1$ actually leads to a functor.
+
+Two implementations can always be composed,
+but not all properties of implementations are preserved
+by composition of arbitrary implementations.
+Usually, to study of a property of a complex implementation,
+it will be decomposed
+(sometimes in a way that depends on the property),
+into a tower of simpler implementations
+that are composed in sequence (composition is associative)
+in such a way that only a few crucial steps require attention,
+whereas the other steps are (strongly) complete implementations
+or otherwise such that composition with them preserves the property.
+
+\subsubsection{Inclusion}
+\label{sssec:Inclusion}
+
+Another most useful way to combine implementations is through inclusion.
+In such a setting, the concrete system $C$ with which we implement
+the abstract system $A$ is itself included,
+through an embedding $j'$ that needs not be full, in a system $C'$.
+We then consider both $\Inv\Phi$ and $\Inv{\Phi'} = j' \circ \Inv\Phi$
+as respective implementations of $A$ with $C$ and with $C'$.
+
+The restricted scope of $C$ as compared to $C'$
+can be used to model the respect of some kind of local invariant,
+that reflects normal use as opposed to exceptional situations,
+use within a context that only changes slowly during execution,
+correct execution environment as opposed to erroneous environment,
+or the temporary, expected, wished for or necessary satisfaction
+of some constraint whatsoever.
+The added arrows and possible added nodes in $C'$ as compared to $C$
+conversely reflect a general case that may violate this invariant,
+include exceptional or non-factual situations and all that can ensue,
+include a whole family of execution contexts that weren't considered,
+include transitions that arise from erroneous behaviour
+(packets dropped, power loss, intruder attack, etc.),
+or otherwise include a larger class of possible computations.
+
+Many of the above listed desirable properties need only be proven
+for either one of $\Inv\Phi$ or $\Inv{\Phi'}$ (depending on the property)
+and be easily deduced for the other.
+On the other hand, the two implementations will usually have been distinguished
+precisely because one will have properties that the other has not:
+for instance, it may be that the ``same'' implementation
+has real-time behaviour during normal use,
+but not in case of exceptional situations (disconnection),
+whereas it still has sound behaviour in all cases.
+
+An important application of this way of combining implementations
+is to model Fault Tolerance,
+as described below in section \ref{ssec:Fault Tolerance}.
+
+In an even more generally setting, we can consider multiple inclusion:
+we will have a family of systems $(C_x)_{x \in X}$
+with various embeddings $j_{x,y}$ between some $C_x$ and some $C_y$,
+and will consider a common implementation $\Inv\Phi$,
+up to composition by the proper canonical embedding,
+and will study the various properties that hold or do not hold
+for whole subfamilies $(C_x)_{x \in Y}$ of considered systems.
+
+\subsubsection{Selection}
+\label{sssec:Selection}
+
+Selection is particular case of multiple inclusion,
+whereby a family of systems $(C_x)_{x \in X}$
+are all included into a common system $C$,
+with $C$ adding a few arrows to the disjoint union of the systems $(C_x)$,
+plus of course all the composed arrows that ensue so as to have a category.
+
+This models the fact that at every moment (for every implemented node in $A$),
+one of the implementations $C_x$ has been selected
+to implement the current state of computation,
+but that at some times
+the system may switch to another implementation $C_y$.
+Such switch or migration in the current implementation
+may serve to to cope with situations for which
+the local choice of implementation wasn't designed,
+to find a more efficient implementation,
+to express a temporal decomposition of overall execution
+in several local phases,
+or to reflect a change in the execution environment.
+
+In such a setting, we are really interested in the properties
+of the complete implementation $C$,
+rather than those of the partial implementations $C_x$,
+although it is by studying these partial implementations
+that we may establish the properties for $C$.
+
+Selection is a very useful tool,
+that allows to focus on essential issues at hand
+when synthetizing or analyzing the local behaviour of an implementation.
+One notable use of it is to model migration,
+as described below in section \ref{ssec:Migration}.
+
+\subsubsection{Control}
+\label{sssec:Control}
+
+An special case of selection that important an tool
+to build larger selections of implementations or concurrent implementations
+(see section \ref{ssec:Concurrent Implementations} below)
+is Control of an implementation,
+wherein given an implementation $\Inv\Phi$ of $A$ with $C$,
+we consider the selection between $C$
+and a copy of $C$ in ``interrupted state'',
+whose nodeset is a copy of the nodeset of $C$,
+but that doesn't have any non-trivial arrows.
+The controlled implementation can then be used in an concurrent implementation
+in parallel with a monitor that may interrupt the running implementation,
+modify it, and then resume it.
+
+The I/O-less version of controlled implementation
+(for concurrent systems as extensions)
+doesn't include any arrow from one copy to the other.
+The version with I/O (for concurrent systems as restrictions)
+includes pause actions from an active state
+to the corresponding interrupted state,
+and resume actions in the opposite direction.
+Pause actions can themselves be divided between traps and interrupts;
+traps are internally generated output actions
+wherein the implementation $C$ detects that it is incomplete
+and generates an escape call to the monitor
+so it switch to another implementation;
+interrupts are externally generated input actions
+wherein the monitor stops the implementation for whatever reason.
+For full control over the implementation, additional arrows allow
+the monitor to arbitrarily change the state of a stopped implementation
+thus in the paradigm of concurrent systems as restrictions,
+the monitor can do whatever it wants ---
+the monitor may also intercept any I/O of $C$ as traps.
+
+Using a monitor to control several implementations in sequence
+based on traps can implement selection.
+Using a monitor to control several implementations in parallel
+based on interrupts can implement concurrent systems
+(traps also necessary for communication).
+In any case, controlled implementations serve as bricks
+to build implementations for systems larger than the one
+actually implemented by the implementation being controlled.
+
+\section{Concurrent Implementations}
+\label{ssec:Concurrent Implementations}
+
+In our the paper in which we originally proposed this notion of implementation
+\cite{RideauFNI99}, we explained how the computational interpretation of
+the soundness property was as a synchronization primitive,
+and how it could be used to model essential phenomena
+in the implementation of concurrent and distributed systems.
+Here is a restatement of this approach.
+
+\subsubsection{Soundness as a Synchronization Primitive}
+
+Consider an abstract concurrent system $A$
+(see section \ref{sssec:Concurrent Systems} above)
+based on the cartesian product $\Pi_{i \in I} A_i$
+of the component processes $A_i$.
+We want a ``modular'' implementation of $A$ as a concurrent system,
+based on separate implementations $\Inv{\Phi_i}$
+of each $A_i$ with a concrete system $C_i$.
+We thus consider a concurrent system $C$
+whose components are the implementations $C_i$ under Control
+(see \ref{sssec:Control} above) together with a monitor $M$
+that will somehow handle scheduling and I/O.
+Note that the monitor could itself in be considered as a concurrent system,
+though for our current purposes it doesn't matter how it can be decomposed;
+in any case, a concurrent implementation will always need one or several
+``system'' components in addition to those ``user'' components
+that reflect activities from more abstract layers.
+
+The problem that concurrent implementations face
+is with implementing communication and non-local modifications
+that happen at the abstract level for some set of the $A_i$'s.
+Interrupting the corresponding concrete implementations $C_i$'s
+may pause the concrete processes anywhere during their execution,
+hence generally not at an observable point,
+whereas the abstract operations are only defined for observable points,
+and trying to implement them at a wrong point may violate important
+system invariants:
+for instance, assuming bank accounts are implemented
+in software as cells in (persistent) memory,
+without any atomic memory-to-memory value transfer operation;
+then transfer of money, that is atomic at the abstract level,
+will have to be done in several underlying concrete operations;
+reading the state of a memory cell while its bank account is
+in the middle of a transaction may yield false results,
+and result in money magically appearing in the system or disappearing from it.
+Once again, the concrete implementation of an abstract operation
+can only apply when the system when the system is in an observable state.
+Now, if communication or non-local modifications are originated by a process,
+then this process may already be in an observable state;
+but all other processes with which it needs communicate won't.
+
+The solution to this problem is that the monitor must be able to
+synchronize interrupted processes in a stable state.
+That is, between the moment that a process is interrupted
+and the moment where some abstract operation may take place,
+the process must be rolled back or rolled forward to a stable state
+compatible with its past observable behaviour.
+This is exactly what the soundness property
+(see section \ref{sssec:Soundness} above) was about!
+Hence, the computational meaning of soundness is
+as a synchronization primitive in controlled implementations.
+By requiring the $C_i$ to be sound,
+and having for each $C_i$ a computable proof of soundness
+that takes us from a stopped state in $C_i$
+to a future state that is observable through $\Phi_i$,
+we can ensure that abstract operations are always possible,
+and that there be no implementation-induced live-lock in the system.
+All in all, we can build a safe and sound implementation
+of a concurrent system out of controllable safe and sound implementations
+of its components.
+
+Of course, when only a subset of the components are involved
+in a particular abstract operation,
+only these components must be coherently stopped in an observable state
+so as to begin the implementation of the abstract operation;
+several operations on disjoint subsets may even be attempted in parallel.
+Hence, there are as many useful notions of partial soundness
+as there relevant sets of components to be synchronizepd.
+Actually, when there is an inclusion or selection of implementations,
+or embedded implementations, as seen below about optimistic evaluation 
+(see section \ref{ssec:Optimistic Evaluation}),
+then even for the same system or subset of components,
+there may be several different soundness properties.
+To each way to observe a same concrete system
+as the implementation of a more abstract system,
+there corresponds a different notion of soundness
+that may be used for synchronization
+while implementing that more abstract system.
+The monitor must then be able to use as weak a soundness property
+as allows to implement the considered abstract operation, but no weaker.
+
+\subsubsection{Soundness in Existing Systems}
+
+This theoretical model allows us to cast a new point of view
+on existing techniques used for synchronization
+in the implementation of operating systems and languages
+offering user-level concurrency through time-sharing or parallelism.
+Time-sharing systems are thus typically implemented
+with a ``kernel'' that handles synchronization
+between a collection of ``user processes'' and ``system services''
+that together implement the abstract computing system.
+Even in absence of time-sharing, multiprocessors must sometimes synchronize
+for global operations such as consensus or garbage collection
+(see section \ref{ssec:GC} below) that require system-level support.
+\begin{itemize}
+\item
+Ever since early timesharing systems \cite{THE},
+locks have been used as a way to synchronize processes,
+based on the paradigm of mutual exclusion.
+This can be interpreted in our paradigm as having
+one computing system per locked resource,
+and considering that activities implement abstract operations
+while putting some subset of the resources in non-observable state,
+so that each resource may be used by at most one activity at a time;
+the locking mechanism thus corresponds to a soundness prerequisite.
+
+Locking is thus a correct solution to enforcing high-level invariants
+but it the disadvantage of being a low-level solution that requires
+a common discipline throughout all components of the concrete system,
+so as to avoid dead-locks (circular dependencies between locks),
+live-locks (situations when activities try to grab a lock
+but in practice almost never get it), or long transaction problems
+(lock being held longer than other activities can bear).
+\item
+A solution that minimizes the need for system support has commonly been used:
+``cooperative'' multi-threading.
+In systems with cooperative multi-threading,
+such as FORTH multitaskers, Windows 3.1 or MacOS 7,
+thread switch can only happen at explicit safe points
+when the program explicitly polls for a flag
+indicating it is time to yield execution.
+This can be seen as an optimized mechanism for threads
+to release and immediately request back a global execution lock.
+This forces programmers to actually program
+at a lower abstraction level than they might like to,
+and to manually manage the spacing between yields
+whereas they are not ideally equipped to do so.
+This may mean poor performance due to routines that poll too often
+and poor latency due to routines that don't poll often enough.
+On the other hand, this solution doesn't need
+require any hardware support at all (like interrupt management).
+It can be viewed as a declarative way to assert
+that the system is in an observable state,
+which works great on single-processor systems,
+when the invariant defining observable state
+is manageable by the programmer that writes the code.
+It can also be viewed as intermixing and inlining
+the system monitor within user code.
+All these remarks converge into making this technique a good target
+for code produced by compilers (as in \cite{RScheme}),
+rather than hand written by humans.
+\item
+``Modern'' Unix implementations typically forbid interruption
+of process while it is performing a system call.
+Pending completion of a system call,
+processes are put in an ``uninterruptible state''.
+This leads to poor real-time behaviour for long system calls,
+to long transaction problems in some cases (like a disconnected NFS server),
+and to leak of resources when processes hang indefinitely.
+One way of viewing this is that,
+from the point of view of the abstract system being implemented by the system,
+all synchronization, locking et al. has been moved on the system side
+and is mostly invisible to the user, barring latency and hanging problems.
+\item
+The implementers of the operating system ITS \cite{ITS15}
+had already invented in the 1960's a design that was much improved
+as compared to systems built afterwards: PCLSRing \cite{PCLSRing}.
+Whenever a process was interrupted,
+the system was to roll-back or roll-forward any pending system call,
+so that the process would be in a meaningful state
+that could be inspected and modified by other processes
+or otherwise participate in non-local communication;
+as the ITS hackers put it,
+	a process could not be caught ``with its pants down''.
+As compared to the ``modern'' Unix approach,
+this removes the latency and hanging problems.
+It is also exactly an example use of our notion of soundness:
+recovering an abstractly observable state from an interrupted concrete process.
+\item
+Database systems that allow concurrent access express the abstract atomicity
+of their high-level operations through transactions
+(see section \ref{ssec:Fault Tolerance} below),
+and use locking to achieve fine-grained synchronization.
+In this context, soundness (forcing a set of locks to be released)
+can be achieved either by guaranteeing that transactions will finish promptly,
+or by being able to roll-back or roll-forward a transaction holding a lock.
+\end{itemize}
+
+All in all, formalizing the notion of implementation in general
+allows us to cast a new view on synchronization for concurrent systems.
+The soundness criterion appears as something that has already been
+discovered in practice by many developers of concurrent operating systems
+and programming languages, yet it is the first time (that we know)
+that this problem has been formalized in its general case.
+
+More importantly, the full consequences of this discovery had never been taken:
+soundness is a concept that depends on the abstract system being implemented.
+Now the abstract system that ultimately interests the end-user is not
+the operating system or the programming language
+--- it is the application that runs
+on top of the operating system and written in the programming language.
+We see why even when particular cases of this soundness principle
+have been discovered by many system implementers,
+and achieved in many sophisticated ways (see below),
+all these previous attempts fail in an essential way,
+because they provide only soundness for a particular abstraction level,
+preservation of some static system-wide invariant,
+that may appear as high-level to the system implementer,
+but that is low-level to the programmers who use the system\xfootnote{.}
+{
+A case in point is the failure and removal
+of the thread stop and suspend primitives
+from the Java 1.2 language \cite{JavaThreadPrimitiveDeprecation}:
+these primitives were proved useless because though a thread you
+interrupted would be in a safe state
+with respect to the Java language's semantics,
+it would be in an insafe intermediate state
+with respect to the application's semantics.
+The ``solution'' proposed by Java designers was
+to not use any interruption primitive,
+but for application developers to manually use locking and polling.
+Hence, even though some Java implementations themselves used very advanced
+tricks to implement soundness internally \cite{SMLI-TR-98-70}
+with respect to Java's semantics,
+these mechanisms were not available for programmers to enforce
+their own application-dependent semantics.
+}
+This suggests that programming languages used to build concurrent systems
+should allow the programmers to explicitly declare
+their concurrent application's invariants,
+those that define their application as an abstract computing system,
+and include tools to enforce consistency and provide soundness
+with respect to these invariants.
+See next chapter \ref{chapter:Architecture} for more about this.
+
+\subsubsection{Achieving Soundness}
+
+The general idea behind implementing soundness
+	is that the state of an interrupted process to be stabilized
+	must be rolled back or rolled forward
+	to some previous or next stable state.
+Roll-back is implemented by making reversible
+	all operations effected since last stable state,
+	which may mean storing all modified components of the stable state,
+	or logging reversal information for every modification.
+It isn't always possible to roll-back,
+	since some operations are intrinsically irreversible;
+	for instance, you can't usually unprint data
+	that was sent to a line-printer.
+Roll-forward is typically implemented by reentering the interrupted activity
+	in a special mode that will stop at next safe point.
+	Safe points may detect the necessity of stopping
+	by polling a particular system flag\xfootnote{,}
+{
+Polling a global flag can be made very efficient.
+The most obvious implementation involves the check of a flag
+in a reserved register or memory adress followed by a conditional jump
+that is not taken in the general case,
+which takes two to three clock cycles per poll.
+If polling is done very often, it can be done in a single
+memory read instruction on an address such that the MMU would trap or not.
+When it doesn't trap, the check takes one cycle, and when it does,
+the trap's implicit context save does half of the job
+of the intended high-level context switch.
+}
+	or by releasing and reacquiring locks at the end of atomic blocks,
+	which are ways to manually achieve strong liveness
+	as previously suggested.
+A more complicated but more efficient efficient technique
+	is to temporarily modify user code
+	(or use a shadow copy of modified user code)
+	so its jump out into the monitor
+		instead of continuing execution as usual;
+Ogesen used such technique for synchronizing the GC
+	in the EVM implementation of Java~\cite{SMLI-TR-98-70}.
+These techniques have different tradeoffs regarding
+	spending of space and time, cache coherency issues,
+	development complexity, etc.,
+	that make each of them suitede to different situations;
+however, a same system implementation
+	may use any combination of these techniques
+	so as to achieve soundness in an overall efficient way.
+All techniques but polling suppose compiler support,
+	and even polling is better done by the compiler than by hand.
+
+\section{Comparison to Existing Approaches}
+
+\TODO{compare LOTOS, TLA+ and Refinement calculi}
+
+Whereas plenty of other formalisms have already been developed
+to specify one aspect or the other of the correctness of such implementations,
+none is generic enough to apply to to both
+arbitrary source language and arbitrary target language
+in a concurrent setting.
+
+Many have completely formalized and verified compilers
+\cite{GuttmanWand95,Pusch_TPiH1996,PfenningH92,Curzon93FINALTR,
+	VerifixBoppard98}
+but only for single-threaded centralized programming models,
+in ways that do not generalize obviously to specification
+	of arbitrary parallel or distributed programs.
+Araujo~\cite{gasm97-pdp} discusses correctness of a parallel implementation
+	of Prolog, but in a monotonous logic setting
+	where he needs not bother with atomicity,
+	which is precisely the main problem of concurrent implementations.
+Lamport has developed notions of atomicity and implementation
+	for concurrent systems~\cite{LamportIPC,LamportRefinement},
+but his single-universe formalism isn't immediately suitable
+	to specify higher-order systems,
+	even less metaprogramming or compilation.
+\TODO{
+XXX - cite ???
+lermer97compilation
+}
+
+As compared to existing formalisms
+that allow for multiple levels of ``refinement''
+our approach can be viewed as ``phenotypical''
+--- based on the observable semantics of programs
+rather than ``genotypical'' ---
+based on each level's source code being an incremental modification
+of the previous level.
+Apart from being simpler and ``cleaner'',
+our approach also allows to express relationships of implementation
+between systems of a completely different genetic line,
+including systems developed in completely different languages of formalisms,
+as long as they have proper operational semantics.\footnote{
+Another completely misled use of a genotypic approach
+when a phenotypic approach is required
+is ``inheritance'' in statically typed object-oriented languages such as C++.
+Actually, in the original dynamically typed OO languages
+such as Smalltalk or CLOS,
+inheritance {\em can} indeed be used to model phenotypes.
+The statically typed OO language Java saves the day
+by having ``interfaces'' that allow to specify phenotypes
+whereas its usual inheritance follows the same misguided effort as in C++.
+Statically typed languages such as ML and Haskell
+do have phenotypic abstractions: functors and type classes.
+
+Now, this doesn't mean that genotypic abstractions are useless:
+indeed, inheritance can be used to model many things,
+and it is quite possible to have both inheritance and interfaces
+in a statically typed language, as demonstrates OCaml.
+But the genotypic approach is more of an ad-hoc hack
+that is strongly limited by problems of
+path-dependence, choice of representation, etc.
+--- whereas the phenotypic approach is a universal conceptual tool
+that really allows to abstract over a problem.
+
+On the other hand, there is an important point in the genotypic approach
+that is not encoded as such in the genotypic approach:
+non-intrusive incremental development.
+But then, this feature of programming systems is much more general
+than the extremely limited particular cases of it made possible
+by a genotypic technique such as inheritance of classes in object-oriented.
+Indeed the genotypic approach allows incremental development
+only with respect to a predetermined incremental representation of programs,
+whereas the phenotypic approach allows incremental development
+with respect to arbitrary incremental changes to programs,
+including global transformations.
+See more about global program transformations
+in our section on metaprogramming.
+}
+
+In {\picalc} and variants thereof,
+the notion of simulation can be seen as
+a particular kind of implementation,
+and bisimulation as a particular kind
+of mutual simultaneous complete implementation.
+\TODO{XXX - cite}
+Our notion or implementation can be considered
+as a generalization of simulation,
+in a generalized setting where the calculi
+of the original and simulated programs
+need not be both the same variant of {\picalc}.
+The properties of implementations that we defined
+have equivalent in the vocabulary
+of simulations in {\picalc} that we know of.
+
+The originality of our approach, as compared to the above,
+lies in several points:
+\begin{itemize}
+\item
+  Our formalism is at the meta-level:
+  it considers whole computing systems are objects.
+  This allows us to express general properties of relations between systems,
+  and combine implementations as components of larger constructions,
+  instead of only being able to study one implementation at a time.
+\item
+  We have a general setting that can be further specialized
+  in several ways by specifying additional properties,
+  instead of an ad-hoc setting only suited
+  to one specific proof of implementation.
+  This allows us to simultaneously interoperate
+  with various existing paradigms
+  while being able to adapt to their specificities.
+\item
+  We handle the general case of concurrent or distributed execution,
+  both for the language being implemented and the language implementing it,
+  and we provide a new framework for expressing synchronization primitives
+  (soundness).
+  In particular, we do not require a global ``true'' notion of atomicity,
+  but can express each abstract calculus' own notion of atomicity
+  and account for how synchronization may happen at the concrete level.
+\end{itemize}
+
+\chapter{Expressing Known Phenomena}
+
+We can test the power of our formalism by seeing
+how it provides a common framework to express known techniques and concepts
+in computer science.
+
+All the below techniques are very well known.
+What we are trying to do is to suggest how our approach is relevant
+to the specification of their behaviour,
+which can be used informally during design and analysis of systems,
+or formally when building proofs of correction of systems,
+or systems that automatically prove correctness of what they do.
+Our underlying claim is that as soon as it becomes obvious how to relate
+these existing techniques to our notion of implementation,
+all the power of the meta-level composable and specializable framework
+we propose becomes available for
+the analysis, design and correct development of systems using these techniques.
+We concede that this is all easier said than done,
+but nonetheless claim that it is better said than remained implicit,
+or worse, ignored.
+
+\section{Interpretation and Compilation}
+\label{ssec:Interprepation and Compilation}
+
+Our formalism directly applies to specification and verification of correctness
+of interpreting and compiling implementations of programming languages.
+
+\subsubsection{Interpretation}
+
+Interpretation is the usual case of having the system comprised
+of the interpreter together with the program source
+behave as an implementation
+for the abstract program
+(whose semantics is defined by its abstract language),
+with proper constraints as to the way the concrete I/O behaviour
+matches the abstract I/O behaviour.
+Here, ``together with'' means, that the initial state of the concrete system
+can be seen as the cartesian product of the interpreter's internal data
+with a straightforwardly encoded equivalent of the program's syntax.
+Alternatively, the program's syntax can be encoded in a straightforward
+way into some I/O operations at the concrete level,
+and the interpreter is the initial state of the concrete system,
+that after these I/O operations must behave as specified.
+These two ways are but the internal vs external representation of state
+as discussed above in section \ref{ssec:Internal and External State}.
+The details can be adapted to a particular interpreter,
+and it only matters to fixate them when comparing
+the relative properties of two interpreters.
+Somehow, interpretation is already a meta-level phenomenon:
+it involves the abstraction of an implementation over an input program.
+In other words, an interpret is a concrete object of type
+\Qt{Abstract Program Representation -> Behaviour}.
+Note that as explained above in \ref{ssec:System-specific Constraints},
+the matching of behaviour between
+the abstract language's primitives and its interpreted implementation
+is usually an external constraint over which
+the implementer of the interpreter has but limited choice,
+depending on the human conventions as to the {\em intent}
+of the I/O primitives,
+and to more specific conventions of the computer,
+its hardware and its operating system.
+
+\subsubsection{Compilation}
+
+Compilation is a process
+that takes as an input (the source of) an abstract program,
+and outputs (a proper representation of) a concrete program
+that implements it.
+Compilation is interesting to formalize,
+because it is neatly a concept at the meta-level:
+it is about a system that manipulates encodings
+of the semantics of other systems both as input and output.
+In other words, a compiler is an object of type
+\Qt{Abstract Program Representation -> Concrete Program Representation}
+in some computing system possibly unrelated
+to the source and target systems.
+Once again, input and output of the compilation process can be encoded
+either as external I/O or as internal state.
+What is more interesting is that this data must be defined in terms
+of an externally constrained encoding convention for programs.
+This encoding may be obvious in the case of source programs:
+a stream of (ASCII or whatever) characters, or the equivalent.
+In the case of the target program, there must also be
+a similar encoding convention:
+an ``object file'' respecting the operating system's ABI
+for ``native'' executable code,
+a system memory image for computer ROM or other bootable device,
+an archive of bytecode for some virtual machine,
+another stream of characters for source in a lower-level language
+(Java, C, assembler, VHDL, silicon mask), etc.
+What is notable is that as ``low-level'' as we get,
+programs are always encoded as data,
+and the actual code, the semantics, is always dependent on
+an implicit, external processor:
+the operating system, the CPU, the virtual machine implementation,
+the semi-conductor fabrication process, the laws of electricity,
+the laws of logical reasoning, etc.
+As usual, the encodings are an external constraint
+with little choice for the implementer.
+
+\subsubsection{Semi-Compilation and Semi-Interpretation}
+
+A valid though trivial way to compile a program is to prepend to it
+the code of an interpreter
+(or otherwise embed into a same target program the code of the interpreter
+and the source of the abstract program).
+It might eschew most of the potential benefits
+for which compilation is often touted,
+but it fulfills its role and quickly provides a valid answer to the problem,
+that can be refined later if needed.
+At the other end of the spectrum of compilation,
+a compiler would use artificial intelligence, black magic or godly miracles
+so as to produce ``native code''
+(that is, code directly using the formalism of the target concrete system)
+that would be specifically suited
+to optimally implement the abstract program
+(for some meaning of ``optimal'').
+In between --- and the latter end being more of an unreachable goal
+than an actual end, about everything is actually in between ---
+compilers will deploy a wide family of ad-hoc techniques
+and so called ``optimizations'' so as to achieve reasonable performance
+for actual software on actual hardware.
+These two opposite approaches can be combined,
+by doing ``semi-compilation'', ad-hoc compilation of source programs
+into an intermediate format that would then be interpreted
+(which is what byte-code compilers do),
+\TODO{cite Smalltalk, OCAML, Java, etc.}
+or conversely optimizing in an intermediate code obtained
+by combining an interpreter and a source program
+(which is what partial evaluators do).
+\TODO{ cite COMPOSE, etc. }
+As another symmetry, interpretation of programs can also be done
+by compiling them and running them immediately afterwards.
+\TODO{ CMUCL, JIT, etc. }
+More generally, interpretation and compilation can be used
+dynamically as subroutines to implement large systems;
+a compiled C application will dynamically interpret
+the printf sublanguage, its own configuration file language, etc.,
+while an interpreted database application
+will dynamically compile SQL queries, digest user input files, etc.
+
+\subsubsection{Simple Diagrams}
+
+A simplified diagram to describe what compilation is about
+would be as follows:
+\thfig{\compilationxI}
+take an abstract computation $A$ and dump a concrete computation $C$
+that is correct according to an interpretation $\Phi$.
+
+However, you cannot usually directly manipulate the abstract computation $A$:
+it cannot manipulate programs up to operational equivalence,
+since operational equivalence of abstract computations is not computable.
+You can only manipulate data structures that encode computations.
+In practice, you start from a source representation $S$ of $A$,
+with a semantics $\Sigma$:
+\thfig{\compilationxII}
+
+Now, the compilation process itself cannot fully fill the semantic gap
+between the source data structure and the abstract computation;
+it will manipulate programs up to some equivalence
+that is weaker than operational equivalence.
+The compiler thus manipulates an intermediate category $U$
+of the semantics actually understood by the compiler,
+that still has a semantic gap $\mtsf{Gap}$, albeit a smaller one.
+	\thfig{\compilationxIII}
+
+Finally, the compiler doesn't output a running computation,
+but a compile-time representation of a future running computation.
+Whereas the previous arrows were conceptual arrows
+in a category of transformations to reason about,
+the compiler is an arrow $\mtsf{Compile}$
+in a category $CT$ of effective computations,
+and there is an arrow $\mtsf{Run}$
+to turn the result of compilation into an actual runtime computation.
+	\thfig{\compilationxIV}
+
+\subsubsection{Formalization Potential}
+
+All in all, we have only scratched the surface
+of using our formalism to specify the behaviour of compilers and interpreters,
+and we already find the opportunity to illustrate how it
+can serve to express in a simple way a few crucial phenomena.
+We believe that our clarification of the notion of implementation
+offers great opportunity for the formal study of interpreters and compilers,
+and the building of staged compilers, the proof of compiler correctness,
+the modular development of compilers into components
+with well-defined interfaces,
+or the manipulation of program transformations as first-class objects.
+
+\section{Abstract Interpretation}
+
+A topic related to implementations is Abstract Interpretation \cite{CouCou77}.
+Given an implementation $\Inv\Phi = j \circ \Inv\phi$
+of $A$ with $C$ through $O$,
+we called $\Phi$ a partial abstract interpretation,
+and $\phi$ an abstract interpretation.
+Indeed, $\phi$ is a functor from a concrete category to a more abstract one,
+that synthetizes information, losing irrelevant bits,
+while preserving essential structure of a program.
+However, our choice of this denomination is more of a tribute
+and a reminder of broad similarities than an equation in the approach taken.
+
+The traditional field of Abstract Interpretation
+are usually interested in functors
+from some denotational semantics to other denotational semantics
+for the same syntactic algebra,
+whereas the functors we manipulate are from an operational semantics
+to an operational semantics for a different system.
+Also, most importantly, the field of abstract interpretation
+focuses on extracting information from given programs
+(going from concrete to abstract),
+whereas the field of implementation
+focuses on finding a program that fits the given specification
+(going from abstract to concrete).
+
+Abstract Interpretation,
+or equivalently static typing \cite{CousotPOPL97},
+is usually used to prove some properties about programs,
+or to eliminate whole categories of bugs.
+In traditional settings,
+Abstract Interpretation is applied statically to programs:
+that if a type $\tau$ has been established for a given program,
+then it is guaranteed that all future executions of the program
+also have type $\tau$.
+
+The knowledge of the type $\tau$ of an expression can be used
+to compile it efficiently, because the category $A_\tau$
+of computations of type $\tau$ is much more restricted that
+the category $A$ of potentially untyped computations.
+Many optimizing program transformations are thus made available
+that are not valid within $A$
+type-directed compilation \cite{Type-directed-compilation}.
+\TODO{find proper citation - Stalin.}
+This can be summarized by the following diagram,
+where $S$ is the source computing system, and $A$ its abstract meaning,
+$T$ the universe of types,
+$S_\tau$ and $A_\tau$ the respective restrictions of $S$ and $A$
+to computations of type $\tau$,
+$U_\tau$ is a space of computations of type $\tau$
+up to a set of transformations known to be valid for such type,
+and $C$ is the concrete computing system implementing the desired
+abstract computation $A$:
+	\thfig{\abstractInterpretation}
+
+\section{Migration}
+\label{ssec:Migration}
+
+In distributed systems, migration of an activity consists in
+modifying the host processor on which the activity is running
+during its very execution; it might involve momentarily stopping
+the activity and waking it up after the operation has succeeded,
+but is otherwise unintrusive and painless for the activity and its programmer.
+The concept can be generalized into defining migration as
+any unintrusive and painless modification of the set of underlying resources
+involved in implementing an abstract program.
+Unintrusive and painless here means that
+the modification is invisible at the abstract level,
+and that activities written only with high-level primitives
+need not worry about it and cannot observe any visible side-effect,
+although activities that call low-level primitives might and could.
+
+This generic concept of migration can be modeled with the following diagram:
+\thfig{\migration}
+
+In other words, migration of an abstract computation $A$ consists in
+interrupting the underlying computation $C$
+(corresponding to interpretation functor $\Phi$)
+at current concrete state $c'$,
+synchronizing it to a stable state $c''$, corresponding to some
+meaningful abstract state $a''$,
+and then reimplementing said abstract state $a''$
+into a new computation $K$
+(corresponding to interpretation function $\Psi$).
+
+Of course, sometimes the map $\phi$ or $J$ might
+be very expensive to compute, or even uncomputable.
+In practice, what one wants is to instead use and compute
+a reasonably complete subset $M$ of $\Inv\Psi \circ \Phi$,
+as in following diagram:
+\thfig{\migrationOpt}
+
+Actually, the interesting cases are those when this migration happens
+internally to the computing system (whether explicitly triggered,
+or dynamically decided by some resource-optimizing scheduler).
+What usefully appears as a change in implementation
+at the abstraction level of $C$ and $K$
+can thus be seen as simple computation in an underlying computation $D$
+at a lower abstraction level, whose state comprises
+both the current state of the intermediate abstraction level
+and data identifying the current implementation tactic for that level,
+as in following diagram:
+\thfig{\migrationOptxII}
+
+This diagram can be simplified by omitting the intermediate abstraction level:
+\thfig{\migrationOptxIII}
+This generalized migration can thus be seen as the switch
+in an implementation built using the technique of selection
+(see section \ref{ssec:Selection} above).
+
+Many well-known phenomena can be thus formalized or refactored
+with this abstract kind of ``migration''\xswap{.}
+{\footnote{This point of view has been studied
+    within the {\Tunes} Project since 1996
+    \myurl{http://tunes.org/Migration/}.
+}}
+\begin{itemize}
+\item
+  Of course, in the case of distributed system,
+  migration of mobile activities from one host to another,
+  on a same or different architecture.
+\item
+  Tracing garbage collection can be viewed as migrating the heap from
+  an old space full of garbage to a new fresh space
+  (see the section \ref{ssec:GC} on Garbage Collection below)
+\item
+  Database schema update can be seen as migrating data
+  from an old representation to a new extended (or restricted) one.
+\item
+  Dynamic type-directed compilation
+  can be seen as migrating code from some inefficient or invalidated setting
+  to a new setting that allows speedier or type-correct setting\cite{Psyco}.
+\item
+  (Dynamic) code refactoring, change in data representation and
+  upgrade of virtual machine code
+  can likewise be seen as (dynamic) change in implementation.
+\end{itemize}
+
+A common pattern in all these uses of migration is to have
+an automatic mechanism detect that
+the current implementation is invalid or inefficient,
+and can invalidate and interrupt the current implementation
+without corrupting its state
+(using the soundness property in a computable way),
+then use some strategy to select a new implementation tactic,
+then the migration itself from the old implementation to the new one,
+and finally the activation of the new implementation.
+
+If we start from the above migration pattern,
+consider not just abstract interpretation functors,
+but natural transformations between these functors,
+we can also modelize incremental evolution of system representation:
+dynamic implementation techniques that depend on runtime values,
+dynamic balancing of code between several hosts,
+incremental garbage collection,
+live schema upgrade in a database,
+partial infrastructure update in a virtual-machine implementation, etc.
+
+
+\section{Fault Tolerance}
+\label{ssec:Fault Tolerance}
+
+Inclusion of implementations (see section \ref{sssec:Inclusion} above)
+allows to model fault tolerance:
+given an implementation
+of an abstract system $A$ with a concrete system $C$,
+we require that it remains a correct implementation
+even in presence of additional ``fault transitions''
+extending $C$ into a system $E$.
+I.e. $\Inv\Phi$ is an implementation of $A$ with $C$,
+and $j$ being the embedding of $C$ into $E$,
+$\Inv\Psi = j \circ \Inv\Phi$ is our implementation of $A$ with $E$.
+These fault transitions might include
+packet loss, limited data corruption,
+requests for incorrect operations (e.g. by crackers attacking the system),
+system reset (e.g. consecutive to power failure or system crash),
+etc.
+
+What is interesting is that our concept of implementation remains valid
+for both $\Inv\Phi$ and $\Inv\Psi$,
+and that the difference in reliability due to faults
+is expressed through discrepancy in the set of properties verified
+by the two implementations:
+some properties (liveness, real-time behaviour, etc.)
+will only hold in the restricted system $C$ where faults don't happen,
+whereas more essential ones (correctness, soundness)
+will hold even in presence of faults.
+In more complex cases, statistic properties must hold in presence
+of erroneous behaviour with non null but low enough probability
+--- we are convinced that our framework could be easily adapted
+to the expression of such properties.
+
+Here is a diagram that shows what could go on in such a setting:
+\thfig{\faultTolerance}
+Starting from a concrete state $c$
+that correctly implements an abstract state $a$,
+we may begin computations, that may ultimately lead to a further state $a''$.
+But until the evolution of the system has been properly committed,
+a failure transition may set us
+from a state of intermediate computation $c'$
+back into a state $x_0$ where information was lost.
+However, if computation continues from this set back state, 
+it will eventually reach a state that $x_1$
+that will be a valid future for a concrete state $c_0$
+that also implemented $a$.
+Thus, the set back will have been contained within
+from the point of view of external observers,
+all abstract observations will be coherent
+with correct computation from valid abstract states to valid abstract states,
+without ever invalidating a visible effect.
+
+We can even combine the above case study with the liveness diagram
+to express a formal property of fault tolerance that states that
+$E$ being an extension of $C$ with additional arrows but no additional nodes,
+if we're implementing the future of $a$ with $C$ despite failures in $E$,
+starting with $c$, then any long enough sequence of $C$-future states
+of an $E$-future state $x_0$ of $c$ must ultimately include
+a $C$-future $x_n$ of a state $c_0$ implementing of $a$:
+\thfig{\faultTolerancexI}
+\\
+
+Fault tolerance is also an essential property of
+filesystems, databases, object stores, and other persistent systems:
+these systems must be able to keep data in a consistent state
+despite various kinds of software and hardware failures.
+After a failure, a consistent state for the data must be recovered,
+and even when loss of recent modifications is allowed
+(see Optimistic Evaluation below in section \ref{ssec:Optimistic Evaluation}),
+the loss should be contained and not corrupt innocent other data.
+\cite{Eumel93}
+Our framework for studying the properties of implementations in general
+and fault tolerance in particular allows
+to capture the essence of the ACID test of databases.
+\TODO{find proper citation}
+\begin{itemize}
+\item
+  Atomicity with respect to the application's abstract model
+  is captured by our Correctness criterion:
+  the state of the system can only observably evolve
+  by applying complete abstract transformations;
+  when observing (possibly through Soundness),
+  either a transformation was committed or wasn't.
+\item
+  Consistency is also captured by the Correctness criterion,
+  since Correctness is a global criterion, not just a local one.
+  The difference is that Atomicity is conformance
+  to operational invariants of the abstract model,
+  whereas Consistency is typically enforcement of its declarative invariants.
+\item
+  Isolation is yet again captured by the Correctness criterion.
+  The difference being that Isolation specifically expresses
+  part of the Correctness criterion that must be enforced
+  in presence of concurrent transactions.
+\item
+  Durability is guaranteed by the Fault Tolerance criterion
+  as formalized above.
+\end{itemize}
+An additional requirement may be that no modification declared
+as ``committed'' might be lost --- i.e. applications may
+synchronize on the event of some transaction being committed.
+The case of the synchronization between successive transactions
+in a single-threaded activity is also captured by our Correctness criterion.
+The case of synchronization between concurrent activities,
+this can be expressed the use of soundness or a variant thereof
+(see section \ref{ssec:Concurrent Implementations} above
+on Concurrent Implementations).
+Considering the high latency of committing data in a database,
+we are also lead to see how our framework helps deal
+with optimistic evaluation, allowing synchronization within transactions.
+
+\section{Optimistic Evaluation}
+\label{ssec:Optimistic Evaluation}
+
+Optimistic evaluation consists in making computations whose validity
+depends on assumptions that may later prove incorrect \cite{HOPE}.
+\TODO{more citations ...}
+Using resources that would otherwise remain mostly unused
+to do such computations can greatly enhance performance,
+especially if the assumptions have a high-probability of being correct.
+This is the principle behind speculative execution in CPU implementations,
+but also behind database transactions that may be rolled-back.
+Actually, optimistic evaluation is essential
+whenever persistence is involved\xfootnote{.}{
+Considering the very high latency of committing anything to disk,
+operations would be prohibitively expensive
+if every modification to persistent data was to be systematically committed
+before a new operation could be performed on the same data.
+Things would be even worse considering that most computers
+don't have any mechanism to assess that data is indeed committed
+(the ATA interface used by most disks doesn't provide any such mechanism),
+not to talk about mission-critical applications where data
+is not to be considered safe until a remote backup is made.
+Optimistic evaluation is thus especially useful in these cases,
+since individual write operations have extremely high probability of success,
+yet the probability of failure is high enough over the lifespan
+of an application that it cannot be completely ignored.
+Indeed, desktop computers equipped with popular operating systems crash daily,
+and even servers may crash once in a while because of a power failure,
+a hardware malfunction, a low-probability software bug,
+or leakage of some software-managed resource.
+It has been remarked \cite{TRAM} that
+together with disk-based transaction protocol,
+the addition of a simple battery-backed ``Transactional RAM'' (TRAM)
+to hold transaction journals could considerably enhance the latency
+and reliability of persistent systems, including databases.
+}
+
+This can be modelled within our framework
+by refining the construction we used for fault tolerance:
+there again, we'll have a ``same'' implementation of an abstract system $A$
+with a system $C$ ``without fault'' where some hypothesis is assumed to hold
+and a system $E$ ``with faults'',
+where this hypothesis might or might not hold after all.
+The difference as compared to the setting used with fault tolerance
+is that although initial concrete states chosen for an abstract computation
+will be the same, and although the concrete system will also be the same
+(up to additional fault arrows),
+we allow for some discrepancy in the way the two implementations
+interpret their current state.
+Formally, suppose $\Inv\Phi$ is an implementation of $A$ with $C$,
+with $I \subset \Inv\Phi$ being a restriction of $\Inv\Phi$
+associating some initial concrete states for some of the abstract computations;
+$j$ being the embedding of $C$ into $E$,
+$j \circ I$ will also be included
+in our implementation $\Inv\Psi$ of $A$ with $E$;
+but whereas $\Inv\Phi$ will be optimistic
+and advance much faster than $\Inv\Psi$ at the microscopic level,
+$\Inv\Psi$ won't validate its results until the hypothesis is checked.
+
+An example diagram of things happening is as follows:
+\thfig{\optimisticEvaluation}
+Where $\Inv\Psi$ implements $A$ with $E$ starting from concrete state $c$
+observable as abstract state $a$,
+we make an assumption, and start computing
+with implementation $\Inv\Phi$ of $A$ with a subsystem $C$ of $E$.
+This assumption can lead to states $c_0$, $c_1$, $c_2$,
+some of which are observable through $\Phi$ as having a meaning
+of the computation having advanced beyond $a$.
+However, we can only commit the changes
+into a state $c'$ observable through $\Psi$
+after having assessed that the assumption was valid.
+Indeed, while in the middle $c_1$ of the computation in $C$,
+the assumption may be invalidated,
+in what can appear to be an ``error'' transition as far as $C$ is concerned,
+but is normal operation as far as $E$ is concerned.
+The system would thus evolve in a state $c''$ observable through $\Psi$
+as an abstract state $a''$ for which the assumption doesn't hold.
+Note that the possibility of invalidation means that $C$ may not include
+any externally visible effect (irreversible arrow in $A$)
+as observed by $\Psi$ --- although it could internally simulate
+such effects (as observed by $\Phi$),
+that will only be make-believes until they are possibly committed.
+
+Thus, for instance, after a file has been written to,
+all running processes will see it as modified,
+although the changes might take several seconds to be actually
+committed to disk. So if no fault occurs, the write operation
+can be thought as having succeeded immediately,
+and processes may start computing based on this modification.
+But if a fault occurs, we'll realize that the underlying implementation
+$\Psi$ isn't really as advanced as the user
+may have thought it was\footnote{
+Jochen Liedtke \cite{Eumel93} tells that
+this has actually been used as a feature:
+on a computer running the persistent system Eumel,
+considering the five minutes of average latency
+for committing data to the persistent store.
+a developer would occasionally reset the system on purpose,
+to prevent a change he just made from being committed to disk,
+when that change had quickly turned out to be catastrophic.
+}
+since he was interacting with what seemed to be $\Phi$.
+If failure is frequent or catastrophic enough that user confusion is a problem,
+the user interface can use concurrent synchronization primitives (see below)
+to detect when modifications are committed or not,
+and use color codes or some other marker\footnote{
+For instance,
+EMACS uses a double star marker \Qt{**} in the status line
+to indicate that the current buffer has not been saved since last modified;
+meanwhile, it will periodically save modifications to an autosave file,
+but will only overwrite the original file upon explicit user interaction.
+}
+to distinguish the status of the data he is manipulating
+as far as commitment goes at various abstraction levels.
+Such solutions can be viewed as making the user part of the computing system,
+the user having to do part of the failure-handling:
+in manually persistent systems, by explicitly saving files every now and then,
+and in both manually and orthogonally persistent systems,
+by accepting to consider as lost the work he did
+since the system last committed its modifications.
+
+Note that although $C$ is a subsystem of $E$, it is considered with
+an interpretation function $\Phi$ different from $\Psi$.
+Thus, for instance, invoking the respective soundness properties
+of $\Inv\Psi$ and $\Inv\Phi$ will lead to very different results.
+Starting from a same state of intermediate computation $c_1$,
+using the soundness of $\Inv\Phi$ will lead to a state like $c_2$
+that is observable through $\Phi$,
+while using the soundness of $\Inv\Psi$ will lead
+to a state like $c'$ or $c''$ that is observable through $\Psi$,
+which might not have advanced significantly from $a$,
+and might even involve rolling back
+and invalidating current optimistic computations.
+This is indeed what happens in transactions with preemptible locks:
+if we want to force the system into a stable state
+for an operation that doesn't need to preempt the lock,
+then we synchronize the thread that holds the lock without invalidating it,
+whereas if we need to access the data protected by the preemptible lock,
+then we will invalidate the transaction.
+This leads us to how soundness can be considered a synchronization principle.
+
+\section{Garbage Collection}
+\label{ssec:GC}
+
+Garbage collection~\cite{GCFAQ,UPGCTR}, or ``GC'',
+is a technique used for automatic memory management
+when implementing typed high-level languages
+whose programming model involves a dynamically evolving graph of objects.
+It consists in having a special system activity
+dynamically modify the way the graph is represented in memory,
+so as to minimize the use of memory resources.
+It allows programs to run that would otherwise not fit in the available memory,
+or would have to be written, at a cost,
+in a completely different way that manages memory manually;
+in particular, it allows for many programming styles like
+functional programming, logic programming, declarative programming,
+that considerably simplify the task of the programmer,
+and make for faster, smaller, cheaper, and more reliable programs.
+GCs written by specialists in memory management also end up in software
+more efficient, more reliable, and in the end cheaper than software
+where memory is manually managed by non-specialists,
+and much cheaper than software where memory is manually managed by specialists.
+
+\subsubsection{GC at Multiple Abstraction Levels}
+
+In our paradigm, memory allocation in general is characterized
+by the interpretation function that maps
+the state of a memory zone called the heap
+into a graph or of high-level objects.
+Usually, the data in an individual node in the graph are represented
+by the contents of cells at consecutive addresses in memory,
+with arcs in the graph being represented by the address of the target node
+from the appropriate cell in the source node.
+The heap also contains ``meta-data'' that helps
+determine which addresses are used by which kind of nodes,
+which cells in a node are addresses and which are raw data,
+which addresses are free, how to handle further allocation, etc.
+A same object graph may have many representations as a heap in memory,
+depending on how abstract nodes map to concrete addresses.
+A given object graph may also lack any representation as a heap in memory,
+if it contains more nodes that can be fit into the finite memory size;
+hopefully, all the graphs involved in the particular program being run
+will have a valid representation as found by the implementation.
+Of course, not all memory states are valid graph representations,
+as the encoding of graphs may rely on complex invariants
+to be respected by well-formed heap.
+Lastly, a given memory state must represent only one valid object graph,
+or else we would be unable to use the concrete computations
+to unambiguously implement the abstract computations.
+
+Garbage collection consists in changing
+in the way the graph is represented;
+in a way, it is thus a particular case of Migration
+(see section \ref{ssec:Migration} above).
+Conceptually, this modification in graph representation is done
+by a set of system activities called the garbage collector,
+while modifications to the graph itself is done by a set of user activities
+called the mutator.
+\begin{itemize}
+\item
+At a very high level of abstraction,
+the semantics of the high-level programming language,
+the mutator has visible effects based on its finite explorations
+of a graph that may be conceptually infinite (at least potentially),
+and the garbage collector is invisible.
+\item
+At a high level of abstraction,
+the high-level programming language's virtual machine,
+the mutator atomically modifies a finite graph,
+and the garbage collector may prune ``dead'' parts of the graph
+that are unreachable from any mutator activity.
+\item
+At an intermediate level of abstraction,
+the virtual machine implementation,
+both the mutator and the collector modify a graph representation,
+that remains in a consistent state at every step,
+although it may change significantly between steps,
+with graph nodes being moved around.
+So as to trace live nodes in the graph,
+the GC will partition them into conceptual colors (sets),
+that may be implemented as
+address ranges \cite{stop-and-copy-GC},
+bitmaps \cite{mark-sweep-GC},
+doubly-linked lists \cite{hbaker-no-motion-GC},
+or any appropriate means.
+Incremental modification of the heap metadata
+can be seen as a phenomenon of incremental migration.
+\item
+At an even lower level of abstraction,
+the processor instructions,
+both the mutator and collector modify memory
+in ways that introduce intermediate states where the heap
+has no coherent meaning in terms of an abstract graph.
+So that the lower level of abstraction correctly implement
+the intermediate level of abstraction,
+the low-level activities that constitute collector and mutator
+must synchronize around the intermediate level's invariants.
+\end{itemize}
+
+Our framework proposes a way to express
+the implementation relationship between these abstraction levels,
+and to study the properties of these implementations;
+it promotes explicit formalization of
+of these abstraction levels and implementation relationships
+as a paradigm to achieve modular correctness proofs.
+
+\subsubsection{GC and Properties of Implementations}
+
+We may study how garbage collection interacts
+with the various desirable properties we listed for implementations.
+
+Eliminating dead objects is a {\em safe} transformation of program state
+in as much as it preserves the semantics of the language:
+that is, it allows no abstract user observation that would distinguish
+the transformed program from the original one.
+A garbage collector needs not eliminate all unreachable objects;
+if actual computations run concurrently with the garbage collector,
+determining the exact set of objects that are reachable at a given moment
+would require stopping all other activities for the duration of the GC,
+which can be more expensive than is worth.
+So garbage collectors, concurrent or not,
+may have various degree of ``conservativeness''
+whereby they eliminate sets of objects that are smaller
+than the set of unreachable objects.
+On the other hand they may not collect any reachable object;
+that would be unsafe, and would likely lead
+to erratic behaviour of implemented programs
+when they try to access an object that has been collected.
+Similarly, moving the data addresses for graph nodes
+so as to compact the heap is a safe transformation,
+because it is invisible at the abstraction level
+that only deals with finite graphs.
+There again, the GC may be precise or conservative
+about which objects in the heap may be moved,
+and which are locked by mutator threads.
+
+An implementation with GC will be {\em complete},
+if it enables the representation of all possible object graphs
+that may happen as valid states
+during the abstract computation being considered;
+this is only possible if we can give a bound on the total amount of live nodes
+at any moment in the computation state, so that they may all be encoded
+within the finite amount of available concrete memory.
+
+An implementation with GC will be {\em sound},
+at least at the virtual machine level,
+in as much as the GC and mutator must preserve the heap in a meaningful state.
+Indeed, so that the GC may run when any thread requests memory allocation,
+it must always be possible for the GC
+to observe the heap in a stable state and modify it when needed.
+In a concurrent system, this means that all threads
+may be stopped in a safe state, hence,
+soundness of mutator threads with respect to the heap invariants,
+as discussed in our section above (\ref{ssec:Concurrent Implementations})
+on Concurrent Implementations \cite{RScheme,SMLI-TR-98-70,RideauFNI99}.
+Soundness thus appears as an essential property of implementations
+so as to safely combine multiple concurrent activities.
+Note that if the GC invariants are weak enough,
+then about any point in a program will be safe,
+except for a few critical regions of code
+at the end of which polling may happen;
+however, such a weak GC invariant also means the GC will have to be
+very conservative (see above) in the way it determines what is
+unreachable or movable, and be accordingly limited
+in the transformations it can perform on the heap
+(graph pruning and heap compaction).
+
+An implementation with GC will be {\em live} if it never stops or hangs,
+if progress of concrete computations correspond
+to observable progress of abstract computations;
+this means that GC activity will always give the hand back
+to mutator activities after a (hopefully short) lapse of time.
+An implementation with GC will be {\em real-time} (have real-time liveness)
+if there can be a bound on the lapse of time involved in making
+abstract computations progress;
+in presence of concurrent activities,
+this affects not only liveness of the implementation,
+but also soundness, since the mutator activities must ``stabilize''
+fast enough so that the GC can do its job and yield back execution
+to other mutators fast enough.
+
+\section{Systems with Multiple Abstraction Levels}
+
+Often, computing systems can be programmed at multiple abstraction levels.
+For instance, a system could be programmed through user interface gestures,
+through a configuration language,
+through an high-level embedded extension language such as LISP,
+through an API in a low-level language such as C,
+through inline assembly statements inside C code.
+To understand the semantics of any particular computation,
+one has to ``descend'' to the lowest abstraction level
+involved in such computation.
+
+In a static reasoning meta-system,
+in a framework that can model only one global mapping of abstraction level,
+this means that reasoning is only possible in as much as the system
+would be completely described in terms of its lowest level of abstraction.
+Formalism thus becomes both very complex to handle conceptually,
+and very expensive to handle computationally,
+because all high-level operations must be dealt with
+as very complex combinations of the lowest-level of abstraction.
+Such an approach quickly becomes unmanageable
+as lower-level computations are considered:
+depending on the needs of the day,
+one may be satisfied with an abstract view of the world,
+or may need to address concrete resource management,
+or maybe deal with atomicity at the symbolic assembly-level,
+or consider operations involving binary code,
+or discrete signals and logic gates,
+or analog currents, or even quantum electronic effects.
+All these abstraction levels have their relevance,
+for their own purpose\xfootnote{.}{
+For instance, to assess the correctness of a given program
+to be run on an embedded device,
+one may first check the algorithmic correctness of what it computes,
+using a very abstract view of the program,
+then one may assert resource boundedness using a resource-aware representation;
+one may then want to consider delays and cache misses
+to prove the real-time behaviour of the system.
+While debugging the high-level parts of the system,
+it is perfectly normal to add debugging side-effects (logging behaviour),
+that would be incorrect from a security point of view,
+or to disable optimizations that would be required
+from a performance point of view.
+Things that are irrelevant or worse, a nuisance,
+when studying certain aspects of a program,
+are the very essential stuff to consider when studying other aspects,
+and vice versa.
+The point is: what you consider a relevant effect or not is a matter
+of point of view, of level of abstraction, etc.
+Some effects are relevant when you see things
+with the right magnifying loop, or from the right angle;
+some are relevant only when you use a telescope and point it to the right
+place in the sky.
+}
+None is the ``absolute'' lowest level;
+there might always be something below.
+
+Since a ``one world'' view in both
+practically impossible and theoretically undesirable,
+people commonly use multiple abstraction levels
+to describe, implement and study computing systems.
+However, with logical formalisms and paradigms
+that are incapable of simultaneously dealing
+with several levels of abstraction,
+the coherency between the many representations
+of the many parts of the system
+at the many levels of abstraction
+must be asserted manually,
+which can cost a lot in terms of developer work
+and/or of unreliability of the resulting product.
+In other words, one-world formalisms in practice
+only allow for the study of partial correctness of a system.
+
+The modelling paradigm we propose allows
+to simultaneously consider many abstraction levels
+from within the same conceptual framework,
+so that at any time,
+programming, reasoning, assessment of invariants, transformation of code, etc.,
+will be done with the ``right'' level of abstraction, no more, no less.
+Computerized tools based on such a paradigm could
+automatically and robustly enforce the coherency
+between the many representations of a system being studied,
+from within the meta-system.
+
+As a common case of systems being studied,
+we can deal with layered implementations,
+where the implementation of an abstract system $A$ with a concrete system $C$
+is done with many conceptual intermediate systems $S_1 \ldots S_n$,
+and a tower of interpretation functors $\Phi_{i,j}$ from $S_i$ into $S_{j}$.
+Because different invariants require different points of view,
+the ``tower'' may not even be linear.
+For instance, there may be several equivalent ways
+to decompose a same implementation in intermediate layers,
+as in the below diagram, where of $S_1$ implements $S_5$
+in a way that can be decomposed in terms of intermediate implementations
+$S_2$, $S_3$ and $S_4$, or $S_2'$, $S_3'$ and $S_4$:
+\thfig{\nonLinearTower}
+
+\section{Aspect-Oriented Programming}
+
+An interesting case of multiple programming
+with multiple abstraction levels is {\AOP} \cite{AOP1997},
+where the multiple levels are used not for software analysis,
+but for software synthesis.
+
+Using our conceptual framework, {\AOP} can be formalized as follows.
+Programs in a concrete programming system $C$ are specified
+through several ``aspects'' in abstract systems $A_1 \ldots A_n$:
+	\thfig{\aopxI}
+A metaprogram $w$ named the ``aspect weaver'' is meant
+to take the aspect specifications $a_1$ to $a_n$ and turn them
+into a concrete program $c$:
+	\thfig{\aopxII}
+
+The problem would be trivial
+if the aspects were independent (or ``orthogonal'').
+with a solution being simply (an implementation of)
+the cartesian product of the $A_i$.
+But what makes AOP interesting is precisely
+the automation of weaving when the aspects are not independent.
+Aspects are then said to ``cross-cut''.
+This can be stated formally by adding constraints
+on the cartesian product of the $A_i$
+as to what are valid computations in the intended system.
+With such a formalization, it is obvious that cross-cutting
+(or absence thereof)
+is inherent in the decomposition of a system into aspects,
+and that up to isomorphism, a system can be decomposed into aspects
+in various ways such that the aspects be orthogonal
+or cross-cut in a wholly different manner.
+
+One way in which the constraint between aspects is typically specified
+is by describing the aspects as separate activities
+that interact through the supervision of a controller;
+This kind of specification is useful for the purpose
+of developing the aspect weaver,
+where the weaver is said controller,
+and most things happen at compile-time.
+However, aspects are useful only in as much as
+there is a simpler ``declarative'' way of specifing their interaction
+that is more abstract than the invocation of a specific weaving algorithm.
+
+A useful tool for specifying the cross-cutting of aspects
+in a declarative way is join-points.
+Join points can be formalized with functors
+from some of the systems $A_i$ to a common system $J$.
+The {\em arrows} of $J$ are the join points,
+and represent abstract (parametrized) events that happen during a computation.
+Each system $A_i$ then specifies separate sub-computations
+that are meant to happen in case of such an event.
+A controler still needs to be specified as to the way
+these sub-computations are scheduled and interact with each other,
+and might be specified as a activity that executes in parallel
+with aspects and dispatches messages to them according
+to the events that happen, with the aspects $A_i$ themselves
+being able to raise new events.
+
+Another way of seeing things is
+to consider the aspects $a_1 \ldots a_n$
+as constraints on the specified program $c$,
+and the aspect weaver as as constraint solving metaprogram.
+Indeed, custom {\AOP} systems can be built quite effectively
+by writing metaprograms in a suitable
+logic programming framework \cite{DeVolder98}.
+
+\chapter{Metaprogramming}
+
+\TODO{TO BE CONTINUED HERE...} % XXXXXXX
+
+\EXERGUE{%
+I'd rather write programs that write programs than write programs.
+}{Dick Sites} % XXX Whozzat?
+
+\section{Intent}
+
+Up to this point, we have studied implementations
+as given logical entities outside and above the considered computing systems;
+they were obscure input parameters to logical statements
+that assess correctness properties
+of these implementations and combinations thereof.
+Our next concern is to consider implementations themselves
+as computational objects that can be built as part of computing systems.
+In other words, we want to consider the ``logic''
+with which we discuss computing systems and their interrelationships
+(implementation or otherwise) no more as a black box
+at a ``superior'' level outsidethe world of computing,
+but as a computing process of its own right.
+We will begin by justifying this desire
+with a quick taxonomy of possible applications.
+
+To be able to express an implementation,
+we will need a framework where the computing system being implemented
+and the computing system implementing it will be data objects
+manipulated by a computing system at a level above them:
+a ``meta-level'' computing system,
+as distinguished from the ``base'' system
+the implementation of which being expressed.
+The distinction between the base level and the meta-level is formalized
+as the problem of {\em representation},
+with concepts allowing discourse about the base level computing system
+being reified as {\em data} manipulated by the meta-level formal system.
+
+Programming at that meta-level in general,
+and manipulating (base-level) programs in particular
+will be called ``metaprogramming''.
+Metaprogramming can be used for many tasks beyond implementation,
+including but not limited to all the intermediate tasks
+that may be useful to implement the base system,
+and any kind of programming tasks
+that may ever be of interest to programmers.
+In other words, the meta-system is a computing system of its own\xfootnote{.}
+{
+This is why it is a better practice to design a metasystem
+as a full-fledged computing system
+with a particular extended functionality to manipulate code,
+than as a code representation extended
+with ad-hoc transformation tools.
+Indeed,
+\TODO{XXXX
+Compare C macros, C++ templates, Lisp macros, camlp4,
+Prolog or Lisp metacircular interpreters.
+Issues of runtime vs compile-time, load-time, coffee-time, etc.
+}
+And should there be specific strict security or termination issues
+with respect to metaprograms,
+they can be better solved by considering them
+as constraints about the design of a suitable metalanguage
+than by growing random features in which to write metaprograms
+until they don't fit the constraints anymore.
+}
+
+Since a meta-program can be considered as a program
+in some computing system of its own,
+it may also be manipulated by a meta-program
+that is in an according meta-level ---
+the meta-level of the meta-level is called the meta-meta-level,
+and its programs are meta-meta-programs;
+and so on for further elaboration in ever deeper {\metan}programming.
+Note that contrary to a common --- and, we think, misleading --- usage,
+we like to think conceptually of the meta-level as being
+{\em below} the base level.
+Indeed, it is arguably foundational to the base-level
+rather than elaborated on top of it\xfootnote{.}
+{
+The foundational nature of the meta-level with respect to the base-level
+can be argued with the following metaphor:
+the meta-level is used to specify the semantics of the base-level;
+the meta-system has to exist before the base-system;
+when implementing a system with a meta-system,
+the base-system sits on top of the meta-system.
+When implementing a system,
+it is always possible to dig deeper foundations
+that have more layers of meta-depths,
+but there is a quickly decreasing return on investment
+to dig deeper foundations to the system being built.
+It is always possible, though at a cost,
+to dig below an existing system
+so as to change and enhance its foundations without modifying the system,
+just like it is possible to rest on the existing foundations
+to modify the existing system or to build a new one.
+
+With such a metaphor, one can also wonder about what could be
+a boat that floats on a sea of liquid changing semantics,
+\TODO{
+a semi-portable program that automagically adapts
+to a variety of small semantic discrepancies
+in the underlying target computing systems,
+such as a portable Scheme program.
+}
+or a submarine that preserves its integrity deep below the surface,
+\TODO{
+embedded programs written in the lambda-calculus or some other virtual machine,
+(the "hull"), that has implementations at each of many meta-depths;
+useful for an inspector or debugger that can dynamically adapt
+to the semantic depth required to provide the user with a proper view.
+}
+or a plane that takes off some solid ground area to land on another,
+\TODO{code migration and translation accross languages.
+}
+or a lighter-than-air
+\TODO{higher-order code in some abstract version
+of pure typed lambda-calculus.
+}
+or a hydroplane, etc.
+\TODO{
+portable migratable code such as the Tube
+}
+Of course, the metaphor has limits, too,
+especially since it only takes into account
+one dimension of relationship between computing systems.
+
+We can trace the origins of this upside-down association
+of ``meta'' with ``high''
+to metaphysics, metaprogramming, and other meta-level sciences
+looking like lofty abstract theological discussions
+about things that don't matter unless you're already high in a hierarchy
+relevant to that activity.
+Actually, quite the opposite is true.
+Just like metaphysics is about the foundational questions of existence,
+that matter for everyone at every moment.
+Of course, not everyone needs to become a specialist in metaprogramming,
+just like not everyone needs be a specialist in metaphysics,
+just like not everyone needs be a specialist
+in bakery, motorcycle maintenance, beer brewery or haircutting.
+It's a specialized task, like everything,
+and most people are best off knowing just enough of the general principles
+to not do anything obviously counterproductive
+when interacting with the work of specialists.
+
+Thus what matters, economically and socially,
+is not the lofty "conceptually above" reputation of metaprogramming
+as much its being "implementationally below":
+infrastructure that serves developers,
+
+}
+
+\TODO{Move this as final remark of the meta-programming chapter,
+or first remark of the next}
+Sometimes,
+the meta-level computing system in which metaprogramming happens
+and the base-level computing system that is being metaprogrammed
+will be somehow ``the same'',
+for some notion of sameness to be specified on a case-by-case basis.
+In these cases, the system being its own metasystem
+is said to be ``reflective''.
+
+To express metaprogramming in its full generality,
+we will require a universal framework in which any computing system
+can be represented as data and manipulated.
+This framework can itself be implemented as part of a computing system;
+by virtue of the universality of the framework,
+said computing system can itself be represented within the framework,
+and is thus reflective --- possibly in many different ways.
+However, universality proves to be
+a more interesting property than merely as a tool to achieve reflection,
+and has more applications.
+\footnote{
+\TODO{TO MOVE SOMEWHERE DOWN THE REST OF THE MAIN TEXT:}
+the universality guarantees that it is always possible
+to solve problems each with a language that expresses exactly
+the abstractions required by the given problem,
+rather than having to suffer the impedance mismatch
+between problem and language that is inevitable
+in systems with only one abstraction level,
+whether they are reflective or not
+--- thus avoiding both the risks of
+being desperately abstract and slow,
+and of being overly low-level and drowned in details.
+}
+
+\TODO{
+Reflection is useful in conjunction with universality.
+It is always conceptually possible to have 
+but it isn't constructible a posteriori
+internally within a system known to be universal.
+Indeed, unless you have some "magic" help from the outside,
+you can't determine internally which of the infinitely many systems
+that you can express is ``the'' current one,
+which representation adequately fits the current system.
+And indeed, the only to be sure that a system representation
+accurately describes the current system is to cheat,
+so as to make the system fit it description
+as much as the description is based on the system.
+This is especially true in dynamic (as opposed to merely static)
+systems that dynamically evolve or change or grow variants,
+and you want the representation you'll use for current system
+to evolve with the system, so as to track these changes.
+
+Just like universality is useful beyond a tool to implement reflection,
+reflection is useful beyond a mere trick to illustrate universality.
+
+}
+
+\section{Taxonomy of Metaprograms}
+
+\EXERGUE{Taxonomy is the death of science}{A. N. Whiteheadd}
+
+We can classify pure static metaprograms, by giving them a type
+in a variant of the simply typed lambda-calculus with suitable extensions:
+a type $P$ for program representations, a type $D$ for generic data.
+To simplify things, $P$ is included in $D$ (through a canonical injection $j$)
+and programs can be thought as being of type $D\rightarrow D$,
+through an evaluator $eval: P\rightarrow D \rightarrow D$.
+
+Actually this setting is essentially the same as what is studied
+in recursion theory \TODO{(cite Kleene, Smullyan)},
+except that recursion theorists go through the pains
+of systematically encoding functions as data through $eval$,
+and bookkeeping their actual type (or types, when there are many,
+with puns being made possible by $j$ being implicit) aside.
+
+Note that this setting exhibits the subtle difference
+between metaprograms and higher-order functions:
+because they operate on program representations
+instead of programs as black boxes that can only be invoked,
+metaprograms may look ``inside'' the functions being processed,
+% mistake in Wand & X 1998, where programs are opaquely xsboxed.
+whereas their functional arguments remain opaque to higher-order functions.
+To illustrate this point, here is a list of general ideas for metaprograms,
+each with a simple type.
+This list was taken from our earlier article \cite{RideauMPFAS99}.
+Note that other taxonomies than the below
+have been proposed for metaprograms \cite{taxonomymeta},
+based on XXX
+
+XXX Examples XXX
+
+\section{The Necessity of Metaprogramming}
+\EXERGUE{Chassez le naturel, il revient au galop}{XXX}
+
+Note that the functions that go from data to algorithmic behavior
+can very well be achieved with higher-order functions
+(by writing an interpreter,
+or a ``compiler'' that composes proper higher-order combinators);
+what can't be done with higher-order function
+is to see inside a functional argument,
+to decompose an arbitrary algorithm merely by watching its results
+(though there exist subclasses of algorithms for which
+such reflection principles hold).
+Of course, by coding programs in a way that explicitly ``declare''
+just the information needed about themselves
+for the purpose of intended metaprogramming effects,
+it is possible to achieve the same features as provide metaprograms
+without actually resorting to metaprogramming;
+moreover, with suitable higher-order combinators
+(if expressible in the programming language),
+it is possible to keep a ``direct style'' of programming while doing so.
+However, this technique of keeping ``just enough'' information
+for given metaprograms to be written as normal functions
+is of course doomed to entail complete rewrite of the whole program
+if a new metaprogramming effect is ever to be invoked
+that requires more (or different) information than was previously encoded.
+To allow arbitrary metaprograms to be run,
+the developers will end up keeping
+``all the information'' about their programs,
+which amounts to making the source code available
+as well as a precise mapping from source to object code.
+At this point, the system may as well be an interpreter for ``scripts''
+written in a language with metaprogramming facilities.
+But this has a cost as compared to using a language
+with builtin  metaprogramming facilities:
+a naïve implementation will incur
+quite a negative performance impact on the resulting code;
+an efficient implementation that be robust enough for deployment purposes
+will require to spend lots of expensive talents and resources;
+there remains a trick consisting in having developers redundantly provide
+separate versions of their code,
+one being oriented toward efficient execution
+and the other being oriented toward program manipulation;
+but in such a setting, ensuring the consistency between declared semantics
+and implicit programmed semantics becomes a maintenance nightmare.
+The conclusion is that while you may manually cope with the absence
+of a metaprogramming framework to achieve given metaprogramming features,
+you cannot escape a robust metaprogramming framework
+to achieve these features with any kind of
+performance, robustness and human cost effectiveness.
+
+Arrows in the base system as nodes of in the meta-system.
+Cartesian Closed Categories with Internal Cartesian Closed Category...
+
+\TODO{Things like PCLOS, etc. : extend existing languages
+not only with new features,
+but also with new semi-automatically managed aspects.
+}
+
+\section{Representation}
+
+semantic representation.....
+data vs code.
+Data is "all there".
+It has trivial semantics.
+It is passive.
+Recursively enumerable, decidably comparable.
+
+\xfootnote{.}{
+My school experience as math buff made me particularly frustrated
+with the fact that some particular things
+that had trivial cost in math
+cost so much in computer engineering:
+changes in representation.
+}
+
+Jean Goubault's lambda-eval-quote calculus.
+Write-only QUOTE (=boxing inside lambda)
+vs source-code pattern-matching
+(intermediate states are possible).
+Lisp SEXP and camlp4 grammars.
+
+\subsubsection{Language Extension}
+
+ASTs (Abstract Syntax Trees) are great
+for referentially transparent languages
+--- or rather, for a referentialy transparent description
+of the language's semantics.
+But in any other settings, it is necessary
+to carry from the surrounding context
+so as to make sense of a parse tree.
+Even the semantics of Lisp macros depends on an ``environment''.
+Now, for arbitrary extensions in the language's semantics,
+a macro could potentially require an arbitrary extension
+to what is contained in said ``environment''.
+
+i.e. when all relevant grammar attributes
+are synthetized rather than inherited.
+Of course, higher-order attributes
+that are ultimately called with the right top-level environment
+can make do for inherited attributes.
+
+Extensible grammars.
+Inherited attributes: take expectations into account when macro-expanding.
+
+\section{Programming as Implementation}
+
+Programming consists in defining the semantics of an application
+in terms of the semantics of the programming language being used.
+A program is thus the implementation of an abstract system $A$,
+the application, with a concrete system $C$,
+the programming language's execution environment.
+
+In as much as the behaviour of $A$ consists
+in reacting to environmental input by enacting proper output action,
+then the program can be viewed as an interpreter
+for the language of input actions $I$
+to the language of output actions $O$.
+This is the ``using as programming'' paradigm,
+through which all uses of a computer are seen as programming.
+(The difference between a user and a programmer
+is that the programmer knows that
+there is no difference between using and programming.)
+
+\section{Building Domain-Specific Languages}
+
+Centaur is a dedicated system meta-language.
+Compiler-building tools.
+
+\section{Internal Extension}
+
+\TODO{
+Incremental building of DSLs. \cite{ShiversLL96}
+
+Object systems built as internal extensions
+to LISP \cite{AMOP}, FORTH \cite{Mops}.
+
+Paul Graham's On Lisp \cite{OnLisp}.
+CLOS, MEXP, Screamer, etc.
+
+FORTH: Mops, OpenBoot; low-level and non-standard.
+
+Poplog: pop-11, prolog, commonlisp, ml.
+}
+
+%\section{}
+
+\chapter{Reflection}
+
+\EXERGUE{%
+One person's data is another person's program
+}{Guy L. Steele, Jr.}
+
+\section{Intent}
+
+\noindent
+\TODO{
+``Loops'' in Metaprogramming system.
+(As usual, formal mathematical approach: fix-points.)
+
+Reflection is about a computer system
+maintaining an effective model of itself,
+within a its model of the real world.
+
+If the model is effective, it can become an essential tool.
+cf. emergence of the notion of conscience, as described by Hofstadter;
+however, we do not claim that ``reflection'' is enough
+to ever reach the end of such a process;
+we only suggest that it may be necessary early on.
+
+John Harrison ... in systems of formal logic \cite{harrison95metatheory}.
+Lev Balishev \cite{Balishev-Provability-and-Reflection}.
+
+Linear logic as combinators for monadic computing systems.
+
+Cite all the people in \myurl{http://tunes.org/Review/Reflection.html} ?
+}
+
+
+\section{Reification}
+
+The issue of source code reification.
+
+KWOTE.
+
+Internal semantic reification of functional objects
+\cite{RideauRNDLC99}.
+Must loose one restriction among the following...
+Be actually lower-level than advertised, and/or include non-determinism.
+
+
+\section{Self-Reference Demystified}
+
+\TODO{
+XXX this paragraph needs work:
+A bit more formally, given a ``base'' formal system
+and its formalization in some ``meta'' system,
+it is often possible, if the ``base'' system is expressive enough,
+to find internal data structures within the base system that ``reflect''
+its formalism
+what is usually seen as programs with implicit semantics
+in a ``base'' system.
+Viewing code as data in the ``meta'' system
+allows to manipulate it in arbitrary ways for a great variety of purposes,
+whereas in the ``base'' system,
+you can only either execute it or ignore it\xfootnote{.}
+{Reflection thus depends on code being open and available
+for inspection, manipulation and modification,
+rather than considered as black-box opaque systems.
+A semi-formal discussion of reflection
+and its relationship with source codpe availability
+can be found in our 1999 paper
+``Metaprogramming and Free Availability of Sources''
+\cite{RideauMPFAS99}.}
+
+Same reflective self-reference viewed at various meta levels:
+base, meta, meta-meta;
+internal, base, meta;
+internally internal, internal, base.
+}
+
+\section{Meta-Circular Interpreters}
+
+\TODO{
+Turing machines,
+LISP 1.0,
+about any language can do it.
+mind special I/O.
+eval in null-env.
+
+Causal connection:
+the fact that the implementation at one level
+is also a correct implementation at another level.
+Going ``down'' indefinitely.
+}
+
+\section{Introspection and Intercession}
+
+\TODO{
+dynamic typing were there was static typing.
+eval in current (global) env.
+eval in current local env?
+
+Self-Observation, Self-Modification
+incompatibility between correctness, completion, and determinism
+\cite{RideauRNDLC99}.
+}
+
+\section{Procedural Reflection}
+
+\TODO{
+Tower model: 3Lisp, etc.
+Graph model: PLISP \cite{PLISP9x}
+}
+
+Maintenance and partiality.
+
+\begin{citation}
+When thinking about self-representations in reflective systems,
+it's important to bear in mind that they are just that
+--- {\em representations}.
+The causal connection, and in particular the computational effectiveness
+which it supports,
+can lead to a confusion between the representation
+and the mechanism which is represented.
+Similarly, the metaphoric relationship drawn
+between reflective systems and mechanical ones
+--- a story in which mechanism is ``exposed to view'',
+and in which users can ``reach in'' to effect changes
+--- can also contribute to this confusion.
+When thinking of the design of a MOP-based system,
+there are at least two important aspects of the representation
+{\em qua representation} to be borne in mind;
+{\em maintenance} and {\em partiality}.
+
+{\em Maintenance} refers to the way in which the representation
+is actively maintained by the reflective system.
+Elements of the representation are created as needed,
+and/or maintained in correspondence with elements of the system itself,
+rather than being continually present.
+The lazily-created reflective interpreter layers of the 3-Lisp implementation
+illustrate this.
+While the 3-Lisp model guarantees that the representation
+is always available when requested,
+it may not actually exist {\em until} its requested.
+At the point where it is created,
+the elements of the representation
+(or rather, of any instance of the representation)
+are a rationalisation of the system's state
+according to an idealised model.
+so, when designing the model,
+and considering the terms in which the meta-level interface is cast,
+it's important to remember the distinction between ``exposed structure''
+and the {\em actual} implementation mechanisms;
+a distinction that the system maintains actively.
+
+A second critical property,
+which follows from the maintenance of the representation,
+is its inherent {\em partiality}.
+The purpose of the representation is not to provide
+an absolute, decontextualized or impartial description
+of the system's activity.
+Rather, the representation describes some aspects of the system's behaviour
+for the purposes of some domain of expected behaviour.
+It reveals certain aspects of behaviour, and hides others;
+similarly, it supports certain forms of tailoring and modification,
+but not others.
+The representation is a {\em designed} artifact;
+and, in line with perceived needs and expectations,
+the designer sets the bounds on the flexibility which it embodies.
+
+\flushright --- Paul Dourish \cite{citeseer:dourish96open}
+\end{citation}
+
+\section{Compile-Time Reflection}
+
+\TODO{
+Macros.
+LISP 1.5, Common LISP, etc.
+Napier88, CRML, OpenC++, OpenJava, Pliant, camlp4...
+
+Many systems with an open compiler are somehow compile-time reflective.
+
+Static vs Dynamic compile-time reflection
+}
+
+\section{Language-based Reflection}
+
+Does not exist yet.
+
+
+\chapter{Expressive Power}
+
+\section{Illative Computational Logic}
+
+\TODO{Fcite Curry
+}
+self-fulfilling completeness of reflective systems \cite{RideauRNDLC99}
+\TODO{
+XXX contact specialist of computability about that
+}
+
+\section{Beyond Computability}
+
+\TODO{
+\cite{RideauMPFAS99}
+
+Peter Wegner...
+
+not everything is in the programmer's head
+
+Even if the target must specifically not be reflective,
+if it is a static one-off piece of software,
+where all information is to be given before-hand
+(because it is to be statically checked with an external tool;
+because it is to run on an autonomous embedded system; etc.)
+reflection is useful in the metaprogramming environment for that target system.
+And even then, the reflective capabilities can be kept in the front-end,
+for debugging, upgrade, etc.
+
+Game theory: interaction between system, user and external world.
+probabilistic errors in user interaction.
+}
+
+\section{Expression vs implementation}
+
+The {\em expressive power} of a language
+is not the same as its {\em implementatory power}.
+\footnote{
+A promising way to distinguish them is through
+probabilistic models for programmer code modification,
+including programmer mistake.
+Since expression takes into account statically or dynamically enforceable
+contracts with respect to incremental code modifications,
+it can considerably enhance narrow the set of checkably correct programs,
+allowing to make humanly probable useful programs that would be
+extremely improbable (infinitesimally probable) in presence of human errors.
+Such models could be checked, albeit at a some non-negligible cost,
+against real-life software development practices in various companies,
+from a software engineering point of view.
+}
+Matthias Felleisen \cite{eppl91}
+
+The possibility of implementing Haskell in C, and conversely,
+does not the least imply that both languages be of equivalent expressive power.
+
+The implementation power of a language enbodies the class of behaviours
+that can be described in the language as complete programs.
+Within the framework of classic proprietary software development,
+that may be the only thing that matters, to a first approximation\xswap{.}
+{\offensive{,
+and that could be why forty years of proprietary software
+have conditionned computer scientists into not caring
+about any kind of expressive power beyond that.
+}}
+
+The language could be "write-only",
+and "write-once", implementative power wouldn't be less.
+Expressive power is the information you can exchange using
+the language with other people with whom you work.
+When programming is an incremental undertaking,
+what you care about is expressive power.
+That's what people need in the world of
+free software computing. To be very expressive,
+the language must be "read-write" and "write-indefinitely".
+For instance, a language to describe finite state machines
+operating on an indefinite tape (Turing Machines) can implement
+any one-shot computations from integers to integers
+in asymptotically optimal space and time.
+But as a tool for interprogrammer communication,
+it is not nearly as expressive as Cayenne that allows to describe
+arbitrary functions from arbitrary higher-order types to any other,
+including the ability to define statically enforced logical invariants.
+In Cayenne (which compiles into Haskell,
+which can be compiled into machine code,
+bypassing C for everything but for system interface and runtime support),
+you can define a type whose elements are precisely all sort
+functions, excluding any buggy function that sometimes fail.
+The language can thus express much more than C
+or any other implemented language, for that matter.
+
+That reflective systems have no more implementatory power than other
+``Turing-equivalent'' systems is quite a good sign:
+it means that we can actually implement reflective systems
+with our usual kind of non-reflective universal programming languages.
+
+\section{Information Flow}
+
+\TODO{
+When considering implementations,
+inputs correspond to universal predicates,
+and output to existential predicates.
+They must thus be explicitly distinguished by the formalism.
+
+Stability flow:
+to transactions on some abstract objects
+correspond transactions on the concrete objects that implement them.
+In a concurrent system, it's important to master the ``stability flow''
+so as to maintain a sound system.
+}
+
+\section{Universal Systems}
+
+\TODO{
+Does there exist a Universal System?
+
+C isn't a universal language.
+When you formalize the concept of ``Turing-equivalence'',
+you can see many reasons why it isn't.
+John Tromp \cite{JohnTromp}.
+
+... are {universal systems}
+with respect to metaprogramming and metareasoning...
+Such systems are, in particular,
+computationally and logically reflective.
+But their power does not reside in this sole amusing side-effect
+(that may be and is often used to prove or disprove fixpoint theorems);
+their power resides in this universality,
+that allows any structure
+to be modelled, manipulated, and executed inside them,
+in a way as easy as physically possible (but not easier)
+with respect to intrinsic complexity...
+
+Not a chaotic enumeration of capabilities;
+instead, a way to unify existing capabilities within a same framework.
+Whatever is ``primitive'' is a question of point of view ---
+choosing between points of view is not a CS question but a SE question.
+
+}
+
+\TODO{TO BE CONTINUED HERE...}
+
+\TODO{
+
+{\nondet}:
+Mitch Wand \cite{Wand-FEXPR-Trivial}
+showed that the (equational) theory of F-expr is trivial;
+that is, if you can completely access and deconstruct
+the source code of an expression at runtime,
+then (obviously), you can always distinguish expressions
+that do not have the exact same source code.
+Well, thanks to non-determinism,
+we can build a variant on F-expr, the R-expr,
+the equational theory of which is exactly
+as trivial or as elaborate as one wishes,
+within some interesting limits.
+Indeed, if we only allow access to the deconstructed source code
+of a compiled expression
+{\em up to replacement by a provably equivalent expression},
+then we can have an equational theory of R-expr
+that be about as elaborate as we wish.
+The limits to constructing such R-expr is
+in the choice of the equivalence up to which
+the system can substitute an expression for another.
+
+{\nondet} as incomplete self-information.
+Elaborate schemes to cheat at the \metai{n+1}level,
+by maintaining the information that the \metai{n}level believes
+is the most accurate while having the additional information
+that describes how things {\em really} happen at the \metai{n+1}level.
+
+To promise not to use additional information:
+wrap the program into an equational rewriter that removes the information
+while preserving the abstract semantics.
+Have a standard idiom with this declared semantics.
+
+How to express side effects???
+(in a concurrent/distributed system)
+reification principle: ``if you can enclose it, you can reify it''.
+}
+
+%\nocite{BM79}
+%\nocite{ACL2}
+%\nocite{Metaconnaissance}
+%\nocite{CMTN88}
+%\nocite{SPIKE_Reflection}
+%\nocite{}
+\TODO{
+cite
+Articles de Reflection 96;
+Bawden: quasiquote;
+Bawden: macros?
+
+Add "dynamic vs static point of view" in the introduction.
+Move personal rambling to foreword
+Split in parts.
+
+Plan:
+- intro, plan.
+ To actually discuss implementation internals,
+ must open the box and discuss programming at the meta-level
+ metaprogramming not just done within implementations.
+ natural and artificial barriers.
+- static approach:
+ ad hoc crippled transformation languages (macros, templates) 
+ compilers as black box.
+ but still, compilers have internals.
+- representation (static pov: data structure; dynamic pov: computing system)
+ abstraction level from text to semantics; inevitable gap
+- static vs dynamic pov
+ "should we stick to a computational representation?"
+ doh! dynPOV: we always have a computational system;
+ the question is how much of the target system's semantics is implicit
+ (and relieves us from thinking about it),
+ and how much is explicit (and allows for expressing transformation).
+ Making something explicit without allowing transformations == useless PAIN.
+- metaprogramming. staged computation.
+- dynamic approach:
+ same generic language for metaprogramming (plus API)
+ as for base-level programming.
+ compile-time reflection (API may be higher or lower level).
+ mixing stages = runtime-reflection
+
+Expressiveness: input, output, control, state
+
+If all you want is to use a program, you don't really care
+in what programming language it was written.
+Languages are for programmers.
+Expressiveness means nothing to dead programs,
+it's all about live programming projects.
+
+
+}
+

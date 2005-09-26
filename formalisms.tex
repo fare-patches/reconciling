@@ -1,0 +1,424 @@
+% -*- LaTeX -*-
+% $Id: formalisms.tex,v 1.4 2003/10/13 14:42:56 fare Exp $
+
+\chapter{Formalisms used in this Thesis}
+\label{appendix:Formalisms}
+
+In the body of this thesis,
+we used several formalisms that deserve clarification,
+not because they depend on any conceptual novelty,
+but because they rely on conventions that,
+though they may be accepted within specific communities,
+are not universally known and used.
+
+\section{Category Theory}
+
+\TODO{cite some book of Category Theory}
+
+\subsection{Category}
+
+A category is a set of nodes and a set of arrows between pairs of nodes,
+such that for any arrows
+$f: x \longrightarrow y$ and $g: y \longrightarrow z$
+there is a composed arrow $g \circ f : x \longrightarrow z$
+(also notated $f g$), and such that composition be associative
+and have an ``identity'' arrow $id_x : x \longrightarrow x$ for every node $x$,
+with which composition is idempotent (i.e. $f \circ id_x = id_y \circ f = f$).
+
+\subsection{Functor}
+
+A functor is a morphisms from a category to another category,
+that is, an application that preserves the structure of the source category.
+
+\section{Partial and Non-Deterministic Functions}
+
+\subsection{Binary Relations viewed as Functions}
+
+Functions that are not forcibly total
+	will be said to be partial,
+and functions that are not forcibly deterministic
+	will be said to be non-deterministic.
+Herein, when we say ``function'', we'll mean ``{\xpndf}''.
+In our {\nondetic} framework,
+	traditional ``functions'' are called ``deterministic functions'';
+	traditional ``mappings'' are called ``total deterministic functions''.
+
+An interesting approach is then to reuse and extend
+the classical paradigm of functions-as-relations,
+where functions are identified to binary relations of same graph.
+Actually, since we accept non-determinism and partiality in functions,
+we now have an exact isomorphism between functions and relations,
+whereas this was not the case when only deterministic functions were accepted:
+
+\medskip
+
+\newcommand{\centermath}[1]
+{\hfill\begin{tabular}{lcl}&$#1$&\end{tabular}\hfill}
+%{\flushleft\hfill $#1$\hfill}
+
+Given a binary relation $R$ from $E$ to $F$,
+
+\noindent \begin{tabular}{lrl}
+$R$ is \pardef{deterministic} {iff} &
+	${\Forallin{x}{E} \Forallin{y}{F} \Forallin{z}{F}}$&
+	$x{R}y{ }\wedge{ }x{R}z \implies y=z$
+\\
+$R$ is \pardef{total} {iff} &
+	{$\forall x{\in}E$} &
+	{$\exists y{\in}F\ x{R}y$}
+\\
+$R$ is \pardef{injective} {iff} &
+	{$\forall x{\in}E\ \forall y{\in}E\ \forall z{\in}F$} &
+	{$x{R}z{ }\wedge{ }y{R}z \implies x=y$}
+\\
+$R$ is \pardef{surjective} {iff} &
+	{$\forall y{\in}F$} &
+	{$\exists x{\in}E\ x{R}y$}
+\\
+\multicolumn{3}{l}{
+$R$ is \pardef{bijective} {iff}
+	if it is deterministic total injective and surjective.
+} \\
+\multicolumn{3}{l}{
+Moreover, the \pardef{inverse} of $R$ is
+the binary relation $R^{-1}$ from $F$ to $E$ such that
+} \\
+	&
+	{$\forall x{\in}E\ \forall y{\in}F$} &
+	{$y{R}^{-1}x \iffi x{R}y$} \\
+\end{tabular}
+
+Taking the inverse of a binary relation is an involutive operation,
+and that a binary relation is deterministic {\xiff} its inverse is injective,
+while it is total {\xiff} its inverse is surjective.
+
+\medskip
+
+We then identify a {\xpndf} with a binary relation of same graph:
+the graph $\Gamma_T$ of a function or binary relation $T$
+	is defined\xswap{ such that:}
+{\footnote{
+Actually, which of graphs, sets, functions, relations, or total mappings
+	are ``more primitive'',
+and which are defined from the others,
+	depends on the formalism in use,
+and is of little importance as long as the properties
+	that interrelate them hold.
+}}
+$$\Gamma_T = \{ \Pair{x}{y} \in X\!\!\times\!Y \ |
+		\ T : x \mapsto y
+%		\ y \lhd \Qt{(}\phi\ x\Qt{)}
+\}$$
+That is,
+a function $\phi$ is identified
+	to the relation $\stackrel{\phi}{\mapsto}$
+	that relates its inputs to their respective outputs (if any),
+and a binary relation $R$ is identified
+	to the function that
+	maps elements of the first set
+	to those of the second set to which it is related.
+In other words, a function $\phi$ and a relation $R$ are identified {\xiff}
+	$$\forall x\ \forall y\ \ \Qt{$y=$($\phi$ $x$)} \iffi x R y.$$
+
+Only, the scripture $y=\Qt{($\phi$ $x$)}$ above is misleading at best
+	in a {\nondetic} context,
+	since the expression $\Qt{($\phi$ $x$)}$
+		(application of function $\phi$ to argument $x$)
+	may take several values, unless $\phi$ is deterministic;
+	thus we have to refine the concept of equality.
+
+
+\subsection{Background History}
+
+While partial functions are of common use in recursion theory
+\cite{CoriLascar,Smullyan:RTMM93},
+and have been cleanly expressed in formal systems \cite{Definedness},
+non-deterministic functions as such have been mostly ignored,
+to the point that the word ``function'' is generally understood
+only for deterministic functions.
+
+We can trace back the explicit formal use of {\nondet}
+in a programming language to John McCarthy's
+ambiguity operator \cite{McCarthy-basis},
+although it looks like people involved in
+Algorithmic Information Theory \cite{LiVitanyi}
+have long studied {\nondetic} Turing-Machines and suches.
+An interesting review of the use of {\nondet} in algebraic frameworks
+was made by Meldal and Walicki \cite{MeldalWalicki95}.
+
+As far as actual computational systems go,
+it looks like there is a taboo against breaking
+the foundational theorems of confluence in {\lamcalx}
+and most works deal with ``don't care'' non-determinism,
+that is clustered in ways such that it is not relevant
+to the result of the overall computation.
+Practical implementations generally focus on deterministic semantics, too,
+since traditional monoprocessors are intrinsically deterministic.
+However, non-determinism does appear
+	in even the most formalized programming language standards,
+where for instance, the order of evaluation of arguments is not specified
+	\cite{R5RS}, \cite{ANSIC}.
+However, languages challenging the usual
+	imperative, functional, or ``object-oriented''
+	single-threaded programming paradigms
+have developed an approach to {\nondet} as being a fact of life.
+So is it with the Logic Programming paradigm
+	as found in languages such as Prolog, Oz, Mercury,
+	or in the portable CommonLISP extension Screamer
+	\cite{Screamer-PEINCL}.
+So is it with Rewrite Logic \cite{Kirchner,Meseguer}.
+So is it with asynchronous programming,
+	in distributed systems \cite{PICT, Jocaml}
+	or even just interrupt-based input/output.
+\TODO{ Dijkstra's THE \cite{Dijkstra-THE} ???}
+
+In a previous paper \cite{RideauRNDLC99},
+we studied how partial functions and non-determinism
+were essential concepts in the study of reflective systems.
+
+\section{A Graphical Formalism}
+
+In the relevant sections of our thesis,
+notably in chapter \ref{chapter:Semantics},
+we used a graphical formalism
+instead of classical formulas made of sequences of symbols.
+We considered that such a two-dimensional formalism
+was more appropriate to explain the concepts at hand
+than the usual one-dimensional formalism,
+and allowed not to burden the text with complex formulas,
+while preserving a mathematically precise formalism.
+Here, we explain how to interpret our graphical formalism
+in terms of sequential formulas.
+\NOP{
+Note that some more advanced theorems would have required
+embedding graphical figures as objects.
+-- Define graphical quoting and backquoting, graphical lambda, etc.
+}
+
+\subsection{Arrows and Labels}
+
+\subsubsection{Names}
+
+The nodes and arrows in our diagrams will have names,
+that can be arbitrary mathematical expressions.
+If multiple arrows or nodes in a given diagram that have same name,
+then the multiple occurrences refer to the same arrow or node
+in the considered category.
+
+\subsubsection{Nodes}
+
+The most basic objects are nodes in a category,
+represented by a name, as follows:
+\thfig{\arP}
+The above diagram thus means that we consider
+three nodes $X$, $Y$ and $Z$ in some category
+implicitly obvious from the context.
+
+The position of a node in a diagram does not have any meaning a priori,
+although we'll later define conventions so as to make diagrams more readable.
+
+\subsubsection{Arrows}
+
+We can then express relations between nodes with arrows.
+In the simplest case, a function from the set $X$ to the set $Y$
+is represented, as follows:
+\thfig{\arK}
+
+The shape of the arrow, as defined
+in section ``Arrow Properties'' \ref{subsection:Arrow Properties} below,
+will specify additional properties for arrows.
+
+\subsubsection{Arrow Labels}
+
+We can optionally specify a name for the arrow,
+with a label placed on the left hand side of the arrow
+when going from the base to the tip:
+\thfig{\arKlabel}
+The above diagram represents two sets $X$ and $Y$
+(or nodes in another category than the category of sets),
+and a function from $X$ to $Y$ named $\phi$.
+
+Here is the very same diagram, with $X$ on the right,
+which is possible, since node placement doesn't matter.
+Notice how the label is now under the arrow,
+since this is now the left side of the arrow:
+\thfig{\arKlabelinv}
+
+\subsubsection{Category Labels}
+
+We can also optionally specify the name of a category
+(or subset of a category)
+in which an arrow is specified to exist,
+with a label placed on the right hand side of the arrow
+(opposite to the optional arrow name label):
+	\thfig{\arKcatlabel}
+
+Note that the category label may move as the arrow changes direction,
+symmetrically to the arrow label.
+
+\subsubsection{Associations}
+
+Given a function or relation $\phi$ from $X$ to $Y$,
+it is possible to specify that $\phi$ associates element $y$ in $Y$
+to element $x$ in $X$, by an association arrow as follows:
+	\thfig{\arKa}
+
+Note that the name of $\phi$ is in the position of the category label.
+If there were a name in the name label position,
+it would indicate the pair $(x,y)$, as member of the relation $\phi$.
+
+\subsection{Arrow Properties} \label{subsection:Arrow Properties}
+
+We can specify properties on arrows by using recognizable traits
+in their graphical representation.
+This traits can be combined, to specify multiple properties.
+Absence of a trait doesn't mean
+that the arrow can't actually have said property,
+only that the property isn't either required as part of the hypotheses
+or established as part of the conclusions.
+
+\subsubsection{Functoriality}
+
+When in a category $C$, we can specify
+that function $\phi$ is a structure-preserving functor
+rather than a mere function,
+by representing the arrow with a ``functor tip'' as follows:
+\thfig{\arKf}
+
+\subsubsection{Injectivity}
+
+Function $\phi$ can be specified to be injective
+by drawing an arrow at its base as follows:
+\thfig{\arKi}
+
+\subsubsection{Surjectivity}
+
+Function $\phi$ can be specified to be surjective
+by doubling the arrow at its tip as follows:
+\thfig{\arKs}
+
+\subsubsection{Non-determinism}
+
+Function $\phi$ can be specified to be non-deterministic
+by giving it a waved shape as follows:
+\thfig{\arKn}
+
+Actually, non-determinism is the weak property to assume by default,
+whereas determinism
+(i.e. every element in the from-set has at most one image in the to-set)
+is only to be assumed if the arrow is straight, concave or convex
+rather than waved.
+That is, a waved arrow may actually denote a deterministic function
+(although this property of determinism is not specified by the diagram),
+whereas a straight arrow may not denote a non-deterministic function
+(the diagram specifies determinism for the given arrow).
+
+\subsubsection{Partiality}
+
+Function $\phi$ can be specified to be partial,
+by drawing it with a dashed line, as follows:
+\thfig{\arKp}
+
+As with non-determinism, partiality being a weaker property than totality,
+it is the actual default property, whereas functions are only specified
+to be total mappings if they are drawned with uninterrupted arrows.
+
+\subsubsection{Curved arrows}
+
+Some arrows will be drawn curved, as follows:
+\thfig{\arKcurved}
+
+This doesn't imply any specific property for arrows.
+It is just done so as to make diagrams easier to read,
+particularly when there are many arrows from $X$ to $Y$,
+or when arrows or their labels would otherwise be drawn
+at the same place.
+
+\subsection{Simple Assertions}
+
+\subsubsection{Commutative Diagrams}
+
+Every diagram can be read as the assertion that said diagram is commutative.
+Hence, the following diagram means that $h = g \circ f$:
+\thfig{\commutativeDiagram}
+
+\subsubsection{Simple Implications}
+
+In a given diagram,
+we will use color to distinguish between hypotheses and conclusions,
+so as to be able to express simple implication rules.
+
+Nodes and arrows in black are the hypothesis
+or left hand side of the assertion.
+Arrows in {\mycolor color}
+are the conclusion or right hand side of the assertion.
+Note that when printed or displayed on a black and white output device,
+color may be replaced by a light tone of grey,
+or with some kind of shading.
+
+Free variables in black are universally quantified.
+Free variables in color are existentially quantified.
+
+Thus, for instance, the following diagram means that
+between any nodes $X$ and $Y$ (in category $C$),
+there exists an arrow $\phi$ in category $C$ from $X$ to $Y$:
+	\thfig{\arKc}
+Note that $X$, $Y$ and $C$ are in black,
+whereas $\phi$ (both arrow and label) are in color.
+Note how this rule is consistent with function labels
+in an association arrow being in category position.
+
+As a more elaborate example, transitivity of arrows in a category
+	can be expressed by the following figure:
+	\thfig{\transitivity}
+That is, given an arrow from $c$ to $c'$ and another arrow
+from $c'$ to $c''$, there is an arrow from $c$ to $c''$
+that makes the diagram commutative.
+
+As a last remark, note that a black arrow can only link black nodes,
+and that conversely, a color node can only be at the base or tip
+of a color arrow. Hence, the following diagram is valid,
+but it would make sense if the arrow were changed in black:
+	\thfig{\arKcP}
+It means that in considered (subset of) a category $<$,
+for any point $x$, you can find a point $y$
+such that there is an arrow in $<$ from $x$ to $y$.
+I.e. with proper additional hypotheses,
+$<$ defines a strict order with no maximal element.
+
+\subsubsection{Ellipses}
+
+Sometimes, we will use dotted arrows to indicate
+that there we consider an sequence of arrows of indefinite length.
+These arrows are meant to be in the same category
+and have the same properties as the arrow just before them
+in a line, if applies, or else,
+are meant to have ``usual'' properties implicit from context.
+
+Hence, the following diagram means that we consider
+a sequence $X_0, X_1 ... X_n ...$ of nodes
+with a functor from each to the next:
+	\thfig{\arKdottedxI}
+
+The following diagram means about the same thing, but gives a name
+to a particular element in the sequence with a sufficiently high index $n$,
+which might be used as part of the other side of the implication:
+	\thfig{\arKdottedxII}
+
+\subsection{Diagram Conventions}
+
+\subsection{Naming Conventions}
+
+\TODO{
+Naming conventions for nodes... for arrows... for set elements...
+}
+
+\subsection{Arrow Flow Conventions}
+
+\TODO{
+Vertical bottom up direction as going from concrete to abstraction...
+Horizontal left to right direction as evolution in time from past to future...
+Multiple possible future as branches
+(might be thought of in a third dimension)...
+examples from actual diagrams with backlinks...
+}

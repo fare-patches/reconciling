@@ -1,0 +1,119 @@
+% -*- LaTeX -*-
+% $Id: distribution.tex,v 1.9 2002/02/20 11:23:47 fare Exp $
+
+\chapter{Building Distributed Systems}
+
+\exergue{%
+Zut si c'est cassé!
+}
+
+This appendix and the previous one ought to have been chapters of this thesis.
+However, in absence of a working prototype,
+it is but mere speculation,
+and cannot be presented as part of a scientific thesis.
+Still, we felt it might be interesting to our readers
+were we want to go, so we included them as appendices.
+
+\section{Domains}
+
+
+\section{Migration}
+
+General mechanism that combines reification, transformation, absorption.
+The three steps can be advantageously folded in one, by partial evaluation.
+
+Particular cases:
+GC;
+Load-balancing;
+Secure access mecanisms (capabilities, checked contracts).
+
+
+\section{Synchronisation}
+
+Distributed hand-shake.
+
+Dynamic elimination of useless synchronizations.
+
+Optimistic evaluation until actual synchronization.
+
+
+\section{Replication}
+
+Basing on synchronization and migration,
+maintain coherent replicas of an object.
+
+Achieve that at the meta-level so as to make it transparent.
+
+Replay: memoize the interaction history (or a digest thereof).
+Can also serve for explanation, or for interactive debugging.
+
+All depends on object demarcation (see domain above).
+
+
+\section{Interfacing}
+
+CORBA, XMI, etc.
+
+
+\section{Evolution}
+
+\EXERGUE{%
+Software entities are more complex for their size than perhaps any other human
+construct because no two parts are alike.  If they are, we make the two
+similar parts into a subroutine -- open or closed.  In this respect, software
+systems differ profoundly from computers, buildings, or automobiles, where
+repeated elements abound.
+}{Fred Brooks, Jr.}
+
+\noindent
+Automatic update.
+Schema Evolution.
+Conflict Resolution, either interactive or batch
+(dynamic aspect of interaction vs atomicity).
+
+See how Forman and Danforth use Metaclasses in the SOM model
+to handle class evolution \cite{FormanDanforth1995}.
+
+
+\section{State of the Art}
+
+\begin{itemize}
+\item
+  E \myurl{http://www.ERights.org/},
+  language for Secure Distributed Computing
+  based on capabilities and ``smart contracts''.
+\item
+  Erlang \myurl{http://www.Erlang.org/},
+  dynamic distributed programming language designed around
+  pure applicative functional threads communicating
+  structured objects through channels.
+\item
+  Mozart \myurl{http://www.mozart-oz.org/},
+  a distributed system based on the logic programming language Oz.
+\end{itemize}
+
+Experimental systems (work, but never deployed much) include:
+\begin{itemize}
+\item
+  JOCaml \myurl{http://pauillac.inria.fr/jocaml/},
+  an extension of the statically typed functional programming language
+  Objective Caml with distributed computing based on the Join Calculus.
+\item
+  David Alan Halls' Tube
+  \myurl{ftp://Samaris.tunes.org/pub/papers/people/David.A.Halls/},
+  distributed system achieving transparent code migration
+  by metaprogramming code (CPS transforms)
+  with Scheme+TCP+threads considered as a virtual machine.
+\item
+  Matthew Fuchs' Dreme
+\item
+  Kali
+\item
+  Christian Queinnec's ...
+\item
+  ABCL/R
+\item
+  Bawden's thesis
+\end{itemize}
+
+http://techreports.larc.nasa.gov/ltrs/PDF/aiaa-90-3435.pdf
