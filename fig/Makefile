@@ -1,4 +1,3 @@
-# $Id: Makefile,v 1.50 2003/08/03 21:37:18 fare Exp $
 
 all:	x
 

@@ -1,6 +1,5 @@
 % -*- LaTeX -*-
 % Main style file for hevea
-% $Id: common.hva,v 1.6 2003/04/27 11:13:04 fare Exp $
 
 \usepackage[english]{babel}
 \usepackage[latin1]{inputenc}

@@ -1,5 +1,4 @@
 ;;;;; Diagrams for the thesis
-; $Id: figures.lisp,v 1.35 2004/03/15 01:51:09 fare Exp $
 
 #| "
 Reverted to release 1.26 so as to keep a working version.

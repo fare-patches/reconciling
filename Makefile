@@ -1,5 +1,3 @@
-# $Id: Makefile,v 1.52 2005/03/03 01:13:11 fare Exp $
-
 all:	x
 fig:	tx
 html:	thesis.html toc.html imagen

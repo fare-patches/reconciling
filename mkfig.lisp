@@ -1,5 +1,4 @@
 ;;;;; Diagrams for the thesis
-; $Id: figures.lisp,v 1.34 2004/01/26 01:49:07 fare Exp $
 
 #| "
 TODO:
