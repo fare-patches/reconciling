@@ -19,7 +19,7 @@ TODO:
 (require :asdf)
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (defvar *fare-systems-directory* "/home/fare/fare/lisp/systems/")
+  (defvar *fare-systems-directory* "/home/fare/lib/lisp-systems/")
   (pushnew *fare-systems-directory* asdf:*central-registry*)
   (asdf:oos 'asdf:load-op :fare-utils))
 (defpackage :figures
