@@ -1,22 +1,23 @@
 all:	x
 fig:	tx
-html:	thesis.html toc.html imagen
-dvi:	thesis.dvi
-xdvi:	thesis.xdvi
-ps:	thesis.ps
-pdf:	thesis.pdf
-pdf2:	pdfthesis.pdf
+html:	build/thesis.html build/toc.html imagen
+dvi:	build/thesis.dvi
+xdvi:	build/thesis.xdvi
+ps:	build/thesis.ps
+pdf:	build/thesis.pdf
+pdf2:	build/pdfthesis.pdf
 x:	thesis.x
 v:	thesis.v
 a:	thesis.acro
 W:	thesis.W
 K:	thesis.K
-tps:	test.ps
+tps:	build/test.ps
 tx:	test.x
 
 .PHONY:		html dvi ps pdf pdf2 x v a xdvi W K WC tps tx fig \
-	thesis.x thesis.acro thesis.W thesis.K \
-	links imagen
+	build/thesis.x build/thesis.acro build/thesis.W build/thesis.K \
+	links imagen \
+	target.dir
 
 ifeq "Rules.make" "$(wildcard Rules.make)"
 include Rules.make
@@ -35,7 +36,7 @@ FILES_TO_CLEAN = out.tex *.image.tex *-fig*.tex .*.tex \
 		*.haux *.out *.log *.brf *.gif *.png *.tmp tmp.*
 #export TEXINPUTS := .:../texstuff//:/usr/local/share/texmf//:
 ifeq "imagen" "$(wildcard imagen)"
-IMAGEN = ./imagen
+IMAGEN = ../imagen
 else
 IMAGEN = imagen
 endif
@@ -46,14 +47,15 @@ localveryclean:
 		fig/*.eps fig/*.pdf fig/*.gif fig/*.bak \
 		.Z*)
 
-links:
-	-for i in $(TEXLINKS) ; do ln -s ../texstuff/$$i ./ ; done
-	ln -s /usr/lib/plt/collects/slatex/slatex.sty .
-#	-ln -s pdftricks/pdftricks.sty .
+links: build.dir
+	-for i in $(TEXLINKS) ; do ln -s ../../texstuff/$$i build/ ; done
+	-for i in *.* ; do ln -s ../$$i build/ ; done
+	-ln -s /usr/lib/plt/collects/slatex/slatex.sty build/
+#	-ln -s pdftricks/pdftricks.sty build/
 
-COMMONTEX = farepst.sty faretex.sty fare.bib \
+COMMONTEX = build/farepst.sty build/faretex.sty build/faretex.sty build/fare.bib build/fare.sty \
 	contents.tex bibliography.tex abstract.tex resume.tex \
-	out.tex
+	build/out.tex
 FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
 	fr/couverture.tex \
 	fr/introduction.tex fr/conclusion.tex \
@@ -67,69 +69,101 @@ ENGLISHTEX = thesis.tex \
 	formalisms.tex bootstrap.tex distribution.tex languages.tex \
 	$(COMMONTEX)
 
-thesis.dvi: $(ENGLISHTEX) common.sty
-	echo "Première compilation ($*)"
-	./slatex-pp $*.tex
-	$(LATEX) $*.tex
-	-grep -q "Warning: Citation" $*.log && \
-	echo "Making $*.bbl" && $(MAKE) $*.bbl
-	-grep -q "Rerun to get" $*.log && \
-	echo "Deuxième compilation" && $(LATEX) $*.tex
-	-grep -q "Rerun to get" $*.log && \
-	echo "Troisième compilation" && $(LATEX) $*.tex
+build/thesis.dvi: $(ENGLISHTEX) common.sty
+	-cd build && \
+	echo "Première compilation (thesis)" ; \
+	./slatex-pp thesis.tex ; \
+	$(LATEX) thesis.tex ; \
+	grep -q "Warning: Citation" thesis.log && \
+	echo "Making thesis.bbl" && bibtex thesis || : ; \
+	grep -q "Rerun to get" thesis.log && \
+	echo "Deuxième compilation" && $(LATEX) thesis.tex ; \
+	grep -q "Rerun to get" thesis.log && \
+	echo "Troisième compilation" && $(LATEX) thesis.tex
 
 pdfthesis.pdf: $(ENGLISHTEX) common.sty
-	ln -sf thesis.tex pdfthesis.tex
-	echo "Première compilation ($*)"
-	./slatex-pp $*.tex
-	$(PDFLATEX) $*.tex
-	-grep -q "Warning: Citation" $*.log && \
-	echo "Making $*.bbl" && $(MAKE) $*.bbl
-	-grep -q "Warning: Citation" $*.log && \
-	grep -q "Rerun to get" $*.log && \
-	echo "Deuxième compilation" && $(PDFLATEX) $*.tex
-	-grep -q "Rerun to get" $*.log && \
-	echo "Troisième compilation" && $(PDFLATEX) $*.tex
+	-cd build ; \
+	ln -sf thesis.tex pdfthesis.tex ; \
+	echo "Première compilation (pdfthesis)" ; \
+	./slatex-pp pdfthesis.tex ; \
+	$(PDFLATEX) pdfthesis.tex ; \
+	grep -q "Warning: Citation" pdfthesis.log && \
+	echo "Making pdfthesis.bbl" && bibtex pdfthesis || : ; \
+	grep -q "Warning: Citation" pdfthesis.log && \
+	grep -q "Rerun to get" pdfthesis.log && \
+	echo "Deuxième compilation" && $(PDFLATEX) pdfthesis.tex ; \
+	grep -q "Rerun to get" pdfthesis.log && \
+	echo "Troisième compilation" && $(PDFLATEX) pdfthesis.tex
 
-thesis.pdf: thesis.ps
-	ps2pdf $<
+build/thesis.pdf: build/thesis.ps
+	cd build ; \
+	ps2pdf thesis.ps
 
-thesis.html: $(ENGLISHTEX) common.hva
-	hevea -nosymb -I ../texstuff $*.tex
+build/thesis.html: $(ENGLISHTEX) common.hva
+	cd build ; \
+	hevea -nosymb -I ../../texstuff thesis.tex
 
-toc.html: thesis.html
-	hacha -o toc.html $<
+build/toc.html: build/thesis.html
+	cd build ; \
+	hacha -o toc.html thesis.html
 
-imagen: thesis.html
+imagen: build/thesis.html
+	cd build ; \
 	$(IMAGEN) -res 400 -extra 'pnmscalefixed -reduce 2' thesis
 
-smallimagen: thesis.html
+smallimagen: build/thesis.html
+	cd build ; \
 	$(IMAGEN) -res 100 thesis
 
-out.tex: figures.lisp
+build/out.tex: figures.lisp
 	clisp -q -x '(load "$<")'
 
+figures: build/out.tex
+	$(MAKE) all-figures
+
+all-figures:
+	cd build && \
+	for f in fig-*.tex ; do \
+	  i=`basename $$f .tex` && \
+	  if ! [ -f $$i.png -a $$i.png -nt $$i.tex ] ; then \
+	    latex $$i.tex && \
+	    dvips $$i.dvi && \
+	    ps2eps -f $$i.ps && \
+	    epstopdf $$i.eps && \
+	    geometry=`perl < $$i.eps -e '<> ; $$_=<> ; \
+              s/%%BoundingBox: (\d+) (\d+) (\d+) (\d+)/print ((2*(1+$$3-$$1))."x".(2*(1+$$4-$$2))."\\n")/e'` ; \
+	    echo "geometry=$$geometry" ; \
+	    convert -geometry $$geometry $$i.eps $$i.png ; \
+          fi ; done
+
 thesis.x:	ps
-	view.sh thesis.ps &
+	view.sh build/thesis.ps &
 
 thesis.v:	pdf
-	view.sh thesis.pdf &
+	view.sh build/thesis.pdf &
 
 thesis.acro:	pdf
-	acroread thesis.pdf &
+	acroread build/thesis.pdf &
 
 thesis.W:	html
-	w3m thesis.html
+	w3m $$PWD/build/thesis.html
 
 thesis.K:	html
-	konqueror thesis.html
+	konqueror $$PWD/build/thesis.html
 
-test.dvi: test.tex out.tex
-	$(LATEX) $*.tex
+build/test.dvi: test.tex build/out.tex
+	cd build ; \
+	$(LATEX) test.tex
+
+build/test.ps: build/test.dvi
+	cd build ; dvips `basename $<`
 
 test.x:	tps
-	view.sh test.ps &
+	view.sh build/test.ps &
 
 WC:	html
+	cd build ; \
 	donuts.pl unhtml < thesis.html | wc
 
+build.dir:
+	mkdir -p build

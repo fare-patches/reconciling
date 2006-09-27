@@ -36,9 +36,11 @@ TODO:
 ; -----------------------------------------------------------------------------
 ;;; External parameters
 
-(defparameter *output-file* "out.tex"
+(defparameter *output-file* "build/out.tex"
   "Output file")
 
+(defun make-figure-pn (x)
+  (format nil "build/fig-~A.tex" (LaTeX-name x)))
 
 (defparameter *figure-infrastructure-version* 1
   "Increase this version so as to force rebuild of all figures
@@ -48,31 +50,27 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 (defparameter *temporary-control-file* "figures.tmp"
   "This file gets updated with changes from ")
 
-(defmacro atomically-replacing-file (s filename &keys )
-  )
-
-
 ; -----------------------------------------------------------------------------
 ;;; Internal stuff
 
-(defconstant ueol #\newline
+(defparameter ueol #\newline
  "unsafe end-of-line for LaTeX")
-(defconstant seol #(#\% #\newline)
+(defparameter seol #(#\% #\newline)
  "safe end-of-line for LaTeX")
-(defconstant feol "\\\\ " "forced end-of-line for LaTeX")
+(defparameter feol "\\\\ " "forced end-of-line for LaTeX")
 
-(defconstant =label-style= "\\black\\scriptstyle ")
-(defconstant =colorname= "mycolor")
-(defconstant =color= `#(#\\ ,=colorname= #\space))
-(defconstant =colorparams=
+(defparameter =label-style= "\\black\\scriptstyle ")
+(defparameter =colorname= "barcolor")
+(defparameter =color= `#(foo ,=colorname= #\space))
+(defparameter =colorparams=
   `((linecolor . ,=colorname=) (fillcolor . ,=colorname=)))
-(defconstant =color-rgb= ;'(.5 .9 1)
+(defparameter =color-rgb= ;'(.5 .9 1)
   '(1 .4 .2))
-(defconstant =bold= "\\mathbf")
+(defparameter =bold= "\\mathbf")
 
-(defconstant =unit-val= 1.33d0)
-(defconstant =unit-unit= "cm")
-(defconstant =unit= `#(,=unit-val= ,=unit-unit=))
+(defparameter =unit-val= 1.33d0)
+(defparameter =unit-unit= "cm")
+(defparameter =unit= `#(,=unit-val= ,=unit-unit=))
 (defun units (x) `#(,(* x =unit-val=) ,=unit-unit=))
 
 ;; Figures
@@ -86,6 +84,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
   "call f after creating"
   (with-open-file (s *output-file*
 		     :direction :output
+                     :if-does-not-exist :create
 		     :if-exists :rename-and-delete)
     (unless s (error "Could not open output file"))
     (setf *out* s)
@@ -501,11 +500,31 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 ; -----------------------------------------------------------------------------
 ;;; Main loop
 
+(defun make-figure-file (name texbody)
+  (clobber-file-if-different
+   (make-figure-pn name)
+   (with-output-to-string (*out*)
+    (princ "\\documentclass[12pt]{book}
+\\usepackage[latin1]{inputenc}
+\\usepackage{amsmath,amstext,amssymb}
+\\usepackage{pstricks,pstcol,pst-coil,pst-node}
+" *out*)
+    (make-prefix)
+    (princ "\\begin{document}
+\\thispagestyle{empty}
+$" *out*)
+    (LaTeX-out-many texbody)
+    (princ "$
+\\end{document}
+" *out*))))
+
 (defun LaTeX-out-figure-definition (fig)
-  (let ((name (car fig))
-	(body (cdr fig)))
+  (let* ((name (car fig))
+         (body (cdr fig))
+         (texbody (LaTeX-make-figure body)))
     (LaTeX-out-many
-     (LaTeX-newcommand name (LaTeX-make-figure body)))))
+     (LaTeX-newcommand name texbody))
+    (make-figure-file name texbody)))
 
 (defun make-all-figures ()
   (mapc #'LaTeX-out-figure-definition (reverse *figures*)))
@@ -550,7 +569,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
   (LaTeX-out-many
    `("%BEGIN IMAGE",ueol
      ,(apply #'make-rgbcolor =colorname= =color-rgb=)
-     newcommand (#\\ ,=colorname=)
+     newcommand ,=color=
        (psset,(make-parameters =colorparams=),ueol
         color(,=colorname=)),ueol
      psset,(make-parameters global-ps-parameters),ueol
@@ -912,7 +931,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
   (node 4 :label "C" :x 2 :y 2.5)
   (ar :type :f :from 1 :to 3 :label "\\Sigma" :curvature 40)
   (ar :type :f :from 1 :to 2 :label "\\Sigma_U" :curvature 5)
-  (ar :type :f :from 2 :to 3 :label "\\mtsf{Gap}")
+  (ar :type :f :from 2 :to 3 :label "\\text{\\sffamily Gap}")
   (ar :type :pf :from 4 :to 3 :label "\\Phi" :curvature -40)
   (ar :type :pf :from 4 :to 2 :label "\\Phi_U" :curvature -5))
  (compilation-4
@@ -923,12 +942,12 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
   (node 5 :label "X" :x 1.5 :y 3.5)
   (ar :type :f :from 1 :to 3 :label "\\Sigma" :curvature 40)
   (ar :type :f :from 1 :to 2  :curvature 5)
-  (ar :type :f :from 2 :to 3 :label "\\mtsf{Gap}")
+  (ar :type :f :from 2 :to 3 :label "\\text{\\sffamily Gap}")
   (ar :type :pf :from 4 :to 3 :label "\\Phi" :curvature -40)
   (ar :type :pf :from 4 :to 2 :curvature -5)
-  (ar :type :f :from 5 :to 4 :label "\\mtsf{Run}" :catlabel "RT" :curvature -5)
+  (ar :type :f :from 5 :to 4 :label "\\text{\\sffamily Run}" :catlabel "RT" :curvature -5)
 ; (ar :type :f :from 5 :to 2 :curvature 12.5)
-  (ar :type :n :from 1 :to 5 :label "\\mtsf{Compile}" :catlabel "CT"))
+  (ar :type :n :from 1 :to 5 :label "\\text{\\sffamily Compile}" :catlabel "CT"))
  (abstract-interpretation
   (node 1 :label "S" :x 0 :y 3)
   (node 2 :label "A" :x 0 :y 1)

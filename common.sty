@@ -12,59 +12,10 @@
 %\selectlanguage{english}
 %\def\selectlanguage#1{}
 
-\ifpdf
-%%%%% Using pdflatex %%%%%
-\usepackage[a4paper,colorlinks,breaklinks,pdftex,backref]{hyperref}
-\usepackage[pdftex]{color,graphicx}
-\NOP{
-\usepackage[noshell]{pdftricks}
-%\NoProcess[1,5-9]
-\begin{psinputs}
-\usepackage{amsmath,amstext,amssymb}
-\usepackage{pstricks,pst-coil,pst-node,pstcol}
-\end{psinputs}
-}
-\pdfcompresslevel 9
-%\setuppapersize[A4][A4] % use context.sty
-%%% pdfpic is broken: it wants to be at top level,
-%%% and can't guess correct bounding boxes, anyway.
-\newcommand{\thfig}[1]{
-%\begin{pdfpic}
-%\input{out.tex}
-%$$#1$$
-%\end{pdfpic}
-}
-\definecolor{mycolor}{rgb}{1.0,0.4,0.2}
-\newcommand{\mycolor}{\color{mycolor}}
-
+\ifusingpdflatex
+\usepackage{thesis-pdflatex}
 \else
-%%%%% Using plain latex %%%%%
-\usepackage{pstricks,pst-coil,pst-node,pstcol,farepst}
-\renewcommand{\frameitlength}{12cm}     % FIXME: multicol{2}
-
-\usepackage{url}
-\urlstyle{tt}
-\renewcommand{\myurl}[1]{\url{#1}} % do not use href until fixed
-
-\newcommand{\thfig}[1]{$$#1$$}
-\input out.tex % output of the figures generating program
-
-\NNOP{ % Should we use hyperref?
-\usepackage[a4paper,colorlinks=true,breaklinks,backref,ps2pdf]{hyperref}
-% dvips-based output prevents cutting lines within URLs!
-\hypersetup{
-  pdfauthor = {François-René Rideau},
-  pdftitle = {The Semantics of Reflective Systems},
-  pdfsubject = {Computer Science},
-  pdfkeywords = {Reflection, Semantics},
-  pdfcreator = {LaTeX + hyperref + PSTricks + figures.lisp + SLaTeX}
-  %pdfproducer = autofilled
-}
-\usepackage{marvosym}\newcommand{\urlsymbol}{\Pointinghand} %{\Mundus}
-\newcommand{\myUrl}{\begingroup \Url} % url.sty's \url w/o hyperref premption
-\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \myUrl{#1}}
-%\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \tt{#1}}
-}
+\usepackage{thesis-latex}
 \fi %%% End of PDFLaTeX / LaTeX split %%%
 
 \myAfour
@@ -76,7 +27,7 @@
 % replace \+ with \tabalignaux
 
 \usepackage{slatex}
-\ifslatex
+\ifusingslatex
 %%%%% SLaTeX stuff -- http://www.cs.rice.edu/CS/PLT/packages/slatex/ %%%%%
 % Syntactic categories
 \setkeyword{with-domain rules}
