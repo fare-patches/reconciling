@@ -1,0 +1,23 @@
+%%%%% Using pdflatex %%%%%
+\usepackage[a4paper,colorlinks,breaklinks,pdftex,backref]{hyperref}
+\usepackage[pdftex]{color,graphicx}
+\NOP{
+\usepackage[noshell]{pdftricks}
+%\NoProcess[1,5-9]
+\begin{psinputs}
+\usepackage{amsmath,amstext,amssymb}
+\usepackage{pstricks,pst-coil,pst-node,pstcol}
+\end{psinputs}
+}
+\pdfcompresslevel 9
+%\setuppapersize[A4][A4] % use context.sty
+%%% pdfpic is broken: it wants to be at top level,
+%%% and can't guess correct bounding boxes, anyway.
+\newcommand{\thfig}[1]{
+%\begin{pdfpic}
+%\input{out.tex}
+%$$#1$$
+%\end{pdfpic}
+}
+\definecolor{myfoocolor}{rgb}{1.0,0.4,0.2}
+\newcommand{\mycolor}{\color{myfoocolor}}
