@@ -6,15 +6,19 @@
 %\usepackage[T1]{fontenc} % disables vector fonts! Particularly bad with PDF.
 \usepackage{aeguill} % makes do instead
 \usepackage{amsmath,amstext,amssymb}
+\usepackage{ifpdf}
+
 \usepackage{fare,faretex}
 
 %\usepackage[english]{babel} % ,french             %% Babel
 %\selectlanguage{english}
 %\def\selectlanguage#1{}
 
-\ifusingpdflatex
+\ifpdf
+\newcommand{\fooo}{PDF}
 \usepackage{thesis-pdflatex}
 \else
+\newcommand{\fooo}{NOPDF}
 \usepackage{thesis-latex}
 \fi %%% End of PDFLaTeX / LaTeX split %%%
 
@@ -66,3 +70,6 @@
 
 % null hevea command
 \newcommand{\xtoimage}[1]{#1}
+
+\definecolor{myfoocolor}{rgb}{1.0,0.4,0.2}
+\newcommand{\mycolor}{\color{myfoocolor}}
