@@ -24,7 +24,7 @@ TODO:
   (asdf:oos 'asdf:load-op :fare-utils))
 (defpackage :figures
   (:use :fare-utils :common-lisp #+clisp :ext)
-  (:shadowing-import-from :common-lisp :the)
+  (:shadowing-import-from :fare-utils :make-node)
   #+clisp (:shadowing-import-from :ext :with-gensyms :quit))
 (in-package :figures)
 
@@ -507,7 +507,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
     (princ "\\documentclass[12pt]{book}
 \\usepackage[latin1]{inputenc}
 \\usepackage{amsmath,amstext,amssymb}
-\\usepackage{pstricks,pstcol,pst-coil,pst-node}
+\\usepackage{pstricks}
 " *out*)
     (make-prefix)
     (princ "\\begin{document}

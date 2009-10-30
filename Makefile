@@ -115,8 +115,9 @@ smallimagen: build/thesis.html
 	cd build ; \
 	$(IMAGEN) -res 100 thesis
 
+ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: figures.lisp
-	clisp -q -x '(load "$<")'
+	cl-launch -l clisp -p ${ASDF_SYSTEMS} -f $<
 
 figures: build/out.tex
 	$(MAKE) all-figures
