@@ -79,6 +79,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
   "output stream for the program")
 (defun call-with-output-file (f)
   "call f after creating"
+  (ensure-directories-exist *output-file*)
   (with-open-file (s *output-file*
 		     :direction :output
                      :if-does-not-exist :create
