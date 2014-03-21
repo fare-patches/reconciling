@@ -1,3 +1,5 @@
+#!/usr/bin/cl -s fare-utils -s alexandria
+
 ;;;;; Diagrams for the thesis
 
 #| "
@@ -16,16 +18,11 @@ TODO:
 
 ; -----------------------------------------------------------------------------
 ;;; Packaging stuff
-(require :asdf)
 
-(eval-when (:compile-toplevel :load-toplevel :execute)
-  (defvar *fare-systems-directory* "/home/fare/lib/lisp-systems/")
-  (pushnew *fare-systems-directory* asdf:*central-registry*)
-  (asdf:oos 'asdf:load-op :fare-utils))
-(defpackage :figures
-  (:use :fare-utils :common-lisp #+clisp :ext)
-  (:shadowing-import-from :fare-utils :make-node)
-  #+clisp (:shadowing-import-from :ext :with-gensyms :quit))
+(uiop:define-package :figures
+  (:mix :fare-utils :uiop :alexandria)
+  (:use :common-lisp)
+  (:shadow #:make-node #:call-with-output-file))
 (in-package :figures)
 
 ; -----------------------------------------------------------------------------
@@ -424,7 +421,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
     ,seol)))
 
 (defun arrow-type->features (type)
-  (coerce (string-downcase (stuff->string (or type ""))) 'list))
+  (coerce (string-downcase (conc-string (or type ""))) 'list))
 
 (defun LaTeX-make-arrow (ar)
   (with-slots (type curvature parameters from to label catlabel curve) ar
@@ -476,14 +473,15 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 	(env psmatrix "[colsep=",w"] ~ & ~ "),seol)))
 (defun do-LaTeX-make-figure (fixup)
   "extract a LaTeX structure out of the internal representation of a figure"
-  ; should do something about reserving the size of it all
+  ;; should do something about reserving the size of it all
+  (declare (ignore fixup)) ;; ???????
   (let ((w (units *max-x*))
 	(h (units (+ (* *max-y* *magic-grid-factor*) *magic-grid-height*))))
   `(,@(mappend #'LaTeX-make-node *nodes*)
     ,@(mappend #'LaTeX-make-arrow *arrows*)
     (env psmatrix "[colsep=",w"] ~ & ~"),seol
     "\\\\*[",h"]",seol
-;    (psframebox(...))
+    ;; (psframebox(...))
     )))
 (defun LaTeX-make-figure (fig)
   "extract a LaTeX structure out of the internal representation of a figure"
@@ -551,7 +549,7 @@ $" *out*)
    ("coilarmB" . "0.175cm")
    (coilaspect . "0")
    (coilinc . "10")
-   (linearc . "0.02")
+   (linearc . "1pt") ;; 0.02
    (arrowsize . "4pt")
    (tbarsize . "4pt")))
 

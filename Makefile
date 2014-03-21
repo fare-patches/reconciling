@@ -117,7 +117,7 @@ smallimagen: build/thesis.html
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: figures.lisp
-	cl-launch -l clisp -p ${ASDF_SYSTEMS} -f $<
+	cl-launch -l sbcl -s fare-utils -s alexandria -f $<
 
 figures: build/out.tex
 	$(MAKE) all-figures

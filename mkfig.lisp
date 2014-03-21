@@ -15,6 +15,7 @@ TODO:
 ; -----------------------------------------------------------------------------
 ;;; Packaging stuff
 (eval-when (:compile-toplevel :load-toplevel :execute)
+  (setf *load-verbose* t)
   (load "fare")
   #+sbcl (require 'sb-posix))
 (defpackage :figures
