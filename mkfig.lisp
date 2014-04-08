@@ -1,5 +1,7 @@
 ;;;;; Diagrams for the thesis
 
+;; Use metapict instead? http://soegaard.github.io/docs/metapict/metapict.html
+
 #| "
 TODO:
 * Get it working (last working was 1.30)
