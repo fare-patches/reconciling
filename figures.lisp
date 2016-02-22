@@ -506,7 +506,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
     (princ "\\documentclass[12pt]{book}
 \\usepackage[latin1]{inputenc}
 \\usepackage{amsmath,amstext,amssymb}
-\\usepackage{pstricks}
+\\usepackage{pstricks,pst-coil,pst-node,pstcol,pst-eps}
 " *out*)
     (make-prefix)
     (princ "\\begin{document}
@@ -541,7 +541,7 @@ $" *out*)
 (defun write-stuff ()
   (call-with-output-file #'do-stuff))
 
-(defparameter global-ps-parameters
+(defparameter *global-ps-parameters*
  `((unit . ,=unit=)
    (nodesep . "4pt")
    (coilwidth . "0.10cm")
@@ -571,7 +571,7 @@ $" *out*)
      newcommand ,=color=
        (psset,(make-parameters =colorparams=),ueol
         color(,=colorname=)),ueol
-     psset,(make-parameters global-ps-parameters),ueol
+     psset,(make-parameters *global-ps-parameters*),ueol
      chardef mybackslash "=\"5C",ueol
      "%END IMAGE",ueol,ueol)))
 

@@ -122,19 +122,23 @@ build/out.tex: figures.lisp
 figures: build/out.tex
 	$(MAKE) all-figures
 
-all-figures:
+all-figures: build/out.tex
 	cd build && \
 	for f in fig-*.tex ; do \
 	  i=`basename $$f .tex` && \
 	  if ! [ -f $$i.png -a $$i.png -nt $$i.tex ] ; then \
-	    latex $$i.tex && \
+	    latex $$i.tex < /dev/null && \
 	    dvips $$i.dvi && \
-	    ps2eps -f $$i.ps && \
+	    ps2eps -B -g -f $$i.ps && \
+	    mv $$i.eps $$i.badbbox.eps && \
+	    perl < $$i.badbbox.eps > $$i.eps -npe '\
+              s/(%%BoundingBox:) (\d+) (\d+) (\d+) (\d+)/"$$1 ".($$2-1)." ".($$3-1)." ".($$4+1)." ".($$5+1)/e ; \
+              s/(%%HiResBoundingBox:) ([.0-9]+) ([.0-9]+) ([.0-9]+) ([.0-9]+)/"$$1 ".($$2-1)." ".($$3-1)." ".($$4+1)." ".($$5+1)/e ;' && \
 	    epstopdf $$i.eps && \
 	    geometry=`perl < $$i.eps -e '<> ; $$_=<> ; \
-              s/%%BoundingBox: (\d+) (\d+) (\d+) (\d+)/print ((2*(1+$$3-$$1))."x".(2*(1+$$4-$$2))."\\n")/e'` ; \
+              s/%%BoundingBox: (\d+) (\d+) (\d+) (\d+)/print ((8*(1+$$3-$$1))."x".(8*(1+$$4-$$2))."\\n")/e'` ; \
 	    echo "geometry=$$geometry" ; \
-	    convert -geometry $$geometry $$i.eps $$i.png ; \
+	    convert -density 600x600 -antialias -background white $$i.eps -geometry $$geometry $$i.png ; \
           fi ; done
 
 thesis.x:	ps
