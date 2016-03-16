@@ -532,10 +532,14 @@ $" *out*)
   (LaTeX-out-many
    (LaTeX-newcommand
     'testallfigures
-    (mapcar #'(lambda (fig) `#("Figure ",(LaTeX-output-name (car fig))
-			       ": ",seol
-			       "$",(LaTeX-invoke fig)"$",seol
-			       "\\\\ {\\tiny foo} \\\\[0.5cm]",ueol))
+    (mapcar #'(lambda (fig) `#("\\indent Figure ",(LaTeX-output-name (car fig))
+			       ": \\\\*[1em]",seol
+			       "\\hskip 5em {} "
+			       "~~~~~~~~~{\\hbox{~}}~~~~~~~~~$ "
+			       ,(LaTeX-invoke fig)
+			       " $",seol
+			       "\\\\[3em]",ueol
+			       ))
 	    (reverse *figures*)))))
 
 (defun write-stuff ()
