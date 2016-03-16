@@ -48,10 +48,10 @@ localveryclean:
 		.Z*)
 
 links: build.dir
-	-for i in $(TEXLINKS) ; do ln -s ../../texstuff/$$i build/ ; done
-	-for i in *.* ; do ln -s ../$$i build/ ; done
-	-ln -s /usr/lib/plt/collects/slatex/slatex.sty build/
-#	-ln -s pdftricks/pdftricks.sty build/
+	-for i in $(TEXLINKS) ; do ln -sf ../../texstuff/$$i build/ ; done
+	-for i in *.* ; do ln -sf ../$$i build/ ; done
+	-ln -sf /home/fare/local/stow/plt/share/racket/slatex.sty build/
+#	-ln -sf pdftricks/pdftricks.sty build/
 
 COMMONTEX = build/farepst.sty build/faretex.sty build/faretex.sty build/fare.bib build/fare.sty \
 	contents.tex bibliography.tex abstract.tex resume.tex \
