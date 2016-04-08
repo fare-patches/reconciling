@@ -538,8 +538,7 @@ $" *out*)
 			       "~~~~~~~~~{\\hbox{~}}~~~~~~~~~$ "
 			       ,(LaTeX-invoke fig)
 			       " $",seol
-			       "\\\\[3em]",ueol
-			       ))
+			       "\\\\[3em]",ueol))
 	    (reverse *figures*)))))
 
 (defun write-stuff ()
