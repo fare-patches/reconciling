@@ -172,3 +172,6 @@ WC:	html
 
 build.dir:
 	mkdir -p build
+
+fci:
+	slideshow --comment-on-slide fci-bh2016.ss

@@ -118,7 +118,6 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 	  (incf i))))))
 (defun LaTeX-name (x)
   "do output a LaTeX name for a symbol"
-;  `("verb|",x"|")
   (if (symbolp x)
       (let ((s (make-string-output-stream)))
 	(do-output-LaTeX-name x s)
