@@ -61,8 +61,10 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 (defparameter =color= `#(foo ,=colorname= #\space))
 (defparameter =colorparams=
   `((linecolor . ,=colorname=) (fillcolor . ,=colorname=)))
-(defparameter =color-rgb= ;'(.5 .9 1)
-  '(1 .4 .2))
+(defparameter =color-rgb=
+  ;; '(.5 .9 1) ;; turquoise: too light
+  ;; '(1 .4 .2)) ;; red: bad for the color blind
+  '(0 .5 1)) ;; blue: good for the color blind
 (defparameter =bold= "\\mathbf")
 
 (defparameter =unit-val= 1.33d0)
@@ -531,13 +533,15 @@ $" *out*)
   (LaTeX-out-many
    (LaTeX-newcommand
     'testallfigures
-    (mapcar #'(lambda (fig) `#("\\indent Figure ",(LaTeX-output-name (car fig))
-			       ": \\\\*[1em]",seol
-			       "\\hskip 5em {} "
-			       "~~~~~~~~~{\\hbox{~}}~~~~~~~~~$ "
-			       ,(LaTeX-invoke fig)
-			       " $",seol
-			       "\\\\[3em]",ueol))
+    (mapcar #'(lambda (fig)
+		`#("\\indent Figure {\\tt ",(string-downcase (car fig))"}"
+		   " --- " ,(LaTeX-output-name (car fig))
+		   ": \\\\*[1em]",seol
+		   "\\hskip 5em {} "
+		   "~~~~~~~~~{\\hbox{~}}~~~~~~~~~$ "
+		   ,(LaTeX-invoke fig)
+		   " $",seol
+		   "\\\\[3em]",ueol))
 	    (reverse *figures*)))))
 
 (defun write-stuff ()
@@ -604,39 +608,45 @@ $" *out*)
 ;;; And now for the figures themselves
 
 (register-figures
- (coiltest
-  (node 1 :label "A")
-  (node 2 :label "B" :x 1)
-  (node 3 :label "A" :y 1)
-  (node 4 :label "B" :x 3 :y 1)
-  (ar :type :can :from 1 :to 2 :catlabel "f")
-  (ar :type :can :from 3 :to 4 :catlabel "f"))
  (functor-in-category
   (node 1 :label "A")
   (node 2 :label "B")
   (ar :type :f :from 1 :to 2 :label "f" :catlabel "C"))
- (functor-in-category-2
-  (node 1 :label "A")
-  (node 2 :label "B")
-  (node 3 :label "" :y 1)
-  (ar :type :f :from 1 :to 2 :label "f" :catlabel "C"))
  (implementation-1
+  (node 1 :label "A" :x 1 :y 0)
+  (node 3 :label "C" :x 1 :y 2)
+  (ar :type :pf :from 3 :to 1 :label "\\Phi"))
+ (implementation-2
   (node 1 :label "A" :x 1 :y 0)
   (node 2 :label "O" :x 0 :y 1)
   (node 3 :label "C" :x 1 :y 2)
   (ar :type :f :from 2 :to 1 :label "\\phi")
   (ar :type :fi :from 2 :to 3 :label "j"))
- (implementation-2
-  (node 1 :label "A" :x 1 :y 0)
-  (node 3 :label "C" :x 1 :y 2)
-  (ar :type :pf :from 3 :to 1 :label "\\Phi"))
  (implementation-3
   (node 1 :label "A" :x 1 :y 0)
   (node 2 :label "O" :x 0 :y 1)
   (node 3 :label "C" :x 1 :y 2)
   (ar :type :f :from 2 :to 1 :label "\\phi")
   (ar :type :fi :from 2 :to 3 :label "j")
+  (node 4 :label "" :x 2 :y 1)
+  (node 5 :label "" :x 4 :y 1)
+  (ar :type :f :from 4 :to 5)
+  (node 6 :label "A" :x 5 :y 0)
+  (node 7 :label "C" :x 5 :y 2)
+  (ar :type :pf :from 7 :to 6 :label "\\Phi"))
+ (implementation-4
+  (node 1 :label "A" :x 1 :y 0)
+  (node 2 :label "O" :x 0 :y 1)
+  (node 3 :label "C" :x 1 :y 2)
+  (ar :type :f :from 2 :to 1 :label "\\phi")
+  (ar :type :fi :from 2 :to 3 :label "j")
   (ar :type :cpf :from 3 :to 1 :label "\\Phi"))
+ (operational-semantics
+  (node 1 :label "s" :x 0 :y 0)
+  (node 2 :label "s'" :x 1 :y 0)
+  (node 3 :label "s''" :x 2 :y 0)
+  (ar :type :f :from 1 :to 2 :catlabel "S")
+  (ar :type :f :from 2 :to 3 :catlabel "S"))
  (observable-state-1
   (node 1 :label "a" :x 1 :y 0)
   (node 2 :label "o" :x 0 :y 1)
@@ -649,10 +659,10 @@ $" *out*)
   (node 2 :label "c" :type :c :y 1)
   (node 3 :label "c'" :type :c :y 1)
   (node 4 :label "a'" :y 0)
-  (ar :type :capf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type :apf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type nil :from 1 :to 4 :catlabel "A")
   (ar :type :c :from 2 :to 3 :catlabel "C")
-  (ar :type :capf :from 3 :to 4 :catlabel "\\Phi")
-  (ar :type nil :from 1 :to 4 :catlabel "A"))
+  (ar :type :capf :from 3 :to 4 :catlabel "\\Phi"))
  (totality
   (node 1 :label "a")
   (node 2 :label "c" :type :c :y 1)
@@ -686,7 +696,7 @@ $" *out*)
   (ar :type :capf :from 3 :to 5 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A^+")
   (ar :type :c :from 1 :to 5 :catlabel "A^+"))
- (safety
+ (soundness
   (node 1 :label "a")
   (node 2 :label "c" :y 1)
   (node 3 :label "c'" :y 1)
@@ -695,7 +705,7 @@ $" *out*)
   (ar :type nil :from 2 :to 3 :catlabel "C")
   (ar :type :apf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 4 :catlabel "A"))
- (soundness
+ (observability
   (node 1 :label "a")
   (node 2 :label "c" :x 0.5 :y 1.2)
   (node 3 :label "c'" :y 1.2)
@@ -1066,6 +1076,20 @@ $" *out*)
   (ar :type :f :from 1 :to 2)
   (ar :from 2 :to 3 :parameters '(("linestyle" . "dotted")))
   (ar :from 3 :to 4 :parameters '(("linestyle" . "dotted"))))
+ #|
+ (coiltest
+  (node 1 :label "A")
+  (node 2 :label "B" :x 1)
+  (node 3 :label "A" :y 1)
+  (node 4 :label "B" :x 3 :y 1)
+  (ar :type :can :from 1 :to 2 :catlabel "f")
+  (ar :type :can :from 3 :to 4 :catlabel "f"))
+ (functor-in-category-2
+  (node 1 :label "A")
+  (node 2 :label "B")
+  (node 3 :label "" :y 1)
+  (ar :type :f :from 1 :to 2 :label "f" :catlabel "C"))
+ |#
 )
 
 ;;; When all is said, do the job

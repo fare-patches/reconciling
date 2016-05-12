@@ -175,14 +175,17 @@ First-class Implementations.
  @para[#:align 'center]{Concrete Implementation})
 
 (xlide
- (title-style "I. Formalizing the notion of Implementation"))
+ (title-style "I. Formalizing the notion of Implementation")
+ (comment "\
+First, let's formalize what it means to be an implementation.
+
+And for a good starting point, let's pick something familiar, Abstract Interpretation.
+"))
 
 (xlide
  #:title "Abstract Interpretation"
  @fig[implementation-2]
  (comment "\
-Let's start with something familiar, Abstract Interpretation.
-
 Abstract Interpretation is basically a functor \
 from a concrete computing system C to an abstract computing system A. \
 Functor basically means that it preserves the structure of computation. \
@@ -207,6 +210,7 @@ For instance, if you consider a type analysis of \
 a programming language with a dynamic semantics defined without types, \
 the analysis might be functorial on the _subset_ of well-typed programs, \
 but not when you consider the larger set of programs including those that have static type errors. \
+In other words, it's a _partial function_.
 
 Concrete Implementation is something completely different.
  "))
@@ -218,15 +222,21 @@ Concrete Implementation is something completely different.
 It's actually the very same diagram. \
 But looking at it in a very different way, with very different applications.
 
-Here, the _abstract_ system is a usual is a computing system for humans to program in; \
+Here, the _abstract_ system is usually the computing system for humans to program in; \
+the concrete system is a lower-level system such as a virtual machine, \
+or whatever the CPU architecture and operating system provide.
 
-A concrete implementation is also written as an arrow from C to A,
-because it is still the direction that is deterministic and functorial:
-for every abstract computation state a, there may be many potential corresponding
-concrete computation states c;
-but for every concrete computation state c,
+A concrete implementation is also written as an arrow from C to A, and not the other way around, \
+because it is still the direction that is deterministic and functorial: \
+for every abstract computation state a, there may be many potential corresponding \
+concrete computation states c; \
+but for every concrete computation state c, \
 there is (at most) one abstraction computation state a that corresponds to it.
- "))
+
+And there again, it's a dashed line, because this functor is also a _partial function_, \
+defined only on a subset of the states in C. \
+Not all states of the concrete machine make sense in terms of the abstract machine.
+"))
 
 (xlide
  #:title "Concrete Implementation vs Abstract Interpretation"
@@ -238,17 +248,60 @@ there is (at most) one abstraction computation state a that corresponds to it.
  @para{Noisy vs lossy}
  @para{Non-deterministic vs deterministic}
  (comment "\
-There are two main differences between
-Concrete Implementation vs Abstract Interpretation,
+There are two main differences between \
+Concrete Implementation vs Abstract Interpretation, \
 each with many aspects.
+
+First, Concrete Implementation is interested in capturing \
+the complete dynamic semantics of the programming language at runtime, \
+not just an approximate static semantics. \
+For that, we will focus on the Operational Semantics of programs, \
+including such runtime data as control stacks and data heaps, \
+maybe even addresses and pointer values; \
+we won't be satisfied with type approximations or Denotational Semantics.
+
+Second, even though these arrows obey the same rules as for Abstract Interpretation, \
+we're typically exploring them downward, the direction opposite to where the arrow is pointing, \
+to where it's functorial, to where \
+it's deterministic, simple, simplifying things and losing information. \
+Instead, we're going to add a lot of noisy information that matters to implementations \
+but not to abstract semantics.
+"))
+
+(xlide
+ #:title "Categories"
+ @fig[functor-in-category]
+ (comment "
+ points and arrows.
+
+ under: category it's in
+ over: name of the function,
+   or abstraction thereof (observable effect)
+"))
+
+(xlide
+ #:title "Partial Functions"
+ @para{@fig[implementation-4]}
+ (comment "
+"))
+
+(xlide
+ #:title "Deduction"
+ @fig[implementation-3]
+ (comment "
 "))
 
 (xlide
  #:title "Operational Semantics"
- @para{TODO: diagram  e: s --> s' in S}
+ @fig[operational-semantics]
+ (comment "
+ points and arrows.
+
+ para{TODO: diagram  e: s --> s' in S}
  @para{s, s': states}
  @para{S: category or subset thereof}
  @para{e: observable effects (an abstract interpretation)})
+"))
 
 (xlide
  #:title "Soundness"

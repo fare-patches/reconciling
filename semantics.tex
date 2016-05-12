@@ -340,7 +340,7 @@ to nodes in an Operational Category.
   We can similarly define a history pre-order on the action category.
 \NOP{
 \item
-  History-equivalence:  
+  History-equivalence:
   $f$ and $g$ are said to be history-equivalent if $f < g$ and $g < f$.
   By quotienting the set of arrows by this equivalence relation,
   we can obtain a partial order.
@@ -409,7 +409,7 @@ to nodes in an Operational Category.
   either $f < g$ or $g < f$.
 \item
   History Beam:
-  a set of arrows such that any two arrows in it 
+  a set of arrows such that any two arrows in it
   are compatible with each other.
 \item
   Confluence: any two arrows starting from a same node are compatible.
@@ -433,7 +433,7 @@ to nodes in an Operational Category.
   inclusion is a partial order among chains.
 \item
   First Order Theory of a Computing System:
-  the set of true 
+  the set of true
 \item
   Ending Intervals:
   an non-empty subset $E$ of a chain $C$ such that
@@ -721,7 +721,7 @@ programs and configurations using these languages,
 that, as seen above, can be considered as subsystems
 of the larger systems defined by these languages.
 (Writing such programs is the very purpose of programming languages!)
-i\TODO{DUH!}
+\TODO{DUH!}
 
 Concrete systems of interest are modern microprocessor-based computers,
 or pools thereof, as programmed in assembly language.
@@ -752,7 +752,7 @@ that the basic notions on non-deterministic functions,
 as well as the graphical formalism we use
 are described in appendix \ref{appendix:Formalisms}.
 }
-\thfig{\implementationxIII}
+\thfig{\implementationxIV}
 
 With respect to this relation of implementation,
 we say that $A$ is the \bydef{abstract system},
@@ -847,19 +847,19 @@ an implementation $\Inv\Phi$
 		the canonical injection $j : O \longrightarrow C$,
 		and an interpretation function $\phi: O \longrightarrow A$.
 
-\subsubsection{Safety}
+\subsubsection{Soundness}
 
 The most essential property,
 	that we will require from just every implementation
 		so it be considered correct,
-	is that of \bydef{safety}:
+	is that of \bydef{soundness}:
 any observable result that be yielded by concrete evaluation
 	must correspond to a valid abstract result
 		that could legally have been obtained
 			by evaluation in the abstract system.
 
 This corresponds to the following diagram:
-\thfig{\safety}
+\thfig{\soundness}
 
 This property can be equivalently restated in different ways:
 \begin{itemize}
@@ -901,55 +901,56 @@ as far as nice semantics are concerned.
 Note that by definition of $O$ as a subsystem,
 	it is given that $j$ be structure-preserving.
 
-Safety is a composable property:
-	if $\Inv\Phi$ is a safe implementation of $A$ with $C$,
-	and $\Inv\Psi$ is a safe implementation of $C$ with $D$,
+Soundness is a composable property:
+	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
+	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
 	then $\Inv\Psi \circ \Inv\Phi$
-	is a safe implementation of $A$ with $D$.
+	is a sound implementation of $A$ with $D$.
 
-To illustrate the difference between safe and unsafe,
+To illustrate the difference between sound and unsound,
 	consider computations on natural numbers,
 	where the states we observe are those when the system yields results.
 An implementation with fixed-precision integers
-	will be safe if it traps on overflow;
+	will be sound if it traps on overflow;
 	any result it will yield will be correct.
 An implementation with fixed-precision integers that silent wraps
-	computations that overflow is not safe
-	(at least, not in the eventuality of such overflow),
+	computations that overflow is not sound
+        (at least, not in the eventuality of such overflow),
 	and may yield wrong results when initial conditions
 	imply too large numbers during computation.
-Note that safety does not mandate termination.
+Note that soundness does not mandate termination.
 It only mandates that in case of termination or legal observation,
 	the implementation yield a correct result.
-It is always safe (according to this definition)
+It is always sound (according to this definition)
 	for an implementation to not answer;
 	of course, answers are desirable when possible,
 	but misleading incorrect answers are worse than no answer.
 When designing mission-critical systems,
-	it is safe (according to this definition) not to come with a design,
-	but unsafe to come with a design that might erroneously kill people
+	it is sound (according to this definition) not to come with a design,
+	but unsound to come with a design that might kill people
 	under intended use conditions.
 
-This notion of safety is the same as found in works
-	by Lamport~\cite{LamportSpecify}.
-It is what Goerigk calls partial correctness~\cite{VerifixHonnef95},
-	``partial'' corresponding to the fact that
-	$\Phi$ be a partial function rather than a total function.
+This notion of soundness is well established under this name
+        in computational logical~\cite{PfenningH92}.
+        It has been called ``safety'' by Lamport~\cite{LamportSpecify}.
+        Goerigk called it ``partial correctness''~\cite{VerifixHonnef95},
+	where ``partial'' corresponds to the fact that
+	$\Phi$ is a partial function rather than a total function.
 
-Safety is a composable property:
-if $\Inv\Phi$ is a safe implementation of $A$ with $B$ and
-$\Inv\Psi$ is a safe implementation of $B$ with $C$,
-then $\Inv\Phi\circ\Inv\Psi$ is a safe implementation of $A$ with $C$.
+Soundness is a composable property:
+if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
+$\Inv\Psi$ is a sound implementation of $B$ with $C$,
+then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
 
-The computational content of safety is that
+The computational content of soundness is that
 we can use (partial) operational execution of the concrete computing system
 as a valid substitution (modulo translation via $\Phi$)
 to (partial) operational execution of the abstract computing system ---
 which is precisely what implementations are all about.
 
-Since safety is such an essential property,
+Since soundness is such an essential property,
 and since it fits very naturally the categorical framework that we use,
-from now on, we'll only consider safe implementations
+from now on, we'll only consider sound implementations
 --- there is never a good reason to consider
 implementations that might give wrong answers, anyway.
 
@@ -1037,15 +1038,14 @@ Variations include:
   It isn't composable.
 \end{itemize}
 
-\subsubsection{Soundness}
-\label{sssec:Soundness}
+\subsubsection{Observability}
+\label{sssec:Observability}
 
-Another important property of implementations is that of \bydef{soundness}.
-An implementation is sound if and only if
+Another important property of implementations is that of \bydef{observability}.
+An implementation is observable if and only if
 	any possible concrete transition path is somehow ``meaningful'',
 	and corresponds to part of an abstract transition path\xfootnote{.}
-{It so happens that logicians tend to call ``soundness''
-the property that we above called ``safety''~\cite{PfenningH92}.
+{XXXX
 To avoid confusion, it might have been better to use another name
 for the present property.
 The names ``metastability'' and ``stabilizability'',
@@ -1060,7 +1060,7 @@ before our 1999 article \cite{RideauFNI99}.
 This can be formalized by the following diagram,
 where $C_0$ is a suitably specified subsystem of $C$
 that abstrains from any high-level I/O:
-\thfig{\soundness}
+\thfig{\observability}
 That is, if concrete computations starting from a stable state $c$
 have led to intermediate state $c'$,
 then they must lead from $c'$ to a further stable state $c''$
@@ -1074,32 +1074,32 @@ it must always keep the possibility
 of evolving into a stable state, of ``stabilizing'',
 in a way that doesn't require the special knowledge by the external world.
 
-Soundness as such is not a composable property,
-since given a sound implementations $\Inv\Phi$ of $A$ with $C$
+Observability as such is not a composable property,
+since given an observable implementations $\Inv\Phi$ of $A$ with $C$
 and $\Inv\Psi$ of $C$ with $E$,
 we cannot know for sure without an additional hypothesis
 that the observable state in $C$ that we obtain
-	from invoking the soundness of $\Inv\Psi$
+	from invoking the observability of $\Inv\Psi$
 is itself a stable state with respect to $\Inv\Phi$.
 However, there are several ways to obtain some degree of composability
-	for soundness results, by invoking additional properties.
-For instance, composition of a sound implementation of $A$ with $C$
-	with a sound and complete implementation of $C$ with $E$.
+	for observability results, by invoking additional properties.
+For instance, composition of an observable implementation of $A$ with $C$
+	with an observable and complete implementation of $C$ with $E$.
 Also, if $\Inv\Phi$ is an implementation of $A$ with $C$ through $O$,
-	and $\Inv\Psi$ is a sound implementation of $C$ with $E$
+	and $\Inv\Psi$ is an observable implementation of $C$ with $E$
 	such that all image values of $\Psi$ in $C$ are also in $O$,
-	then $\Inv\Psi \circ \Inv\Phi$ is sound.
+	then $\Inv\Psi \circ \Inv\Phi$ is observable.
 
 Variations include:
 \begin{itemize}
-\item \bydef{Soundness for correct programs}:
+\item \bydef{Observability for correct programs}:
   In this weaker variation,
   the concrete system is allowed to go wild
   for abstract programs that do not satisfy some correctness property.
   Usually, this is formalized by just considering an implementation
   of the proper subsystem of $A$.
-\item \bydef{Real-Time Soundness} in particular
-  and \bydef{Resource-bounded Soundness} in general:
+\item \bydef{Real-Time Observability} in particular
+  and \bydef{Resource-bounded Observability} in general:
   In such stronger variations,
   assuming we have a notion of ``size'' or ``duration''
   of transition paths between two states,
@@ -1107,10 +1107,10 @@ Variations include:
   be of duration less than some maximum admissible response time or
   more generally of size less than some maximum pre-allocated
   amount of resources.
-  Resource-bounded soundness is important for real-time applications,
+  Resource-bounded observability is important for real-time applications,
   particularly in presence of global synchronization of concurrent threads.
   \TODO{ xref section on concurrent GC}
-\item \bydef{Strong Soundness}:
+\item \bydef{Strong Observability}:
   We may associate to each reachable state $c$ in $C$
   the set of abstract states in $A$ that may be observed
   in future executions in $C_0$ starting from $c$
@@ -1118,29 +1118,29 @@ Variations include:
   i.e. it is a set $S$ such that $x \in S$ and $x \leq y$ implies $y \in S$).
   We will call this set the set of (future) interpretations of $c$,
   and we will call its elements interpretations of $c$.
-  Soundness states that for any $c$ that is reachable from $O$,
+  Observability states that for any $c$ that is reachable from $O$,
   this set is non-empty.
-  Strong soundness is a stronger variation that requires
+  Strong observability is a stronger variation that requires
   that the set of interpretations
   of a reachable concrete state should not only be non-empty,
   but also have a lower bound;
   that is, for every reachable concrete state $c'$,
   we can precisely identify an abstract state $a'$
   that corresponds to $c'$, even if $c'$ is not stabilized yet.
-  Given strong soundness, we may extend $\phi$ from $O$
+  Given strong observability, we may extend $\phi$ from $O$
   to the whole subset of elements in $C$ reachable from $O$.
-  Strong soundness may be useful when closely implementing
+  Strong observability may be useful when closely implementing
   deterministic systems.
-\item \bydef{$B$-soundness}:
+\item \bydef{$B$-observability}:
   In this generalization, $a$ and $a''$ are constrained
   to be in subsystem $B$ of $A$.
-  Thus plain soundness is the same as $A$-soundness.
+  Thus plain observability is the same as $A$-observability.
   This is most useful when composing implementations:
-  so as to achieve overall soundness
+  so as to achieve overall observability
   when composing an implementation $\Inv\Phi$ of $A$ with $C$ through $O$
   with an implementation $\Inv\Psi$ of $C$ with $E$ through $Q$,
-  we will require $\Inv\Psi$ to be $O$-sound
-  rather than sound (i.e. $C$-sound), and if $\Inv\Phi$ is $B$-sound,
+  we will require $\Inv\Psi$ to be $O$-observable
+  rather than observable (i.e. $C$-observable), and if $\Inv\Phi$ is $B$-observable,
   so will be $\Inv\Phi \circ \Inv\Psi$.
   Other variations can usefully be generalized this way, too.
 \end{itemize}
@@ -1150,21 +1150,21 @@ observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
 notwithstanding any relationship between $C$ and $O$;
 they were property of $\phi$ alone, independently of $j$.
-By contrast, soundness really involves relative properties of $O$ and $C$,
+By contrast, observability really involves relative properties of $O$ and $C$,
 notwithstanding any relationship between $O$ and $A$;
 they were property of $j$ alone, independently of $\phi$.
-Note however that the generalization of soundness into $B$-soundness 
+Note however that the generalization of observability into $B$-observability
 does involve restricting the image-set of $\phi$ to $B$,
 (and hence, the definition domain of $j$) before applying
-the usual definition of soundness.
+the usual definition of observability.
 
-Also note the temporal dissymmetry of the soundness diagram,
-whereas safety and completeness were symmetric with respect
+Also note the temporal dissymmetry of the observability diagram,
+whereas soundness and completeness were symmetric with respect
 to the direction of arrows.
 The notion of implementation is meant to formalize
 efficient (or at least adequate) means
 of executing abstract programs with more concrete systems.
-Soundness is a property that is definitely oriented toward
+Observability is a property that is definitely oriented toward
 proper execution of programs,
 notwithstanding other properties of programs.
 If we wanted to capture the pure and perfect semantics
@@ -1174,7 +1174,7 @@ or go ``upwards'' toward more abstract concepts;
 going ``downwards'' toward more concrete implementations
 is done for execution purpose only or mainly.
 
-All in all, soundness is an essential notion for implementations,
+All in all, observability is an essential notion for implementations,
 that involves the very essence of what to implement is about.
 It is a very interesting tool to formalize synchronization
 in concurrent or distributed systems
@@ -1236,7 +1236,7 @@ Such variations compose when the notions of lengths match.
 	some abstract computation as it goes along,
   but it must actually reach a stable state in a spontaneous manner.
   One way to achieve strong liveness,
-	starting from a sound and live implementation,
+	starting from an observable and live implementation,
   is to run a job in parallel that once in a while
 	ensures that the implementation stabilizes.
 	\thfig{\strongLiveness}
@@ -1284,7 +1284,7 @@ $j_1$ is the canonical embedding of $O'$ into $O''$;
 and $\phi_1 = \Inv j \circ \phi' \circ j_1$.
 If we define $j'' = j' \circ j_1$ and $\phi'' = \phi \circ \phi_1$
 then $\Inv{\Phi''} = j'' \circ \Inv \phi''$ is the implementation sought after.
-Checking that this construction behaves correctly on arrows (safety)
+Checking that this construction behaves correctly on arrows (soundness)
 is left as an exercise to the reader,
 as the formal details of such demonstrations are not essential to this thesis;
 however, note that the fullness of $j$ is essential in establishing
@@ -1335,7 +1335,7 @@ precisely because one will have properties that the other has not:
 for instance, it may be that the ``same'' implementation
 has real-time behaviour during normal use,
 but not in case of exceptional situations (disconnection),
-whereas it still has sound behaviour in all cases.
+whereas it still has observable behaviour in all cases.
 
 An important application of this way of combining implementations
 is to model Fault Tolerance,
@@ -1433,12 +1433,12 @@ actually implemented by the implementation being controlled.
 
 In our the paper in which we originally proposed this notion of implementation
 \cite{RideauFNI99}, we explained how the computational interpretation of
-the soundness property was as a synchronization primitive,
+the observability property was as a synchronization primitive,
 and how it could be used to model essential phenomena
 in the implementation of concurrent and distributed systems.
 Here is a restatement of this approach.
 
-\subsubsection{Soundness as a Synchronization Primitive}
+\subsubsection{Observability as a Synchronization Primitive}
 
 Consider an abstract concurrent system $A$
 (see section \ref{sssec:Concurrent Systems} above)
@@ -1486,18 +1486,18 @@ That is, between the moment that a process is interrupted
 and the moment where some abstract operation may take place,
 the process must be rolled back or rolled forward to a stable state
 compatible with its past observable behaviour.
-This is exactly what the soundness property
-(see section \ref{sssec:Soundness} above) was about!
-Hence, the computational meaning of soundness is
+This is exactly what the observability property
+(see section \ref{sssec:Observability} above) was about!
+Hence, the computational meaning of observability is
 as a synchronization primitive in controlled implementations.
-By requiring the $C_i$ to be sound,
-and having for each $C_i$ a computable proof of soundness
+By requiring the $C_i$ to be observable,
+and having for each $C_i$ a computable proof of observability
 that takes us from a stopped state in $C_i$
 to a future state that is observable through $\Phi_i$,
 we can ensure that abstract operations are always possible,
 and that there be no implementation-induced live-lock in the system.
-All in all, we can build a safe and sound implementation
-of a concurrent system out of controllable safe and sound implementations
+All in all, we can build a sound observable implementation
+of a concurrent system out of controllable sound observable implementations
 of its components.
 
 Of course, when only a subset of the components are involved
@@ -1505,22 +1505,22 @@ in a particular abstract operation,
 only these components must be coherently stopped in an observable state
 so as to begin the implementation of the abstract operation;
 several operations on disjoint subsets may even be attempted in parallel.
-Hence, there are as many useful notions of partial soundness
+Hence, there are as many useful notions of partial observability
 as there relevant sets of components to be synchronizepd.
 Actually, when there is an inclusion or selection of implementations,
-or embedded implementations, as seen below about optimistic evaluation 
+or embedded implementations, as seen below about optimistic evaluation
 (see section \ref{ssec:Optimistic Evaluation}),
 then even for the same system or subset of components,
-there may be several different soundness properties.
+there may be several different observability properties.
 To each way to observe a same concrete system
 as the implementation of a more abstract system,
-there corresponds a different notion of soundness
+there corresponds a different notion of observability
 that may be used for synchronization
 while implementing that more abstract system.
-The monitor must then be able to use as weak a soundness property
+The monitor must then be able to use as weak an observability property
 as allows to implement the considered abstract operation, but no weaker.
 
-\subsubsection{Soundness in Existing Systems}
+\subsubsection{Observability in Existing Systems}
 
 This theoretical model allows us to cast a new point of view
 on existing techniques used for synchronization
@@ -1543,7 +1543,7 @@ one computing system per locked resource,
 and considering that activities implement abstract operations
 while putting some subset of the resources in non-observable state,
 so that each resource may be used by at most one activity at a time;
-the locking mechanism thus corresponds to a soundness prerequisite.
+the locking mechanism thus corresponds to an observability prerequisite.
 
 Locking is thus a correct solution to enforcing high-level invariants
 but it the disadvantage of being a low-level solution that requires
@@ -1605,36 +1605,36 @@ as the ITS hackers put it,
 	a process could not be caught ``with its pants down''.
 As compared to the ``modern'' Unix approach,
 this removes the latency and hanging problems.
-It is also exactly an example use of our notion of soundness:
+It is also exactly an example use of our notion of observability:
 recovering an abstractly observable state from an interrupted concrete process.
 \item
 Database systems that allow concurrent access express the abstract atomicity
 of their high-level operations through transactions
 (see section \ref{ssec:Fault Tolerance} below),
 and use locking to achieve fine-grained synchronization.
-In this context, soundness (forcing a set of locks to be released)
+In this context, observability (forcing a set of locks to be released)
 can be achieved either by guaranteeing that transactions will finish promptly,
 or by being able to roll-back or roll-forward a transaction holding a lock.
 \end{itemize}
 
 All in all, formalizing the notion of implementation in general
 allows us to cast a new view on synchronization for concurrent systems.
-The soundness criterion appears as something that has already been
+The observability criterion appears as something that has already been
 discovered in practice by many developers of concurrent operating systems
 and programming languages, yet it is the first time (that we know)
 that this problem has been formalized in its general case.
 
 More importantly, the full consequences of this discovery had never been taken:
-soundness is a concept that depends on the abstract system being implemented.
+observability is a concept that depends on the abstract system being implemented.
 Now the abstract system that ultimately interests the end-user is not
 the operating system or the programming language
 --- it is the application that runs
 on top of the operating system and written in the programming language.
-We see why even when particular cases of this soundness principle
+We see why even when particular cases of this observability principle
 have been discovered by many system implementers,
 and achieved in many sophisticated ways (see below),
 all these previous attempts fail in an essential way,
-because they provide only soundness for a particular abstraction level,
+because they provide only observability for a particular abstraction level,
 preservation of some static system-wide invariant,
 that may appear as high-level to the system implementer,
 but that is low-level to the programmers who use the system\xfootnote{.}
@@ -1643,15 +1643,15 @@ A case in point is the failure and removal
 of the thread stop and suspend primitives
 from the Java 1.2 language \cite{JavaThreadPrimitiveDeprecation}:
 these primitives were proved useless because though a thread you
-interrupted would be in a safe state
+interrupted would be in an observable state
 with respect to the Java language's semantics,
-it would be in an insafe intermediate state
+it would not be in an observable intermediate state
 with respect to the application's semantics.
 The ``solution'' proposed by Java designers was
 to not use any interruption primitive,
 but for application developers to manually use locking and polling.
 Hence, even though some Java implementations themselves used very advanced
-tricks to implement soundness internally \cite{SMLI-TR-98-70}
+tricks to implement observability internally \cite{SMLI-TR-98-70}
 with respect to Java's semantics,
 these mechanisms were not available for programmers to enforce
 their own application-dependent semantics.
@@ -1660,13 +1660,13 @@ This suggests that programming languages used to build concurrent systems
 should allow the programmers to explicitly declare
 their concurrent application's invariants,
 those that define their application as an abstract computing system,
-and include tools to enforce consistency and provide soundness
+and include tools to enforce consistency and provide observability
 with respect to these invariants.
 See next chapter \ref{chapter:Architecture} for more about this.
 
-\subsubsection{Achieving Soundness}
+\subsubsection{Achieving Observability}
 
-The general idea behind implementing soundness
+The general idea behind implementing observability
 	is that the state of an interrupted process to be stabilized
 	must be rolled back or rolled forward
 	to some previous or next stable state.
@@ -1710,7 +1710,7 @@ These techniques have different tradeoffs regarding
 	that make each of them suitede to different situations;
 however, a same system implementation
 	may use any combination of these techniques
-	so as to achieve soundness in an overall efficient way.
+	so as to achieve observability in an overall efficient way.
 All techniques but polling suppose compiler support,
 	and even polling is better done by the compiler than by hand.
 
@@ -1829,7 +1829,7 @@ lies in several points:
   We handle the general case of concurrent or distributed execution,
   both for the language being implemented and the language implementing it,
   and we provide a new framework for expressing synchronization primitives
-  (soundness).
+  (observability).
   In particular, we do not require a global ``true'' notion of atomicity,
   but can express each abstract calculus' own notion of atomicity
   and account for how synchronization may happen at the concrete level.
@@ -2167,7 +2167,7 @@ an automatic mechanism detect that
 the current implementation is invalid or inefficient,
 and can invalidate and interrupt the current implementation
 without corrupting its state
-(using the soundness property in a computable way),
+(using the observability property in a computable way),
 then use some strategy to select a new implementation tactic,
 then the migration itself from the old implementation to the new one,
 and finally the activation of the new implementation.
@@ -2227,7 +2227,7 @@ But until the evolution of the system has been properly committed,
 a failure transition may set us
 from a state of intermediate computation $c'$
 back into a state $x_0$ where information was lost.
-However, if computation continues from this set back state, 
+However, if computation continues from this set back state,
 it will eventually reach a state that $x_1$
 that will be a valid future for a concrete state $c_0$
 that also implemented $a$.
@@ -2266,7 +2266,7 @@ to capture the essence of the ACID test of databases.
   is captured by our Correctness criterion:
   the state of the system can only observably evolve
   by applying complete abstract transformations;
-  when observing (possibly through Soundness),
+  when observing (possibly through Observability),
   either a transformation was committed or wasn't.
 \item
   Consistency is also captured by the Correctness criterion,
@@ -2289,7 +2289,7 @@ synchronize on the event of some transaction being committed.
 The case of the synchronization between successive transactions
 in a single-threaded activity is also captured by our Correctness criterion.
 The case of synchronization between concurrent activities,
-this can be expressed the use of soundness or a variant thereof
+this can be expressed the use of observability or a variant thereof
 (see section \ref{ssec:Concurrent Implementations} above
 on Concurrent Implementations).
 Considering the high latency of committing data in a database,
@@ -2419,12 +2419,12 @@ since the system last committed its modifications.
 
 Note that although $C$ is a subsystem of $E$, it is considered with
 an interpretation function $\Phi$ different from $\Psi$.
-Thus, for instance, invoking the respective soundness properties
+Thus, for instance, invoking the respective observability properties
 of $\Inv\Psi$ and $\Inv\Phi$ will lead to very different results.
 Starting from a same state of intermediate computation $c_1$,
-using the soundness of $\Inv\Phi$ will lead to a state like $c_2$
+using the observability of $\Inv\Phi$ will lead to a state like $c_2$
 that is observable through $\Phi$,
-while using the soundness of $\Inv\Psi$ will lead
+while using the observability of $\Inv\Psi$ will lead
 to a state like $c'$ or $c''$ that is observable through $\Psi$,
 which might not have advanced significantly from $a$,
 and might even involve rolling back
@@ -2435,7 +2435,7 @@ for an operation that doesn't need to preempt the lock,
 then we synchronize the thread that holds the lock without invalidating it,
 whereas if we need to access the data protected by the preemptible lock,
 then we will invalidate the transaction.
-This leads us to how soundness can be considered a synchronization principle.
+This leads us to how observability can be considered a synchronization principle.
 
 \section{Garbage Collection}
 \label{ssec:GC}
@@ -2561,11 +2561,11 @@ may have various degree of ``conservativeness''
 whereby they eliminate sets of objects that are smaller
 than the set of unreachable objects.
 On the other hand they may not collect any reachable object;
-that would be unsafe, and would likely lead
+that would be unsound, and would likely lead
 to erratic behaviour of implemented programs
 when they try to access an object that has been collected.
 Similarly, moving the data addresses for graph nodes
-so as to compact the heap is a safe transformation,
+so as to compact the heap is a sound transformation,
 because it is invisible at the abstraction level
 that only deals with finite graphs.
 There again, the GC may be precise or conservative
@@ -2580,21 +2580,21 @@ this is only possible if we can give a bound on the total amount of live nodes
 at any moment in the computation state, so that they may all be encoded
 within the finite amount of available concrete memory.
 
-An implementation with GC will be {\em sound},
+An implementation with GC will be {\em observable},
 at least at the virtual machine level,
 in as much as the GC and mutator must preserve the heap in a meaningful state.
 Indeed, so that the GC may run when any thread requests memory allocation,
 it must always be possible for the GC
 to observe the heap in a stable state and modify it when needed.
 In a concurrent system, this means that all threads
-may be stopped in a safe state, hence,
-soundness of mutator threads with respect to the heap invariants,
+may be stopped in an observable state, hence,
+observability of mutator threads with respect to the heap invariants,
 as discussed in our section above (\ref{ssec:Concurrent Implementations})
 on Concurrent Implementations \cite{RScheme,SMLI-TR-98-70,RideauFNI99}.
-Soundness thus appears as an essential property of implementations
-so as to safely combine multiple concurrent activities.
+Observability thus appears as an essential property of implementations
+so as to soundly combine multiple concurrent activities.
 Note that if the GC invariants are weak enough,
-then about any point in a program will be safe,
+then about any point in a program will be observable,
 except for a few critical regions of code
 at the end of which polling may happen;
 however, such a weak GC invariant also means the GC will have to be
@@ -2613,7 +2613,7 @@ if there can be a bound on the lapse of time involved in making
 abstract computations progress;
 in presence of concurrent activities,
 this affects not only liveness of the implementation,
-but also soundness, since the mutator activities must ``stabilize''
+but also observability, since the mutator activities must ``stabilize''
 fast enough so that the GC can do its job and yield back execution
 to other mutators fast enough.
 
@@ -2969,7 +2969,7 @@ and of being overly low-level and drowned in details.
 
 \TODO{
 Reflection is useful in conjunction with universality.
-It is always conceptually possible to have 
+It is always conceptually possible to have
 but it isn't constructible a posteriori
 internally within a system known to be universal.
 Indeed, unless you have some "magic" help from the outside,
@@ -3461,7 +3461,7 @@ Stability flow:
 to transactions on some abstract objects
 correspond transactions on the concrete objects that implement them.
 In a concurrent system, it's important to master the ``stability flow''
-so as to maintain a sound system.
+so as to maintain an observable system.
 }
 
 \section{Universal Systems}
@@ -3557,7 +3557,7 @@ Plan:
  metaprogramming not just done within implementations.
  natural and artificial barriers.
 - static approach:
- ad hoc crippled transformation languages (macros, templates) 
+ ad hoc crippled transformation languages (macros, templates)
  compilers as black box.
  but still, compilers have internals.
 - representation (static pov: data structure; dynamic pov: computing system)
