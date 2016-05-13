@@ -116,8 +116,8 @@ smallimagen: build/thesis.html
 	$(IMAGEN) -res 100 thesis
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
-build/out.tex: figures.lisp
-	cl-launch -l sbcl -s fare-utils -s alexandria -f $<
+build/out.tex: $(wildcard *.lisp)
+	cl-launch -S "$$PWD:" -sm fare-phd/write-figures
 
 figures: build/out.tex
 	$(MAKE) all-figures
