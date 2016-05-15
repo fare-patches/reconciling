@@ -117,7 +117,7 @@ smallimagen: build/thesis.html
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: $(wildcard *.lisp)
-	cl-launch -S "$$PWD:" -sm fare-phd/write-figures
+	cl-launch -S "$$PWD:" -sm fare-phd/diagram-db
 
 figures: build/out.tex
 	$(MAKE) all-figures
@@ -174,4 +174,4 @@ build.dir:
 	mkdir -p build
 
 fci:
-	slideshow --comment-on-slide fci-bh2016.ss
+	slideshow --comment-on-slide --start $${S:-1} fci-bh2016.ss

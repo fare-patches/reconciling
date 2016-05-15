@@ -1,17 +1,12 @@
 ;;;;; Generating PSTricks diagrams
 
-;; Suggestion: use PLT Racket's metapict instead?
-;; http://soegaard.github.io/docs/metapict/metapict.html
-
-
 (uiop:define-package :fare-phd/pstricks-diagrams
   (:use :common-lisp)
   (:mix :fare-utils :uiop :alexandria)
-  (:shadow #:make-node #:call-with-output-file)
+  (:shadow #:make-node)
   (:export
    #:node #:ar
-   #:register-figures #:write-stuff))
-
+   #:register-figures #:main))
 (in-package :fare-phd/pstricks-diagrams)
 
 #|
@@ -23,6 +18,9 @@ TODO:
  and put everything into a psframebox of the right size;
  use a light gray background fillcolor and/or a grid for debugging.
 * The functorial arrows are not easy enough to distinguish from the other ones.
+* Suggestion: use PLT Racket's metapict instead?
+  http://soegaard.github.io/docs/metapict/metapict.html
+
 " |#
 
 ; -----------------------------------------------------------------------------
@@ -32,9 +30,6 @@ TODO:
 
 ; -----------------------------------------------------------------------------
 ;;; External parameters
-
-(defparameter *output-file* "build/out.tex"
-  "Output file")
 
 (defun make-figure-pn (x)
   (format nil "build/fig-~A.tex" (LaTeX-name x)))
@@ -79,16 +74,6 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 ;; Global output
 (defparameter *out* t
   "output stream for the program")
-(defun call-with-output-file (f)
-  "call f after creating"
-  (ensure-directories-exist *output-file*)
-  (with-open-file (s *output-file*
-		     :direction :output
-                     :if-does-not-exist :create
-		     :if-exists :rename-and-delete)
-    (unless s (error "Could not open output file"))
-    (setf *out* s)
-    (funcall f)))
 
 ; -----------------------------------------------------------------------------
 ;;; LaTeX output functions
@@ -545,9 +530,6 @@ $" *out*)
 		   "\\\\[3em]",ueol))
 	    (reverse *figures*)))))
 
-(defun write-stuff ()
-  (call-with-output-file #'do-stuff))
-
 (defparameter *global-ps-parameters*
  `((unit . ,=unit=)
    (nodesep . "4pt")
@@ -604,3 +586,11 @@ $" *out*)
 (defmacro register-figure (name &body body)
   `(do-register-figure ',name
       (new-figure ,@body)))
+
+;;; When all is said, do the job
+(defun main (&rest ignored)
+  (declare (ignore ignored))
+  (let ((pn "build/out.tex"))
+    (ensure-directories-exist pn)
+    (clobber-file-if-different pn (with-output-to-string (*out*) (do-stuff)))
+    t))
