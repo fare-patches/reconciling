@@ -175,3 +175,6 @@ build.dir:
 
 fci:
 	slideshow --comment-on-slide --start $${S:-1} fci-bh2016.ss
+
+fci-bh2016.pdf:	fci-bh2016.ss
+	slideshow --pdf fci-bh2016.ss

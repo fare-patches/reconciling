@@ -131,9 +131,11 @@ This document is available under the bugroff license.
  #:title "First-class Implementations"
  ;; TODO: make runtime both bold AND italic.
  @bt{Turtling down Runtime Meta-levels}
+ @bt{and PCLSRing up}
  ~ ~
  (para #:align 'center @t{François-René Rideau,} @it{TUNES Project})
- ~ ~
+ ~
+ ~
  @t{BostonHaskell, 2016-05-18}
  @url{http://fare.tunes.org/files/computing/fci-bh2016.pdf}
 
@@ -145,11 +147,11 @@ First-class Implementations.
 
 (xlide
  #:title "This Talk"
- @para{Salvaged from my aborted 1999 PhD thesis:}
+ @para[#:align 'center]{Salvaged from my aborted 1999 PhD thesis:}
  (para #:align 'center @it{The Semantics of Reflective Systems})
  ~
- @para{Cousot at ENS was teaching Abstract Interpretation}
- @para{All I was interested was the opposite direction:}
+ @para{Cousot at ENS was teaching Abstract Interpretation.}
+ @para{All I was interested in was the opposite direction:}
  @para[#:align 'center]{Concrete Implementation})
 
 (xlide
@@ -163,8 +165,7 @@ First-class Implementations.
  @para{Applications: Migration, Optimistic Evaluation, etc.}
  @para{Composing implementations for fun and profit} ;; Haskell: deforestation of nano-pass compiler implementations!
  ~
- @para{Runtime meta-programming is a great tool}
- @para{New ways to factor your code})
+ @para{Runtime meta-programming enables new code factorings})
 
 (xlide
  #:title "Plan"
@@ -568,6 +569,8 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 (xlide
  #:title "Semantic Tower"
  @fig[semantic-tower]
+ 'next
+ @para{Turtles!}
  (comment "
 "))
 
@@ -628,7 +631,7 @@ how may we better factor our software systems?
 
 (xlide
  #:title "Every Program has a Semantic Tower"
- @para{What is the Semantics of the Program}
+ @para{Semantics + Turtles}
  ~
  @para{For the PLs your build, those you use}
  ~
@@ -643,8 +646,9 @@ how may we better factor our software systems?
  @para{Virtualization: control effects, connect I/O}
  ~
  @para{Reflective Tower of Meta-programs}
+ (comment "Controlling with ptrace / with a virtual machine monitor")
  ~
- @para{Another dimension to diagrams!}
+ @para{Another dimension to diagrams! Turtles?}
  (comment "There again, users specify the 'top' of that dimension"))
 
 (xlide
@@ -742,7 +746,17 @@ and it can instrument instructions that don't explicitly call it \
  @para{Virtualization, distribution...})
 
 (xlide
- #:title "The Challenge"
+ #:title "Common Theme"
+ @para{Programming in the Large, not Programming in the Small}
+ ~
+ @para{Software Architecture that Scales}
+ ~
+ @para{Semantics matter}
+ ~
+ @para{Beyond "Modularity"})
+
+(xlide
+ #:title "Challenge"
  @para{Put First-class Implementations in your platform}
  ~
  @para{Platform: merge PL, IDE, OS, Shell, Distributed System}
