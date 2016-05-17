@@ -160,12 +160,12 @@ First-class Implementations.
  @para{Safe points are a key concept}
  ~
  @para{First-class: the opposite of magic}
- @para{PCLSRing for the people!}
+ @para{First-class safe points (PCLSRing for the people!)}
  ~
  @para{Applications: Migration, Optimistic Evaluation, etc.}
  @para{Composing implementations for fun and profit} ;; Haskell: deforestation of nano-pass compiler implementations!
  ~
- @para{Runtime meta-programming enables new code factorings})
+ @para{Runtime meta-programming brings new modularity})
 
 (xlide
  #:title "Plan"
@@ -247,8 +247,8 @@ Not all states of the concrete machine make sense in terms of the abstract machi
 
 (xlide
  #:title "Concrete Implementation vs Abstract Interpretation"
- @para{Operational Semantics vs Denotational Semantics}
  @para{Dynamic (Runtime) vs Static (Compile-time)}
+ @para{Operational Semantics vs Denotational Semantics}
  ~
  @para{Downward (concrete) vs Upward (abstract)}
  @para{Co-functorial vs Functorial}
@@ -277,12 +277,11 @@ but not to abstract semantics.
 
 (xlide
  #:title "Categories"
- @para{@fig[functor-in-category]           @fig[ar-ka]}
+ @fig[functor-in-category]
+ @fig[ar-ka]
  'next
- ~
- @para{@fig[ar-ki]          @fig[ar-ks]}
- ~
- @para{@fig[ar-kp]          @fig[ar-kn]}
+ @fig[ar-ki]
+ @fig[ar-kp]
  (comment "
  points and arrows.
 
@@ -358,7 +357,7 @@ but not to abstract semantics.
 "))
 
 (xlide
- #:title "Advance Preservation"
+ #:title "Advance Preservation (Weak Liveness)"
  @fig[advance-preservation]
  (comment "
 "))
@@ -372,14 +371,6 @@ but not to abstract semantics.
 (xlide
  #:title "Strong Liveness"
  @fig[strong-liveness]
- (comment "
-"))
-
-;; TODO: diagrams for the composability of various properties above
-
-(xlide
- #:title "Observability (aka PCLSRing)"
- @fig[observability]
  (comment "
 "))
 
@@ -400,6 +391,19 @@ but not to abstract semantics.
  @fig[implementation-composition]
  (comment "
 "))
+
+(xlide
+ #:title "Observability (aka PCLSRing)"
+ @fig[observability]
+ (comment "
+"))
+
+(xlide
+ #:title "Observability (aka PCLSRing)"
+ @fig[observability-2]
+ (comment "
+"))
+
 
 (xlide
  (title-style "II. First-class Implementation protocol")
@@ -459,8 +463,8 @@ class (Cat s) ⇒ OpSem s where
 "))
 
 (xlide
- #:title "Protocol: Advance Preservation, Liveness..."
- @fig[advance-preservation]
+ #:title "Protocol: Liveness"
+ @fig[liveness]
  ~
  @code[advanceInterpretation :: c ⤏ Arr c]
  (comment "
@@ -555,12 +559,6 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 "))
 
 (xlide
- #:title "Migration (Factored out)"
- @fig[migration-opt-3]
- (comment "
-"))
-
-(xlide
  #:title "Migration Tower"
  @fig[migration-tower]
  (comment "
@@ -569,8 +567,6 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 (xlide
  #:title "Semantic Tower"
  @fig[semantic-tower]
- 'next
- @para{Turtles!}
  (comment "
 "))
 
@@ -631,13 +627,13 @@ how may we better factor our software systems?
 
 (xlide
  #:title "Every Program has a Semantic Tower"
- @para{Semantics + Turtles}
+ @para{Semantics on top + Turtles all the way to the bottom}
+ ~
+ @para{Top specified by User, bottom controlled by System}
  ~
  @para{For the PLs your build, those you use}
  ~
- @para{Static or dynamic control}
- ~
- @para{Top specified by User, bottom controlled by System})
+ @para{Static or dynamic control})
 
 (xlide
  #:title "Every Tower has its Controller"
@@ -695,11 +691,11 @@ See extensible effects, etc.")
  #:title "Simplicity: Separate program and metaprogram"
  @para{Example: File selector, UI, etc.}
  ~
- @para{Separate: Evolution, Distribution, Sharing, Configuration}
+ @para{Evolve, Distribute, Share, Configure separately}
  ~
- @para{Separate: Capabilities, Semantics}
+ @para{Separate Capabilities, Semantics}
  ~
- @para{Robustness, Security: Smaller Surface for bugs, attacks})
+ @para{Robustness, Security: Smaller Attack Surface})
 
 (xlide
  #:title "Not Just a Library"
@@ -729,7 +725,7 @@ and it can instrument instructions that don't explicitly call it \
 ")
  @para{Semantic separation vs inclusion}
  ~
- @para{Modifiable at Runtime vs Fixed at Compile- or Load- time}
+ @para{Bound at Runtime vs Fixed at Compile-/Load- time}
  ~
  @para{Different scopes and capabilities}
  ~
@@ -739,27 +735,27 @@ and it can instrument instructions that don't explicitly call it \
  #:title "Related Works and Opportunities"
  @para{Formal Methods for proving program correctness}
  ~
- @para{Open Implementation, Aspect-Oriented Programming}
+ @para{Open Implementation, AOP..}
  ~
- @para{Many hacks for GC, Process Migration, Persistence...}
+ @para{Many hacks for GC, Migration, Persistence...}
  ~
  @para{Virtualization, distribution...})
 
 (xlide
  #:title "Common Theme"
- @para{Programming in the Large, not Programming in the Small}
+ @para{Programming in the Large, not in the Small}
  ~
  @para{Software Architecture that Scales}
  ~
  @para{Semantics matter}
  ~
- @para{Beyond "Modularity"})
+ @para{Dimensions beyond "Modularity"})
 
 (xlide
  #:title "Challenge"
  @para{Put First-class Implementations in your platform}
  ~
- @para{Platform: merge PL, IDE, OS, Shell, Distributed System}
+ @para{Platform: PL, IDE, OS, Shell, Distributed System}
  ~
  @para{Factor your software into meta-levels}
  ~
