@@ -21,7 +21,7 @@ On demo day, try:
   slideshow --preview --comment --monitor 1 fci-bh2016.ss
 
 Output slides for this document may be found at:
-  http://fare.tunes.org/files/computing/fci-bh2016.pdf
+  http://fare.tunes.org/files/cs/fci-bh2016.pdf
 
 This document is based on a chapter of my aborted PhD thesis:
 http://fare.tunes.org/files/tmp/phd/thesis.pdf
@@ -40,7 +40,7 @@ This document is available under the bugroff license.
          slideshow/pict
          unstable/gui/pict)
 
-;;; Definitions ;;;
+;;; Definitions
 
 (define (color-named name) (send the-color-database find-color name))
 (define *blue* (color-named "blue"))
@@ -137,7 +137,7 @@ This document is available under the bugroff license.
  ~
  ~
  @t{BostonHaskell, 2016-05-18}
- @url{http://fare.tunes.org/files/computing/fci-bh2016.pdf}
+ @url{http://fare.tunes.org/files/cs/fci-bh2016.pdf}
 
  (comment "\
 Hi, I am François-René Rideau, and today I'm here to tell you about
@@ -160,10 +160,10 @@ First-class Implementations.
  @para{Safe points are a key concept}
  ~
  @para{First-class: the opposite of magic}
- @para{First-class safe points (PCLSRing for the people!)}
+ @para{First-class safe points (= PCLSRing!)}
  ~
  @para{Applications: Migration, Optimistic Evaluation, etc.}
- @para{Composing implementations for fun and profit} ;; Haskell: deforestation of nano-pass compiler implementations!
+ @para{Composing implementations for fun and profit}
  ~
  @para{Runtime meta-programming brings new modularity})
 
@@ -378,6 +378,7 @@ but not to abstract semantics.
  #:title "Composability"
  @fig[composability]
  (comment "
+Haskell: deforestation of nano-pass compiler implementations!
 "))
 
 (xlide
@@ -735,7 +736,7 @@ and it can instrument instructions that don't explicitly call it \
  #:title "Related Works and Opportunities"
  @para{Formal Methods for proving program correctness}
  ~
- @para{Open Implementation, AOP..}
+ @para{Open Implementation, AOP...}
  ~
  @para{Many hacks for GC, Migration, Persistence...}
  ~
@@ -749,7 +750,20 @@ and it can instrument instructions that don't explicitly call it \
  ~
  @para{Semantics matter}
  ~
- @para{Dimensions beyond "Modularity"})
+ @para{Dimensions of Modularity beyond the usual})
+
+(xlide
+ #:title "The Take Home Points (redux)"
+ @para{Implementation is co-(Abstract Interpretation)}
+ @para{Safe points are a key concept}
+ ~
+ @para{First-class: the opposite of magic}
+ @para{First-class safe points (= PCLSRing!)}
+ ~
+ @para{Applications: Migration, Optimistic Evaluation, etc.}
+ @para{Composing implementations for fun and profit}
+ ~
+ @para{Runtime meta-programming brings new modularity})
 
 (xlide
  #:title "Challenge"

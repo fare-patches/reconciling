@@ -1023,19 +1023,6 @@ Variations include:
   \thfig{\localCompleteness}
   This variation is helpful for implementing single-steppers.
   It isn't composable.
-\item \bydef{Advance Preservation}
-  --- being able to implement at least one ``advancing'' arrow
-  from any implemented node, assuming there is a notion of advancement in $A$
-  (i.e. a subset $A^+$ of $A$)
-  and that abstract node has at least one outgoing arrow.
-  \thfig{\advancePreservation}
-  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-  that is, if the system can advance, it will advance,
-  but if there is any choice involved,
-  it may be following a path completely different
-  from any particular path one might desire.
-  This variation is helpful when implementing non-deterministic systems.
-  It isn't composable.
 \end{itemize}
 
 \subsubsection{Observability}
@@ -1184,14 +1171,49 @@ It was the main contribution of our 1999 article.
 
 \subsubsection{Liveness}
 
-A useful property to require from an implementation
-	is that of \bydef{liveness}:
-any concrete evaluation must spontaneously advance.
-Considering a subset $A^+$ of computations that advance in $A$
-and a subset $C^+$ of computations that advance in $C$
-(excluding, for instance, identity arrows),
-liveness can be expressed by the following diagram:
-\thfig{\liveness}
+A useful property to require from an implementation is that of \bydef{liveness}:
+informally, the concrete implementation must not be ``stuck'',
+but must keep advancing and making progress, at least,
+as long as it hasn't reached an answer from which no further progress can be made.
+
+Many variants can be expressed.
+
+\begin{itemize}
+\item
+  Strictly speaking, we will call \bydef{liveness}
+  the property expressed by the following diagram,
+  assuming a subset $A^+$ of computations that advance in $A$,
+  and a subset $C^+$ of computations that advance in $C$
+  (excluding, for instance, identity arrows):
+  \thfig{\liveness}
+  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+  that is, if the system can advance, it will advance,
+  but if there is any choice involved,
+  it may be following a path completely different
+  from any particular path one might desire.
+  This variation is helpful when implementing non-deterministic systems.
+  A stronger variant where $a'$ is guaranteed to be the same as $a''$
+  is \bydef{confluent liveness},
+  which only makes sense if $A$ is itself a confluent system.
+
+\item \bydef{Advance Preservation}, or Weak Liveness
+  --- being able to implement at least one ``advancing'' arrow
+  from any implemented node, assuming there is a notion of advancement in $A$
+  (i.e. a subset $A^+$ of $A$)
+  and that abstract node has at least one outgoing arrow.
+  \thfig{\advancePreservation}
+  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+  that is, if the system can advance, it will advance,
+  but if there is any choice involved,
+  it may be following a path completely different
+  from any particular path one might desire.
+  This variation is helpful when implementing non-deterministic systems.
+  If you want to force $a'$ to be the same as $a''$, then it's completeness,
+  Weak liveness isn't composable by itself, because
+  if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
+  then you can advance in $C$ thanks to the implementation in $D$,
+  but that isn't enough to guarantee an advance in $A$.
+
 
 That is, for any infinite sequence of non-trivial computation
 there is an integer $n$ such that the abstract computation
@@ -3585,5 +3607,7 @@ Expressiveness means nothing to dead programs,
 it's all about live programming projects.
 
 
+Q: if full first-class continuations are bad compared to delimited continuations,
+shouldn't first-class implementations similarly be delimited implementations
+between two virtualization boxes?
 }
-
