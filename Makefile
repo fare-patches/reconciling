@@ -53,9 +53,9 @@ links: build.dir
 	-ln -sf /home/fare/local/stow/plt/share/racket/slatex.sty build/
 #	-ln -sf pdftricks/pdftricks.sty build/
 
-COMMONTEX = build/farepst.sty build/faretex.sty build/faretex.sty build/fare.bib build/fare.sty \
-	contents.tex bibliography.tex abstract.tex resume.tex \
-	build/out.tex
+#common: contents.tex bibliography.tex abstract.tex resume.tex
+COMMONTEX = build/farepst.sty build/faretex.sty build/faretex.sty build/fare.sty \
+	build/fare.bib build/out.tex
 FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
 	fr/couverture.tex \
 	fr/introduction.tex fr/conclusion.tex \
@@ -64,9 +64,10 @@ FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
 	fr/appendicea.tex \
 	$(COMMONTEX)
 ENGLISHTEX = thesis.tex \
-	front.tex introduction.tex conclusion.tex \
-	semantics.tex architecture.tex \
-	formalisms.tex bootstrap.tex distribution.tex languages.tex \
+	00-front.tex 01-abstract.tex 02-resume.tex 03-contents.tex 05-introduction.tex \
+	10-semantics.tex 40-architecture.tex 50-conclusion.tex \
+	60-formalisms.tex 70-bootstrap.tex 80-distribution.tex 90-languages.tex \
+	99-bibliography.tex \
 	$(COMMONTEX)
 
 build/thesis.dvi: $(ENGLISHTEX) common.sty
