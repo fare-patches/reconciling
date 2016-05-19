@@ -72,7 +72,7 @@ ENGLISHTEX = thesis.tex \
 build/thesis.dvi: $(ENGLISHTEX) common.sty
 	-cd build && \
 	echo "Première compilation (thesis)" ; \
-	../slatex-pp thesis.tex ; \
+	slatex -n thesis.tex ; \
 	$(LATEX) thesis.tex ; \
 	grep -q "Warning: Citation" thesis.log && \
 	echo "Making thesis.bbl" && bibtex thesis || : ; \
@@ -85,7 +85,7 @@ pdfthesis.pdf: $(ENGLISHTEX) common.sty
 	-cd build ; \
 	ln -sf thesis.tex pdfthesis.tex ; \
 	echo "Première compilation (pdfthesis)" ; \
-	../slatex-pp pdfthesis.tex ; \
+	slatex -n pdfthesis.tex ; \
 	$(PDFLATEX) pdfthesis.tex ; \
 	grep -q "Warning: Citation" pdfthesis.log && \
 	echo "Making pdfthesis.bbl" && bibtex pdfthesis || : ; \

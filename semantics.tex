@@ -1180,12 +1180,24 @@ Many variants can be expressed.
 
 \begin{itemize}
 \item
-  Strictly speaking, we will call \bydef{liveness}
+  \bydef{Liveness}, strictly speaking, we will define as
   the property expressed by the following diagram,
   assuming a subset $A^+$ of computations that advance in $A$,
   and a subset $C^+$ of computations that advance in $C$
   (excluding, for instance, identity arrows):
   \thfig{\liveness}
+
+  That is, for any infinite sequence of non-trivial computation
+  there is an integer $n$ such that the abstract computation
+  has strictly advanced before concrete computation reaches
+  the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
+  ``go past'' more advanced abstract states as it itself advances
+  (liveness could be named ``advance preservation'').
+
+  Liveness is a composable property.
+  If we look at temporal logic statements on transitions,
+  liveness ensures preservation of increasing ``must'' statements by $\Phi$.
+
   Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
   that is, if the system can advance, it will advance,
   but if there is any choice involved,
@@ -1214,20 +1226,6 @@ Many variants can be expressed.
   then you can advance in $C$ thanks to the implementation in $D$,
   but that isn't enough to guarantee an advance in $A$.
 
-
-That is, for any infinite sequence of non-trivial computation
-there is an integer $n$ such that the abstract computation
-has strictly advanced before concrete computation reaches
-the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
-``go past'' more advanced abstract states as it itself advances
-(liveness could be named ``advance preservation'').
-
-Liveness is a composable property.
-If we look at temporal logic statements on transitions,
-liveness ensures preservation of increasing ``must'' statements by $\Phi$.
-
-Variations include:
-\begin{itemize}
 \item
   \bydef{Conditional Liveness}:
   the concrete system is only required to advance if the abstract system can,
