@@ -491,6 +491,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
    (make-figure-pn name)
    (with-output-to-string (*out*)
     (princ "\\documentclass[12pt]{book}
+%\\usepackage[T1]{fontenc}
 \\usepackage[latin1]{inputenc}
 \\usepackage{amsmath,amstext,amssymb}
 \\usepackage{pstricks,pst-coil,pst-node,pstcol,pst-eps}
