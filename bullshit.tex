@@ -1,0 +1,402 @@
+%%%%% These remarks are being removed from the text. Maybe they can be recycled later.
+
+
+%%%%% Initially in semantics.tex
+\TODO{Split this chapter in two?
+
+Reflection: making more sense of the world
+by better knowing oneself.
+And indeed, to make sense out of the world
+is to be able to interact with it
+in ways that bring personal subjective satisfactions.
+}
+
+\EXERGUE{%
+  When words are unfit,
+  discourses are empty,
+  and actions are vain.
+}{Confucius} % in a translation as quoted by F.A. Hayek
+
+\noindent
+\TODO{Move the following paragraphs to the general introduction.}
+
+
+There exists no formal framework for reflection in general
+in the context of computer science,
+and the term ``reflection'' is used by commercial vendors and academics
+to describe a variety of features that span
+from the simple availability of dynamically typed access to data
+in an otherwise statically typed language
+\TODO{cite C++},
+to the existence of elaborate tower of metaprogramming levels
+in a proof system,
+from concrete running code \TODO{cite NuPRL}
+to ethereal philosophical musings \TODO{cite BCSmith-OriginsObjects}.
+
+We hereby propose a theoretical framework that allows
+the elucidation of key notions that hide behind this vague word ``reflection''.
+We most notably formalize notions of
+{\em computing system}, {\em implementation},
+{\em\metasys}, {\em representation}.
+\TODO{PLAN du chapitre...}
+Thence, we formalize the power and limits
+of various currently existing ``reflective'' systems and techniques,
+and we study what reflection as we conceive it
+can really bring to software engineering.
+
+Finally, we discuss a model for a new kind of ``reflective'' system
+that purports to be universal within the former framework,
+and to enable all the previously studied reflective techniques
+within a clean formalism.
+
+\TODO{
+Have a more detailed plan;
+a guide to the chapter, even.
+}
+
+
+
+
+% A common simplifying point of view is to identify every node
+% with the trivial arrow corresponding to
+% the identity morphism for the considered object.
+% This allows to only state many definitions, theorems and properties once,
+% for arrows, in which case they naturally extend to nodes, too,
+% instead of having to state them twice (or more),
+% for each valid combination of some supposed parameters being node or arrow.
+
+Note that when formally discussing about systems,
+	there's always some abstraction involved
+	--- even when considering masks for engraving silicon,
+	any discussion supposes some abstract behavioral model
+	to describe the semantics of the resulting system.
+Similarly, the only way we can specify special-purpose devices
+	is by expressing their semantics into a more general,
+	universal formalism.
+
+
+We have not implemented this formalism in any computerized proof assistant.
+	However, we do not depend on any particular meta-formalism
+	(computerized or not),
+	and think the presented framework should pose no theorical problem
+	being expressed in any existing computerized formalism.
+
+
+\section{Denotational Semantics}
+
+Denotational semantics can be deduced
+	from operational semantics in the usual way.
+Here is a summary of this mostly well-known process,
+	adapted to our general framework.
+\TODO{
+it subsumes similar processes for other less generic frameworks
+as described in \cite{XXX}
+}
+Starting from an algebra of syntactic terms
+	with an operational semantics as above,
+	we can define the following intermediate concepts,
+until we can associate to each term a meaning
+	and to each syntactic combinator from term to terms
+	a corresponding semantic combinator from meanings to meanings.
+
+\begin{itemize}
+\item
+  Suppose we have an algebra of syntactic terms
+  to which to attach a denotational semantics.
+  This algebra is called the source language
+  and its terms source code.
+\item
+  Suppose this source language is possibly extended with a few constructs,
+  so as to be able to build a bigger algebra of ground terms.
+  For instance, a ground term might include such things as
+  as an environment and a continuation, together with some source code,
+  which are not directly encodable in the source language.
+\item
+  Suppose that we have an operational semantics
+  for some subset of ground terms, called valid ground terms,
+  or running programs.
+\item
+  Suppose that we have defined a notion of ground observation
+  that associates to each valid ground term a unique semantic object,
+  called the answer of the running program.
+  (see below for how we can do it within our framework.)
+\item
+  Syntactic Combinators:
+  a $n$-ary syntactic combinator
+  from a {\nuple} of syntactic algebras $\ldotsXIn{,}{A}$
+  to a syntactic algebra $A$
+  is any term made from the same syntactic constructors as those of $A$
+  plus special nullary hole constructors $\ldotsIn{\Box}$
+  that each must be used exactly once.
+  Applying a syntactic combinator $k$ to a {\nuple} of terms
+  $(\ldotsXIn{,}{t})$
+  in $\ldotsXIn{\times}{A}$ consists in replacing in $\Gamma$ each hole
+  $\Box_i$ with the corresponding term $t_i$,
+  yielding a term $k \ldotsIn{t}$ in $A$
+  iff the result of this replacement is a valid term in $A$.
+\item
+  Contexts:
+  A context is a unary ($1$-ary) syntactic combinator
+  from source programs to valid ground terms.
+  $\Gamma$ is said to be a valid context for $t$
+  iff $\Gamma t$ is a well-defined valid ground term.
+\item
+  Observational equivalence:
+  two bits of source code $t$ and $t'$ are equivalent iff
+  for any context $\Gamma$,
+  $\Gamma t$ and $\Gamma t'$ are equally valid and
+  their ground observation leads to the same answers.
+  Another way to look at it is that we can always exchange $t$ and $t'$
+  in any context that yields a valid program,
+  and never find a way to observe a difference
+  by running the program.
+\item
+  Denotation $\sembrack{t}$ of a source code term $t$:
+  the denotation of a source code term $t$ is the application
+  that to a any given valid context $\Gamma$ for $t$ associates
+  the answer obtained from the operational semantics of $\Gamma t$,
+  By straightforward use of the definitions,
+  two source code terms have the same denotation
+  iff they are observationally equivalent.
+  Note that instead of an application from a selected set of contexts
+  to answers, we can equivalently consider
+  a partial function from the set of all contexts to answers
+  that is only defined for some contexts;
+  if answers are actually non-empty sets of basic answers,
+  we can consider instead relations between contexts and basic answers.
+\item
+  Syntactic invalidity vs semantic errors:
+  Note that in the above definition,
+  the fact that $\sembrack{t}$ be undefined for $\Gamma$
+  is notably different of $\sembrack{t}$ yielding for $\Gamma$
+  any answer of error or divergence that the operational semantics may define.
+  Often, terms can be grouped in types or annotated with types terms,
+  such that all terms in a given type have the same set of valid contexts,
+  and types are conserved by the operational semantics.
+\item
+  Denotational meaning of syntactic combinators:
+  given a syntactic combinator $k$, for terms $t_1,~t_2,~\ldots~t_n$,
+  the denotation of term $k~t_1~t_2~\ldots~t_n$ only depends
+  on the respective denotations of terms $t_1,~t_2,~\ldots~t_n$;
+  this stems from the above-mentionned fact
+  that if $\sembrack{t_i} = \sembrack{t'_i}$
+  then we can substitute $t_i$ by $t'_i$ in any context,
+  including the contexts obtained by using $k$
+  and other terms among the $t_j$ and $t'_j$ of same denotations.
+  Thus, the function that to $(t_1,~t_2,~\ldots~t_n)$
+  associates $\sembrack{k~t_1~t_2~\ldots~t_n}$ can be factored
+  through the quotient structure of terms up to observational equivalence.
+\item
+  We can thus define the denotational semantics
+  of arbitrary syntactic combinators in the algebra of terms
+  as functions from and to the semantic domain
+  of terms up to observational equivalence.
+\item
+  Such semantics has referential transparency by construction:
+  the meaning of a term $t$ is context-independent
+  (precisely because the context was abstracted from it),
+  so any term can be replaced by any other term of same denotational semantics
+  in any context, and yield the same ground observations.
+\item
+  Note: such a denotational semantics deduced from operational semantics
+  can be said to be pure
+  iff there is a ``canonical'' mapping from source terms to ground terms,
+  so that denotational semantics among source terms matches
+  equivalence of their operational semantics as ground terms.
+  This is a property associated to the data of the extension of the
+  source algebra into ground terms and its operational semantics,
+  and not of the denotational semantics in isolation,
+  since it is very well imaginable a priori that
+  an isomorphic denotational semantics could be deduced
+  from a same grammar extension with a weaker operational semantics,
+  or from a weaker grammar extension where not all terms are ground terms.
+\end{itemize}
+
+There remains to describe the notion of ground observation for ground terms.
+For this purpose, ground terms are identified
+to nodes in an Operational Category.
+\begin{itemize}
+\item
+  History Pre-order:
+  given two arrows $f$ and $g$,
+  $f < g$ iff there exists $h$ such that $f h = g$;
+  in other words, iff $g$ is a future for $f$.
+  We can similarly define a history pre-order on the action category.
+\NOP{
+\item
+  History-equivalence:
+  $f$ and $g$ are said to be history-equivalent if $f < g$ and $g < f$.
+  By quotienting the set of arrows by this equivalence relation,
+  we can obtain a partial order.
+}
+\item
+  Future:
+  the future of an arrow $f$ is the set of all arrows $g$
+  such that $f < g$.
+\item
+  Basic Observations:
+  we suppose that we have a functor
+  from the operational category to a more abstract Action Category,
+  that represents observable interactions that can be done with the system.
+  Only properties directly or indirectly observable through interaction matter.
+\item
+  Interaction Theory:
+  supposing we have a logical theory of the Action Category,
+  we can extend it into a theory of the Operational Category,
+  by adding suitable syntactic and semantic constructs
+  to express the history preorder and the action functor.
+  Usually, this is a first order theory with equality
+  for the arrows in the action category;
+  it can be stronger (e.g. second order theory),
+  or weaker (e.g. observation through algorithmic filters only,
+  or probabilistic variants thereof).
+\item
+  Operational Equivalence:
+  two arrows are said to be operationally equivalent
+  iff their respective futures have the same interaction theory;
+  i.e. iff it isn't possible to distinguish them
+  by further observation of their future behaviour.
+\item
+  Ground Observation:
+  to any arrow, we can associate the logical interaction theory of its future,
+  that embodies the observations that can be done from this arrow.
+  For ground terms, this gives us a satisfactory ground observation
+  so as to define Denotational Semantics as explained above.
+  Two arrows have the same ground observation theory
+  if and only if they are operationally equivalent.
+\item
+  Operational Structure:
+  if interaction theories have a structure,
+  then a structure of the same kind can also be found
+  on the arrows considered up to operational equivalence,
+  which form a sub-structure thereof.
+  For instance, intuitionnistic truth values are ordered by implication,
+  probabilistic observations can be ordered variously, etc.
+\item
+  Termination vs Non-Termination:
+  there is no reason a priori why termination would be directly observable
+  in an interaction theory;
+  in presence of structural rewrites,
+  actual termination of the operational semantics
+  (lack of further rewrite rules)
+  is not even a good criterion to convey
+  successful termination of a computation, at a higher level.
+  If it is important to observe termination in a system, it is much better,
+  and much more in accordance with the practice of computer implementation,
+  to express termination explicitly within the system as special
+  observable transitions from potentially terminal states
+  to states of actual termination.
+\NOP{
+\item
+  History Comparability:
+  two arrows $f$ and $g$ are comparable iff
+  either $f < g$ or $g < f$.
+\item
+  History Beam:
+  a set of arrows such that any two arrows in it
+  are compatible with each other.
+\item
+  Confluence: any two arrows starting from a same node are compatible.
+  The set of arrows history-wise greater than a given one is a beam.
+  In presence of I/O, usually only some subcategory is confluent,
+  the output-less subcategory, the I/O-less subcategory, or some such.
+  Confluence serves to model determinism in (part of) a computing system
+  where computations terminate.
+\item
+  History Chain:
+  a chain for the history pre-order, that is,
+  a totally pre-ordered set of arrows,
+  a set such that any two arrows in the set are comparable.
+  A chain is thus made of successive stages of computation
+  starting from the initial state.
+  When the category is freely generated by a finitary set of atoms,
+  the chain is either a finite sequence
+  or an infinite sequence of length $\omega$.
+\item
+  Chain inclusion:
+  inclusion is a partial order among chains.
+\item
+  First Order Theory of a Computing System:
+  the set of true
+\item
+  Ending Intervals:
+  an non-empty subset $E$ of a chain $C$ such that
+  if $x \in E$, $y \in C$ and $x < y$ then $y \in E$.
+  $E$ is a chain.
+\item
+  Chain domination:
+  a history chain $C$ dominates a history chain $C'$
+  if there is an ending interval $E$ of $C$ and an ending interval $E'$ of $C'$
+  such that for any $f$ in $E'$, there exists $g$ in $E$ such that $f < g$.
+  That is, looking far enough in the future, $C$ consistently prolongs $C'$
+  into a further future.
+  Chain domination is a partial pre-order among chains.
+  consistently describes future computations as compared to $C$.
+  Given a chain of chains, their union dominates all of them.
+\item
+  Chain-compatibility, chain-comparability, chain-equivalence:
+  two chains are compatible if their union dominates them both;
+  they are comparable if one dominates the other;
+  they are equivalent if each dominates the other.
+\item
+  Maximal Chain:
+  a maximal history chain according to the above domination ordering.
+  The Zorn lemma (choice axiom) guarantees that in the general case,
+  any history chain can be extended into a maximal history chain;
+  in practice, we often deal with
+  systems freely generated from finitary axioms,
+  for which this result can be established without such a strong axiom.
+\item
+  Germs:
+  germs are maximal chains up to chain-equivalence.
+\item
+  Convergence:
+  maximal chains (and their germs) can be distinguished
+  as either convergent or divergent.
+  If a maximal chain is dominated by a singleton with unique arrow $m$,
+  then $m$ is then maximal up to history-equivalence,
+  and also unique up to history-equivalence in dominating the chain.
+  The chain is said to be convergent, and $m$ is said to be its limit.
+  Their germ of contains precisely those chains that contain $m$
+  and other arrows lesser than $m$.
+  Other maximal chains are said to diverge.
+\item
+  Answer:
+  a germ, up to observation.
+  Observation can consist in examining convergence vs divergence
+  (the only thing to observe, in absence of I/O),
+  and considering the image of the history
+  through the forgetful functor to the action category.
+  That is, answers are applications
+  from a totally ordered set (the history-ordered chain)
+  to the action category, considered up to isomorphism of the cpo.
+}
+\end{itemize}
+
+The problems that one will try to solve will usually be
+to identify the denotational semantics induced by the operational semantics
+with another denotational semantics obtained by other ways.
+For a given operational semantics,
+several slightly different denotational semantics can be obtained,
+and obtaining the expected one sometimes involves playing
+with the action category with which observations are done
+and the richness of the logical or computational structure
+of observations expressible over this action category,
+so as to semantically distinguish more or less ground terms, or
+with the grammar generating the algebra of terms so as to
+syntactically distinguish more or less terms and contexts.
+
+\NB{
+It is also usually possible to go
+from Denotational Semantics to Operational Semantics:
+using CPS transformation and other transformations into monadic combinators,
+embed the calculus into some variant of the {\picalc},
+where invoking a function is expressed by communicating to a process
+the function parameters together with
+a continuation and other environment information.
+Then syntactic combinations are replaced with some kind
+of semantic combinations making processes communicate run in parallel,
+which can be well-defined such that operational equivalence of the processes
+is the same as denotational equivalence of the original terms.
+}
+

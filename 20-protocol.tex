@@ -1,0 +1,949 @@
+\chapter{A Protocol for First-Class Implementations}
+
+\chapter{Expressing Known Phenomena}
+
+We can test the power of our formalism by seeing
+how it provides a common framework to express known techniques and concepts
+in computer science.
+
+All the below techniques are very well known.
+What we are trying to do is to suggest how our approach is relevant
+to the specification of their behaviour,
+which can be used informally during design and analysis of systems,
+or formally when building proofs of correction of systems,
+or systems that automatically prove correctness of what they do.
+Our underlying claim is that as soon as it becomes obvious how to relate
+these existing techniques to our notion of implementation,
+all the power of the meta-level composable and specializable framework
+we propose becomes available for
+the analysis, design and correct development of systems using these techniques.
+We concede that this is all easier said than done,
+but nonetheless claim that it is better said than remained implicit,
+or worse, ignored.
+
+\section{Interpretation and Compilation}
+\label{ssec:Interprepation and Compilation}
+
+Our formalism directly applies to specification and verification of correctness
+of interpreting and compiling implementations of programming languages.
+
+\subsubsection{Interpretation}
+
+Interpretation is the usual case of having the system comprised
+of the interpreter together with the program source
+behave as an implementation
+for the abstract program
+(whose semantics is defined by its abstract language),
+with proper constraints as to the way the concrete I/O behaviour
+matches the abstract I/O behaviour.
+Here, ``together with'' means, that the initial state of the concrete system
+can be seen as the cartesian product of the interpreter's internal data
+with a straightforwardly encoded equivalent of the program's syntax.
+Alternatively, the program's syntax can be encoded in a straightforward
+way into some I/O operations at the concrete level,
+and the interpreter is the initial state of the concrete system,
+that after these I/O operations must behave as specified.
+These two ways are but the internal vs external representation of state
+as discussed above in section \ref{ssec:Internal and External State}.
+The details can be adapted to a particular interpreter,
+and it only matters to fixate them when comparing
+the relative properties of two interpreters.
+Somehow, interpretation is already a meta-level phenomenon:
+it involves the abstraction of an implementation over an input program.
+In other words, an interpret is a concrete object of type
+\Qt{Abstract Program Representation -> Behaviour}.
+Note that as explained above in \ref{ssec:System-specific Constraints},
+the matching of behaviour between
+the abstract language's primitives and its interpreted implementation
+is usually an external constraint over which
+the implementer of the interpreter has but limited choice,
+depending on the human conventions as to the {\em intent}
+of the I/O primitives,
+and to more specific conventions of the computer,
+its hardware and its operating system.
+
+\subsubsection{Compilation}
+
+Compilation is a process
+that takes as an input (the source of) an abstract program,
+and outputs (a proper representation of) a concrete program
+that implements it.
+Compilation is interesting to formalize,
+because it is neatly a concept at the meta-level:
+it is about a system that manipulates encodings
+of the semantics of other systems both as input and output.
+In other words, a compiler is an object of type
+\Qt{Abstract Program Representation -> Concrete Program Representation}
+in some computing system possibly unrelated
+to the source and target systems.
+Once again, input and output of the compilation process can be encoded
+either as external I/O or as internal state.
+What is more interesting is that this data must be defined in terms
+of an externally constrained encoding convention for programs.
+This encoding may be obvious in the case of source programs:
+a stream of (ASCII or whatever) characters, or the equivalent.
+In the case of the target program, there must also be
+a similar encoding convention:
+an ``object file'' respecting the operating system's ABI
+for ``native'' executable code,
+a system memory image for computer ROM or other bootable device,
+an archive of bytecode for some virtual machine,
+another stream of characters for source in a lower-level language
+(Java, C, assembler, VHDL, silicon mask), etc.
+What is notable is that as ``low-level'' as we get,
+programs are always encoded as data,
+and the actual code, the semantics, is always dependent on
+an implicit, external processor:
+the operating system, the CPU, the virtual machine implementation,
+the semi-conductor fabrication process, the laws of electricity,
+the laws of logical reasoning, etc.
+As usual, the encodings are an external constraint
+with little choice for the implementer.
+
+\subsubsection{Semi-Compilation and Semi-Interpretation}
+
+A valid though trivial way to compile a program is to prepend to it
+the code of an interpreter
+(or otherwise embed into a same target program the code of the interpreter
+and the source of the abstract program).
+It might eschew most of the potential benefits
+for which compilation is often touted,
+but it fulfills its role and quickly provides a valid answer to the problem,
+that can be refined later if needed.
+At the other end of the spectrum of compilation,
+a compiler would use artificial intelligence, black magic or godly miracles
+so as to produce ``native code''
+(that is, code directly using the formalism of the target concrete system)
+that would be specifically suited
+to optimally implement the abstract program
+(for some meaning of ``optimal'').
+In between --- and the latter end being more of an unreachable goal
+than an actual end, about everything is actually in between ---
+compilers will deploy a wide family of ad-hoc techniques
+and so called ``optimizations'' so as to achieve reasonable performance
+for actual software on actual hardware.
+These two opposite approaches can be combined,
+by doing ``semi-compilation'', ad-hoc compilation of source programs
+into an intermediate format that would then be interpreted
+(which is what byte-code compilers do),
+\TODO{cite Smalltalk, OCAML, Java, etc.}
+or conversely optimizing in an intermediate code obtained
+by combining an interpreter and a source program
+(which is what partial evaluators do).
+\TODO{ cite COMPOSE, etc. }
+As another symmetry, interpretation of programs can also be done
+by compiling them and running them immediately afterwards.
+\TODO{ CMUCL, JIT, etc. }
+More generally, interpretation and compilation can be used
+dynamically as subroutines to implement large systems;
+a compiled C application will dynamically interpret
+the printf sublanguage, its own configuration file language, etc.,
+while an interpreted database application
+will dynamically compile SQL queries, digest user input files, etc.
+
+\subsubsection{Simple Diagrams}
+
+A simplified diagram to describe what compilation is about
+would be as follows:
+\thfig{\compilationxI}
+take an abstract computation $A$ and dump a concrete computation $C$
+that is correct according to an interpretation $\Phi$.
+
+However, you cannot usually directly manipulate the abstract computation $A$:
+it cannot manipulate programs up to operational equivalence,
+since operational equivalence of abstract computations is not computable.
+You can only manipulate data structures that encode computations.
+In practice, you start from a source representation $S$ of $A$,
+with a semantics $\Sigma$:
+\thfig{\compilationxII}
+
+Now, the compilation process itself cannot fully fill the semantic gap
+between the source data structure and the abstract computation;
+it will manipulate programs up to some equivalence
+that is weaker than operational equivalence.
+The compiler thus manipulates an intermediate category $U$
+of the semantics actually ``understood'' by the compiler,
+that still has a semantic gap $\mtsf{Gap}$, albeit a smaller one.
+	\thfig{\compilationxIII}
+
+Finally, the compiler doesn't output a running computation,
+but a compile-time representation of a future running computation.
+Whereas the previous arrows were conceptual arrows
+in a category of transformations to reason about,
+the compiler is an arrow $\mtsf{Compile}$
+in a category $CT$ of effective computations,
+and there is an arrow $\mtsf{Run}$
+to turn the result of compilation into an actual runtime computation.
+	\thfig{\compilationxIV}
+
+\subsubsection{Formalization Potential}
+
+All in all, we have only scratched the surface
+of using our formalism to specify the behaviour of compilers and interpreters,
+and we already find the opportunity to illustrate how it
+can serve to express in a simple way a few crucial phenomena.
+We believe that our clarification of the notion of implementation
+offers great opportunity for the formal study of interpreters and compilers,
+and the building of staged compilers, the proof of compiler correctness,
+the modular development of compilers into components
+with well-defined interfaces,
+or the manipulation of program transformations as first-class objects.
+
+\section{Abstract Interpretation}
+
+A topic related to implementations is Abstract Interpretation \cite{CouCou77}.
+Given an implementation $\Inv\Phi = j \circ \Inv\phi$
+of $A$ with $C$ through $O$,
+we called $\Phi$ a partial abstract interpretation,
+and $\phi$ an abstract interpretation.
+Indeed, $\phi$ is a functor from a concrete category to a more abstract one,
+that synthetizes information, losing irrelevant bits,
+while preserving essential structure of a program.
+However, our choice of this denomination is more of a tribute
+and a reminder of broad similarities than an equation in the approach taken.
+
+The traditional field of Abstract Interpretation
+are usually interested in functors
+from some denotational semantics to other denotational semantics
+for the same syntactic algebra,
+whereas the functors we manipulate are from an operational semantics
+to an operational semantics for a different system.
+Also, most importantly, the field of abstract interpretation
+focuses on extracting information from given programs
+(going from concrete to abstract),
+whereas the field of implementation
+focuses on finding a program that fits the given specification
+(going from abstract to concrete).
+
+Abstract Interpretation,
+or equivalently static typing \cite{CousotPOPL97},
+is usually used to prove some properties about programs,
+or to eliminate whole categories of bugs.
+In traditional settings,
+Abstract Interpretation is applied statically to programs:
+that if a type $\tau$ has been established for a given program,
+then it is guaranteed that all future executions of the program
+also have type $\tau$.
+
+The knowledge of the type $\tau$ of an expression can be used
+to compile it efficiently, because the category $A_\tau$
+of computations of type $\tau$ is much more restricted that
+the category $A$ of potentially untyped computations.
+Many optimizing program transformations are thus made available
+that are not valid within $A$
+type-directed compilation \cite{Type-directed-compilation}.
+\TODO{find proper citation - Stalin.}
+This can be summarized by the following diagram,
+where $S$ is the source computing system, and $A$ its abstract meaning,
+$T$ the universe of types,
+$S_\tau$ and $A_\tau$ the respective restrictions of $S$ and $A$
+to computations of type $\tau$,
+$U_\tau$ is a space of computations of type $\tau$
+up to a set of transformations known to be valid for such type,
+and $C$ is the concrete computing system implementing the desired
+abstract computation $A$:
+	\thfig{\abstractInterpretation}
+
+\section{Migration}
+\label{ssec:Migration}
+
+In distributed systems, migration of an activity consists in
+modifying the host processor on which the activity is running
+during its very execution; it might involve momentarily stopping
+the activity and waking it up after the operation has succeeded,
+but is otherwise unintrusive and painless for the activity and its programmer.
+The concept can be generalized into defining migration as
+any unintrusive and painless modification of the set of underlying resources
+involved in implementing an abstract program.
+Unintrusive and painless here means that
+the modification is invisible at the abstract level,
+and that activities written only with high-level primitives
+need not worry about it and cannot observe any visible side-effect,
+although activities that call low-level primitives might and could.
+
+This generic concept of migration can be modeled with the following diagram:
+\thfig{\migration}
+
+In other words, migration of an abstract computation $A$ consists in
+interrupting the underlying computation $C$
+(corresponding to interpretation functor $\Phi$)
+at current concrete state $c'$,
+synchronizing it to a stable state $c''$, corresponding to some
+meaningful abstract state $a''$,
+and then reimplementing said abstract state $a''$
+into a new computation $K$
+(corresponding to interpretation function $\Psi$).
+
+Of course, sometimes the map $\phi$ or $J$ might
+be very expensive to compute, or even uncomputable.
+In practice, what one wants is to instead use and compute
+a reasonably complete subset $M$ of $\Inv\Psi \circ \Phi$,
+as in following diagram:
+\thfig{\migrationOpt}
+
+Actually, the interesting cases are those when this migration happens
+internally to the computing system (whether explicitly triggered,
+or dynamically decided by some resource-optimizing scheduler).
+What usefully appears as a change in implementation
+at the abstraction level of $C$ and $K$
+can thus be seen as simple computation in an underlying computation $D$
+at a lower abstraction level, whose state comprises
+both the current state of the intermediate abstraction level
+and data identifying the current implementation tactic for that level,
+as in following diagram:
+\thfig{\migrationOptxII}
+
+This diagram can be simplified by omitting the intermediate abstraction level:
+\thfig{\migrationOptxIII}
+This generalized migration can thus be seen as the switch
+in an implementation built using the technique of selection
+(see section \ref{ssec:Selection} above).
+
+Many well-known phenomena can be thus formalized or refactored
+with this abstract kind of ``migration''\xswap{.}
+{\footnote{This point of view has been studied
+    within the {\Tunes} Project since 1996
+    \myurl{http://tunes.org/Migration/}.
+}}
+\begin{itemize}
+\item
+  Of course, in the case of distributed system,
+  migration of mobile activities from one host to another,
+  on a same or different architecture.
+\item
+  Tracing garbage collection can be viewed as migrating the heap from
+  an old space full of garbage to a new fresh space
+  (see the section \ref{ssec:GC} on Garbage Collection below)
+\item
+  Database schema update can be seen as migrating data
+  from an old representation to a new extended (or restricted) one.
+\item
+  Dynamic type-directed compilation
+  can be seen as migrating code from some inefficient or invalidated setting
+  to a new setting that allows speedier or type-correct setting\cite{Psyco}.
+\item
+  (Dynamic) code refactoring, change in data representation and
+  upgrade of virtual machine code
+  can likewise be seen as (dynamic) change in implementation.
+\end{itemize}
+
+A common pattern in all these uses of migration is to have
+an automatic mechanism detect that
+the current implementation is invalid or inefficient,
+and can invalidate and interrupt the current implementation
+without corrupting its state
+(using the observability property in a computable way),
+then use some strategy to select a new implementation tactic,
+then the migration itself from the old implementation to the new one,
+and finally the activation of the new implementation.
+
+If we start from the above migration pattern,
+consider not just abstract interpretation functors,
+but natural transformations between these functors,
+we can also modelize incremental evolution of system representation:
+dynamic implementation techniques that depend on runtime values,
+dynamic balancing of code between several hosts,
+incremental garbage collection,
+live schema upgrade in a database,
+partial infrastructure update in a virtual-machine implementation, etc.
+
+% (It was funny to see at OOPSLA 2007 how they do it for migrating processes
+% on top of the CLR in Second Life. It hurts, but it works.)
+
+\section{Fault Tolerance}
+\label{ssec:Fault Tolerance}
+
+Inclusion of implementations (see section \ref{sssec:Inclusion} above)
+allows to model fault tolerance:
+given an implementation
+of an abstract system $A$ with a concrete system $C$,
+we require that it remains a correct implementation
+even in presence of additional ``fault transitions''
+extending $C$ into a system $E$.
+I.e. $\Inv\Phi$ is an implementation of $A$ with $C$,
+and $j$ being the embedding of $C$ into $E$,
+$\Inv\Psi = j \circ \Inv\Phi$ is our implementation of $A$ with $E$.
+These fault transitions might include
+packet loss, limited data corruption,
+requests for incorrect operations (e.g. by crackers attacking the system),
+system reset (e.g. consecutive to power failure or system crash),
+etc.
+
+What is interesting is that our concept of implementation remains valid
+for both $\Inv\Phi$ and $\Inv\Psi$,
+and that the difference in reliability due to faults
+is expressed through discrepancy in the set of properties verified
+by the two implementations:
+some properties (liveness, real-time behaviour, etc.)
+will only hold in the restricted system $C$ where faults don't happen,
+whereas more essential ones (correctness, soundness)
+will hold even in presence of faults.
+In more complex cases, statistic properties must hold in presence
+of erroneous behaviour with non null but low enough probability
+--- we are convinced that our framework could be easily adapted
+to the expression of such properties.
+
+Here is a diagram that shows what could go on in such a setting:
+\thfig{\faultTolerance}
+Starting from a concrete state $c$
+that correctly implements an abstract state $a$,
+we may begin computations, that may ultimately lead to a further state $a''$.
+But until the evolution of the system has been properly committed,
+a failure transition may set us
+from a state of intermediate computation $c'$
+back into a state $x_0$ where information was lost.
+However, if computation continues from this set back state,
+it will eventually reach a state that $x_1$
+that will be a valid future for a concrete state $c_0$
+that also implemented $a$.
+Thus, the set back will have been contained within
+from the point of view of external observers,
+all abstract observations will be coherent
+with correct computation from valid abstract states to valid abstract states,
+without ever invalidating a visible effect.
+
+We can even combine the above case study with the liveness diagram
+to express a formal property of fault tolerance that states that
+$E$ being an extension of $C$ with additional arrows but no additional nodes,
+if we're implementing the future of $a$ with $C$ despite failures in $E$,
+starting with $c$, then any long enough sequence of $C$-future states
+of an $E$-future state $x_0$ of $c$ must ultimately include
+a $C$-future $x_n$ of a state $c_0$ implementing of $a$:
+\thfig{\faultTolerancexI}
+\\
+
+Fault tolerance is also an essential property of
+filesystems, databases, object stores, and other persistent systems:
+these systems must be able to keep data in a consistent state
+despite various kinds of software and hardware failures.
+After a failure, a consistent state for the data must be recovered,
+and even when loss of recent modifications is allowed
+(see Optimistic Evaluation below in section \ref{ssec:Optimistic Evaluation}),
+the loss should be contained and not corrupt innocent other data.
+\cite{Eumel93}
+Our framework for studying the properties of implementations in general
+and fault tolerance in particular allows
+to capture the essence of the ACID test of databases.
+\TODO{find proper citation}
+\begin{itemize}
+\item
+  Atomicity with respect to the application's abstract model
+  is captured by our Correctness criterion:
+  the state of the system can only observably evolve
+  by applying complete abstract transformations;
+  when observing (possibly through Observability),
+  either a transformation was committed or wasn't.
+\item
+  Consistency is also captured by the Correctness criterion,
+  since Correctness is a global criterion, not just a local one.
+  The difference is that Atomicity is conformance
+  to operational invariants of the abstract model,
+  whereas Consistency is typically enforcement of its declarative invariants.
+\item
+  Isolation is yet again captured by the Correctness criterion.
+  The difference being that Isolation specifically expresses
+  part of the Correctness criterion that must be enforced
+  in presence of concurrent transactions.
+\item
+  Durability is guaranteed by the Fault Tolerance criterion
+  as formalized above.
+\end{itemize}
+An additional requirement may be that no modification declared
+as ``committed'' might be lost --- i.e. applications may
+synchronize on the event of some transaction being committed.
+The case of the synchronization between successive transactions
+in a single-threaded activity is also captured by our Correctness criterion.
+The case of synchronization between concurrent activities,
+this can be expressed the use of observability or a variant thereof
+(see section \ref{ssec:Concurrent Implementations} above
+on Concurrent Implementations).
+Considering the high latency of committing data in a database,
+we are also lead to see how our framework helps deal
+with optimistic evaluation, allowing synchronization within transactions.
+
+\section{Optimistic Evaluation}
+\label{ssec:Optimistic Evaluation}
+
+Optimistic evaluation consists in making computations whose validity
+depends on assumptions that may later prove incorrect \cite{HOPE}.
+\TODO{more citations ...}
+Using resources that would otherwise remain mostly unused
+to do such computations can greatly enhance performance,
+especially if the assumptions have a high-probability of being correct.
+This is the principle behind speculative execution in CPU implementations,
+but also behind database transactions that may be rolled-back.
+Actually, optimistic evaluation is essential
+whenever persistence is involved\xfootnote{.}{
+Considering the very high latency of committing anything to disk,
+operations would be prohibitively expensive
+if every modification to persistent data was to be systematically committed
+before a new operation could be performed on the same data.
+Things would be even worse considering that most computers
+don't have any mechanism to assess that data is indeed committed
+(the ATA interface used by most disks doesn't provide any such mechanism),
+not to talk about mission-critical applications where data
+is not to be considered safe until a remote backup is made.
+Optimistic evaluation is thus especially useful in these cases,
+since individual write operations have extremely high probability of success,
+yet the probability of failure is high enough over the lifespan
+of an application that it cannot be completely ignored.
+Indeed, desktop computers equipped with popular operating systems crash daily,
+and even servers may crash once in a while because of a power failure,
+a hardware malfunction, a low-probability software bug,
+or leakage of some software-managed resource.
+It has been remarked \cite{TRAM} that
+together with disk-based transaction protocol,
+the addition of a simple battery-backed ``Transactional RAM'' (TRAM)
+to hold transaction journals could considerably enhance the latency
+and reliability of persistent systems, including databases.
+}
+
+This can be modelled within our framework
+by refining the construction we used for fault tolerance:
+there again, we'll have a ``same'' implementation of an abstract system $A$
+with a system $C$ ``without fault'' where some hypothesis is assumed to hold
+and a system $E$ ``with faults'',
+where this hypothesis might or might not hold after all.
+The difference as compared to the setting used with fault tolerance
+is that although initial concrete states chosen for an abstract computation
+will be the same, and although the concrete system will also be the same
+(up to additional fault arrows),
+we allow for some discrepancy in the way the two implementations
+interpret their current state.
+Formally, suppose $\Inv\Phi$ is an implementation of $A$ with $C$,
+with $I \subset \Inv\Phi$ being a restriction of $\Inv\Phi$
+associating some initial concrete states for some of the abstract computations;
+$j$ being the embedding of $C$ into $E$,
+$j \circ I$ will also be included
+in our implementation $\Inv\Psi$ of $A$ with $E$;
+but whereas $\Inv\Phi$ will be optimistic
+and advance much faster than $\Inv\Psi$ at the microscopic level,
+$\Inv\Psi$ won't validate its results until the hypothesis is checked.
+
+An example diagram of things happening is as follows:
+\thfig{\optimisticEvaluation}
+Where $\Inv\Psi$ implements $A$ with $E$ starting from concrete state $c$
+observable as abstract state $a$,
+we make an assumption, and start computing
+with implementation $\Inv\Phi$ of $A$ with a subsystem $C$ of $E$.
+This assumption can lead to states $c_0$, $c_1$, $c_2$,
+some of which are observable through $\Phi$ as having a meaning
+of the computation having advanced beyond $a$.
+However, we can only commit the changes
+into a state $c'$ observable through $\Psi$
+after having assessed that the assumption was valid.
+Indeed, while in the middle $c_1$ of the computation in $C$,
+the assumption may be invalidated,
+in what can appear to be an ``error'' transition as far as $C$ is concerned,
+but is normal operation as far as $E$ is concerned.
+The system would thus evolve in a state $c''$ observable through $\Psi$
+as an abstract state $a''$ for which the assumption doesn't hold.
+Note that the possibility of invalidation means that $C$ may not include
+any externally visible effect (irreversible arrow in $A$)
+as observed by $\Psi$ --- although it could internally simulate
+such effects (as observed by $\Phi$),
+that will only be make-believes until they are possibly committed.
+
+Thus, for instance, after a file has been written to,
+all running processes will see it as modified,
+although the changes might take several seconds to be actually
+committed to disk. So if no fault occurs, the write operation
+can be thought as having succeeded immediately,
+and processes may start computing based on this modification.
+But if a fault occurs, we'll realize that the underlying implementation
+$\Psi$ isn't really as advanced as the user
+may have thought it was\footnote{
+Jochen Liedtke \cite{Eumel93} tells that
+this has actually been used as a feature:
+on a computer running the persistent system Eumel,
+considering the five minutes of average latency
+for committing data to the persistent store.
+a developer would occasionally reset the system on purpose,
+to prevent a change he just made from being committed to disk,
+when that change had quickly turned out to be catastrophic.
+}
+since he was interacting with what seemed to be $\Phi$.
+If failure is frequent or catastrophic enough that user confusion is a problem,
+the user interface can use concurrent synchronization primitives (see below)
+to detect when modifications are committed or not,
+and use color codes or some other marker\footnote{
+For instance,
+EMACS uses a double star marker \Qt{**} in the status line
+to indicate that the current buffer has not been saved since last modified;
+meanwhile, it will periodically save modifications to an autosave file,
+but will only overwrite the original file upon explicit user interaction.
+}
+to distinguish the status of the data he is manipulating
+as far as commitment goes at various abstraction levels.
+Such solutions can be viewed as making the user part of the computing system,
+the user having to do part of the failure-handling:
+in manually persistent systems, by explicitly saving files every now and then,
+and in both manually and orthogonally persistent systems,
+by accepting to consider as lost the work he did
+since the system last committed its modifications.
+
+Note that although $C$ is a subsystem of $E$, it is considered with
+an interpretation function $\Phi$ different from $\Psi$.
+Thus, for instance, invoking the respective observability properties
+of $\Inv\Psi$ and $\Inv\Phi$ will lead to very different results.
+Starting from a same state of intermediate computation $c_1$,
+using the observability of $\Inv\Phi$ will lead to a state like $c_2$
+that is observable through $\Phi$,
+while using the observability of $\Inv\Psi$ will lead
+to a state like $c'$ or $c''$ that is observable through $\Psi$,
+which might not have advanced significantly from $a$,
+and might even involve rolling back
+and invalidating current optimistic computations.
+This is indeed what happens in transactions with preemptible locks:
+if we want to force the system into a stable state
+for an operation that doesn't need to preempt the lock,
+then we synchronize the thread that holds the lock without invalidating it,
+whereas if we need to access the data protected by the preemptible lock,
+then we will invalidate the transaction.
+This leads us to how observability can be considered a synchronization principle.
+
+\section{Garbage Collection}
+\label{ssec:GC}
+
+Garbage collection~\cite{GCFAQ,UPGCTR}, or ``GC'',
+is a technique used for automatic memory management
+when implementing typed high-level languages
+whose programming model involves a dynamically evolving graph of objects.
+It consists in having a special system activity
+dynamically modify the way the graph is represented in memory,
+so as to minimize the use of memory resources.
+It allows programs to run that would otherwise not fit in the available memory,
+or would have to be written, at a cost,
+in a completely different way that manages memory manually;
+in particular, it allows for many programming styles like
+functional programming, logic programming, declarative programming,
+that considerably simplify the task of the programmer,
+and make for faster, smaller, cheaper, and more reliable programs.
+GCs written by specialists in memory management also end up in software
+more efficient, more reliable, and in the end cheaper than software
+where memory is manually managed by non-specialists,
+and much cheaper than software where memory is manually managed by specialists.
+
+\subsubsection{GC at Multiple Abstraction Levels}
+
+In our paradigm, memory allocation in general is characterized
+by the interpretation function that maps
+the state of a memory zone called the heap
+into a graph or of high-level objects.
+Usually, the data in an individual node in the graph are represented
+by the contents of cells at consecutive addresses in memory,
+with arcs in the graph being represented by the address of the target node
+from the appropriate cell in the source node.
+The heap also contains ``meta-data'' that helps
+determine which addresses are used by which kind of nodes,
+which cells in a node are addresses and which are raw data,
+which addresses are free, how to handle further allocation, etc.
+A same object graph may have many representations as a heap in memory,
+depending on how abstract nodes map to concrete addresses.
+A given object graph may also lack any representation as a heap in memory,
+if it contains more nodes that can be fit into the finite memory size;
+hopefully, all the graphs involved in the particular program being run
+will have a valid representation as found by the implementation.
+Of course, not all memory states are valid graph representations,
+as the encoding of graphs may rely on complex invariants
+to be respected by well-formed heap.
+Lastly, a given memory state must represent only one valid object graph,
+or else we would be unable to use the concrete computations
+to unambiguously implement the abstract computations.
+
+Garbage collection consists in changing
+in the way the graph is represented;
+in a way, it is thus a particular case of Migration
+(see section \ref{ssec:Migration} above).
+Conceptually, this modification in graph representation is done
+by a set of system activities called the garbage collector,
+while modifications to the graph itself is done by a set of user activities
+called the mutator.
+\begin{itemize}
+\item
+At a very high level of abstraction,
+the semantics of the high-level programming language,
+the mutator has visible effects based on its finite explorations
+of a graph that may be conceptually infinite (at least potentially),
+and the garbage collector is invisible.
+\item
+At a high level of abstraction,
+the high-level programming language's virtual machine,
+the mutator atomically modifies a finite graph,
+and the garbage collector may prune ``dead'' parts of the graph
+that are unreachable from any mutator activity.
+\item
+At an intermediate level of abstraction,
+the virtual machine implementation,
+both the mutator and the collector modify a graph representation,
+that remains in a consistent state at every step,
+although it may change significantly between steps,
+with graph nodes being moved around.
+So as to trace live nodes in the graph,
+the GC will partition them into conceptual colors (sets),
+that may be implemented as
+address ranges \cite{stop-and-copy-GC},
+bitmaps \cite{mark-sweep-GC},
+doubly-linked lists \cite{hbaker-no-motion-GC},
+or any appropriate means.
+Incremental modification of the heap metadata
+can be seen as a phenomenon of incremental migration.
+\item
+At an even lower level of abstraction,
+the processor instructions,
+both the mutator and collector modify memory
+in ways that introduce intermediate states where the heap
+has no coherent meaning in terms of an abstract graph.
+So that the lower level of abstraction correctly implement
+the intermediate level of abstraction,
+the low-level activities that constitute collector and mutator
+must synchronize around the intermediate level's invariants.
+\end{itemize}
+
+Our framework proposes a way to express
+the implementation relationship between these abstraction levels,
+and to study the properties of these implementations;
+it promotes explicit formalization of
+of these abstraction levels and implementation relationships
+as a paradigm to achieve modular correctness proofs.
+
+\subsubsection{GC and Properties of Implementations}
+
+We may study how garbage collection interacts
+with the various desirable properties we listed for implementations.
+
+Eliminating dead objects is a {\em safe} transformation of program state
+in as much as it preserves the semantics of the language:
+that is, it allows no abstract user observation that would distinguish
+the transformed program from the original one.
+A garbage collector needs not eliminate all unreachable objects;
+if actual computations run concurrently with the garbage collector,
+determining the exact set of objects that are reachable at a given moment
+would require stopping all other activities for the duration of the GC,
+which can be more expensive than is worth.
+So garbage collectors, concurrent or not,
+may have various degree of ``conservativeness''
+whereby they eliminate sets of objects that are smaller
+than the set of unreachable objects.
+On the other hand they may not collect any reachable object;
+that would be unsound, and would likely lead
+to erratic behaviour of implemented programs
+when they try to access an object that has been collected.
+Similarly, moving the data addresses for graph nodes
+so as to compact the heap is a sound transformation,
+because it is invisible at the abstraction level
+that only deals with finite graphs.
+There again, the GC may be precise or conservative
+about which objects in the heap may be moved,
+and which are locked by mutator threads.
+
+An implementation with GC will be {\em complete},
+if it enables the representation of all possible object graphs
+that may happen as valid states
+during the abstract computation being considered;
+this is only possible if we can give a bound on the total amount of live nodes
+at any moment in the computation state, so that they may all be encoded
+within the finite amount of available concrete memory.
+
+An implementation with GC will be {\em observable},
+at least at the virtual machine level,
+in as much as the GC and mutator must preserve the heap in a meaningful state.
+Indeed, so that the GC may run when any thread requests memory allocation,
+it must always be possible for the GC
+to observe the heap in a stable state and modify it when needed.
+In a concurrent system, this means that all threads
+may be stopped in an observable state, hence,
+observability of mutator threads with respect to the heap invariants,
+as discussed in our section above (\ref{ssec:Concurrent Implementations})
+on Concurrent Implementations \cite{RScheme,SMLI-TR-98-70,RideauFNI99}.
+Observability thus appears as an essential property of implementations
+so as to soundly combine multiple concurrent activities.
+Note that if the GC invariants are weak enough,
+then about any point in a program will be observable,
+except for a few critical regions of code
+at the end of which polling may happen;
+however, such a weak GC invariant also means the GC will have to be
+very conservative (see above) in the way it determines what is
+unreachable or movable, and be accordingly limited
+in the transformations it can perform on the heap
+(graph pruning and heap compaction).
+
+An implementation with GC will be {\em live} if it never stops or hangs,
+if progress of concrete computations correspond
+to observable progress of abstract computations;
+this means that GC activity will always give the hand back
+to mutator activities after a (hopefully short) lapse of time.
+An implementation with GC will be {\em real-time} (have real-time liveness)
+if there can be a bound on the lapse of time involved in making
+abstract computations progress;
+in presence of concurrent activities,
+this affects not only liveness of the implementation,
+but also observability, since the mutator activities must ``stabilize''
+fast enough so that the GC can do its job and yield back execution
+to other mutators fast enough.
+
+\section{Systems with Multiple Abstraction Levels}
+
+Often, computing systems can be programmed at multiple abstraction levels.
+For instance, a system could be programmed through user interface gestures,
+through a configuration language,
+through an high-level embedded extension language such as LISP,
+through an API in a low-level language such as C,
+through inline assembly statements inside C code.
+To understand the semantics of any particular computation,
+one has to ``descend'' to the lowest abstraction level
+involved in such computation.
+
+In a static reasoning meta-system,
+in a framework that can model only one global mapping of abstraction level,
+this means that reasoning is only possible in as much as the system
+would be completely described in terms of its lowest level of abstraction.
+Formalism thus becomes both very complex to handle conceptually,
+and very expensive to handle computationally,
+because all high-level operations must be dealt with
+as very complex combinations of the lowest-level of abstraction.
+Such an approach quickly becomes unmanageable
+as lower-level computations are considered:
+depending on the needs of the day,
+one may be satisfied with an abstract view of the world,
+or may need to address concrete resource management,
+or maybe deal with atomicity at the symbolic assembly-level,
+or consider operations involving binary code,
+or discrete signals and logic gates,
+or analog currents, or even quantum electronic effects.
+All these abstraction levels have their relevance,
+for their own purpose\xfootnote{.}{
+For instance, to assess the correctness of a given program
+to be run on an embedded device,
+one may first check the algorithmic correctness of what it computes,
+using a very abstract view of the program,
+then one may assert resource boundedness using a resource-aware representation;
+one may then want to consider delays and cache misses
+to prove the real-time behaviour of the system.
+While debugging the high-level parts of the system,
+it is perfectly normal to add debugging side-effects (logging behaviour),
+that would be incorrect from a security point of view,
+or to disable optimizations that would be required
+from a performance point of view.
+Things that are irrelevant or worse, a nuisance,
+when studying certain aspects of a program,
+are the very essential stuff to consider when studying other aspects,
+and vice versa.
+The point is: what you consider a relevant effect or not is a matter
+of point of view, of level of abstraction, etc.
+Some effects are relevant when you see things
+with the right magnifying loop, or from the right angle;
+some are relevant only when you use a telescope and point it to the right
+place in the sky.
+}
+None is the ``absolute'' lowest level;
+there might always be something below.
+
+Since a ``one world'' view in both
+practically impossible and theoretically undesirable,
+people commonly use multiple abstraction levels
+to describe, implement and study computing systems.
+However, with logical formalisms and paradigms
+that are incapable of simultaneously dealing
+with several levels of abstraction,
+the coherency between the many representations
+of the many parts of the system
+at the many levels of abstraction
+must be asserted manually,
+which can cost a lot in terms of developer work
+and/or of unreliability of the resulting product.
+In other words, one-world formalisms in practice
+only allow for the study of partial correctness of a system.
+
+The modelling paradigm we propose allows
+to simultaneously consider many abstraction levels
+from within the same conceptual framework,
+so that at any time,
+programming, reasoning, assessment of invariants, transformation of code, etc.,
+will be done with the ``right'' level of abstraction, no more, no less.
+Computerized tools based on such a paradigm could
+automatically and robustly enforce the coherency
+between the many representations of a system being studied,
+from within the meta-system.
+
+As a common case of systems being studied,
+we can deal with layered implementations,
+where the implementation of an abstract system $A$ with a concrete system $C$
+is done with many conceptual intermediate systems $S_1 \ldots S_n$,
+and a tower of interpretation functors $\Phi_{i,j}$ from $S_i$ into $S_{j}$.
+Because different invariants require different points of view,
+the ``tower'' may not even be linear.
+For instance, there may be several equivalent ways
+to decompose a same implementation in intermediate layers,
+as in the below diagram, where of $S_1$ implements $S_5$
+in a way that can be decomposed in terms of intermediate implementations
+$S_2$, $S_3$ and $S_4$, or $S_2'$, $S_3'$ and $S_4$:
+\thfig{\nonLinearTower}
+
+\section{Aspect-Oriented Programming}
+
+An interesting case of multiple programming
+with multiple abstraction levels is {\AOP} \cite{AOP1997},
+where the multiple levels are used not for software analysis,
+but for software synthesis.
+
+Using our conceptual framework, {\AOP} can be formalized as follows.
+Programs in a concrete programming system $C$ are specified
+through several ``aspects'' in abstract systems $A_1 \ldots A_n$:
+	\thfig{\aopxI}
+A metaprogram $w$ named the ``aspect weaver'' is meant
+to take the aspect specifications $a_1$ to $a_n$ and turn them
+into a concrete program $c$:
+	\thfig{\aopxII}
+
+The problem would be trivial
+if the aspects were independent (or ``orthogonal'').
+with a solution being simply (an implementation of)
+the cartesian product of the $A_i$.
+But what makes AOP interesting is precisely
+the automation of weaving when the aspects are not independent.
+Aspects are then said to ``cross-cut''.
+This can be stated formally by adding constraints
+on the cartesian product of the $A_i$
+as to what are valid computations in the intended system.
+With such a formalization, it is obvious that cross-cutting
+(or absence thereof)
+is inherent in the decomposition of a system into aspects,
+and that up to isomorphism, a system can be decomposed into aspects
+in various ways such that the aspects be orthogonal
+or cross-cut in a wholly different manner.
+
+One way in which the constraint between aspects is typically specified
+is by describing the aspects as separate activities
+that interact through the supervision of a controller;
+This kind of specification is useful for the purpose
+of developing the aspect weaver,
+where the weaver is said controller,
+and most things happen at compile-time.
+However, aspects are useful only in as much as
+there is a simpler ``declarative'' way of specifing their interaction
+that is more abstract than the invocation of a specific weaving algorithm.
+
+A useful tool for specifying the cross-cutting of aspects
+in a declarative way is join-points.
+Join points can be formalized with functors
+from some of the systems $A_i$ to a common system $J$.
+The {\em arrows} of $J$ are the join points,
+and represent abstract (parametrized) events that happen during a computation.
+Each system $A_i$ then specifies separate sub-computations
+that are meant to happen in case of such an event.
+A controler still needs to be specified as to the way
+these sub-computations are scheduled and interact with each other,
+and might be specified as a activity that executes in parallel
+with aspects and dispatches messages to them according
+to the events that happen, with the aspects $A_i$ themselves
+being able to raise new events.
+
+Another way of seeing things is
+to consider the aspects $a_1 \ldots a_n$
+as constraints on the specified program $c$,
+and the aspect weaver as as constraint solving metaprogram.
+Indeed, custom {\AOP} systems can be built quite effectively
+by writing metaprograms in a suitable
+logic programming framework \cite{DeVolder98}.
+

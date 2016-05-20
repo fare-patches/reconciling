@@ -23,20 +23,24 @@
 %\testonly
 {\include{00-front}}
 \include{03-contents}
-%\testonly
-{\include{05-introduction}}
-\setcounter{chapter}{1}
+\include{05-introduction}
+%\setcounter{chapter}{1}
+
 \include{10-semantics}
-\testonly{
+\include{20-protocol}
+\include{30-application}
 \include{40-architecture}
-\include{50-conclusion}
-}
+
+\NOP{\include{50-conclusion}}
+
 \appendix
 \include{60-formalisms}
-\testonly{
-\include{70-bootstrap}
-\include{80-distribution}
-\include{90-languages}
+
+\NOP{
+  \include{70-bootstrap}
+  \include{80-distribution}
+  \include{90-languages}
 }
+
 \include{99-bibliography}
 \end{document}

@@ -1,27 +1,56 @@
-% Abstract of the PhD thesis
+%%%% Abstract of the PhD thesis %%%%
 
-Taking a dynamic point of view on software engineering,
-we propose a formal approach to using reflective techniques
-in the construction of distributed systems.
-In the first part of our thesis,
-	we present a formal theory
-	in which to describe reflective systems,
-	and with which to discuss the interest of these systems.
-In the second part,
-	we use our previously developed framework
-	to deduce architectural properties
-	of computing systems in general,
-	and reflective systems in particular,
-	for which we propose a development model.
-In the next part,
-	we then show how to bootstrap
-		from widely available development tools
-		a self-sustaining reflective infrastructure
-		conforming to our theoretical model.
-In the last part,
-	we show how to use a reflective infrastructure
-	to build distributed systems,
-	with examples using our system.
-We hope to thus raise some interest
-	about a development paradigm
-	that is overly neglected and underly understood.
+We propose a formal approach to using reflective techniques
+in the construction of computing systems.
+Our approach is based on a dynamic point of view on software engineering,
+and applies particularly to distributed systems
+with many computers, many programmers and many users.
+
+In the first part of our thesis, we present a general-purpose formal theory
+to describe the operational semantics of various computing systems,
+and relations of implementation between them.
+This theory as such is but a restatement of well-known techniques;
+however, we introduce the key concept of \bydef{Observability},
+by which the abstract state of a system can be recovered
+from the concrete state of its implementation.
+
+In the second part of our thesis, we present a protocol to describe
+and manipulate implementations as \bydef{first-class} entities at runtime.
+This protocol can be seen as the computational content
+that can be extracted from the previous theory.
+We discuss how to reinterpret compilation and static type analysis
+in the context of this protocol.
+
+In the third part of our thesis, we present potential applications of this protocol,
+and how it can be used to reinterpret many existing techniques,
+and reimplement them in simpler ways.
+For instance, a general concept of \bydef{migration} subsumes
+process migration, garbage collection, zero copy routing,
+dynamic configuration or JIT compilation.
+It makes it possible to modify at runtime the semantic tower that implements a program.
+Other applications include the modelling of
+fault-tolerance, optimistic evaluation, or aspect-oriented programming.
+
+In the fourth part of our thesis, we propose a runtime meta-programming architecture
+based on the previous protocol, wherein every program has an associated semantic tower
+at runtime, and an associated controller meta-program.
+This architecture may apply to any kind of development platform,
+user interface shell, operating system, or
+distributed and virtualized application manager.
+It may be considered as a reenactment in a more formal setting
+of the reflective towers from the 1980s.
+
+
+
+%In the next part,
+%	we then show how to bootstrap
+%		from widely available development tools
+%		a self-sustaining reflective infrastructure
+%		conforming to our theoretical model.
+%In the last part,
+%	we show how to use a reflective infrastructure
+%	to build distributed systems,
+%	with examples using our system.
+%We hope to thus raise some interest
+%	about a development paradigm
+%	that is overly neglected and underly understood.
