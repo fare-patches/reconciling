@@ -79,13 +79,13 @@ as you transition to final state $z$.
 \subsection{The Category of Computations}
 
 The very purpose of our categorical approach is to describe
-structure-preserving correspondance between completely different systems,
+structure-preserving correspondence between completely different systems,
 the states of which may be described in completely different ways.
 
-A structure preserving correspondance $\Phi$
+A structure preserving correspondence $\Phi$
 from a computation $C$ to a computation $A$
 will be called an \bydef{interpretation} of $C$ as $A$,
-while the opposite correspondance
+while the opposite correspondence
 will be called an \bydef{implementation} of $A$ with $C$.
 
 Given such an interpretation or implementation, we will say that
@@ -99,18 +99,18 @@ We will draw a diagram with $C$ at the bottom and $A$ on top as follows:
 \thfig{\implementationxI}
 
 The reason the line is dashed is because
-these correspondances are \emph{partial} functions,
+these correspondences are \emph{partial} functions,
 rather than total functions.
 In other words, an interpretation of $C$ as $A$
 is a total function from a \emph{subset} of $C$ to $A$.
-See appendix \ref{appendix:Formalisms} or next chapter \ref{ch:implementations} for details.
+See below \ref{appendix:Formalisms} or next chapter \ref{ch:implementations} for details.
 
 Computations and interpretations are themselves the nodes and arrows
 of a larger category, the \bydef{category of computations}.
 Implementations are the arrows of the \bydef{opposite}, dual, category.
 Viewed as functions, they would in general be
 non-deterministic partial functions (i.e. relations),
-mapping abstract computations to the many ways they can be concretely implemented.
+mapping abstract computations to the many concrete computations that may implement them.
 
 
 \subsection{Internal and External State}
@@ -125,7 +125,8 @@ or even timing, power consumption, and any other resource usage.
 
 The formalization these interactions can be done in two ways.
 One approach is to \bydef{internalize} these interactions into the category,
-by encoding that which is being modified (messages received or sent, resources used, etc.)
+by encoding that which is being modified
+(messages received or sent, resources used, etc.)
 as part of the internal state represented by a node.
 The opposite approach is to \bydef{externalize} such state
 by collapsing together nodes that only differ in terms of such interactions,
@@ -275,7 +276,7 @@ than operational semantics that may implement them
 where computations involve intermediate states between initial and final values.
 
 
-\subsection{Abstract Implementation}
+\subsection{Abstract Interpretation}
 
 Our notion of Implementation is be related to Abstract Interpretation.\TODOcite{}
 An Abstract Interpretation can also be viewed as a partial functor
@@ -285,23 +286,38 @@ an abstract interpretation could associate to each computation their type,
 from the subset of well-typed computations.
 However, there are two main differences:
 First, Abstract Interpretation usually focuses on static semantics,
-whereas Concrete Implementation focuses on dynamic semantics.
+whereas (concrete) Implementation focuses on dynamic semantics.
 Second, Abstract Interpretation goes from concrete to abstract,
-whereas Concrete Implementation goes from abstract to concrete.
+whereas (concrete) Implementation goes from abstract to concrete.
 
 Thus, Abstract Interpretations, being applied as part of static analysis,
-abstract over some all possible future runtime context,
-whereas our concrete implementations are applied as part of execution,
-and crucially rely on this runtime context as part of representing the runtime state of a program.
-For this reason, Abstract interpretation thus tends to use denotational semantics,
-whereas Concrete Implementation uses operational semantics.
-The input of Abstract Interpretation, once abstracted over all possible contexts,
-often has non-computable semantics; yet the Abstract Interpretation yields
-a computable abstraction of that input.
-In the case of Concrete Implementation,
-the set of all possible answers of an abstract computation might sometimes not be computable,
-but particular answers are computable, and the whole point of the implementation
-is specifically to provide a way to compute some of these answers.
+abstracts over some all possible future runtime context for a programming language.
+That programming language is typically computable,
+but once you have to notionally follow all the computation paths in all possible
+evaluation contexts at once, the result isn't computable anymore;
+but such is the ``concrete computation'' used as input of the Abstract Interpretation.
+Its abstract computation is therefore a computable approximation from above
+of that concrete computation that is itself not computable.
+Both the concrete and abstract computations in an Abstract Interpretation
+are usually denotational semantics, where computation values
+are sets of values of the initial programming language,
+structured in a lattice of approximation.
+The Abstract Interpretation is usually a total functor,
+and approximation gives rise to an adjunct functor
+mapping the abstract types of the interpretation
+to concrete sets of values.
+
+In an typical implementation, the situation is very different:
+the abstract computation being implemented is typically
+a computable programming language --- at least,
+getting \emph{one} of the possible answers is supposed to be computable
+(as contrasted with getting them all, when the language is non-deterministic),
+and the whole point of the implementation is to compute it indeed.
+The implementation is not allowed to approximate,
+except in that it may sometimes fail to give an answer at all.
+Both the concrete and abstract computations are usually operational semantics;
+the implementation is seldom total, and there is no adjunct functor.
+%% ??? though see section \ref{sec:observability} on observability for an adjunct profunctor ???
 
 Both Abstract Interpretation and Concrete Implementation often take as input
 a fully expressive programming language used by humans;
@@ -312,7 +328,7 @@ it is thus functorial and deterministic;
 and it may (and typically will) lose some structural information.
 Concrete Implementation by contrast is co-functorial, non-deterministic and noisy;
 as the computation structure gets enriched with details relating to execution
-(such as e.g. memory addresses),
+(such as e.g. memory addresses, but also an evaluation context),
 there may be (sometimes infinitely) many possible ways
 to thus enrich the computation structure.
 
@@ -458,52 +474,227 @@ We'll see examples of that in sections
 As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
 
 
-\chapter{Formalizing Implementations}
+\chapter{Properties of Implementations}
 \label{ch:implementations}
 
-This section is mostly an extension
+This chapter is mostly an extension
 of the formal parts of our 1999 article
 ``Formalizing the Notion of Implementation'' \cite{RideauFNI99},
 and a generalization of its concept to computations with I/O.
 
-\section{Intent}
+\section{Definitional Properties}
 
-An implementation is a correspondance between two computations,
+\subsection{Intent}
+
+An implementation is a correspondence between two computations,
 one being a higher-level ``abstract'' computation
 and the other being a lower-level ``concrete'' computation;
 it is then said that the latter implements the former.
-This correspondance somehow preserves
+This correspondance preserves
 the observational semantics of the abstract computation:
 computations done by the concrete computation
 lead to observations that are consistent
 with computations that would have been done by the abstract computation.
 
-Typically, abstract computations of interest
-are modern high-level programming languages;
-for instance, dialects of LISP, ML, Prolog, Smalltalk, Java or C.
-``Language'' here must be understood in a large meaning
-that includes a language core, but also a suitable set
-of extensions, libraries and operating-system-dependent features,
-as needed to specify the behaviour of programs with the precision required
-for the application at hand.
-More specific abstract computations of interest are
-programs and configurations using these languages,
-that, as seen above, can be considered as subcomputations
-of the larger computations defined by these languages.
-(Writing such programs is the very purpose of programming languages!)
-\TODO{DUH!}
+In one class of implementations of interest,
+the abstract computation is a modern high-level programming language,
+and the concrete computation is a process running on some given virtual machine.
+In another class, the abstract computation is the process on the virtual machine,
+and the concrete computation is a process running on some actual CPU.
+In yet another class, the abstract computation is whatever the user may observe,
+and the concrete computation is the program as evaluated
+by the modern high-level programming language in which it was written.
 
-Concrete computations of interest are modern microprocessor-based computers,
-or pools thereof, as programmed in assembly language.
-Often, these computations are too low-level for a problem at hand,
-they include too many details that are mostly irrelevant
-to the problem to solve.
-Thus, an implementation is often split into layers,
-factoring the correspondance through intermediate computations
-such as virtual machines or widely available low-level programming languages
-such as C.
-Each intermediate layer serves as a pivot so as to implement in a simpler way
-the layers above with the layers below.
+More generally, the two computations are any two levels of program representation
+that are respectively input and output of some compiler pass or series of passes.
+Each implementation can thus represent either
+the entire semantic tower rooting the execution
+of some high-level program onto a low-level machine,
+or a thin layer that focuses on one implementation detail,
+or any small or large interval of floors in that tower.
+
+Note however that these computations are not compile-time only entities:
+they include runtime state such as a control stack, a set of bindings,
+a data heap, memory mappings, open file descriptors and
+other interactions with the Operating System, etc.
+When looking deep enough, the programming languages are be considered
+together with their actual runtime support, and with any linked libraries
+written in the same or a different programming languages,
+or with non-standard extensions, using extended operating system features,
+various configuration settings, etc.
+When analyzing the semantics of a program,
+anything that partakes in its behavior
+may have to be taken into consideration.
+On the other hand, we often are only interested
+in a small fragment of a larger computation,
+at which point a whole lot of irrelevant details can be omitted.
+
+\subsection{Partiality, and Bicolor Diagrams}
+
+An implementation $\Phi$ of $A$ with $C$ is a partial functor from $C$ to $A$,
+which once again we represent with this diagram,
+where the dashed line indicates partiality:
+
+\thfig{\implementationxI}
+
+In traditional category theory, arrows usually represent total functions;
+thus we have to draw this diagram to represent the same thing,
+where $O$ is the full subcategory of $C$ the elements of which are
+``observable'' by having a meaning in $A$, and
+the arrow fin for $j$ indicates that $j$ is injective:
+
+\thfig{\implementationxII}
+
+Now we can \emph{define} a partial functor as being just the above and draw it in a dashed line.
+The logical \emph{introduction rule} for such a diagram would look like this:
+
+\thfig{\implementationxIII}
+
+However, for the sake of smaller, more readable diagrams, we will adopt the convention
+of \bydef{writing such rules by drawing hypotheses in black ink and conclusions in blue ink}.
+Thus, the above introduction rule we will more simply draw as follows:
+
+\thfig{\implementationxIV}
+
+Similarly, we can \emph{define} element association by a ``partial function''
+in terms of element association by the underlying function and injection,
+with the following diagram:
+
+\thfig{\observableStatexI}
+
+Note that in the above diagram, $j$ is notionally an inclusion,
+and thus $o$ is \emph{equal} to $c$, at least morally: $o = c$
+
+Partiality is important; it is the fact that not every state is observable:
+the concrete system $C$ may well contain transitions that are \emph{subatomic}
+with respect to the invariants exposed by the abstract system $A$:
+in the proverbial transfer of money from one account to the other,
+the abstract system $A$ is not allowed to see the accounts
+while some amount has been debited from the source and not yet credited to the destination
+(or the other way around);
+but at the level of $C$ no such atomic operation may be available,
+and there \emph{will} be intermediate states that \emph{temporarily} violate
+the invariants of the abstract system $A$.
+
+Partiality thus accounts for the fact
+that not every concrete state is ``stable'' or ``observable'' with an abstract meaning;
+not every concrete transition corresponds to an abstract transition;
+intermediate concrete states may break abstract invariants;
+intermediate concrete transitions break the atomicity of abstract transitions;
+concrete optimizations may short-circuit intermediate abstract transitions;
+etc.
+
+\noindent XXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXXX
+
+\subsection{Soundness}
+
+The most essential property,
+	that we will require from just every implementation
+		so it be considered a correct implementation at all,
+	is that of \bydef{soundness}:
+any observable (intermediate or final) result
+	that may be reached by computing in the concrete system
+	must correspond to a valid abstract result
+		that could legally have been obtained
+			by computing in the abstract system.
+
+This corresponds to the following diagram:
+\thfig{\soundness}
+
+This property can be equivalently restated in different ways:
+\begin{itemize}
+\item
+If by computing from an (observable)
+concrete implementation $c$ of $a$,
+we can observe an (intermediate or final) concrete state $c'$
+that can be interpretable as abstract state $a'$,
+then $a'$ must be a correct result that could have been found
+by doing computations purely within the abstract system.
+\item
+Any abstract observation made by observing and interpreting
+the concrete system must be valid in the abstract system.
+\item
+The basic reduction structure of the computing systems
+must be preserved by $\phi$.
+\item
+In categorical terms, this is summarized by saying that
+$\phi$ must be a (covariant) functor.
+\item
+All the answers computed thanks to the implementation are correct.
+\end{itemize}
+
+Notice that structure preservation
+happens in a way that is contravariant to that of $\Inv\Phi$:
+the ``interpretation function'' $\phi$ that preserves structure
+goes in a direction opposite to that of the implementation $\Inv\Phi$.
+In categorical words, the theory of implementation
+is inherently {\em decompositional}, rather than compositional.
+We may argue that it explains the utter failure of so many attempts
+to build compositional meta-objects framework.
+Another way of seeing things is that this approach explores semantics
+in a way reverse to that followed
+by abstract interpretation and static analysis,
+that study interpretation functions and their nice properties.
+All this justifies our privileging $\Phi$ as the object of interest,
+as far as nice semantics are concerned.
+
+Note that by definition of $O$ as a subsystem,
+	it is given that $j$ be structure-preserving.
+
+Soundness is a composable property:
+	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
+	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
+	then $\Inv\Psi \circ \Inv\Phi$
+	is a sound implementation of $A$ with $D$.
+
+To illustrate the difference between sound and unsound,
+	consider computations on natural numbers,
+	where the states we observe are those when the system yields results.
+An implementation with fixed-precision integers
+	will be sound if it traps on overflow;
+	any result it will yield will be correct.
+An implementation with fixed-precision integers that silent wraps
+	computations that overflow is not sound
+        (at least, not in the eventuality of such overflow),
+	and may yield wrong results when initial conditions
+	imply too large numbers during computation.
+Note that soundness does not mandate termination.
+It only mandates that in case of termination or legal observation,
+	the implementation yield a correct result.
+It is always sound (according to this definition)
+	for an implementation to not answer;
+	of course, answers are desirable when possible,
+	but misleading incorrect answers are worse than no answer.
+When designing mission-critical systems,
+	it is sound (according to this definition) not to come with a design,
+	but unsound to come with a design that might kill people
+	under intended use conditions.
+
+This notion of soundness is well established under this name
+        in computational logical~\cite{PfenningH92}.
+        It has been called ``safety'' by Lamport~\cite{LamportSpecify}.
+        Goerigk called it ``partial correctness''~\cite{VerifixHonnef95},
+	where ``partial'' corresponds to the fact that
+	$\Phi$ is a partial function rather than a total function.
+
+Soundness is a composable property:
+if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
+$\Inv\Psi$ is a sound implementation of $B$ with $C$,
+then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
+
+The computational content of soundness is that
+we can use (partial) operational execution of the concrete computing system
+as a valid substitution (modulo translation via $\Phi$)
+to (partial) operational execution of the abstract computing system ---
+which is precisely what implementations are all about.
+
+Since soundness is such an essential property,
+and since it fits very naturally the categorical framework that we use,
+from now on, we'll only consider sound implementations
+--- there is never a good reason to consider
+implementations that might give wrong answers, anyway.
+
+
 
 
 We study several obvious interesting properties
@@ -529,7 +720,7 @@ and more concrete ``lower-level'' computations down.
 
 Given a computation $A$, and a computation $C$,
 an implementation of $A$ by $C$ is the data of
-an application $\phi$ from a subcomputation $O$ of $C$
+an application $\phi$ from a full subcomputation $O$ of $C$
 (as defined by its canonical full embedding $j$) to $A$.
 Another way of putting it is to consider the partial function
 $\Phi = \phi \circ \Inv j$ from $C$ to $A$,
@@ -636,113 +827,6 @@ an implementation $\Inv\Phi$
 	given by $\Phi = \phi \circ \Inv j$ with
 		the canonical injection $j : O \longrightarrow C$,
 		and an interpretation function $\phi: O \longrightarrow A$.
-
-\subsubsection{Soundness}
-
-The most essential property,
-	that we will require from just every implementation
-		so it be considered correct,
-	is that of \bydef{soundness}:
-any observable result that be yielded by concrete evaluation
-	must correspond to a valid abstract result
-		that could legally have been obtained
-			by evaluation in the abstract system.
-
-This corresponds to the following diagram:
-\thfig{\soundness}
-
-This property can be equivalently restated in different ways:
-\begin{itemize}
-\item
-If by computing from an (observable)
-concrete implementation $c$ of $a$,
-we can observe an (intermediate or final) concrete state $c'$
-that can be interpretable as abstract state $a'$,
-then $a'$ must be a correct result that could have been found
-by doing computations purely within the abstract system.
-\item
-Any abstract observation made by observing and interpreting
-the concrete system must be valid in the abstract system.
-\item
-The basic reduction structure of the computing systems
-must be preserved by $\phi$.
-\item
-In categorical terms, this is summarized by saying that
-$\phi$ must be a (covariant) functor.
-\item
-All the answers computed thanks to the implementation are correct.
-\end{itemize}
-
-Let us remark the fact that structure preservation
-happens in a way contravariant to that of $\Inv\Phi$:
-the ``interpretation function'' $\phi$ that preserves structure
-goes in a direction opposite to that of the implementation $\Inv\Phi$.
-In categorical words, the theory of implementation
-is inherently {\em decompositional}, rather than compositional.
-We may argue that it explains the utter failure of so many attempts
-to build compositional meta-objects framework.
-Another way of seeing things is that this approach explores semantics
-in a way reverse to that followed
-by abstract interpretation and static analysis,
-that study interpretation functions and their nice properties.
-All this justifies our privileging $\Phi$ as the object of interest,
-as far as nice semantics are concerned.
-
-Note that by definition of $O$ as a subsystem,
-	it is given that $j$ be structure-preserving.
-
-Soundness is a composable property:
-	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
-	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
-	then $\Inv\Psi \circ \Inv\Phi$
-	is a sound implementation of $A$ with $D$.
-
-To illustrate the difference between sound and unsound,
-	consider computations on natural numbers,
-	where the states we observe are those when the system yields results.
-An implementation with fixed-precision integers
-	will be sound if it traps on overflow;
-	any result it will yield will be correct.
-An implementation with fixed-precision integers that silent wraps
-	computations that overflow is not sound
-        (at least, not in the eventuality of such overflow),
-	and may yield wrong results when initial conditions
-	imply too large numbers during computation.
-Note that soundness does not mandate termination.
-It only mandates that in case of termination or legal observation,
-	the implementation yield a correct result.
-It is always sound (according to this definition)
-	for an implementation to not answer;
-	of course, answers are desirable when possible,
-	but misleading incorrect answers are worse than no answer.
-When designing mission-critical systems,
-	it is sound (according to this definition) not to come with a design,
-	but unsound to come with a design that might kill people
-	under intended use conditions.
-
-This notion of soundness is well established under this name
-        in computational logical~\cite{PfenningH92}.
-        It has been called ``safety'' by Lamport~\cite{LamportSpecify}.
-        Goerigk called it ``partial correctness''~\cite{VerifixHonnef95},
-	where ``partial'' corresponds to the fact that
-	$\Phi$ is a partial function rather than a total function.
-
-Soundness is a composable property:
-if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
-$\Inv\Psi$ is a sound implementation of $B$ with $C$,
-then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
-
-The computational content of soundness is that
-we can use (partial) operational execution of the concrete computing system
-as a valid substitution (modulo translation via $\Phi$)
-to (partial) operational execution of the abstract computing system ---
-which is precisely what implementations are all about.
-
-Since soundness is such an essential property,
-and since it fits very naturally the categorical framework that we use,
-from now on, we'll only consider sound implementations
---- there is never a good reason to consider
-implementations that might give wrong answers, anyway.
 
 \subsubsection{Completeness}
 

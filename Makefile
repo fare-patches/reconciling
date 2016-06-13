@@ -1,5 +1,5 @@
-all:	x
-fig:	tx
+all:	v
+fig:	tv
 html:	build/thesis.html build/toc.html imagen
 dvi:	build/thesis.dvi
 xdvi:	build/thesis.xdvi
@@ -13,6 +13,7 @@ W:	thesis.W
 K:	thesis.K
 tps:	build/test.ps
 tx:	test.x
+tv:	test.v
 
 .PHONY:		html dvi ps pdf pdf2 x v a xdvi W K WC tps tx fig \
 	build/thesis.x build/thesis.acro build/thesis.W build/thesis.K \
@@ -143,13 +144,13 @@ all-figures: build/out.tex
           fi ; done
 
 thesis.x:	ps
-	view.sh build/thesis.ps &
+	view.sh build/thesis.ps
 
 thesis.v:	pdf
-	view.sh build/thesis.pdf &
+	xpdf -z page -fullscreen build/thesis.pdf ${p}
 
 thesis.acro:	pdf
-	acroread build/thesis.pdf &
+	acroread build/thesis.pdf
 
 thesis.W:	html
 	w3m $$PWD/build/thesis.html
@@ -164,8 +165,15 @@ build/test.dvi: test.tex build/out.tex
 build/test.ps: build/test.dvi
 	cd build ; dvips `basename $<`
 
+build/test.pdf: build/test.ps
+	cd build ; \
+	ps2pdf test.ps
+
 test.x:	tps
-	view.sh build/test.ps &
+	view.sh build/test.ps
+
+test.v:	build/test.pdf
+	view.sh build/test.pdf
 
 WC:	html
 	cd build ; \
@@ -175,7 +183,7 @@ build.dir:
 	mkdir -p build
 
 fci:
-	slideshow --comment-on-slide --start $${S:-1} fci-bh2016.ss
+	slideshow --start $${S:-1} fci-bh2016.ss # --comment-on-slide
 
 fci-bh2016.pdf:	fci-bh2016.ss
 	slideshow --pdf -o $@ $<

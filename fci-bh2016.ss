@@ -32,10 +32,6 @@ This document is available under the bugroff license.
 
 (set-margin! 0)
 
-;(require scheme/runtime-path)
-;(define-runtime-path sad-bg-path "sadbg.png")
-;(define sad-background (bitmap sad-bg-path))
-
 (require scheme/gui/base
          slideshow/pict
          unstable/gui/pict)
@@ -45,25 +41,10 @@ This document is available under the bugroff license.
 (define (color-named name) (send the-color-database find-color name))
 (define *blue* (color-named "blue"))
 (define *red* (color-named "red"))
-
 (define ~ @t{     })
-
 (define (title-style x) (text x (cons 'bold 'default) 34))
-(define (bit x) (text x (cons 'bold (cons 'italic 'default)) 30))
-
-(define (spacing* l (space ~))
-  (cond
-    ((null? l) l)
-    ((pair? l) (append (list space)
-                       (if (pair? (car l)) (car l) (list (car l)))
-                       (spacing* (cdr l))))
-    (else (error 'spacing*))))
-
-(define (spacing l) (cdr (spacing* l)))
-
 (define (url x) (colorize (tt x) *blue*))
 (define (L . x) x)
-
 (define (xlide #:title (title "") . body)
   (apply slide #:title (title-style title) body))
 
