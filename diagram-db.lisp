@@ -133,6 +133,16 @@
   (ar :type :cpaf :from 7 :to 8 :catlabel "\\Phi")
   (ar :type :c :from 2 :to 6 :catlabel "A")
   (ar :type :c :from 1 :to 8 :catlabel "P"))
+ (intermediate-computation
+  (node 1 :label "a")
+  (node 2 :label "c" :x 0 :y 1.2)
+  (node 3 :label "c'" :y 1.2)
+  (node 4 :label "c''" :y 1.2)
+  (node 5 :label "a''" :x 2 :y 0)
+  (ar :type :paf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type nil :from 2 :to 3 :catlabel "C")
+  (ar :type nil :from 3 :to 4 :catlabel "C")
+  (ar :type :paf :from 4 :to 5 :catlabel "\\Phi"))
  (advance-preservation
   (node 1 :label "a" :y 0.5)
   (node 2 :label "c" :y 2)

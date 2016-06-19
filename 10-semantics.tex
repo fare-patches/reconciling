@@ -85,7 +85,7 @@ the states of which may be described in completely different ways.
 A structure preserving correspondence $\Phi$
 from a computation $C$ to a computation $A$
 will be called an \bydef{interpretation} of $C$ as $A$,
-while the opposite correspondence
+while the inverse correspondence
 will be called an \bydef{implementation} of $A$ with $C$.
 
 Given such an interpretation or implementation, we will say that
@@ -432,7 +432,7 @@ A family of computations can be made to run in parallel.
 When the computations run independently, the resulting computation
 consists in the usual cartesian product of the family of computations,
 considered as categories.
-\TODO{cite MEIJE ?}
+\TODOcite{MEIJE}
 
 Expressing interaction between computations running in parallel
 can be expressed in two complementary ways.
@@ -486,15 +486,17 @@ and a generalization of its concept to computations with I/O.
 
 \subsection{Intent}
 
-An implementation is a correspondence between two computations,
-one being a higher-level ``abstract'' computation
-and the other being a lower-level ``concrete'' computation;
-it is then said that the latter implements the former.
-This correspondance preserves
+Given a higher-level ``abstract'' computation $A$
+and a lower-level ``concrete'' computation $C$,
+an implementation of $A$ with $C$ is the inverse $\Inv\Phi$ of
+a partial functor $\Phi$ from $C$ to $A$.
+It is then said that $\Inv\Phi$ implements $A$,
+or by extension that $C$ implements $A$ (using $\Phi$, which may be implicit).
+$\Phi$ being a (partial) functor means that it preserves
 the observational semantics of the abstract computation:
-computations done by the concrete computation
-lead to observations that are consistent
-with computations that would have been done by the abstract computation.
+observations done on the concrete computation $C$
+are consistent with observations that would have been done ``directly''
+on the abstract computation $A$.
 
 In one class of implementations of interest,
 the abstract computation is a modern high-level programming language,
@@ -531,17 +533,19 @@ at which point a whole lot of irrelevant details can be omitted.
 
 \subsection{Partiality, and Bicolor Diagrams}
 
-An implementation $\Phi$ of $A$ with $C$ is a partial functor from $C$ to $A$,
+An implementation $\Inv\Phi$ of $A$ with $C$ is a partial functor from $C$ to $A$,
 which once again we represent with this diagram,
 where the dashed line indicates partiality:
 
 \thfig{\implementationxI}
 
-In traditional category theory, arrows usually represent total functions;
-thus we have to draw this diagram to represent the same thing,
+In traditional category theory, arrows usually represent total functors.
+Thus we have to draw the following diagram to represent the same thing,
 where $O$ is the full subcategory of $C$ the elements of which are
-``observable'' by having a meaning in $A$, and
-the arrow fin for $j$ indicates that $j$ is injective:
+``observable'' by having a meaning in $A$,
+$j$ is the canonical inclusion of $O$ in $C$
+(the arrow fin signifies that $j$ is injective),
+and $\phi$ is a total functor from $O$ to $A$:
 
 \thfig{\implementationxII}
 
@@ -563,7 +567,24 @@ with the following diagram:
 \thfig{\observableStatexI}
 
 Note that in the above diagram, $j$ is notionally an inclusion,
-and thus $o$ is \emph{equal} to $c$, at least morally: $o = c$
+and thus $o$ is \emph{equal} to $c$, at least morally: $o = c$.
+In this thesis, we usually speak only of $c$;
+we omit to explicitly distinguish $o$ as a separate entity.
+We similarly also only speak of $\Phi$ or $\Inv\Phi$, and
+leave $\phi$ and $j$ implicit unless when specifically needed in formulas.
+
+Given a node $c$ of $C$ we say that it is \bydef{observable}
+when there exists an element $o$ of $O$ that is equal to $c$;
+otherwise we say that $c$ is not observable.
+We similarly extend the notion of being observable to arrows of $C$.
+$O$ being a full subcategory of $C$, an arrow is observable if and only if
+its domain and co-domain (starting and ending nodes) are both observable.
+When a an observable arrow in $C$ can be decomposed as the product of two arrows,
+then the point where those two arrows meet is called
+an \bydef{intermediate} computation state,
+like $c'$ in the diagram below:
+
+\thfig{\intermediateComputation}
 
 Partiality is important; it is the fact that not every state is observable:
 the concrete system $C$ may well contain transitions that are \emph{subatomic}
@@ -584,22 +605,34 @@ intermediate concrete transitions break the atomicity of abstract transitions;
 concrete optimizations may short-circuit intermediate abstract transitions;
 etc.
 
-\noindent XXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXXX
-
 \subsection{Soundness}
 
-The most essential property,
-	that we will require from just every implementation
-		so it be considered a correct implementation at all,
-	is that of \bydef{soundness}:
-any observable (intermediate or final) result
-	that may be reached by computing in the concrete system
-	must correspond to a valid abstract result
-		that could legally have been obtained
-			by computing in the abstract system.
+The most essential property for an implementation is to never give wrong answers.
 
-This corresponds to the following diagram:
+It's often acceptable for an implementation to fail to give a correct answer:
+the computation might take too much time, or consume too much memory,
+or run out of some other scarce resource;
+some malfunction or external event may cause the computer to crash.
+But a wrong answer may cascade into other computations and
+cause a wider downstream computation to fail,
+and cascade to the user with potentially catastrophic results:
+some human may take the wrong decision, some device may cause a deadly accident.
+Even in more day to day scenarios, every wrong answer is a failure
+of the computing system to do what it was supposed to do.
+
+The diagram that describes this property is as follows:
 \thfig{\soundness}
+
+In informal terms, any observable (intermediate or final) result
+that may be reached by computing in the concrete system
+must correspond to a valid abstract result
+that could legally have been obtained
+by computing in the abstract system.
+
+We will call this property \bydef{soundness}.
+It is such an essential property that we will require from every candidate implementation
+that it shall be \emph{sound},
+or we will not consider it an implementation at all.
 
 This property can be equivalently restated in different ways:
 \begin{itemize}
@@ -619,14 +652,18 @@ must be preserved by $\phi$.
 \item
 In categorical terms, this is summarized by saying that
 $\phi$ must be a (covariant) functor.
+Actually, \emph{functoriality} also implies preservation of arrow composition;
+we will indeed require that all diagrams involving arrow composition shall commute.
 \item
 All the answers computed thanks to the implementation are correct.
 \end{itemize}
 
 Notice that structure preservation
-happens in a way that is contravariant to that of $\Inv\Phi$:
-the ``interpretation function'' $\phi$ that preserves structure
-goes in a direction opposite to that of the implementation $\Inv\Phi$.
+happens in a way that is contravariant
+to the direction usually thought of as an ``implementation'':
+it is the ``interpretation (partial) function'' $\Phi$ that preserves structure;
+and it goes in a direction opposite to that of the
+``implementation (non-deterministic) function'' $\Inv\Phi$.
 In categorical words, the theory of implementation
 is inherently {\em decompositional}, rather than compositional.
 We may argue that it explains the utter failure of so many attempts
@@ -638,7 +675,7 @@ that study interpretation functions and their nice properties.
 All this justifies our privileging $\Phi$ as the object of interest,
 as far as nice semantics are concerned.
 
-Note that by definition of $O$ as a subsystem,
+Note that by definition of $O$ as a full subcategory,
 	it is given that $j$ be structure-preserving.
 
 Soundness is a composable property:
@@ -652,7 +689,7 @@ To illustrate the difference between sound and unsound,
 	where the states we observe are those when the system yields results.
 An implementation with fixed-precision integers
 	will be sound if it traps on overflow;
-	any result it will yield will be correct.
+	any result it will may yield will be correct.
 An implementation with fixed-precision integers that silent wraps
 	computations that overflow is not sound
         (at least, not in the eventuality of such overflow),
@@ -660,9 +697,9 @@ An implementation with fixed-precision integers that silent wraps
 	imply too large numbers during computation.
 Note that soundness does not mandate termination.
 It only mandates that in case of termination or legal observation,
-	the implementation yield a correct result.
+	the implementation must yield a correct result.
 It is always sound (according to this definition)
-	for an implementation to not answer;
+	for an implementation to fail to answer;
 	of course, answers are desirable when possible,
 	but misleading incorrect answers are worse than no answer.
 When designing mission-critical systems,
@@ -677,126 +714,63 @@ This notion of soundness is well established under this name
 	where ``partial'' corresponds to the fact that
 	$\Phi$ is a partial function rather than a total function.
 
-Soundness is a composable property:
-if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
-$\Inv\Psi$ is a sound implementation of $B$ with $C$,
-then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
-
 The computational content of soundness is that
 we can use (partial) operational execution of the concrete computing system
 as a valid substitution (modulo translation via $\Phi$)
 to (partial) operational execution of the abstract computing system ---
 which is precisely what implementations are all about.
 
-Since soundness is such an essential property,
-and since it fits very naturally the categorical framework that we use,
-from now on, we'll only consider sound implementations
---- there is never a good reason to consider
-implementations that might give wrong answers, anyway.
+\section{Optional Properties}
+\label{sec:optionalProperties}
+
+\subsection{Intent}
+
+We study several properties that may or may not be interesting
+for an implementation to have.
+
+Some of these properties are pretty obvious and well-known:
+\bydef{completeness} and its many variants are properties that tell
+how closely you can go from the abstract computation to the concrete computation;
+\bydef{liveness} and its many variants are properties that tell
+how computing in the concrete computation guarantees progress in the abstract computation.
+We will use them as benchmarks to illustrate how our formalism
+can help reason about these common concerns that implementers face.
+
+However, another of these properties, \bydef{observability},
+tells how you can go from the concrete computation back to the abstract computation.
+We believe is vastly underrated --- and pinpointing its importance
+might be the single major contribution of this thesis.
+Observability generalizes the notion of \emph{safe point},
+as a point from which an abstract meaning can be recovered
+from a concrete computation.
+All who develop of concurrent implementations of programming languages
+have to deal with one or multiple such notions.
+This notion is crucial to the rest of this thesis,
+in which we will argue that having formalized it trivializes
+a variety of so-far difficult applications.
+
+\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
+
+The properties above do not in any way exhaust the range of
+what one may find interesting about implementations.
+Indeed, some programmers will care a lot about some kind of side-effect,
+such as I/O channels, user-interface behavior, real-time constraints, etc.;
+then they can assert (and hopefully prove) that the promises made by the abstract computation
+are indeed fulfilled by the concrete computation.
+Happily, the previous formalization framework in terms of categories is general purpose.
+Whether with diagrams such as those we use, or with more general logical formulas,
+one can capture the relevant aspects of computations,
+and specify any desired properties pertaining to these aspects
+--- as much as any mathematical formalism can help.
+Indeed, some aspects may not be particularly easy to formalize, such as whether
+a concrete computation does a good job of providing a usable graphical interface
+when implementing an abstract ``interface'' to data structures 
 
 
-
-
-We study several obvious interesting properties
-that an implementation may or may not have,
-including soundness, totality, completeness, liveness (and variants thereof).
-Finally, we formalize an important but neglected property,
-\bydef{observability}, that generalizes the notion of a \emph{safe point}.
-Observability enables abstract state of a computation to be recovered
-from the concrete state of its implementation.
-The notion is crucial to the rest of this thesis.
-
-When describing an implementation,
-we will call ``abstract'' the computation being implemented,
-and ``concrete'' the computation implementing it.
-In diagrams, we traditionally represent the abstract computation on top,
-and the concrete computation at the bottom.
-When multiple implementations are being composed,
-we draw them as a tower with more abstract, ``higher-level'' computations up
-and more concrete ``lower-level'' computations down.
-
-
-\section{Definition}
-
-Given a computation $A$, and a computation $C$,
-an implementation of $A$ by $C$ is the data of
-an application $\phi$ from a full subcomputation $O$ of $C$
-(as defined by its canonical full embedding $j$) to $A$.
-Another way of putting it is to consider the partial function
-$\Phi = \phi \circ \Inv j$ from $C$ to $A$,
-and its inverse, the non-deterministic function
-$I = \Inv\Phi = j \circ \Inv\phi$ from $A$ to $C$.
-All these ways can be visualized in the following diagram\xfootnote{:}
-{
-We remind our gentle reader
-that the basic notions on non-deterministic functions,
-as well as the graphical formalism we use
-are described in appendix \ref{appendix:Formalisms}.
-}
-\thfig{\implementationxIV}
-
-With respect to this relation of implementation,
-we say that $A$ is the \bydef{abstract computation},
-and that its nodes and arrows are \bydef{abstract};
-we say that $C$ is the \bydef{concrete computation}
-and that its nodes and arrows are \bydef{concrete};
-we say that $O$ is the computation of \bydef{concrete observable states},
-and we usually identify elements of $O$ with $j$-corresponding elements of $C$.
-We call $\phi$ the \bydef{interpretation function},
-and $j$ the \bydef{canonical injection} from $O$ into $C$;
-we only speak about $\phi$ and $j$ when specifically needed in formulas.
-
-Given an arrow (resp. node) $o$ in $O$, and given $c = j(o)$ and $a = \phi(o)$,
-we say that the concrete arrow (resp. node) $c$ is \bydef{observable};
-we often identify $c$ and $o$, and say that
-$a$ is the abstract arrow (resp. node) corresponding to $c$ (or $o$), and that
-$c$ (or $o$) is \bydef{an implementation} of $a$.
-\thfig{\observableStatexI}
-
-If a concrete arrow (resp. node) $c'$ is not in the image-set of $j$,
-then we say that it is not observable.
-If there are arrows $c$ and $c''$ such that
-for $x = c c' c''$, $x$ is observable,
-we say that $c'$ is an \bydef{intermediate computation} (of $x$).
-
-Note that for the sake of being compatible with usual vocabulary,
-as well as of respecting our original intent, it is $I$
-that we call the \bydef{implementation} (of $A$ with $C$ through $O$),
-even though we'll soon see that
-it is its inverse $\Phi$ (actually $\phi$ and the implicit $j$)
-that will have the nicer structure-preservation properties.
-We call $\phi$ the \bydef{abstract interpretation} of $O$ with $A$,
-and by extension, we call $\Phi$
-the \bydef{partial abstract interpretation} of $C$ with $A$.
-\TODO{See relationship with abstract interpretation below...}
-For these reason, we often call $\Inv\Phi$ our implementations,
-insisting on the fact that we're actually interested
-in a structure-preserving partial function $\Phi$.
-We extend the name of a function to apply
-to the image of an arrow by said function:
-if $a = \phi(o)$ and $c = j(o)$, we say that
-$c$ is an implementation of $a$
-or that $a$ is the abstract interpretation of $c$.
-
-\section{System-specific Constraints}
+\subsection{System-specific Constraints}
 \label{ssec:System-specific Constraints}
 
-It is important to understand that, when specifying an implementation,
-the mapping between the abstract system's observable behaviour
-and the concrete system's is tightly constrained by external factors
-that cannot always be formalized, at least not without tremedous difficulty,
-their origin being informal in nature.
-For instance, the fact that
-the terminal I/O primitives of a programming language
-should be implemented in terms of electronic-level behaviour that leads to
-conventional characters being displayed on the computer's console
-is a constraint strongly tied to very {\em intent} of said primitives.
-It would be very easy to build an implementation
-that verified all (extensional) formal constraints,
-but failed to encapsulate anything useful,
-because it wouldn't embody the intentional constraints.
-
-In practice, this matching of intentional behaviour
+In practice, this matching of intentional behavior
 from abstract system to concrete system
 is specified with lots of ad-hoc axioms wherever they are needed;
 many of these axioms can be derived from formal and informal
@@ -806,7 +780,7 @@ Particularly when computer-generated implementations are concerned
 (see Compilation below \ref{ssec:Interprepation and Compilation}),
 any informal intent will have been over-specified in terms
 of such ad-hoc axioms enforcing specific implementation choices,
-matching high-level primitives with proper low-level behaviour
+matching high-level primitives with proper low-level behavior
 such as calls to standard library functions.
 
 \cite{IntentionalProgramming} %cite Intentional Programming?
@@ -828,7 +802,8 @@ an implementation $\Inv\Phi$
 		the canonical injection $j : O \longrightarrow C$,
 		and an interpretation function $\phi: O \longrightarrow A$.
 
-\subsubsection{Completeness}
+\subsection{Completeness}
+\label{ss:completeness}
 
 An interesting property that we may require from an implementation,
 is that of \bydef{completeness},
@@ -856,7 +831,7 @@ its computational content is then that for any finite abstract computation,
 an implementation of it can be found in the concrete system.
 It can also be used as an argument to assess that
 the systems that it interacts with
-will have to be prepared for a large set of behaviours,
+will have to be prepared for a large set of behaviors,
 and thus fulfill strong invariants.
 A variation of completeness with a stronger operational content
 is ``strong completeness'', as defined below.
@@ -899,8 +874,118 @@ Variations include:
   It isn't composable.
 \end{itemize}
 
-\subsubsection{Observability}
-\label{sssec:Observability}
+\subsection{Liveness}
+\label{ssec:liveness}
+
+A useful property to require from an implementation is that of \bydef{liveness}:
+informally, the concrete implementation must not be ``stuck'',
+but must keep advancing and making progress, at least,
+as long as it hasn't reached an answer from which no further progress can be made.
+
+Many variants can be expressed.
+
+\begin{itemize}
+\item
+  \bydef{Liveness}, strictly speaking, we will define as
+  the property expressed by the following diagram,
+  assuming a subset $A^+$ of computations that advance in $A$,
+  and a subset $C^+$ of computations that advance in $C$
+  (excluding, for instance, identity arrows):
+  \thfig{\liveness}
+
+  That is, for any infinite sequence of non-trivial computation
+  there is an integer $n$ such that the abstract computation
+  has strictly advanced before concrete computation reaches
+  the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
+  ``go past'' more advanced abstract states as it itself advances
+  (liveness could be named ``advance preservation'').
+
+  Liveness is a composable property.
+  If we look at temporal logic statements on transitions,
+  liveness ensures preservation of increasing ``must'' statements by $\Phi$.
+
+  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+  that is, if the system can advance, it will advance,
+  but if there is any choice involved,
+  it may be following a path completely different
+  from any particular path one might desire.
+  This variation is helpful when implementing non-deterministic systems.
+  A stronger variant where $a'$ is guaranteed to be the same as $a''$
+  is \bydef{confluent liveness},
+  which only makes sense if $A$ is itself a confluent system.
+
+\item \bydef{Advance Preservation}, or Weak Liveness
+  --- being able to implement at least one ``advancing'' arrow
+  from any implemented node, assuming there is a notion of advancement in $A$
+  (i.e. a subset $A^+$ of $A$)
+  and that abstract node has at least one outgoing arrow.
+  \thfig{\advancePreservation}
+  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+  that is, if the system can advance, it will advance,
+  but if there is any choice involved,
+  it may be following a path completely different
+  from any particular path one might desire.
+  This variation is helpful when implementing non-deterministic systems.
+  If you want to force $a'$ to be the same as $a''$, then it's completeness,
+  Weak liveness isn't composable by itself, because
+  if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
+  then you can advance in $C$ thanks to the implementation in $D$,
+  but that isn't enough to guarantee an advance in $A$.
+
+\item
+  \bydef{Conditional Liveness}:
+  the concrete system is only required to advance if the abstract system can,
+  by adding the hypothesis of an $a''$ as in advance-preservation above.
+  Conditional liveness implies advance-preservation,
+  and since it is weaker than liveness, so does liveness.
+  This abstract advance condition on the liveness requirement
+  can be added to other variations below, too.
+\item
+  \bydef{Real-Time Liveness}:
+  For ``real-time'' or otherwise bounded resource variations of liveness,
+  we strengthen the property by replacing
+	the hypothesis that the sequence $(c_k)$ be infinite,
+	with the hypothesis of the sequence being ``long enough'',
+	for some notion of ``length'', ``size'' or ``duration''
+	for concrete computations,
+	and similarly requiring that the length of
+	the deduced abstract computation from $a$ to $a'$
+	be longer than some minimum bound.
+Such variations compose when the notions of lengths match.
+\item
+  \bydef{Strong Liveness}:
+  assuming that we have a notion of ``atomic'' computations for $C$
+  and a notion of advancement for $A$,
+  and the sequence $(c_n)$ is linked by atomic arrows,
+  we demand that $c'=c_m$ in the liveness diagram.
+  That is, not only must the concrete system ``go past''
+	some abstract computation as it goes along,
+  but it must actually reach a stable state in a spontaneous manner.
+  One way to achieve strong liveness,
+	starting from an observable and live implementation,
+  is to run a job in parallel that once in a while
+	ensures that the implementation stabilizes.
+	\thfig{\strongLiveness}
+  Strong Liveness is a natural property to require
+  from single threaded implementations of a computing system,
+  but the requirement of spontaneous synchronization is so expensive
+  as to make it generally out of question
+  for concurrent and distributed implementations.
+\item
+  \bydef{Strong Step Preservation}:
+  assuming that we have notions of ``atomic'' computations
+	for $A$ as well as for $C$,
+  we strengthen strong liveness above by requiring
+  that the arrow from $a$ to $a'$ be atomic, too.
+  Strong Step Preservation is typically achieved by straightforward
+  ``virtual machine'' interpreters.
+\item
+  There are many other possible variations on the theme of liveness,
+  including combinations of the above.
+\end{itemize}
+
+\subsection{Observability}
+\label{ssec:Observability}
 
 Another important property of implementations is that of \bydef{observability}.
 An implementation is observable if and only if
@@ -1043,115 +1128,79 @@ or even within single-threaded systems designed in modular ways
 (see section \ref{ssec:Concurrent Implementations} below).
 It was the main contribution of our 1999 article.
 
-\subsubsection{Liveness}
-\label{ssec:liveness}
+\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
 
-A useful property to require from an implementation is that of \bydef{liveness}:
-informally, the concrete implementation must not be ``stuck'',
-but must keep advancing and making progress, at least,
-as long as it hasn't reached an answer from which no further progress can be made.
+\section{Composability}
 
-Many variants can be expressed.
+\subsection{Decomposing Implementations}
 
-\begin{itemize}
-\item
-  \bydef{Liveness}, strictly speaking, we will define as
-  the property expressed by the following diagram,
-  assuming a subset $A^+$ of computations that advance in $A$,
-  and a subset $C^+$ of computations that advance in $C$
-  (excluding, for instance, identity arrows):
-  \thfig{\liveness}
+Soundness is a \bydef{composable} property:
+if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
+$\Inv\Psi$ is a sound implementation of $B$ with $C$,
+then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
 
-  That is, for any infinite sequence of non-trivial computation
-  there is an integer $n$ such that the abstract computation
-  has strictly advanced before concrete computation reaches
-  the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
-  ``go past'' more advanced abstract states as it itself advances
-  (liveness could be named ``advance preservation'').
+We will be interested in composable properties in general:
+given a set of composable properties, and a decomposition of an implementation
+as a composition of simpler implementations that we'll call \bydef{slices},
+we can analyze each slice and prove that is has each property,
+then deduce that the overall implementation has all those properties.
+If the slices and the properties are each simple enough,
+the reasoning should be trivial for most pairs of slice and property
+--- only in cases where the slice does something subtle with one aspect of the computation
+will an according property require non-trivial analysis,
+at which point the decomposition will hopefully keep that analysis relatively simple.
 
-  Liveness is a composable property.
-  If we look at temporal logic statements on transitions,
-  liveness ensures preservation of increasing ``must'' statements by $\Phi$.
+That a property is composable also means that computations form a category
+when arrows are restricted to Interpretations that possess this property,
+in which case that category is a sub-category of the Category of Computations
+(that we discussed in the previous chapter).
+As for soundness, it's a property we require of all Interpretations,
+so the Category of Computations with sound interpretations is the same
+as the Category of Computations.
 
-  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-  that is, if the system can advance, it will advance,
-  but if there is any choice involved,
-  it may be following a path completely different
-  from any particular path one might desire.
-  This variation is helpful when implementing non-deterministic systems.
-  A stronger variant where $a'$ is guaranteed to be the same as $a''$
-  is \bydef{confluent liveness},
-  which only makes sense if $A$ is itself a confluent system.
+The diagram for composition of implementations is as follows:
 
-\item \bydef{Advance Preservation}, or Weak Liveness
-  --- being able to implement at least one ``advancing'' arrow
-  from any implemented node, assuming there is a notion of advancement in $A$
-  (i.e. a subset $A^+$ of $A$)
-  and that abstract node has at least one outgoing arrow.
-  \thfig{\advancePreservation}
-  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-  that is, if the system can advance, it will advance,
-  but if there is any choice involved,
-  it may be following a path completely different
-  from any particular path one might desire.
-  This variation is helpful when implementing non-deterministic systems.
-  If you want to force $a'$ to be the same as $a''$, then it's completeness,
-  Weak liveness isn't composable by itself, because
-  if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
-  then you can advance in $C$ thanks to the implementation in $D$,
-  but that isn't enough to guarantee an advance in $A$.
+\thfig{\composability}
 
-\item
-  \bydef{Conditional Liveness}:
-  the concrete system is only required to advance if the abstract system can,
-  by adding the hypothesis of an $a''$ as in advance-preservation above.
-  Conditional liveness implies advance-preservation,
-  and since it is weaker than liveness, so does liveness.
-  This abstract advance condition on the liveness requirement
-  can be added to other variations below, too.
-\item
-  \bydef{Real-Time Liveness}:
-  For ``real-time'' or otherwise bounded resource variations of liveness,
-  we strengthen the property by replacing
-	the hypothesis that the sequence $(c_k)$ be infinite,
-	with the hypothesis of the sequence being ``long enough'',
-	for some notion of ``length'', ``size'' or ``duration''
-	for concrete computations,
-	and similarly requiring that the length of
-	the deduced abstract computation from $a$ to $a'$
-	be longer than some minimum bound.
-Such variations compose when the notions of lengths match.
-\item
-  \bydef{Strong Liveness}:
-  assuming that we have a notion of ``atomic'' computations for $C$
-  and a notion of advancement for $A$,
-  and the sequence $(c_n)$ is linked by atomic arrows,
-  we demand that $c'=c_m$ in the liveness diagram.
-  That is, not only must the concrete system ``go past''
-	some abstract computation as it goes along,
-  but it must actually reach a stable state in a spontaneous manner.
-  One way to achieve strong liveness,
-	starting from an observable and live implementation,
-  is to run a job in parallel that once in a while
-	ensures that the implementation stabilizes.
-	\thfig{\strongLiveness}
-  Strong Liveness is a natural property to require
-  from single threaded implementations of a computing system,
-  but the requirement of spontaneous synchronization is so expensive
-  as to make it generally out of question
-  for concurrent and distributed implementations.
-\item
-  \bydef{Strong Step Preservation}:
-  assuming that we have notions of ``atomic'' computations
-	for $A$ as well as for $C$,
-  we strengthen strong liveness above by requiring
-  that the arrow from $a$ to $a'$ be atomic, too.
-  Strong Step Preservation is typically achieved by straightforward
-  ``virtual machine'' interpreters.
-\item
-  There are many other possible variations on the theme of liveness,
-  including combinations of the above.
-\end{itemize}
+This diagram is useful when decomposing an implementation $\Inv\Xi$ of an abstract language $A$
+with a concrete system $C$, by introducing an intermediate machine $M$
+with two implementations $\Inv\Phi$ of $A$ with $M$ and $\Inv\Psi$ for $M$ with $C$
+suchc that $\Xi = \Phi\circ\Psi$.
+By repeating the diagram, we can factor an implementation into an increasing number
+of even simpler implementations involving a number of successive virtual machines
+that each treat a small aspect of the computation.
+This enables one to zoom in on specific details of the implementation,
+on specific compilation passes, analyzes and transformations, making reasoning easier.
+\TODOcite{nanopass compiler}
+
+
+\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
+
+\subsection{Composing Implementations}
+
+Now, there is a completely different way of looking at the very same diagram:
+instead of starting from an existing $A$ and $C$
+and adding an intermediate computation $M$ in the middle,
+we can start from $A$ and $C$ and add a computation $P$ \emph{on top}.
+
+\thfig{\composabilityxII}
+
+What this then means is that you start from a programming language $A$
+and its implementation $\Inv\Psi$ on a concrete computing system $C$, and
+you layer on top of it a program $P$, for instance a user application.
+And then you realize that these properties that were nice to have for $\Psi$
+would be awfully nice to have for $Xi$, too.
+Except to have any of these properties, you would need proper support
+in the programming language $A$ to make them expressible;
+or else, you'll have to use ugly design patterns to implement on top of $A$
+a virtual machine $V$ that provides the hard way all the properties you wanted from $\Psi$
+that were not exposed, then use them to implement $P$ awkwardly on top of that.
+
+You could also make a diagram whereby extends composition at the bottom:
+virtualization or emulation of the underlying architecture.
+
+
+\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
 
 \section{Combining Implementations}
 
@@ -1218,7 +1267,7 @@ The added arrows and possible added nodes in $C'$ as compared to $C$
 conversely reflect a general case that may violate this invariant,
 include exceptional or non-factual situations and all that can ensue,
 include a whole family of execution contexts that weren't considered,
-include transitions that arise from erroneous behaviour
+include transitions that arise from erroneous behavior
 (packets dropped, power loss, intruder attack, etc.),
 or otherwise include a larger class of possible computations.
 
@@ -1228,9 +1277,9 @@ and be easily deduced for the other.
 On the other hand, the two implementations will usually have been distinguished
 precisely because one will have properties that the other has not:
 for instance, it may be that the ``same'' implementation
-has real-time behaviour during normal use,
+has real-time behavior during normal use,
 but not in case of exceptional situations (disconnection),
-whereas it still has observable behaviour in all cases.
+whereas it still has observable behavior in all cases.
 
 An important application of this way of combining implementations
 is to model Fault Tolerance,
@@ -1274,7 +1323,7 @@ that we may establish the properties for $C$.
 
 Selection is a very useful tool,
 that allows to focus on essential issues at hand
-when synthetizing or analyzing the local behaviour of an implementation.
+when synthetizing or analyzing the local behavior of an implementation.
 One notable use of it is to model migration,
 as described below in section \ref{ssec:Migration}.
 
@@ -1380,7 +1429,7 @@ synchronize interrupted processes in a stable state.
 That is, between the moment that a process is interrupted
 and the moment where some abstract operation may take place,
 the process must be rolled back or rolled forward to a stable state
-compatible with its past observable behaviour.
+compatible with its past observable behavior.
 This is exactly what the observability property
 (see section \ref{sssec:Observability} above) was about!
 Hence, the computational meaning of observability is
@@ -1480,7 +1529,7 @@ rather than hand written by humans.
 of process while it is performing a system call.
 Pending completion of a system call,
 processes are put in an ``uninterruptible state''.
-This leads to poor real-time behaviour for long system calls,
+This leads to poor real-time behavior for long system calls,
 to long transaction problems in some cases (like a disconnected NFS server),
 and to leak of resources when processes hang indefinitely.
 One way of viewing this is that,

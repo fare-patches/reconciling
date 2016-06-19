@@ -6,7 +6,7 @@
 %%%
 %%% Thèse de Doctorat, École Nationale Supérieure des Télécommunications
 %%%
-%%% Copyright (c) 1998-2002 François-René Rideau <fare@tunes.org>
+%%% Copyright (c) 1998-2016 François-René Rideau <fare@tunes.org>
 %%%
 
 \documentclass[10pt]{book}
@@ -27,16 +27,17 @@
 %\setcounter{chapter}{1}
 
 \include{10-semantics}
+\NOP{
 \include{20-protocol}
 \include{30-application}
-\include{40-architecture}
+\include{40-architecture}}
 
 \NOP{\include{50-conclusion}}
 
 \appendix
-\include{60-formalisms}
 
 \NOP{
+  \include{60-formalisms}
   \include{70-bootstrap}
   \include{80-distribution}
   \include{90-languages}
