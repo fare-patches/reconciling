@@ -339,7 +339,7 @@ but not to abstract semantics.
 
 (xlide
  #:title "Advance Preservation (Weak Liveness)"
- @fig[advance-preservation]
+ @fig[weak-liveness]
  (comment "
 "))
 

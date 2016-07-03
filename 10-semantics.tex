@@ -749,240 +749,384 @@ This notion is crucial to the rest of this thesis,
 in which we will argue that having formalized it trivializes
 a variety of so-far difficult applications.
 
-\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
-
-The properties above do not in any way exhaust the range of
+The properties in this section do not in any way exhaust the range of
 what one may find interesting about implementations.
-Indeed, some programmers will care a lot about some kind of side-effect,
+For instance, some programmers will care a lot about some kind of side-effects,
 such as I/O channels, user-interface behavior, real-time constraints, etc.;
-then they can assert (and hopefully prove) that the promises made by the abstract computation
+then an all-important property they would require from every implementation
+might be that some promises made by the abstract computation regarding those side-effects
 are indeed fulfilled by the concrete computation.
-Happily, the previous formalization framework in terms of categories is general purpose.
+Now, the previous formalization framework in terms of categories is general purpose.
 Whether with diagrams such as those we use, or with more general logical formulas,
 one can capture the relevant aspects of computations,
 and specify any desired properties pertaining to these aspects
---- as much as any mathematical formalism can help.
-Indeed, some aspects may not be particularly easy to formalize, such as whether
+Of course, some aspects may not be particularly easy to formalize, such as whether
 a concrete computation does a good job of providing a usable graphical interface
-when implementing an abstract ``interface'' to data structures 
+when implementing an abstract ``interface'' to data structures
+as concrete pixels on a screen that change color with time.
+But that's an issue with the limits of mathematical formalization in general,
+not with this particular approach.
 
-
-\subsection{System-specific Constraints}
-\label{ssec:System-specific Constraints}
-
-In practice, this matching of intentional behavior
-from abstract system to concrete system
-is specified with lots of ad-hoc axioms wherever they are needed;
-many of these axioms can be derived from formal and informal
-specifications and documentation about the source system being implemented
-and the target system being used for implementation.
-Particularly when computer-generated implementations are concerned
-(see Compilation below \ref{ssec:Interprepation and Compilation}),
-any informal intent will have been over-specified in terms
-of such ad-hoc axioms enforcing specific implementation choices,
-matching high-level primitives with proper low-level behavior
-such as calls to standard library functions.
-
-\cite{IntentionalProgramming} %cite Intentional Programming?
-
-\section{Properties of Implementations}
-
-Now that we have laid out the basic framework
-	for studying the notion of an implementation,
-we can formalize good properties that we expect from an implementation
-	so it be considered useful.
-Of course, depending on our (informal) intent for a given implementation,
-	we'll require a different set of properties
-		to be fulfilled by this implementation.
-In the rest of this subsection, we'll consider as defined above
+In the rest of this section, we'll consider as defined above
 an implementation $\Inv\Phi$
-	of an abstract computing system $A$ with a concrete system $C$
-	with system of observable states $O$,
-	given by $\Phi = \phi \circ \Inv j$ with
-		the canonical injection $j : O \longrightarrow C$,
+	of an abstract computing system $A$ with a concrete system $C$,
+	given by $\Phi = \phi \circ \Inv j$ where
+		$O$ is the subcategory of observable states
+		with a canonical injection $j : O \longrightarrow C$,
 		and an interpretation function $\phi: O \longrightarrow A$.
 
-\subsection{Completeness}
+
+\subsection{Completeness and its variants}
 \label{ss:completeness}
 
-An interesting property that we may require from an implementation,
-is that of \bydef{completeness},
-whereby the abstract system is completely implemented by the underlying
-concrete system.
+\subsubsection{A family of properties}
 
-Formally, a weak version of this property can be summarized by saying
-that the application $\phi$ be surjective,
-which can be expressed by the following diagram:
+Completeness and its variants form family of properties
+that one may desire in an implementation, that follow the general pattern:
+``if you can do \emph{something} in the abstract computation,
+then you can the \emph{same} something in the concrete computation''.
+
+All these properties are composable (except noted otherwise):
+if two implementations have it and can be composed,
+then the product of their composition has the same property too,
+because from the abstract \emph{something} we can get the \emph{same} something in
+through the first implementation in the intermediate computation,
+then the \emph{same} something
+through the first implementation in the concrete computation.
+
+These property is important to show that
+an implementation captures all of an aspect that one cares about;
+or, when composing many implementations, this property can help
+ensure that blame for failing to capture all of that aspect
+must lie in a particular implementation step that fails to possess this property.
+
+In particular, it is not possible to have a total implementation
+of an infinite computation with a finite computation
+(by a simple counting argument).
+Therefore, the best that can be done usually is
+either to restrict oneself to finite computations
+(and e.g. prove bounds on memory and time required),
+or to prove totality at every step but one in a tower of implementations:
+that crucial step will represent a potentially infinite graph into finite memory
+by assigning memory addresses to graph nodes;
+it is not total and may fail with a memory overflow error;
+but all implementations above are total from one infinite computation to another,
+and all implementations below are total from on finite computation to another.
+Totality failures have been contained, if not eliminated.
+
+\subsubsection{Completeness}
+
+The following version of this property, we'll call \bydef{completeness},
+as defined by the following diagram:
 \thfig{\completeness}
 
-This (Weak) Completeness is a composable property.
-Moreover, many other properties of implementations are preserved
-when composed with (weakly) complete implementations.
-Completeness is never a property of implementations
-of infinite abstract systems with finite concrete systems
-(by a simple counting argument).
-However, it is a useful property to have in most levels of
-a tower of successive implementations,
-so as to isolate the difficult problems relative to implementation properties
-to a few tricky levels.
+Informally, if you currently start from a concrete computation state $c$
+that is observable and has meaning $a$, and if you consider a transition
+from $a$ to $a'$ in the abstract computation $A$ (with whatever side-effects allowed in $A$),
+then there is a state $c'$ that is observable and has meaning $a'$,
+and a transition from $c$ to $c'$ in the concrete computation $C$
+(the side-effects of which map into the side-effects of the previous abstract transition).
 
-Completeness as is is mostly used in conjunction with other properties;
-its computational content is then that for any finite abstract computation,
-an implementation of it can be found in the concrete system.
-It can also be used as an argument to assess that
-the systems that it interacts with
-will have to be prepared for a large set of behaviors,
-and thus fulfill strong invariants.
-A variation of completeness with a stronger operational content
-is ``strong completeness'', as defined below.
+Completeness is useful when you want to manually control how and how much a computation advances,
+and what choices it takes along the way (if evaluation isn't deterministic).
+This is important when the computation is controled by some outside system,
+such as an interactive debugger, a recording of some past run, a search heuristic, etc.
 
-Variations include:
-\begin{itemize}
-\item \bydef{Totality} --- being able to implement all nodes,
-  but not forcibly all arrows.
-  In other words, $\phi$ is surjective on nodes, as per the following diagram:
-  \thfig{\totality}
-  This variation is notably interesting when implementing
-  non-computable abstract systems with computable ones.
-  Totality is a composable property.
-\item \bydef{Fullness} ---
-  being able to implement all arrows between implementable nodes.
-  This means that $\phi$ is a full functor,
-  and corresponds to the following diagram:
-  \thfig{\fullness}
-  This variation is notably interesting proving properties of
-  the implemention of a bigger system (e.g. programming language)
-  that will induce complete implementations of a variety smaller subsystems
-  (e.g. specific programs in the previous system).
-  Fullness is a composable property.
-\item \bydef{Strong Completeness}
-  The conjunction of fullness and totality is
-  a useful stronger variation on completeness that allows to filter out
-  those complete implementations that make ``early choices''
-  and lose completeness after choosing the initial state:
-  a weakly complete implementation could choose in advance
-  a maximum number of steps, or
-  some of the non-deterministic choices to be made,
-  whereas a strongly complete implementation must preserve the ability
-  to implement all pending abstract arrows from any observable concrete state.
-\item \bydef{Local Completeness}
-  --- being able to implement all ``atomic'' arrows from an implemented node,
-  assuming there is a notion of atomicity in $A$
-  (i.e. a generating subset $A_1$ of $A$), as per the following diagram:
-  \thfig{\localCompleteness}
-  This variation is helpful for implementing single-steppers.
-  It isn't composable.
-\end{itemize}
 
-\subsection{Liveness}
+\subsubsection{Totality}
+
+\bydef{Totality} is an even simpler variant in that theme, as defined by the diagram below:
+\thfig{\totality}
+
+This property ``just'' means that $\phi$ is surjective,
+when considered as an application from node to node.
+In other words, any given abstract computation state $a$
+can be implemented as a concrete computation state $c$.
+
+This property is very important e.g. to show that
+a compiler can handle all cases specified in the abstract language,
+or to show that the deficit in cases that can't be handled is confined
+to a few well-specified cases.
+
+You could consider a variant of totality that works on any arrow,
+and given $a$ and $a'$ finds both $c$ and $c'$.
+But then, $c$ could never be guaranteed to be what you want,
+and $c'$ could never be guaranteed to be a useful point from which to continue computation
+--- unless you are willing to depend on further properties to provide such guarantees.
+But at that point, you are better off requiring from the implementation
+both totality and fullness (see Strong Completeness below).
+
+
+\subsubsection{Fullness}
+
+\bydef{Fullness} is being able to implement all arrows between implementable nodes.
+This means that $\phi$ is a full functor,
+i.e. it is surjective when restricted to arrows between any two objects.
+The corresponding diagram is as follows:
+\thfig{\fullness}
+
+The implementation preserves the full richness of the abstract computation,
+so that many properties can be transfered from one computation to the other.
+
+However, fullness is computationally expensive, since it requires arrows
+between any two concrete representations of arrow-related abstract states,
+and in particular any two concrete representations of a same abstract state.
+So, any path-dependence or non-deterministic choice in representation
+must be reversible inside the system.
+
+
+\subsubsection{Strong Completeness}
+
+\bydef{Strong Completeness} is the conjunction of fullness and totality:
+surjectivity of $\phi$ for both nodes and arrows between given nodes.
+It implies completeness: given $a$, $c$, $a'$,
+use totality to deduce $c'$ then fullness to deduce the arrow from $c$ to $c'$.
+In general, it is computationally less practical than completeness, since
+using totality will pick $c'$ without knowledge about $c$,
+then may have to pay a high price undoing any choice embedded in $c$
+to instead implement the choices embedded in $c'$.
+This may not be much of an issue if there are no implicit choices made
+when representing an abstract state, and it all representations are ``canonical'';
+but that's not the general case.
+
+
+\subsection{Liveness and its variants}
+
 \label{ssec:liveness}
 
-A useful property to require from an implementation is that of \bydef{liveness}:
-informally, the concrete implementation must not be ``stuck'',
-but must keep advancing and making progress, at least,
-as long as it hasn't reached an answer from which no further progress can be made.
+\subsubsection{Another family of properties}
 
-Many variants can be expressed.
+Liveness and its variants form a family of properties
+that one may desire in an implementation, that follow the general pattern:
+``The abstract computation will advance given sufficient advance in the concrete computation''.
 
-\begin{itemize}
-\item
-  \bydef{Liveness}, strictly speaking, we will define as
-  the property expressed by the following diagram,
-  assuming a subset $A^+$ of computations that advance in $A$,
-  and a subset $C^+$ of computations that advance in $C$
-  (excluding, for instance, identity arrows):
-  \thfig{\liveness}
+All these properties require some measurable notion of advancing,
+for instance based on a subset of strictly advancing arrows,
+itself possibly generated from a subset of ``atomic'' arrows.
+Given compatible enough notions of advancing,
+these properties will usually be composable.
 
-  That is, for any infinite sequence of non-trivial computation
-  there is an integer $n$ such that the abstract computation
-  has strictly advanced before concrete computation reaches
-  the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
-  ``go past'' more advanced abstract states as it itself advances
-  (liveness could be named ``advance preservation'').
+They are important to show that the implementation cannot get ``stuck'',
+that it will keep advancing and making progress until it reaches
+an answer from which no further progress can be made.
 
-  Liveness is a composable property.
-  If we look at temporal logic statements on transitions,
-  liveness ensures preservation of increasing ``must'' statements by $\Phi$.
+Sometimes, the advance will be conditional on some adverse event not happening
+(e.g. running out of memory) or not happening too often (e.g. the power going out).
+As with the previous families of properties,
+proving (unconditional) liveness for each step but one (or a few) in a tower of implementations
+allows to contain liveness failures to one set of well-understood failure modes
+at one (or a few) levels of abstractions.
 
-  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-  that is, if the system can advance, it will advance,
-  but if there is any choice involved,
-  it may be following a path completely different
-  from any particular path one might desire.
-  This variation is helpful when implementing non-deterministic systems.
-  A stronger variant where $a'$ is guaranteed to be the same as $a''$
-  is \bydef{confluent liveness},
-  which only makes sense if $A$ is itself a confluent system.
+\subsubsection{Advancing}
 
-\item \bydef{Advance Preservation}, or Weak Liveness
-  --- being able to implement at least one ``advancing'' arrow
-  from any implemented node, assuming there is a notion of advancement in $A$
-  (i.e. a subset $A^+$ of $A$)
-  and that abstract node has at least one outgoing arrow.
-  \thfig{\advancePreservation}
-  Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-  that is, if the system can advance, it will advance,
-  but if there is any choice involved,
-  it may be following a path completely different
-  from any particular path one might desire.
-  This variation is helpful when implementing non-deterministic systems.
-  If you want to force $a'$ to be the same as $a''$, then it's completeness,
-  Weak liveness isn't composable by itself, because
-  if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
-  then you can advance in $C$ thanks to the implementation in $D$,
-  but that isn't enough to guarantee an advance in $A$.
+The liveness family of properties assume that each computation $X$ comes with
+a subset $X^+$ of arrows that ``advance'' in $X$.
+Importantly, $X^+$ is closed by composition on either side with arrows in $X$.
+(i.e. the fact that advance happened is irreversible.)
+The complementary subset $X^0 = X \setminus{X^+}$ of arrows that don't advance is also notable:
+it always contains the identity arrows
+(at least some of them, or else $X^0$ is empty and $X^+$ is trivially equal to $X$);
+but it may contain additional arrows
+that may for instance encode reversible changes in representation,
+``administrative'' changes, uncommitted transactions, or
+interruptions and recovery from interruptions.
 
-\item
-  \bydef{Conditional Liveness}:
-  the concrete system is only required to advance if the abstract system can,
-  by adding the hypothesis of an $a''$ as in advance-preservation above.
-  Conditional liveness implies advance-preservation,
-  and since it is weaker than liveness, so does liveness.
-  This abstract advance condition on the liveness requirement
-  can be added to other variations below, too.
-\item
-  \bydef{Real-Time Liveness}:
-  For ``real-time'' or otherwise bounded resource variations of liveness,
-  we strengthen the property by replacing
-	the hypothesis that the sequence $(c_k)$ be infinite,
-	with the hypothesis of the sequence being ``long enough'',
-	for some notion of ``length'', ``size'' or ``duration''
-	for concrete computations,
-	and similarly requiring that the length of
-	the deduced abstract computation from $a$ to $a'$
-	be longer than some minimum bound.
-Such variations compose when the notions of lengths match.
-\item
-  \bydef{Strong Liveness}:
-  assuming that we have a notion of ``atomic'' computations for $C$
-  and a notion of advancement for $A$,
-  and the sequence $(c_n)$ is linked by atomic arrows,
-  we demand that $c'=c_m$ in the liveness diagram.
-  That is, not only must the concrete system ``go past''
-	some abstract computation as it goes along,
-  but it must actually reach a stable state in a spontaneous manner.
-  One way to achieve strong liveness,
-	starting from an observable and live implementation,
-  is to run a job in parallel that once in a while
-	ensures that the implementation stabilizes.
-	\thfig{\strongLiveness}
-  Strong Liveness is a natural property to require
-  from single threaded implementations of a computing system,
-  but the requirement of spontaneous synchronization is so expensive
-  as to make it generally out of question
-  for concurrent and distributed implementations.
-\item
-  \bydef{Strong Step Preservation}:
-  assuming that we have notions of ``atomic'' computations
-	for $A$ as well as for $C$,
-  we strengthen strong liveness above by requiring
-  that the arrow from $a$ to $a'$ be atomic, too.
-  Strong Step Preservation is typically achieved by straightforward
-  ``virtual machine'' interpreters.
-\item
-  There are many other possible variations on the theme of liveness,
-  including combinations of the above.
-\end{itemize}
+A very same computation (e.g. as an isomorphic category) can typically be equipped
+with several (infinitely many) notions of ``advancing'',
+depending on what one is interested in.
+The ``advance'' subset only includes arrows
+that correspond to a change in some abstract view (or combination of abstract views)
+of the state of the system and/or other systems it interacts with;
+such change might be:
+internal change in one or more among identified interesting variables that define the system;
+more generally change in the internal state of the system up to some equivalence function;
+consumption of input from a particular channel or in general;
+production of output onto a particular channel or in general;
+observation of some non-deterministic choice;
+deterministic update of the state of the system after some computations;
+etc.
+Arrows that do not affect the considered abstract view of the system
+are then not considered as ``advancing''.
+
+
+\subsubsection{Liveness}
+
+\bydef{Liveness} is the property that if $C$ will advance, then $A$ will advance.
+We will define it formally with the following diagram:
+\thfig{\liveness}
+
+The property asserts that
+for any infinite sequence of advancing concrete computation transitions,
+there is an integer $n$ such that the abstract computation
+has strictly advanced before concrete computation reaches
+the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
+``go past'' more advanced abstract states as it itself advances
+(liveness could be named ``advance preservation'').
+
+Note that given the hypotheses, it is not usually possible to guarantee
+that any of the $c_k$ will be observable.
+Indeed, unless all (or most) elements of $C$ are observable,
+then it is possible to select every $c_k$ so that they are all non-observable intermediate states.
+However, for a stronger property see Strong Liveness below.
+
+Liveness is a composable property.
+If we look at temporal logic statements on transitions,
+liveness ensures preservation of increasing ``must eventually'' statements by $\Inv\Phi$:
+if after sufficient advance, the state of the abstract computation
+must eventually satisfy some invariant, then after sufficient advance,
+the state of the concrete computation that implements it will satisfy it
+(more precisely, at some point, any observable concrete state reachable from that point
+will be mapped by $\Phi$ to an abstract state that satisfies the predicate).
+
+
+\subsubsection{Bounded Liveness}
+
+In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length} for computations,
+and require that any long enough concrete computation goes past an abstract computation
+of at least some minimum length.
+
+For each computation, length is function from arrows to non-negative real number.
+The function is additive (or sometimes subadditive), which means that the length of
+the composition of two arrows is equal to (respectively no greater than)
+the sum of the lengths of individual arrows.
+Real-time liveness is then the following property:
+\thfig{\boundedLiveness}
+
+In other words, that there is an an abstract length $l_a$ and a concrete length $l_c$
+such that if $f : c \longrightarrow c'$
+is a concrete arrow of length no less than $l_c$, then it can be decomposed into
+$f = g \circ h$ where $h$ is an observable arrow the meaning of which has length no less than $l_a$.
+(NB: in the subadditive case, we have to modify the sentence above so that
+$l_a$ is universally quantified rather than existentially quantified.)
+
+Bounded liveness is composable, given matching notions of length.
+Bounded liveness implies liveness where advancing corresponds to
+an arrow having strictly positive length.
+
+
+\subsubsection{Strong Liveness}
+
+\bydef{Strong Liveness} is a variant of liveness whereby
+an infinite sequence of \bydef{atomic} concrete transitions
+actually contains an observable arrow the meaning of which is advancing.
+
+Strong Liveness assumes that the concrete computation's advancing arrows are generated
+by a set of \bydef{atomic} arrows, a subset of $C$ noted $C_1$.
+The corresponding diagram is then as follows:
+\thfig{\strongLiveness}
+
+Strong Liveness is a useful property to have
+when $C$ is a sequential (single threaded) computation,
+where you prove that the implementation will spontaneously
+reach observable ``safe points'' at which e.g. garbage collection may happen.
+
+Strong Liveness is a composable property.
+On the other hand, Strong Liveness will not usually be preserved when considering
+the product of two computations (i.e. running two or more computations in parallel),
+whereas Liveness will.
+Strong Liveness will be preserved by parallelism
+if there are no unobservable intermediate states,
+or if all concrete transitions are precisely timed and synchronized
+between the parallel implementations (e.g. in a synchronous digital circuit, with a clock).
+
+
+\subsubsection{Bounded Strong Liveness}
+
+\bydef{Bounded Strong Liveness} is a combination of Strong Liveness and Bounded Liveness,
+whereby a finite sequence of \bydef{atomic} concrete transitions of total length at least $l_c$
+contains an observable arrow the meaning of which has length at least $l_a$.
+
+\thfig{\boundedStrongLiveness}
+
+Bounded Strong Liveness assumes that the concrete computation's arrows are generated
+by a set of \bydef{atomic} arrows.
+For Bounded Strong Liveness to imply liveness,
+there also needs be a lower bound on the length of atomic arrows.
+
+
+\subsubsection{(Bounded) Strong Step Preservation}
+
+\bydef{Strong Step Preservation} is a variant of Strong Liveness
+assuming that we have notions of ``atomic'' computations for $A$ as well as for $C$,
+and requiring that the arrow from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
+This is useful for straightforward implementations of ``virtual machines''.
+
+Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
+with a static time bound.
+
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\subsection{Co-Liveness and its variants}
+
+\subsubsection{Yet another family of properties}
+
+Liveness and its variants provided guarantees that the abstract computation is advancing
+when the concrete computation is advancing;
+co-liveness provides guarantees that the abstract computation terminates
+when the concrete computation terminates.
+Co-liveness complements liveness:
+liveness says that concrete computations are relevant when they keep advancing;
+co-liveness says that concrete computations are relevant when they stop advancing.
+
+\subsubsection{Co-Liveness}
+
+We'll call \bydef{Co-Liveness} the property according to which
+if a concrete evaluation terminates, then it is observable and its meaning also terminates.
+
+Here, terminates means that there are no advancing arrows starting from where the evaluation stops.
+A concrete evaluation here is any concrete arrow starting from an observable node.
+
+Interestingly, our formalism does not allow for a nice of insightful diagram
+for co-liveness as defined above. But by considering the (equivalent) contraposition,
+we obtain the following diagram, whereby if an abstract state isn't terminal,
+then a concrete computation started from it must have advanced
+\thfig{\coLiveness}
+
+We do not provide a nice diagram for co-liveness at the moment,
+because our diagram formalism doesn't make that easy to express, or insightful.
+However, there are plenty of slight variants of the contraposition of co-liveness
+that have simple and interesting diagrams. See below \ref{ssec:Observability}.
+
+
+
+\bydef{Weak Liveness} is the weaker property that you may advance in $A$,
+then you may advance in $C$.
+
+--- being able to implement at least one ``advancing'' arrow
+from any implemented node, assuming there is a notion of advancement in $A$
+(i.e. a subset $A^+$ of $A$)
+and that abstract node has at least one outgoing arrow.
+\thfig{\weakLiveness}
+
+Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+that is, if the system can advance, it will advance,
+but if there is any choice involved,
+it may be following a path completely different
+from any particular path one might desire.
+If you want to force $a'$ to be the same as $a''$, then it's completeness,
+
+Weak liveness isn't composable by itself, because
+if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
+then you can advance in $C$ thanks to the implementation in $D$,
+but that isn't enough to guarantee an advance in $A$.
+By contrast, liveness guarantees that if as opposed to liveness that gu
+
+
+
+
+
+
+
+Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
+that is, if the system can advance, it will advance,
+but if there is any choice involved,
+it may be following a path completely different
+from any particular path one might desire.
+This variation is helpful when implementing non-deterministic systems.
+A stronger variant where $a'$ is guaranteed to be the same as $a''$
+is \bydef{confluent liveness},
+which only makes sense if $A$ is itself a confluent system.
 
 \subsection{Observability}
 \label{ssec:Observability}
@@ -1779,4 +1923,7 @@ lies in several points:
   and account for how synchronization may happen at the concrete level.
 \end{itemize}
 
+
+
+% \TODOcite{IntentionalProgramming} %cite Intentional Programming?
 

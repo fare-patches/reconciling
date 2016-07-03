@@ -1,15 +1,15 @@
 The Semantics of Reflective Systems, as applied to Building Distributed Systems
 ===============================================================================
 
-Note en français
+Note en franÃ§ais
 ----------------
 
-Ceci est mon travail inachevé (commencé en 1998) pour obtenir
-une Thèse de Doctorat à l'École Nationale Supérieure des Télécommunications.
+Ceci est mon travail inachevÃ© (commencÃ© en 1998) pour obtenir
+une ThÃ¨se de Doctorat Ã  l'Ã‰cole Nationale SupÃ©rieure des TÃ©lÃ©communications.
 
-Titre français:
-La Sémantique des Systèmes Réflexifs,
-appliquée à la construction de systèmes répartis
+Titre franÃ§ais:
+La SÃ©mantique des SystÃ¨mes RÃ©flexifs,
+appliquÃ©e Ã  la construction de systÃ¨mes rÃ©partis
 
 
 License
