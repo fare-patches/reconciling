@@ -114,7 +114,7 @@ mapping abstract computations to the many concrete computations that may impleme
 
 
 \subsection{Internal and External State}
-\label{ssec:Internal and External State}
+\label{ss:Internal and External State}
 
 For some formal semantics to properly capture the meaning of a computation,
 they must somehow represent any relevant interactions with other systems.
@@ -367,7 +367,7 @@ making for larger computation steps.
 If however some choices are removed in the subcomputation,
 then the supercomputation may still implement the subcomputation,
 but one that can get ``stuck'' into cases not supported by the subcomputation
-(see section \ref{ssec:liveness}).
+(see section \ref{ss:liveness}).
 
 If your category is the computation of one program written in a language,
 it is a full subcomputation of the more general category consisting of
@@ -426,7 +426,7 @@ and not a subcomputation.
 
 
 \subsection{Concurrent Computations}
-\label{ssec:Concurrent Computations}
+\label{ss:Concurrent Computations}
 
 A family of computations can be made to run in parallel.
 When the computations run independently, the resulting computation
@@ -470,7 +470,7 @@ Most such decompositions into components are useless;
 sometimes, several different decompositions of the same computation
 as a concurrent computation can be useful each to prove an appropriate property.
 We'll see examples of that in sections
-\ref{ssec:Concurrent Implementations} and \ref{ssec:GC} below.
+\ref{ss:Concurrent Implementations} and \ref{ss:GC} below.
 As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
 
 
@@ -732,7 +732,9 @@ Some of these properties are pretty obvious and well-known:
 \bydef{completeness} and its many variants are properties that tell
 how closely you can go from the abstract computation to the concrete computation;
 \bydef{liveness} and its many variants are properties that tell
-how computing in the concrete computation guarantees progress in the abstract computation.
+how progress in the concrete computation guarantees progress in the abstract computation.
+\bydef{co-liveness} and its many variants are properties that tell
+how termination in the concrete computation guarantees termination in the abstract computation.
 We will use them as benchmarks to illustrate how our formalism
 can help reason about these common concerns that implementers face.
 
@@ -892,7 +894,7 @@ but that's not the general case.
 
 \subsection{Liveness and its variants}
 
-\label{ssec:liveness}
+\label{ss:liveness}
 
 \subsubsection{Another family of properties}
 
@@ -948,6 +950,11 @@ etc.
 Arrows that do not affect the considered abstract view of the system
 are then not considered as ``advancing''.
 
+In the context of implementing advancing computations,
+we will often require that non-advancing shall preserve observability,
+as per the following diagrams:
+\thfig{\nonAdvancingPreservesObservability \hspace{5em} \nonAdvancingPreservesObservabilityxII}
+
 
 \subsubsection{Liveness}
 
@@ -960,8 +967,7 @@ for any infinite sequence of advancing concrete computation transitions,
 there is an integer $n$ such that the abstract computation
 has strictly advanced before concrete computation reaches
 the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
-``go past'' more advanced abstract states as it itself advances
-(liveness could be named ``advance preservation'').
+``go past'' more advanced abstract states as it itself advances.
 
 Note that given the hypotheses, it is not usually possible to guarantee
 that any of the $c_k$ will be observable.
@@ -1038,10 +1044,10 @@ contains an observable arrow the meaning of which has length at least $l_a$.
 
 \thfig{\boundedStrongLiveness}
 
-Bounded Strong Liveness assumes that the concrete computation's arrows are generated
+Bounded Strong Liveness assumes that the concrete computation's arrows are finitely generated
 by a set of \bydef{atomic} arrows.
-For Bounded Strong Liveness to imply liveness,
-there also needs be a lower bound on the length of atomic arrows.
+
+Bounded Strong Liveness is a composable property and trivially implies Strong Liveness.
 
 
 \subsubsection{(Bounded) Strong Step Preservation}
@@ -1050,12 +1056,13 @@ there also needs be a lower bound on the length of atomic arrows.
 assuming that we have notions of ``atomic'' computations for $A$ as well as for $C$,
 and requiring that the arrow from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
 This is useful for straightforward implementations of ``virtual machines''.
+Strong Step Preservation is a composable property and trivially implies Strong Liveness.
 
 Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
 with a static time bound.
+Bounded Strong Step Preservation is a composable property and trivially implies
+Strong Step Preservation and Bounded Strong Liveness.
 
-
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \subsection{Co-Liveness and its variants}
 
@@ -1069,6 +1076,7 @@ Co-liveness complements liveness:
 liveness says that concrete computations are relevant when they keep advancing;
 co-liveness says that concrete computations are relevant when they stop advancing.
 
+
 \subsubsection{Co-Liveness}
 
 We'll call \bydef{Co-Liveness} the property according to which
@@ -1077,92 +1085,151 @@ if a concrete evaluation terminates, then it is observable and its meaning also 
 Here, terminates means that there are no advancing arrows starting from where the evaluation stops.
 A concrete evaluation here is any concrete arrow starting from an observable node.
 
-Interestingly, our formalism does not allow for a nice of insightful diagram
-for co-liveness as defined above. But by considering the (equivalent) contraposition,
-we obtain the following diagram, whereby if an abstract state isn't terminal,
-then a concrete computation started from it must have advanced
-\thfig{\coLiveness}
+Interestingly, our formalism so far does not allow for a nice of insightful diagram
+for co-liveness as defined above.
+However, the (equivalent) contraposition of co-liveness could almost be a simple diagram:
+it says that if there is an advancing abstract arrow from the meaning of a concrete node,
+then an advancing concrete arrow starting from that node
+must either have advancing arrows that continue it, or it must be observable.
+If we devised some way of representing negation, or at least negation of a simple existential,
+or disjunction, or higher-order diagrams, we could represent the property and/or its contraposition.
+But we will leave devising such a graphical representations as an exercise for the reader.
+Instead, we will find variants of co-liveness that do possess simple yet interesting diagrams
+in our formalism.
 
-We do not provide a nice diagram for co-liveness at the moment,
-because our diagram formalism doesn't make that easy to express, or insightful.
-However, there are plenty of slight variants of the contraposition of co-liveness
-that have simple and interesting diagrams. See below \ref{ssec:Observability}.
+
+\subsubsection{Relevance}
+
+\bydef{Relevance} is the notion that unless an abstract state is terminal,
+any concrete transition from a state implementing it
+will make progress ``toward'' some abstract transition.
+It corresponds to the following diagram:
+\thfig{\relevance}
+
+The diagram supposes that the abstract computation state $a$ isn't terminal,
+i.e. that advancing the abstract computation is possible from $a$,
+as posited by the otherwise unused arrow from from $a$ to $a'''$, being in $A^+$.
+It further supposes that some concrete state $c$ implementing $a$
+and some concrete transition $f$ from $c$ to $c'$ that ``starts computing from there''.
+It then requires that this transition be a prefix to a larger computation $h = g \circ f$
+from $c$ to $c''$, that is advancing in $C$, that is observable, and
+the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some point $a''$.
+In informal terms, any concrete transition is relevant as part of
+the implementation of a larger observable abstract transition.
+
+Relevance implies co-liveness, \emph{assuming that $C^0$ preserves observability}:
+consider the premises of the contraposition of co-liveness.
+If there is an advancing abstract arrow from $a$ to $a'''$,
+and if $c$ to $c'$ is advancing, then we use relevance to deduce $c''$ and $a''$;
+either the arrow $g$ from $c'$ to $c''$ is advancing, and QED,
+or it's in $C^0$ and then $c'$ is observable like $c''$, and also QED.
+
+The diagram for relevance is complex and ugly,
+yet it has the advantage of fitting in a single diagram a sufficient condition for co-liveness,
+that still has an intuitive interpretation.
+Now, we can simplify things a bit by separating the concerns in two:
+\emph{advance preservation} for the case where $c' = c$ and we require advancing
+(the diagram above removing $c'$),
+and \emph{observability} for the case $c'$ is arbitrary and we do not require advancing
+(the diagram above removing $a'''$, the curved arrow, and the remaining $A^+$ restriction).
 
 
+\subsubsection{Advance Preservation}
 
-\bydef{Weak Liveness} is the weaker property that you may advance in $A$,
-then you may advance in $C$.
+\bydef{Advance Preservation} is the property that if advancing is possible in $A$,
+then advancing is possible by evaluating in $C$.
 
---- being able to implement at least one ``advancing'' arrow
-from any implemented node, assuming there is a notion of advancement in $A$
-(i.e. a subset $A^+$ of $A$)
-and that abstract node has at least one outgoing arrow.
-\thfig{\weakLiveness}
+The diagram is as follows:
+\thfig{\advancePreservation}
+
+In other words, if advancing from $a$ is possible in $A$,
+and $c$ implements $a$, then advancing is possible in $C$ starting from $c$,
+in a way that is observably advancing in $A$.
 
 Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
 that is, if the system can advance, it will advance,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
-If you want to force $a'$ to be the same as $a''$, then it's completeness,
+If you want to force $a'$ to be the same as $a''$, then it's completeness;
+however, completeness and advance preservation have a very different computational content:
+with advance preservation, the evaluation is driven by the concrete implementation,
+which is the whole point of an implementation indeed;
+by contrast, with completeness, the evaluation is driven by the abstract implementation,
+which as a regular evaluation strategy would defeat the purpose of implementation.
+However, if $A$ is (a) deterministic and sequential or at least (b) confluent,
+then indeed the difference between completeness and advance preservation is minor,
+since in a way, there is no real choice left to the implementation
+on where to take the computation.
 
-Weak liveness isn't composable by itself, because
+Advance preservation as such isn't composable, because
 if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
 then you can advance in $C$ thanks to the implementation in $D$,
 but that isn't enough to guarantee an advance in $A$.
-By contrast, liveness guarantees that if as opposed to liveness that gu
+Now, if you consider the subset of observable states to be part of the invariant to preserve,
+then $A,O$-advance preservation is composable with $O,O'$-advance preservation, etc.
 
-
-
-
-
-
-
-Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-that is, if the system can advance, it will advance,
-but if there is any choice involved,
-it may be following a path completely different
-from any particular path one might desire.
-This variation is helpful when implementing non-deterministic systems.
-A stronger variant where $a'$ is guaranteed to be the same as $a''$
-is \bydef{confluent liveness},
-which only makes sense if $A$ is itself a confluent system.
 
 \subsection{Observability}
-\label{ssec:Observability}
+\label{ss:Observability}
 
-Another important property of implementations is that of \bydef{observability}.
-An implementation is observable if and only if
-	any possible concrete transition path is somehow ``meaningful'',
-	and corresponds to part of an abstract transition path\xfootnote{.}
-{XXXX
-To avoid confusion, it might have been better to use another name
-for the present property.
-The names ``metastability'' and ``stabilizability'',
-albeit long and hard-sounding, have been proposed,
-since the property ensures that an external monitoring ``meta-object''
-may stabilize the state of the system
-so that concurrent internal activities will only make safe observations.
-We are not otherwise aware of this property having been given a name
-before our 1999 article \cite{RideauFNI99}.
-}
+\subsubsection{A last family of properties}
 
-This can be formalized by the following diagram,
-where $C_0$ is a suitably specified subsystem of $C$
-that abstrains from any high-level I/O:
+Observability and its variants constitute a last family of properties in this series,
+but not the least.
+Observability guarantees that some observable abstract meaning can always be extracted
+from an intermediate concrete computation state.
+
+We saw above that, combined with advance preservation, it implies relevance that implies co-liveness.
+But it is a much more general property with many important applications,
+from garbage collection to process migration.
+
+We are not aware of any general variant of this property having been studied in the past,
+and believe we discovered its importance in our 1999 article
+``Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection''
+\cite{RideauFNI99} (unpublished), where we originally called it ``soundness''.
+However, a specific variant of this property was famously discovered
+by the MIT hackers who developed ITS in the 1970s, and dubbed ``PCLSRing'' (pee-cee-luser-ing);
+this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
+
+
+\subsection{Observability}
+
+\bydef{Observability} is the property that given an intermediate concrete computation state $c'$,
+an observable computation state $c''$ can be extracted by applying a non-advancing transition.
+The diagram is as follows:
 \thfig{\observability}
-That is, if concrete computations starting from a stable state $c$
-have led to intermediate state $c'$,
-then they must lead from $c'$ to a further stable state $c''$
-without doing any unnecessary I/O.
+
+That is, if a concrete computation starting from a stable state $c$
+has reached an intermediate state $c'$,
+then it must be possible to stabilize the computation from $c'$
+to a further observable state $c''$ by computing in $C$ without advancing.
+
+Note however that the notion of advancing used with Observability is often different from
+the notion of advancing used in other contexts (e.g. as used for Liveness or Co-Liveness):
+often, when considering Liveness, a wide view of state and I/O is considered,
+where any change to any aspect of the computation is considered as advancing;
+by contrast, often, when considering Observability, a more narrow view of state and I/O is considered,
+where only input (or synchronous output) is typically excluded from $C^0$,
+and any kind of change that involves no input and has low enough latency is included.
+Indeed, a typical way to implement Observability is for an interrupted computation
+to be resumed and allowed to run and otherwise make some progress
+until it reaches the next ``safe point''.
+Therefore, when using Observability in other contexts,
+the deduced arrow must be considered as being an arbitrary arrow in $C$,
+rather than an arrow in $C^0$ with respect to advancing in that context.
+
 In other words,
-the concrete system mustn't have unsound meaningless transitions,
-whereby it would spontaneously and unrecoverably go wild or enter a deadlock,
-or require the external world to do special magic I/O so as to stabilize.
-Instead, starting from a stable state,
+the concrete computation mustn't have meaningless transitions into the permanently unobservable;
+it mustn't spontaneously and unrecoverably go wild or enter a deadlock;
+it mustn't require the external world to do special magic I/O so as to allow it to be observable again.
+Instead, starting from an observable state,
 it must always keep the possibility
-of evolving into a stable state, of ``stabilizing'',
+of evolving into an observable state, of ``stabilizing'',
 in a way that doesn't require the special knowledge by the external world.
+
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 Observability as such is not a composable property,
 since given an observable implementations $\Inv\Phi$ of $A$ with $C$
@@ -1269,7 +1336,7 @@ that involves the very essence of what to implement is about.
 It is a very interesting tool to formalize synchronization
 in concurrent or distributed systems
 or even within single-threaded systems designed in modular ways
-(see section \ref{ssec:Concurrent Implementations} below).
+(see section \ref{ss:Concurrent Implementations} below).
 It was the main contribution of our 1999 article.
 
 \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
@@ -1352,7 +1419,7 @@ So as to build more complex ones from simpler ones,
 or conversely to analyze a complex implementation into simpler parts,
 it is most useful to examine ways that implementations can be combined.
 
-\subsubsection{Composition}
+\subsection{Composition}
 
 A common and most priviledged way to combine implementations
 is to compose them.
@@ -1390,8 +1457,8 @@ in such a way that only a few crucial steps require attention,
 whereas the other steps are (strongly) complete implementations
 or otherwise such that composition with them preserves the property.
 
-\subsubsection{Inclusion}
-\label{sssec:Inclusion}
+\subsection{Inclusion}
+\label{ss:Inclusion}
 
 Another most useful way to combine implementations is through inclusion.
 In such a setting, the concrete system $C$ with which we implement
@@ -1427,7 +1494,7 @@ whereas it still has observable behavior in all cases.
 
 An important application of this way of combining implementations
 is to model Fault Tolerance,
-as described below in section \ref{ssec:Fault Tolerance}.
+as described below in section \ref{ss:Fault Tolerance}.
 
 In an even more generally setting, we can consider multiple inclusion:
 we will have a family of systems $(C_x)_{x \in X}$
@@ -1437,8 +1504,8 @@ up to composition by the proper canonical embedding,
 and will study the various properties that hold or do not hold
 for whole subfamilies $(C_x)_{x \in Y}$ of considered systems.
 
-\subsubsection{Selection}
-\label{sssec:Selection}
+\subsection{Selection}
+\label{ss:Selection}
 
 Selection is particular case of multiple inclusion,
 whereby a family of systems $(C_x)_{x \in X}$
@@ -1469,14 +1536,14 @@ Selection is a very useful tool,
 that allows to focus on essential issues at hand
 when synthetizing or analyzing the local behavior of an implementation.
 One notable use of it is to model migration,
-as described below in section \ref{ssec:Migration}.
+as described below in section \ref{ss:Migration}.
 
-\subsubsection{Control}
-\label{sssec:Control}
+\subsection{Control}
+\label{ss:Control}
 
 An special case of selection that important an tool
 to build larger selections of implementations or concurrent implementations
-(see section \ref{ssec:Concurrent Implementations} below)
+(see section \ref{ss:Concurrent Implementations} below)
 is Control of an implementation,
 wherein given an implementation $\Inv\Phi$ of $A$ with $C$,
 we consider the selection between $C$
@@ -1517,7 +1584,7 @@ to build implementations for systems larger than the one
 actually implemented by the implementation being controlled.
 
 \section{Concurrent Implementations}
-\label{ssec:Concurrent Implementations}
+\label{ss:Concurrent Implementations}
 
 In our the paper in which we originally proposed this notion of implementation
 \cite{RideauFNI99}, we explained how the computational interpretation of
@@ -1529,7 +1596,7 @@ Here is a restatement of this approach.
 \subsubsection{Observability as a Synchronization Primitive}
 
 Consider an abstract concurrent system $A$
-(see section \ref{sssec:Concurrent Systems} above)
+(see section \ref{ss:Concurrent Systems} above)
 based on the cartesian product $\Pi_{i \in I} A_i$
 of the component processes $A_i$.
 We want a ``modular'' implementation of $A$ as a concurrent system,
@@ -1537,7 +1604,7 @@ based on separate implementations $\Inv{\Phi_i}$
 of each $A_i$ with a concrete system $C_i$.
 We thus consider a concurrent system $C$
 whose components are the implementations $C_i$ under Control
-(see \ref{sssec:Control} above) together with a monitor $M$
+(see \ref{ss:Control} above) together with a monitor $M$
 that will somehow handle scheduling and I/O.
 Note that the monitor could itself in be considered as a concurrent system,
 though for our current purposes it doesn't matter how it can be decomposed;
@@ -1575,7 +1642,7 @@ and the moment where some abstract operation may take place,
 the process must be rolled back or rolled forward to a stable state
 compatible with its past observable behavior.
 This is exactly what the observability property
-(see section \ref{sssec:Observability} above) was about!
+(see section \ref{ss:Observability} above) was about!
 Hence, the computational meaning of observability is
 as a synchronization primitive in controlled implementations.
 By requiring the $C_i$ to be observable,
@@ -1597,7 +1664,7 @@ Hence, there are as many useful notions of partial observability
 as there relevant sets of components to be synchronizepd.
 Actually, when there is an inclusion or selection of implementations,
 or embedded implementations, as seen below about optimistic evaluation
-(see section \ref{ssec:Optimistic Evaluation}),
+(see section \ref{ss:Optimistic Evaluation}),
 then even for the same system or subset of components,
 there may be several different observability properties.
 To each way to observe a same concrete system
@@ -1620,7 +1687,7 @@ between a collection of ``user processes'' and ``system services''
 that together implement the abstract computing system.
 Even in absence of time-sharing, multiprocessors must sometimes synchronize
 for global operations such as consensus or garbage collection
-(see section \ref{ssec:GC} below) that require system-level support.
+(see section \ref{ss:GC} below) that require system-level support.
 \begin{itemize}
 \item
 Ever since early timesharing systems \cite{THE},
@@ -1698,7 +1765,7 @@ recovering an abstractly observable state from an interrupted concrete process.
 \item
 Database systems that allow concurrent access express the abstract atomicity
 of their high-level operations through transactions
-(see section \ref{ssec:Fault Tolerance} below),
+(see section \ref{ss:Fault Tolerance} below),
 and use locking to achieve fine-grained synchronization.
 In this context, observability (forcing a set of locks to be released)
 can be achieved either by guaranteeing that transactions will finish promptly,

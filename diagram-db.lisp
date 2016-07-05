@@ -72,7 +72,7 @@
   (ar :type :c :from 2 :to 3 :catlabel "C")
   (ar :type :paf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A"))
- (local-completeness
+ (step-completeness
   (node 1 :label "a")
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :type :c :x 2 :y 2)
@@ -112,7 +112,7 @@
   (node 5 :label "a''" :x 3 :y 0 :type :c)
   (ar :type :apf :from 2 :to 1 :catlabel "\\Phi")
   (ar :type nil :from 2 :to 3 :catlabel "C")
-  (ar :type :c :from 3 :to 4 :catlabel "C_0")
+  (ar :type :c :from 3 :to 4 :catlabel "C^0")
   (ar :type :cpaf :from 4 :to 5 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 5 :catlabel "A"))
  (observability-2
@@ -143,6 +143,24 @@
   (ar :type nil :from 2 :to 3 :catlabel "C")
   (ar :type nil :from 3 :to 4 :catlabel "C")
   (ar :type :paf :from 4 :to 5 :catlabel "\\Phi"))
+ (non-advancing-preserves-observability
+  (node 1 :label "a" :y 0)
+  (node 2 :label "c" :y 1.5)
+  (node 3 :label "c'" :y 1.5 :x 1.5)
+  (node 4 :label "a'" :y 0 :x 1.5 :type :c)
+  (ar :type :paf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type nil :from 2 :to 3 :catlabel "C^0")
+  (ar :type :cpaf :from 3 :to 4 :catlabel "\\Phi")
+  (ar :type :c :from 1 :to 4 :catlabel "A^0"))
+ (non-advancing-preserves-observability-2
+  (node 1 :label "a" :y 0 :type :c)
+  (node 2 :label "c" :y 1.5)
+  (node 3 :label "c'" :y 1.5 :x 1.5)
+  (node 4 :label "a'" :y 0 :x 1.5)
+  (ar :type :cpaf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type nil :from 2 :to 3 :catlabel "C^0")
+  (ar :type :paf :from 3 :to 4 :catlabel "\\Phi")
+  (ar :type :c :from 1 :to 4 :catlabel "A^0"))
  (liveness
   (node 1 :label "a" :y 0)
   (node 2 :label "c" :y 2)
@@ -193,7 +211,7 @@
   (ar :type :c :from 4 :to 3 :curvature +12)
   (ar :type :cpaf :from 4 :to 5 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 5 :catlabel "A_{\\geqslant l_a}"))
- (co-liveness
+ (relevance
   (node 1 :label "a" :y 0.5)
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :y 2 :x 1.5)
@@ -208,7 +226,7 @@
   (ar :type :c :from 2 :to 4 :catlabel "C^+" :curvature -30)
   (ar :type :cpaf :from 4 :to 6 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 6 :catlabel "A^+"))
- (weak-liveness
+ (advance-preservation
   (node 1 :label "a" :y 0.5)
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :type :c :y 2 :x 1.5)
