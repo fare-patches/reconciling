@@ -1193,7 +1193,7 @@ by the MIT hackers who developed ITS in the 1970s, and dubbed ``PCLSRing'' (pee-
 this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
 
 
-\subsection{Observability}
+\subsubsection{Observability}
 
 \bydef{Observability} is the property that given an intermediate concrete computation state $c'$,
 an observable computation state $c''$ can be extracted by applying a non-advancing transition.
@@ -1228,110 +1228,120 @@ it must always keep the possibility
 of evolving into an observable state, of ``stabilizing'',
 in a way that doesn't require the special knowledge by the external world.
 
+Observability is a composable property:
+given an observable implementations $\Inv\Phi$ of $P$ with $A$ and $\Inv\Psi$ of $A$ with $C$,
+with notions of advancing such that $\Psi$ induces implementation of $A^0$ with $C^0$
+that is complete (see \ref{ss:completeness}),
+then we can compose the observability as follows,
+then use completeness to deduce a $c'''$ that fulfills the requirements:
+\thfig{\observabilityxII}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+Note however that most programming languages do not provide a standard interface
+to declare safe points and let users provide observability for the languages
+(whether domain-specific or general purpose) that they define on top of their existing platform.
+Thus, even if the implementation does provide some notion of observability internally,
+this notion cannot be exposed in a usable way to the end-user who will be using a program
+written on top of the platform.
 
-Observability as such is not a composable property,
-since given an observable implementations $\Inv\Phi$ of $A$ with $C$
-and $\Inv\Psi$ of $C$ with $E$,
-we cannot know for sure without an additional hypothesis
-that the observable state in $C$ that we obtain
-	from invoking the observability of $\Inv\Psi$
-is itself a stable state with respect to $\Inv\Phi$.
-However, there are several ways to obtain some degree of composability
-	for observability results, by invoking additional properties.
-For instance, composition of an observable implementation of $A$ with $C$
-	with an observable and complete implementation of $C$ with $E$.
-Also, if $\Inv\Phi$ is an implementation of $A$ with $C$ through $O$,
-	and $\Inv\Psi$ is an observable implementation of $C$ with $E$
-	such that all image values of $\Psi$ in $C$ are also in $O$,
-	then $\Inv\Psi \circ \Inv\Phi$ is observable.
 
-Variations include:
-\begin{itemize}
-\item \bydef{Observability for correct programs}:
-  In this weaker variation,
-  the concrete system is allowed to go wild
-  for abstract programs that do not satisfy some correctness property.
-  Usually, this is formalized by just considering an implementation
-  of the proper subsystem of $A$.
-\item \bydef{Real-Time Observability} in particular
-  and \bydef{Resource-bounded Observability} in general:
-  In such stronger variations,
-  assuming we have a notion of ``size'' or ``duration''
-  of transition paths between two states,
-  we require that the exhibited transition path from $c'$ to $c''$
-  be of duration less than some maximum admissible response time or
-  more generally of size less than some maximum pre-allocated
-  amount of resources.
-  Resource-bounded observability is important for real-time applications,
-  particularly in presence of global synchronization of concurrent threads.
-  \TODO{ xref section on concurrent GC}
-\item \bydef{Strong Observability}:
-  We may associate to each reachable state $c$ in $C$
-  the set of abstract states in $A$ that may be observed
-  in future executions in $C_0$ starting from $c$
-  (this set is a ``final section'' of the set of states,
-  i.e. it is a set $S$ such that $x \in S$ and $x \leq y$ implies $y \in S$).
-  We will call this set the set of (future) interpretations of $c$,
-  and we will call its elements interpretations of $c$.
-  Observability states that for any $c$ that is reachable from $O$,
-  this set is non-empty.
-  Strong observability is a stronger variation that requires
-  that the set of interpretations
-  of a reachable concrete state should not only be non-empty,
-  but also have a lower bound;
-  that is, for every reachable concrete state $c'$,
-  we can precisely identify an abstract state $a'$
-  that corresponds to $c'$, even if $c'$ is not stabilized yet.
-  Given strong observability, we may extend $\phi$ from $O$
-  to the whole subset of elements in $C$ reachable from $O$.
-  Strong observability may be useful when closely implementing
-  deterministic systems.
-\item \bydef{$B$-observability}:
-  In this generalization, $a$ and $a''$ are constrained
-  to be in subsystem $B$ of $A$.
-  Thus plain observability is the same as $A$-observability.
-  This is most useful when composing implementations:
-  so as to achieve overall observability
-  when composing an implementation $\Inv\Phi$ of $A$ with $C$ through $O$
-  with an implementation $\Inv\Psi$ of $C$ with $E$ through $Q$,
-  we will require $\Inv\Psi$ to be $O$-observable
-  rather than observable (i.e. $C$-observable), and if $\Inv\Phi$ is $B$-observable,
-  so will be $\Inv\Phi \circ \Inv\Psi$.
-  Other variations can usefully be generalized this way, too.
-\end{itemize}
+\subsubsection{Observability for correct programs}
 
-Note that previous properties (correctness and completeness) only involved
-observable elements of the concrete system:
+\bydef{Observability for correct programs} is a weaker variant,
+whereby the concrete system is allowed to go wild
+for abstract programs that do not satisfy some correctness property.
+Usually, this is formalized by just considering an implementation
+of the proper subcomputation of $A$.
+
+Unhappily, some programming languages (such as C) make it easy to inadvertently
+stumble upon ``undefined behavior'', at which point typical implementations will go wrong,
+and it is not possible to recover a meaningful abstract observable state anymore
+from the computation --- what more, the same language makes it hard to distinguish whether
+you're still observing correct computations, or
+are being fed garbage due to previous undefined behavior.
+When such a language, directly or indirectly,
+Observability and other useful implementation properties are only guaranteed
+if not otherwise triggering one of these cases of ``undefined behavior''.
+
+
+\subsubsection{Bounded Observability}
+
+\bydef{Bounded Observability} is a stronger variant of Observability,
+whereby we assume we have a notion of ``length'' of transition paths between two states,
+and we require that the exhibited transition path from $c'$ to $c''$
+be of length less than some maximum admissible response time,
+or more generally that it fits within some maximum pre-allocated amount of resources.
+Bounded observability is important for real-time applications,
+particularly in presence of global synchronization of concurrent threads.
+\TODOcite{ xref section on concurrent GC}
+
+
+\subsubsection{Strong Observability}
+
+\bydef{Strong Observability} is a variant whereby up to we can associate
+to every state in $C$ a unique ``closest'' state in $A$.
+Essentially, $\Phi$ can be extended into a total function such that
+every state in $C$ is observable,
+ e.g. by always forcing the evaluation to continue to the next ``safe point''.
+
+Strong Observability is a simple and cheap property to require
+from a sequential (single-threaded) implementation
+of a deterministic programming language.
+But Strong Observability can be quite complex and expensive to achieve
+in a non-deterministic, concurrent and distributed system,
+where the branching structure of evaluation choices may be richer
+in the concrete computation than in the observable subset of the abstract computation it implements
+--- which itself may be poorer than the branching structure of choices
+in the complete abstract computation, but in different ways.
+Some concrete states may then represent a choice between many valid abstract states,
+in a way that does not reflect a specific state in the abstract computation.
+
+More formally, we associate to each reachable state $c$ in $C$
+the subset of abstract states in $A$ that may be observed
+in future executions in $C^0$ starting from $c$,
+or equivalence classes up to reduction in $A^0$.
+We will call this set the set of interpretations of $c$,
+and we will call its elements interpretations of $c$.
+Observability states that for any $c$ that is reachable from $O$,
+this set is non-empty.
+Strong observability is a stronger variation that requires
+that the set of interpretations
+of a reachable concrete state should not only be non-empty,
+but to have only one element up to equivalence.
+That is, for every reachable concrete state $c'$,
+we can precisely identify an abstract state $a'$
+that corresponds to $c'$, even if $c'$ is not observable yet.
+It then becomes trivial to extend $\phi$ from $O$
+to the whole subset of elements in $C$ reachable from $O$.
+
+\subsubsection{Discussion}
+
+Note that some previous properties, like soundness and completeness,
+only involved observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
 notwithstanding any relationship between $C$ and $O$;
 they were property of $\phi$ alone, independently of $j$.
-By contrast, observability really involves relative properties of $O$ and $C$,
+By contrast, liveness and observability really involve
+relative properties of $O$ and $C$,
 notwithstanding any relationship between $O$ and $A$;
 they were property of $j$ alone, independently of $\phi$.
-Note however that the generalization of observability into $B$-observability
-does involve restricting the image-set of $\phi$ to $B$,
-(and hence, the definition domain of $j$) before applying
-the usual definition of observability.
 
-Also note the temporal dissymmetry of the observability diagram,
-whereas soundness and completeness were symmetric with respect
+Also note the temporal dissymmetry of Observability, Liveness or Completeness,
+whereas e.g. Soundness and Fullness were symmetric with respect
 to the direction of arrows.
 The notion of implementation is meant to formalize
 efficient (or at least adequate) means
-of executing abstract programs with more concrete systems.
+of executing abstract computations with more concrete computations.
 Observability is a property that is definitely oriented toward
-proper execution of programs,
-notwithstanding other properties of programs.
+proper evaluation of computations,
+notwithstanding other properties of computations.
 If we wanted to capture the pure and perfect semantics
-of the abstract system or program,
+of the abstract computation,
 we would just stick to the pristine source in the original language,
 or go ``upwards'' toward more abstract concepts;
 going ``downwards'' toward more concrete implementations
 is done for execution purpose only or mainly.
 
-All in all, observability is an essential notion for implementations,
+All in all, Observability is an essential notion for implementations,
 that involves the very essence of what to implement is about.
 It is a very interesting tool to formalize synchronization
 in concurrent or distributed systems
@@ -1339,7 +1349,8 @@ or even within single-threaded systems designed in modular ways
 (see section \ref{ss:Concurrent Implementations} below).
 It was the main contribution of our 1999 article.
 
-\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \section{Composability}
 
