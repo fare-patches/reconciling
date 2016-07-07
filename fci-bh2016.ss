@@ -357,6 +357,12 @@ but not to abstract semantics.
 
 (xlide
  #:title "Composability"
+ @fig[implementation-composition]
+ (comment "
+"))
+
+(xlide
+ #:title "Composability"
  @fig[composability]
  (comment "
 Haskell: deforestation of nano-pass compiler implementations!
@@ -365,12 +371,6 @@ Haskell: deforestation of nano-pass compiler implementations!
 (xlide
  #:title "Composability"
  @fig[composability-2]
- (comment "
-"))
-
-(xlide
- #:title "Composability"
- @fig[implementation-composition]
  (comment "
 "))
 

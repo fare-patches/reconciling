@@ -678,7 +678,7 @@ as far as nice semantics are concerned.
 Note that by definition of $O$ as a full subcategory,
 	it is given that $j$ be structure-preserving.
 
-Soundness is a composable property:
+Soundness is a \bydef{composable} property:
 	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
 	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
 	then $\Inv\Psi \circ \Inv\Phi$
@@ -1187,7 +1187,8 @@ from garbage collection to process migration.
 We are not aware of any general variant of this property having been studied in the past,
 and believe we discovered its importance in our 1999 article
 ``Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection''
-\cite{RideauFNI99} (unpublished), where we originally called it ``soundness''.
+\cite{RideauFNI99} (unpublished), where we originally called it ``soundness''
+(and called ``safety'' what we now call soundness, after Lamport~\cite{LamportSpecify}).
 However, a specific variant of this property was famously discovered
 by the MIT hackers who developed ITS in the 1970s, and dubbed ``PCLSRing'' (pee-cee-luser-ing);
 this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
@@ -1350,55 +1351,111 @@ or even within single-threaded systems designed in modular ways
 It was the main contribution of our 1999 article.
 
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\section{Combining Implementations}
 
-\section{Composability}
+So as to build more complex implementations from simpler ones,
+or conversely to analyze a complex implementation into simpler parts,
+it is most useful to examine ways that implementations can be combined.
 
-\subsection{Decomposing Implementations}
+\subsection{Composition}
 
-Soundness is a \bydef{composable} property:
-if $\Inv\Phi$ is a sound implementation of $A$ with $B$ and
-$\Inv\Psi$ is a sound implementation of $B$ with $C$,
-then $\Inv\Phi\circ\Inv\Psi$ is a sound implementation of $A$ with $C$.
+\subsubsection{Implementation Composition}
 
-We will be interested in composable properties in general:
-given a set of composable properties, and a decomposition of an implementation
-as a composition of simpler implementations that we'll call \bydef{slices},
-we can analyze each slice and prove that is has each property,
-then deduce that the overall implementation has all those properties.
-If the slices and the properties are each simple enough,
-the reasoning should be trivial for most pairs of slice and property
---- only in cases where the slice does something subtle with one aspect of the computation
-will an according property require non-trivial analysis,
-at which point the decomposition will hopefully keep that analysis relatively simple.
+A most common way to combine implementations is to compose them,
+and a most common way to analyze them is to decompose them.
+We saw in the previous chapter that Computations constitute a Category
+where Interpretations are morphisms (or, reversing the arrows, Implementations).
+The full diagram for the composition of Interpretations (and thus, Implementations)
+is as follows:
 
-That a property is composable also means that computations form a category
-when arrows are restricted to Interpretations that possess this property,
-in which case that category is a sub-category of the Category of Computations
-(that we discussed in the previous chapter).
+\thfig{\implementationComposition}
+
+Formally, if $\Inv\Phi = j_\phi \circ \Inv\phi$
+is an implementation of an abstract computation $A$
+with a middle computation $M$ through observable subset $O^A_M$,
+and $\Inv\Psi = j_\psi \circ \Inv\psi$
+is an implementation of middle computation $M$
+with a concrete computation $C$ through observable subset $O^M_C$,
+then $\Inv\Xi = \Inv\Psi \circ \Inv\Phi = \Inv{(\Phi \circ \Psi)}$
+is an implementation of $A$ with $C$ through an observable subset $O^A_C$,
+as constructed below.
+
+$O^A_C$ is the full subcategory of $O^M_C$ such that node-wise
+$O^A_C = \Inv \psi ( j_\phi(O^A_M) )$;
+$j_o$ is the canonical embedding of $O^A_C$ into $O^M_C$ (itself a full category of C);
+and $\psi_o = \Inv{j_\phi} \circ \psi \circ j_o$.
+If we define $j_\xi = j_\psi \circ j_o$ and $\xi = \phi \circ \psi_o$
+then $\Inv{\Xi} = j_\xi \circ \Inv \xi$ is the implementation sought after.
+Checking that this construction behaves correctly on arrows (soundness)
+is left as an exercise to the reader,
+as the formal details of such demonstrations are not essential to this thesis;
+however, note that the fullness of $j_\phi$ is essential in establishing
+that the above construction for $\xi$ actually leads to a functor.
+
+Of course, in practice, we will use partial functions,
+elide the details about total functions involving an observable subcategory,
+and only write the simpler:
+\thfig{\composability}
+
+Now, most of the properties and conjunction of properties we previously discussed
+are \bydef{composable}:
+if $\Inv\Phi$ is a implementation of $A$ with $B$ that has all properties in a conjunction, and
+$\Inv\Psi$ is a implementation of $B$ with $C$ that has the same properties,
+then $\Inv\Phi\circ\Inv\Psi$ is an implementation of $A$ with $C$ that also has those properties.
+Therefore, Computations, equipped with additional features like advancing or length, where appropriate,
+also constitute a (somewhat different) Category,
+where the morphisms are Implementations having those properties.
 As for soundness, it's a property we require of all Interpretations,
 so the Category of Computations with sound interpretations is the same
 as the Category of Computations.
 
-The diagram for composition of implementations is as follows:
 
-\thfig{\composability}
+\subsubsection{Decomposing Implementations}
 
-This diagram is useful when decomposing an implementation $\Inv\Xi$ of an abstract language $A$
-with a concrete system $C$, by introducing an intermediate machine $M$
-with two implementations $\Inv\Phi$ of $A$ with $M$ and $\Inv\Psi$ for $M$ with $C$
-suchc that $\Xi = \Phi\circ\Psi$.
-By repeating the diagram, we can factor an implementation into an increasing number
-of even simpler implementations involving a number of successive virtual machines
-that each treat a small aspect of the computation.
-This enables one to zoom in on specific details of the implementation,
-on specific compilation passes, analyzes and transformations, making reasoning easier.
-\TODOcite{nanopass compiler}
+The above composition diagram is most often used with decomposition as an intent:
+the object of ultimate interest is the implementation $\Inv\Xi$
+of some abstract computation $A$ with some concrete computation $C$,
+where $A$ and $C$ are given as well as constraints on $\Xi$.
+When synthesizing $\Xi$, the intermediate entities $M$, $\Phi$, $\Psi$
+are largely variable elements that the programmer chooses at his convenience,
+to simplify the problem of achieving his goal.
+When analyzing $\Xi$, establishing properties of the intermediate entities $M$, $\Phi$, $\Psi$
+is just intermediate goals in establishing those properties for $\Xi$.
+
+This decomposition can be repeated many times.
+Indeed, when compiling a programming language,
+the compiler is often broken down in multiple \bydef{passes};
+passes, or pairs of analysis and transformation passes,
+can often be thought of as implementations (in our sense),
+where at each slice, the computation (considered up to non-advancing rewrites)
+is being implemented with a somewhat lower-level computation.
+These passes together constitute a tower of implementions
+the composition of which implements the abstract program with the concrete machine.
+``Nanopass'' compilers\TODOcite{nanopass compiler}
+emphasize the process by decomposing the same overall semantics in more passes;
+adding more passes allows to zoom in on specific details of the implementation,
+making it easier to write individiual passes and to reason about them.
+
+Given a set of composable properties, and a decomposition of an implementation
+as a composition of simpler implementations that we'll call \bydef{passes},
+we can analyze each pass and prove that is has each property,
+then deduce that the overall implementation has all those properties.
+If the passes and the properties are each simple enough,
+the reasoning should be trivial for most pairs of pass and property
+--- only in cases where the pass does something subtle with one aspect of the computation
+will an according property require non-trivial analysis,
+at which point the decomposition will hopefully keep that analysis relatively simple.
+Often, it may happen that all passes but one satisfy a property
+(for instance, completeness or totality may fail at a pass mapping object graphs to memory,
+due to out-of-memory error);
+but then, at least failures to satisfy the property has been narrowed down to one cause
+with a well-identified failure mode, and if that particular failure isn't observed,
+users can be confident that the property could be relied upon so far.
 
 
-\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-\subsection{Composing Implementations}
+\subsubsection{Composing Implementations}
 
 Now, there is a completely different way of looking at the very same diagram:
 instead of starting from an existing $A$ and $C$
@@ -1421,52 +1478,6 @@ that were not exposed, then use them to implement $P$ awkwardly on top of that.
 You could also make a diagram whereby extends composition at the bottom:
 virtualization or emulation of the underlying architecture.
 
-
-\noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX
-
-\section{Combining Implementations}
-
-So as to build more complex ones from simpler ones,
-or conversely to analyze a complex implementation into simpler parts,
-it is most useful to examine ways that implementations can be combined.
-
-\subsection{Composition}
-
-A common and most priviledged way to combine implementations
-is to compose them.
-
-Formally, if $\Inv \Phi = j \circ \Inv \phi$
-is an implementation of $A$ with $C$ through $O$,
-and $\Inv{\Phi'} = j' \circ \Inv \phi'$
-is an implementation of $C$ with $C'$ through $O'$,
-then $\Inv{\Phi'} \circ \Inv \Phi = \Inv{(\Phi \circ \Phi')}$
-is an implementation of $A$ with $C'$ through $O''$,
-for a proper $O''$ defined below.
-\thfig{\implementationComposition}
-
-$O''$ is the full subcategory of $O'$ such that node-wise
-$O'' = \Inv \phi ( j(O) )$;
-$j_1$ is the canonical embedding of $O'$ into $O''$;
-and $\phi_1 = \Inv j \circ \phi' \circ j_1$.
-If we define $j'' = j' \circ j_1$ and $\phi'' = \phi \circ \phi_1$
-then $\Inv{\Phi''} = j'' \circ \Inv \phi''$ is the implementation sought after.
-Checking that this construction behaves correctly on arrows (soundness)
-is left as an exercise to the reader,
-as the formal details of such demonstrations are not essential to this thesis;
-however, note that the fullness of $j$ is essential in establishing
-that the above construction for $\phi_1$ actually leads to a functor.
-
-Two implementations can always be composed,
-but not all properties of implementations are preserved
-by composition of arbitrary implementations.
-Usually, to study of a property of a complex implementation,
-it will be decomposed
-(sometimes in a way that depends on the property),
-into a tower of simpler implementations
-that are composed in sequence (composition is associative)
-in such a way that only a few crucial steps require attention,
-whereas the other steps are (strongly) complete implementations
-or otherwise such that composition with them preserves the property.
 
 \subsection{Inclusion}
 \label{ss:Inclusion}
