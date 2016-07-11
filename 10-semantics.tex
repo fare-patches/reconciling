@@ -1395,7 +1395,7 @@ that the above construction for $\xi$ actually leads to a functor.
 Of course, in practice, we will use partial functions,
 elide the details about total functions involving an observable subcategory,
 and only write the simpler:
-\thfig{\composability}
+\thfig{\decomposing}
 
 Now, most of the properties and conjunction of properties we previously discussed
 are \bydef{composable}:
@@ -1453,30 +1453,93 @@ with a well-identified failure mode, and if that particular failure isn't observ
 users can be confident that the property could be relied upon so far.
 
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
-\subsubsection{Composing Implementations}
+\subsubsection{Composing up: Writing Programs}
 
 Now, there is a completely different way of looking at the very same diagram:
-instead of starting from an existing $A$ and $C$
+instead of starting from
+an existing abstract computation $A$ and concrete computation $C$
 and adding an intermediate computation $M$ in the middle,
-we can start from $A$ and $C$ and add a computation $P$ \emph{on top}.
+we can start from an programmable abstract computation $A$
+(i.e. language, or configurable application),
+and a concrete computation $C$
+and add a program $P$ \emph{on top}:
+\thfig{\composingUp}
 
-\thfig{\composabilityxII}
+With this change in point of view, $A$ and $C$ are given
+as well as the implementation $\Inv\Psi$ of $A$ with $C$,
+and we are exploring the programs implemented on top of
+the programming language or programmable system $A$.
+Then it becomes apparent that the interesting properties
+that we are interested to have in implementations
+require not just $\Psi$ to possess them, but also $\Phi$,
+which in turn requires $A$ as a programming language
+to expose suitable interfaces for the programmer
+to implement and provide said properties.
 
-What this then means is that you start from a programming language $A$
-and its implementation $\Inv\Psi$ on a concrete computing system $C$, and
-you layer on top of it a program $P$, for instance a user application.
-And then you realize that these properties that were nice to have for $\Psi$
-would be awfully nice to have for $Xi$, too.
-Except to have any of these properties, you would need proper support
-in the programming language $A$ to make them expressible;
-or else, you'll have to use ugly design patterns to implement on top of $A$
-a virtual machine $V$ that provides the hard way all the properties you wanted from $\Psi$
-that were not exposed, then use them to implement $P$ awkwardly on top of that.
+Now, most programming languages lack any interface
+to the useful properties that an implementation may have.
+Providing such an interface is the topic of the next chapter.
+Then, casual users, rather than advanced compiler writers,
+can also ensure that their program $P$
+has an implementation $\Inv\Xi$ with the properties they desire.
+Otherwise, to achieve the same effect they'll have to use ugly design patterns
+to implement on top of $A$ a virtual machine $V$ that provides the hard way
+all the properties they wanted from $\Psi$ that were not exposed,
+then use them to implement $P$ awkwardly on top of that.
 
-You could also make a diagram whereby extends composition at the bottom:
-virtualization or emulation of the underlying architecture.
+
+\subsubsection{Composing down: Virtualizing}
+
+By symmetry, a third way of looking at the diagram, of course, is
+as be adding an arrow \emph{down},
+where $A$ and $C$ are known, and you add a virtualization layer $V$ below $C$:
+\thfig{\composingDown}
+
+In this final point of view, some existing program has been implemented
+on some concrete machine $C$, but that machine is virtualized,
+and itself implemented on top of an underlying virtualization layer $V$.
+Note, that this point of view may apply whether or not $C$ was explicitly called
+a ``virtual machine'' or not before this virtualization happened:
+there can be direct hardware implementations of what was previously considered
+a ``virtual machine'' bytecode, and there can be software implementations
+of what was previously meant as hardware instructions,
+with all kinds of mixed strategy in between.
+And of course, $V$ can itself be implemented ``directly'' in hardware,
+or virtualized and implemented in any kind of way whatsoever ---
+and so on, \textit{ad libitum}.
+
+When virtualizing, the virtualization layer takes care of implementing
+the user-visible inputs and outputs. Additional outputs may be added,
+for instance to logging usage of some resources, or
+to track modifications to some variables being watched while debugging.
+The evaluation may be interrupted when some condition is detected,
+whether again for debugging, or for lack of resources, or for security reasons.
+Inputs may be added to control this additional output only.
+But if the behavior of the program is modified, then what you have
+is not an implementation of the program, it's an implementation of a different,
+modified program, or of a larger program that includes (parts of) the initial program (see below)
+--- which is also an interesting and related thing, but a different thing.
+An implementation as such may not modify the higher-level behavior.
+
+If the upper layers of the program implementation, i.e. $\Phi$,
+do not offer some useful property, then the overall implementation, i.e. $\Xi$,
+can't provide it. But that doesn't mean that the lower layers, i.e. $\Psi$,
+can't or shouldn't provide such a useful property:
+it might still be relied upon by users to provide some weaker overall property,
+and it might still be useful to have these properties,
+even at the level of abstraction of $C$ only rather than $A$.
+For instance, $\Phi$ might not be total nor complete,
+but you might still want $\Psi$ to be total or complete,
+to not add new unwanted and unhandled failure modes.
+Or, $\Phi$ might not have real-time liveness in general,
+but fragments of it may have it, and having $\Psi$ provide it
+may then be essential to preserving the meaning of these fragments.
+Moreover, Observability may be used to enable
+process migration or replication at a low-level,
+even where these features cannot be provided at a higher-level of abstraction.
+
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
 \subsection{Inclusion}

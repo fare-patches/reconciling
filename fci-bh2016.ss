@@ -363,14 +363,14 @@ but not to abstract semantics.
 
 (xlide
  #:title "Composability"
- @fig[composability]
+ @fig[decomposing]
  (comment "
 Haskell: deforestation of nano-pass compiler implementations!
 "))
 
 (xlide
  #:title "Composability"
- @fig[composability-2]
+ @fig[composing-up]
  (comment "
 "))
 

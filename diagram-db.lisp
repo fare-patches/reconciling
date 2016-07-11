@@ -99,17 +99,24 @@
   (ar :type :cf :from 6 :to 1 :label "\\xi" :curvature 50)
   (ar :type :cfi :from 6 :to 5 :label "j_\\xi" :curvature -50)
   (ar :type :cpf :from 5 :to 1 :label "\\Xi" :curvature -50))
- (composability
+ (decomposing
   (node 1 :label "A")
   (node 2 :label "M" :y 2)
   (node 3 :label "C" :y 4)
   (ar :type :pf :from 2 :to 1 :catlabel "\\Phi")
   (ar :type :pf :from 3 :to 2 :catlabel "\\Psi")
   (ar :type :cpf :from 3 :to 1 :curvature -36 :catlabel "\\Xi"))
- (composability-2
+ (composing-up
   (node 1 :label "P")
   (node 2 :label "A" :y 2)
   (node 3 :label "C" :y 4)
+  (ar :type :pf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type :pf :from 3 :to 2 :catlabel "\\Psi")
+  (ar :type :cpf :from 3 :to 1 :curvature -36 :catlabel "\\Xi"))
+ (composing-down
+  (node 1 :label "A")
+  (node 2 :label "C" :y 2)
+  (node 3 :label "V" :y 4)
   (ar :type :pf :from 2 :to 1 :catlabel "\\Phi")
   (ar :type :pf :from 3 :to 2 :catlabel "\\Psi")
   (ar :type :cpf :from 3 :to 1 :curvature -36 :catlabel "\\Xi"))
