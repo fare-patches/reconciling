@@ -40,6 +40,7 @@ We require no advanced knowledge of category theory.
 
 
 \subsection{Computations as Categories}
+\label{ss:ComputationsAsCategories}
 
 When viewing computations as categories,
 nodes express the internal state of the system;
@@ -334,11 +335,21 @@ to thus enrich the computation structure.
 
 
 \section{Combining Computing Systems}
+\label{s:CombiningComputingSystems}
 
 It is useful to study algebraic operations
 that build more elaborate computing systems from simpler ones.
 These operations can be used either as synthesis tools, or as analysis tools.
-Here are a few common ones.
+Category theory offers a wide tool box of such operations,
+including products and co-products (sums), initial and terminal objects,
+equalizers, limits, pullbacks and pushouts, monomorphisms and epimorphisms,
+functors, natural transformations, duality, monads, lifting, etc.
+These usual operations all apply to Computations considered as a Category;
+but we won't discuss most of them, since there's nothing special
+about applying them to Computations in particular.
+Instead, we will focus on a few operations that are particularly common
+or remarkable when applied to Computations.
+
 
 \subsection{Subcomputations and Supercomputations}
 
@@ -449,13 +460,14 @@ that each communicate with its outside world,
 and restrict their cartesian product
 so that the effect I/O operation done by one of them
 is reflected by simultaneous corresponding I/O operations in other ones.
-The cartesian product is called the free computation,
-and its arrows that are removed are the desynchronized transitions;
-and the restricted computation is called the constrained computation,
-and its arrows the synchronized transitions.
+In categorical terms, the resulting system is a \emph{pullback},
+i.e. a constrained product some interactions in one computation are identified
+each to a complementary interaction in the other computation.
+The cartesian product is then the particular case where the two computations are independent,
+with no interations in either computation to identify to interactions on the other.
 
 A concurrent computation is a computation thus achieved
-by modifying the arrow set of a cartesian product.
+by modifying or constraining the arrows of a cartesian product.
 The computations in the cartesian product are the components or processes.
 
 Note that being a concurrent computation
@@ -1539,25 +1551,31 @@ process migration or replication at a low-level,
 even where these features cannot be provided at a higher-level of abstraction.
 
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\subsection{Algebraic Operations}
+
+Implementations being the arrows of a Category (see \ref{ss:ComputationsAsCategories}),
+they themselves constitute a Category the arrows of which are natural transformations.
+All the usual algebraic operations then also apply to the Category of Implementations,
+just as they did to the Category of Computations (see \ref{s:CombiningComputingSystems}).
+And once again, we will focus on just a few operations that are particularly common
+or remarkable when applied to Implementations.
 
 
-\subsection{Inclusion}
-\label{ss:Inclusion}
+\subsubsection{Inclusion}
+\label{sss:Inclusion}
 
 Another most useful way to combine implementations is through inclusion.
-In such a setting, the concrete system $C$ with which we implement
-the abstract system $A$ is itself included,
-through an embedding $j'$ that needs not be full, in a system $C'$.
-We then consider both $\Inv\Phi$ and $\Inv{\Phi'} = j' \circ \Inv\Phi$
-as respective implementations of $A$ with $C$ and with $C'$.
+In such a setting, the implementation $\Inv\Phi$ of the abstract computation $A$
+with the concrete computation $C$ is itself included,
+in the implementation $\Inv{\Phi'}$ of the abstract computation $A'$ (that includes $A$)
+with the concrete computation $C'$ (that includes $C$).
 
 The restricted scope of $C$ as compared to $C'$
 can be used to model the respect of some kind of local invariant,
 that reflects normal use as opposed to exceptional situations,
 use within a context that only changes slowly during execution,
 correct execution environment as opposed to erroneous environment,
-or the temporary, expected, wished for or necessary satisfaction
+or the temporary, expected, desired, or necessary satisfaction
 of some constraint whatsoever.
 The added arrows and possible added nodes in $C'$ as compared to $C$
 conversely reflect a general case that may violate this invariant,
@@ -1581,41 +1599,39 @@ An important application of this way of combining implementations
 is to model Fault Tolerance,
 as described below in section \ref{ss:Fault Tolerance}.
 
-In an even more generally setting, we can consider multiple inclusion:
-we will have a family of systems $(C_x)_{x \in X}$
-with various embeddings $j_{x,y}$ between some $C_x$ and some $C_y$,
-and will consider a common implementation $\Inv\Phi$,
-up to composition by the proper canonical embedding,
-and will study the various properties that hold or do not hold
-for whole subfamilies $(C_x)_{x \in Y}$ of considered systems.
 
-\subsection{Selection}
-\label{ss:Selection}
+\subsubsection{Selection}
+\label{sss:Selection}
 
 Selection is particular case of multiple inclusion,
-whereby a family of systems $(C_x)_{x \in X}$
-are all included into a common system $C$,
-with $C$ adding a few arrows to the disjoint union of the systems $(C_x)$,
-plus of course all the composed arrows that ensue so as to have a category.
+whereby the sum of a family of implementations $(\Inv{\Phi_x})_{x \in X}$
+is included into a common implementation $\Inv\Phi$ of $A$ with $C$.
+Additional arrows may then allow the computation to select between these sub-implementations.
+If these arrows depend on external input,
+the selection is externally controlled by an outside process;
+if the arrows do not depend on external input,
+the selection is internally controlled
+by a algorithm inside the implementation itself.
 
-This models the fact that at every moment (for every implemented node in $A$),
-one of the implementations $C_x$ has been selected
-to implement the current state of computation,
-but that at some times
-the system may switch to another implementation $C_y$.
-Such switch or migration in the current implementation
-may serve to to cope with situations for which
-the local choice of implementation wasn't designed,
-to find a more efficient implementation,
-to express a temporal decomposition of overall execution
-in several local phases,
-or to reflect a change in the execution environment.
+This models the fact that at every moment that the computation $A$ is being implemented
+by one of the sub-implementations $\Inv{\Phi_x}$ in the sum, that sub-implementation
+has been selected to implement the current state of computation.
+But, with additional arrows,
+at some times the computation may switch to another implementation $\Inv{\Phi_y}$
+(and, with additional nodes, if the inclusion is not nodewise surjective,
+the computation may switch to parts not included in the sum).
+Such change in the current sub-implementation
+may model situations in which the previous choice of sub-implementation
+is replaced by another that is better adapted to a modified situation,
+one that is better optimized,
+or one that somehow corresponds to a temporal decomposition
+of an overall computation in several local phases,
+or one that reflects a change in the execution environment.
 
-In such a setting, we are really interested in the properties
-of the complete implementation $C$,
-rather than those of the partial implementations $C_x$,
-although it is by studying these partial implementations
-that we may establish the properties for $C$.
+In such a setting, we are usually interested in establishing properties
+of the complete implementation $\Inv\Phi$,
+by studying the partial implementations $\Inv{\Phi_x}$,
+and the additional transition arrows.
 
 Selection is a very useful tool,
 that allows to focus on essential issues at hand
@@ -1623,10 +1639,40 @@ when synthetizing or analyzing the local behavior of an implementation.
 One notable use of it is to model migration,
 as described below in section \ref{ss:Migration}.
 
-\subsection{Control}
+
+\subsubsection{Stopping}
+\label{ss:Stopping}
+
+Given an implementation $\Inv\Phi$, the implementation $\Inv{\Phi_{stopped}}$
+is defined as $\Phi_{stopped}$ having the same observable nodes as $\Phi$,
+but having no arrows besides the identity arrows.
+There is trivially a natural transformation from $\Phi_{stopped}$ to $\Phi$
+and there is a forgetful functor that to $\Inv\Phi$ associates
+the stopped implementation $\Inv{\Phi_{stopped}}$.
+Once again, the direction that preserves structure
+is contravariant to the intent-following notation:
+from $C$ to $A$, from $\Phi_{stopped}$ to $\Phi$.
+
+Stopped implementations are notably useful in a selection
+between a stopped or running implementations.
+A constrained product of such selections (i.e. in Category Theory, a pullback)
+where only one (respectively $n$) of the implementations
+in the product is (respectively are) running
+can therefore model how an operating system correctly implements
+concurrent processes on a monoprocessor (respectively a multiprocessor).
+But beyond modelling the scheduling of an arbitrary number of
+concurrent processes on a fixed number of processors,
+stopped implementations can also be part of modelling a debugger,
+or any kind of control of an implementation by some kind of meta-system.
+
+
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\subsubsection{Control}
 \label{ss:Control}
 
-An special case of selection that important an tool
+A special case of selection that important an tool
 to build larger selections of implementations or concurrent implementations
 (see section \ref{ss:Concurrent Implementations} below)
 is Control of an implementation,
@@ -1668,7 +1714,8 @@ In any case, controlled implementations serve as bricks
 to build implementations for systems larger than the one
 actually implemented by the implementation being controlled.
 
-\section{Concurrent Implementations}
+
+\subsection{Concurrent Implementations}
 \label{ss:Concurrent Implementations}
 
 In our the paper in which we originally proposed this notion of implementation
