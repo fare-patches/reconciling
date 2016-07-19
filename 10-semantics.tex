@@ -1365,9 +1365,16 @@ It was the main contribution of our 1999 article.
 
 \section{Combining Implementations}
 
-So as to build more complex implementations from simpler ones,
-or conversely to analyze a complex implementation into simpler parts,
-it is most useful to examine ways that implementations can be combined.
+Implementations being the arrows of a Category (see \ref{ss:ComputationsAsCategories}),
+they themselves constitute a Category the arrows of which are natural transformations.
+All the usual algebraic operations then also apply to the Category of Implementations,
+just as they did to the Category of Computations (see \ref{s:CombiningComputingSystems}).
+Once again, we will focus on just a few operations that are particularly common
+or remarkable when applied to Implementations.
+Examining ways that implementations can be combined is most useful
+to build more complex implementations from simpler ones,
+or conversely to analyze a complex implementation into simpler parts.
+
 
 \subsection{Composition}
 
@@ -1375,6 +1382,7 @@ it is most useful to examine ways that implementations can be combined.
 
 A most common way to combine implementations is to compose them,
 and a most common way to analyze them is to decompose them.
+In our diagrams, this corresponds to introducing more implementations along the vertical axis.
 We saw in the previous chapter that Computations constitute a Category
 where Interpretations are morphisms (or, reversing the arrows, Implementations).
 The full diagram for the composition of Interpretations (and thus, Implementations)
@@ -1551,53 +1559,54 @@ process migration or replication at a low-level,
 even where these features cannot be provided at a higher-level of abstraction.
 
 
-\subsection{Algebraic Operations}
+\subsection{Control}
 
-Implementations being the arrows of a Category (see \ref{ss:ComputationsAsCategories}),
-they themselves constitute a Category the arrows of which are natural transformations.
-All the usual algebraic operations then also apply to the Category of Implementations,
-just as they did to the Category of Computations (see \ref{s:CombiningComputingSystems}).
-And once again, we will focus on just a few operations that are particularly common
-or remarkable when applied to Implementations.
+There are many ways of composing or decomposing implementations that in our diagrams
+do not add more implementations on the vertical axis,
+but combine or modify what happens along the horizontal axis,
+i.e. defining the semantics of the computation.
+We unhappily do not have very good diagrams for these operations,
+but happily building and implementing computations with interesting and/or appropriate semantics
+is already a well-known topic, that of programming languages.
+We will thus focus on those ways of composing and decomposing implementations
+that do not involve building new semantics, but preserving existing semantics,
+yet in useful and relevant ways.
 
 
 \subsubsection{Inclusion}
 \label{sss:Inclusion}
 
-Another most useful way to combine implementations is through inclusion.
-In such a setting, the implementation $\Inv\Phi$ of the abstract computation $A$
-with the concrete computation $C$ is itself included,
-in the implementation $\Inv{\Phi'}$ of the abstract computation $A'$ (that includes $A$)
-with the concrete computation $C'$ (that includes $C$).
+A most obvious way for the semantics of an implementation $\Inv\Phi$
+to be preserved when one instead considers an implementation $\Inv{\Phi'}$
+is when $\Inv{\Phi'}$ is included in $\Inv\Phi$.
+If $\Inv\Phi$ is an implementation of $A$ with $C$ and
+$\Inv{\Phi'}$ is an implementation of $A'$ with $C'$, then
+$A'$ is included in $A$, $C'$ is included in $C$,
+and $\Phi'$ is included in $\Phi$.
 
-The restricted scope of $C$ as compared to $C'$
-can be used to model the respect of some kind of local invariant,
-that reflects normal use as opposed to exceptional situations,
-use within a context that only changes slowly during execution,
-correct execution environment as opposed to erroneous environment,
-or the temporary, expected, desired, or necessary satisfaction
-of some constraint whatsoever.
-The added arrows and possible added nodes in $C'$ as compared to $C$
-conversely reflect a general case that may violate this invariant,
-include exceptional or non-factual situations and all that can ensue,
-include a whole family of execution contexts that weren't considered,
-include transitions that arise from erroneous behavior
-(packets dropped, power loss, intruder attack, etc.),
-or otherwise include a larger class of possible computations.
+The restricted scope of $C'$ as compared to $C$ can be used to model many things:
+the respect of some kind of local invariant or scope;
+use in normal (or correct) situations as opposed to exceptional (or erroneous) situations, or vice versa;
+some context that doesn't change often during execution;
+the temporary, expected, desired, or necessary satisfaction of some constraint; etc.
+$C$ may contain additional nodes and arrows as compared to $C'$:
+the local invariant may be violated and the scope exited;
+the situation may change from normal to exceptional and vice versa;
+the context may eventually change;
+the constraint may be broken; etc.
+The computation $C$ may thus be much larger than $C'$.
 
-Many of the above listed desirable properties need only be proven
+Many of the desirable properties listed in the previous section need only be proven
 for either one of $\Inv\Phi$ or $\Inv{\Phi'}$ (depending on the property)
 and be easily deduced for the other.
 On the other hand, the two implementations will usually have been distinguished
 precisely because one will have properties that the other has not:
-for instance, it may be that the ``same'' implementation
-has real-time behavior during normal use,
-but not in case of exceptional situations (disconnection),
-whereas it still has observable behavior in all cases.
-
-An important application of this way of combining implementations
-is to model Fault Tolerance,
-as described below in section \ref{ss:Fault Tolerance}.
+For instance, it may be that the ``same'' implementation
+has real-time behavior during normal use as modeled by $C'$ having real-time liveness
+but not in the general case exceptional situations may arise (e.g. packet drop, disconnection, power loss, etc.)
+such that $C$ as a whole does not have that property.
+This particular situation may be used to model Fault Tolerance (see section \ref{ss:Fault Tolerance});
+but many other situations can be described thanks to inclusion of implementations.
 
 
 \subsubsection{Selection}
@@ -1606,6 +1615,7 @@ as described below in section \ref{ss:Fault Tolerance}.
 Selection is particular case of multiple inclusion,
 whereby the sum of a family of implementations $(\Inv{\Phi_x})_{x \in X}$
 is included into a common implementation $\Inv\Phi$ of $A$ with $C$.
+(Note that, in the terms of Category Theory, this sum, being constrained, is a pushout, rather than a co-product.)
 Additional arrows may then allow the computation to select between these sub-implementations.
 If these arrows depend on external input,
 the selection is externally controlled by an outside process;
@@ -1644,8 +1654,8 @@ as described below in section \ref{ss:Migration}.
 \label{ss:Stopping}
 
 Given an implementation $\Inv\Phi$, the implementation $\Inv{\Phi_{stopped}}$
-is defined as $\Phi_{stopped}$ having the same observable nodes as $\Phi$,
-but having no arrows besides the identity arrows.
+is defined as $\Phi_{stopped}$ having the same set of observable nodes as $\Phi$,
+but having no non-trivial arrows (i.e. no arrows besides the identity arrows).
 There is trivially a natural transformation from $\Phi_{stopped}$ to $\Phi$
 and there is a forgetful functor that to $\Inv\Phi$ associates
 the stopped implementation $\Inv{\Phi_{stopped}}$.
@@ -1653,476 +1663,63 @@ Once again, the direction that preserves structure
 is contravariant to the intent-following notation:
 from $C$ to $A$, from $\Phi_{stopped}$ to $\Phi$.
 
-Stopped implementations are notably useful in a selection
-between a stopped or running implementations.
-A constrained product of such selections (i.e. in Category Theory, a pullback)
-where only one (respectively $n$) of the implementations
-in the product is (respectively are) running
-can therefore model how an operating system correctly implements
-concurrent processes on a monoprocessor (respectively a multiprocessor).
-But beyond modelling the scheduling of an arbitrary number of
-concurrent processes on a fixed number of processors,
-stopped implementations can also be part of modelling a debugger,
-or any kind of control of an implementation by some kind of meta-system.
+A \emph{stoppable implementation} is a selection of
+an implementation and its stopped implementation,
+where the co-product is extended with transition arrows
+labelled by two distinct actions ``stop'' and ``resume''
+between homologous nodes.
+There is an obvious functor from implementation to stoppable implementation.
 
+
+\subsubsection{Timesharing}
+
+Stoppable implementations can notably model timesharing, by which
+an operating system implements an arbitrary number of concurrent processes
+on a monoprocessor or a multiprocessor with a fixed number of processors:
+given for each process an implementation of the process on the machine,
+consider the constrained product of the corresponding stoppable implementations
+(i.e. in Category Theory, a pullback, where the constraint is that
+inter-process communication and other interactions are properly identified);
+then add the restriction that among the implementations in the product,
+only one may be running at the same time per processor available,
+including the scheduler itself, a privileged additional computation in the product.
+
+In \emph{cooperative} multiprocessing, scheduler computations may only happen
+when the computations execute some special \emph{yield} actions;
+in a \emph{preemptive} multiprocessing, scheduler computations may happen at any time
+via \emph{interrupt} transitions.
+% See section \ref{ss:Concurrent Implementations} below.
+
+
+\subsubsection{Runtime Metaprogramming}
+
+Beyond timesharing, stopped implementations can also model debugging,
+or any kind of control of an implementation by some kind of runtime metaprogram:
+a scheduler, a debugging monitor, a container (such as a hypervisor), a kernel, etc.
+
+The runtime metaprogram can stop the computation, examine it, resume it,
+maybe make it go back in time and follow different choices;
+it may also contain or use additional transitions,
+corresponding to the computational content of
+observability, completeness, liveness, etc.
+All of these transformations trivially preserve the computation's semantics.
+However, the metaprogram may not modify the computation,
+otherwise it's not a correct implementation of the computation anymore
+--- though it may be a correct implementation of some super-computation.
+
+As with selection above, the metaprogram can be an external computation or
+can be part of the computation itself:
+an external metaprogram would control its concurrent computations
+via input-output actions triggering the stop, resume, and other extra transitions
+of each the individual computation's stoppable implementation;
+an internal metaprogram would do the same, but the transitions would be internal
+without involving externally observable input or output.
 
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-\subsubsection{Control}
-\label{ss:Control}
-
-A special case of selection that important an tool
-to build larger selections of implementations or concurrent implementations
-(see section \ref{ss:Concurrent Implementations} below)
-is Control of an implementation,
-wherein given an implementation $\Inv\Phi$ of $A$ with $C$,
-we consider the selection between $C$
-and a copy of $C$ in ``interrupted state'',
-whose nodeset is a copy of the nodeset of $C$,
-but that doesn't have any non-trivial arrows.
-The controlled implementation can then be used in an concurrent implementation
-in parallel with a monitor that may interrupt the running implementation,
-modify it, and then resume it.
-
-The I/O-less version of controlled implementation
-(for concurrent systems as extensions)
-doesn't include any arrow from one copy to the other.
-The version with I/O (for concurrent systems as restrictions)
-includes pause actions from an active state
-to the corresponding interrupted state,
-and resume actions in the opposite direction.
-Pause actions can themselves be divided between traps and interrupts;
-traps are internally generated output actions
-wherein the implementation $C$ detects that it is incomplete
-and generates an escape call to the monitor
-so it switch to another implementation;
-interrupts are externally generated input actions
-wherein the monitor stops the implementation for whatever reason.
-For full control over the implementation, additional arrows allow
-the monitor to arbitrarily change the state of a stopped implementation
-thus in the paradigm of concurrent systems as restrictions,
-the monitor can do whatever it wants ---
-the monitor may also intercept any I/O of $C$ as traps.
-
-Using a monitor to control several implementations in sequence
-based on traps can implement selection.
-Using a monitor to control several implementations in parallel
-based on interrupts can implement concurrent systems
-(traps also necessary for communication).
-In any case, controlled implementations serve as bricks
-to build implementations for systems larger than the one
-actually implemented by the implementation being controlled.
-
-
-\subsection{Concurrent Implementations}
-\label{ss:Concurrent Implementations}
-
-In our the paper in which we originally proposed this notion of implementation
-\cite{RideauFNI99}, we explained how the computational interpretation of
-the observability property was as a synchronization primitive,
-and how it could be used to model essential phenomena
-in the implementation of concurrent and distributed systems.
-Here is a restatement of this approach.
-
-\subsubsection{Observability as a Synchronization Primitive}
-
-Consider an abstract concurrent system $A$
-(see section \ref{ss:Concurrent Systems} above)
-based on the cartesian product $\Pi_{i \in I} A_i$
-of the component processes $A_i$.
-We want a ``modular'' implementation of $A$ as a concurrent system,
-based on separate implementations $\Inv{\Phi_i}$
-of each $A_i$ with a concrete system $C_i$.
-We thus consider a concurrent system $C$
-whose components are the implementations $C_i$ under Control
-(see \ref{ss:Control} above) together with a monitor $M$
-that will somehow handle scheduling and I/O.
-Note that the monitor could itself in be considered as a concurrent system,
-though for our current purposes it doesn't matter how it can be decomposed;
-in any case, a concurrent implementation will always need one or several
-``system'' components in addition to those ``user'' components
-that reflect activities from more abstract layers.
-
-The problem that concurrent implementations face
-is with implementing communication and non-local modifications
-that happen at the abstract level for some set of the $A_i$'s.
-Interrupting the corresponding concrete implementations $C_i$'s
-may pause the concrete processes anywhere during their execution,
-hence generally not at an observable point,
-whereas the abstract operations are only defined for observable points,
-and trying to implement them at a wrong point may violate important
-system invariants:
-for instance, assuming bank accounts are implemented
-in software as cells in (persistent) memory,
-without any atomic memory-to-memory value transfer operation;
-then transfer of money, that is atomic at the abstract level,
-will have to be done in several underlying concrete operations;
-reading the state of a memory cell while its bank account is
-in the middle of a transaction may yield false results,
-and result in money magically appearing in the system or disappearing from it.
-Once again, the concrete implementation of an abstract operation
-can only apply when the system when the system is in an observable state.
-Now, if communication or non-local modifications are originated by a process,
-then this process may already be in an observable state;
-but all other processes with which it needs communicate won't.
-
-The solution to this problem is that the monitor must be able to
-synchronize interrupted processes in a stable state.
-That is, between the moment that a process is interrupted
-and the moment where some abstract operation may take place,
-the process must be rolled back or rolled forward to a stable state
-compatible with its past observable behavior.
-This is exactly what the observability property
-(see section \ref{ss:Observability} above) was about!
-Hence, the computational meaning of observability is
-as a synchronization primitive in controlled implementations.
-By requiring the $C_i$ to be observable,
-and having for each $C_i$ a computable proof of observability
-that takes us from a stopped state in $C_i$
-to a future state that is observable through $\Phi_i$,
-we can ensure that abstract operations are always possible,
-and that there be no implementation-induced live-lock in the system.
-All in all, we can build a sound observable implementation
-of a concurrent system out of controllable sound observable implementations
-of its components.
-
-Of course, when only a subset of the components are involved
-in a particular abstract operation,
-only these components must be coherently stopped in an observable state
-so as to begin the implementation of the abstract operation;
-several operations on disjoint subsets may even be attempted in parallel.
-Hence, there are as many useful notions of partial observability
-as there relevant sets of components to be synchronizepd.
-Actually, when there is an inclusion or selection of implementations,
-or embedded implementations, as seen below about optimistic evaluation
-(see section \ref{ss:Optimistic Evaluation}),
-then even for the same system or subset of components,
-there may be several different observability properties.
-To each way to observe a same concrete system
-as the implementation of a more abstract system,
-there corresponds a different notion of observability
-that may be used for synchronization
-while implementing that more abstract system.
-The monitor must then be able to use as weak an observability property
-as allows to implement the considered abstract operation, but no weaker.
-
-\subsubsection{Observability in Existing Systems}
-
-This theoretical model allows us to cast a new point of view
-on existing techniques used for synchronization
-in the implementation of operating systems and languages
-offering user-level concurrency through time-sharing or parallelism.
-Time-sharing systems are thus typically implemented
-with a ``kernel'' that handles synchronization
-between a collection of ``user processes'' and ``system services''
-that together implement the abstract computing system.
-Even in absence of time-sharing, multiprocessors must sometimes synchronize
-for global operations such as consensus or garbage collection
-(see section \ref{ss:GC} below) that require system-level support.
-\begin{itemize}
-\item
-Ever since early timesharing systems \cite{THE},
-locks have been used as a way to synchronize processes,
-based on the paradigm of mutual exclusion.
-This can be interpreted in our paradigm as having
-one computing system per locked resource,
-and considering that activities implement abstract operations
-while putting some subset of the resources in non-observable state,
-so that each resource may be used by at most one activity at a time;
-the locking mechanism thus corresponds to an observability prerequisite.
-
-Locking is thus a correct solution to enforcing high-level invariants
-but it the disadvantage of being a low-level solution that requires
-a common discipline throughout all components of the concrete system,
-so as to avoid dead-locks (circular dependencies between locks),
-live-locks (situations when activities try to grab a lock
-but in practice almost never get it), or long transaction problems
-(lock being held longer than other activities can bear).
-\item
-A solution that minimizes the need for system support has commonly been used:
-``cooperative'' multi-threading.
-In systems with cooperative multi-threading,
-such as FORTH multitaskers, Windows 3.1 or MacOS 7,
-thread switch can only happen at explicit safe points
-when the program explicitly polls for a flag
-indicating it is time to yield execution.
-This can be seen as an optimized mechanism for threads
-to release and immediately request back a global execution lock.
-This forces programmers to actually program
-at a lower abstraction level than they might like to,
-and to manually manage the spacing between yields
-whereas they are not ideally equipped to do so.
-This may mean poor performance due to routines that poll too often
-and poor latency due to routines that don't poll often enough.
-On the other hand, this solution doesn't need
-require any hardware support at all (like interrupt management).
-It can be viewed as a declarative way to assert
-that the system is in an observable state,
-which works great on single-processor systems,
-when the invariant defining observable state
-is manageable by the programmer that writes the code.
-It can also be viewed as intermixing and inlining
-the system monitor within user code.
-All these remarks converge into making this technique a good target
-for code produced by compilers (as in \cite{RScheme}),
-rather than hand written by humans.
-\item
-``Modern'' Unix implementations typically forbid interruption
-of process while it is performing a system call.
-Pending completion of a system call,
-processes are put in an ``uninterruptible state''.
-This leads to poor real-time behavior for long system calls,
-to long transaction problems in some cases (like a disconnected NFS server),
-and to leak of resources when processes hang indefinitely.
-One way of viewing this is that,
-from the point of view of the abstract system being implemented by the system,
-all synchronization, locking et al. has been moved on the system side
-and is mostly invisible to the user, barring latency and hanging problems.
-\item
-The implementers of the operating system ITS \cite{ITS15}
-had already invented in the 1960's a design that was much improved
-as compared to systems built afterwards: PCLSRing \cite{PCLSRing}.
-Whenever a process was interrupted,
-the system was to roll-back or roll-forward any pending system call,
-so that the process would be in a meaningful state
-that could be inspected and modified by other processes
-or otherwise participate in non-local communication;
-as the ITS hackers put it,
-	a process could not be caught ``with its pants down''.
-As compared to the ``modern'' Unix approach,
-this removes the latency and hanging problems.
-It is also exactly an example use of our notion of observability:
-recovering an abstractly observable state from an interrupted concrete process.
-\item
-Database systems that allow concurrent access express the abstract atomicity
-of their high-level operations through transactions
-(see section \ref{ss:Fault Tolerance} below),
-and use locking to achieve fine-grained synchronization.
-In this context, observability (forcing a set of locks to be released)
-can be achieved either by guaranteeing that transactions will finish promptly,
-or by being able to roll-back or roll-forward a transaction holding a lock.
-\end{itemize}
-
-All in all, formalizing the notion of implementation in general
-allows us to cast a new view on synchronization for concurrent systems.
-The observability criterion appears as something that has already been
-discovered in practice by many developers of concurrent operating systems
-and programming languages, yet it is the first time (that we know)
-that this problem has been formalized in its general case.
-
-More importantly, the full consequences of this discovery had never been taken:
-observability is a concept that depends on the abstract system being implemented.
-Now the abstract system that ultimately interests the end-user is not
-the operating system or the programming language
---- it is the application that runs
-on top of the operating system and written in the programming language.
-We see why even when particular cases of this observability principle
-have been discovered by many system implementers,
-and achieved in many sophisticated ways (see below),
-all these previous attempts fail in an essential way,
-because they provide only observability for a particular abstraction level,
-preservation of some static system-wide invariant,
-that may appear as high-level to the system implementer,
-but that is low-level to the programmers who use the system\xfootnote{.}
-{
-A case in point is the failure and removal
-of the thread stop and suspend primitives
-from the Java 1.2 language \cite{JavaThreadPrimitiveDeprecation}:
-these primitives were proved useless because though a thread you
-interrupted would be in an observable state
-with respect to the Java language's semantics,
-it would not be in an observable intermediate state
-with respect to the application's semantics.
-The ``solution'' proposed by Java designers was
-to not use any interruption primitive,
-but for application developers to manually use locking and polling.
-Hence, even though some Java implementations themselves used very advanced
-tricks to implement observability internally \cite{SMLI-TR-98-70}
-with respect to Java's semantics,
-these mechanisms were not available for programmers to enforce
-their own application-dependent semantics.
+\NOP{
 }
-This suggests that programming languages used to build concurrent systems
-should allow the programmers to explicitly declare
-their concurrent application's invariants,
-those that define their application as an abstract computing system,
-and include tools to enforce consistency and provide observability
-with respect to these invariants.
-See next chapter \ref{chapter:Architecture} for more about this.
-
-\subsubsection{Achieving Observability}
-
-The general idea behind implementing observability
-	is that the state of an interrupted process to be stabilized
-	must be rolled back or rolled forward
-	to some previous or next stable state.
-Roll-back is implemented by making reversible
-	all operations effected since last stable state,
-	which may mean storing all modified components of the stable state,
-	or logging reversal information for every modification.
-It isn't always possible to roll-back,
-	since some operations are intrinsically irreversible;
-	for instance, you can't usually unprint data
-	that was sent to a line-printer.
-Roll-forward is typically implemented by reentering the interrupted activity
-	in a special mode that will stop at next safe point.
-	Safe points may detect the necessity of stopping
-	by polling a particular system flag\xfootnote{,}
-{
-Polling a global flag can be made very efficient.
-The most obvious implementation involves the check of a flag
-in a reserved register or memory adress followed by a conditional jump
-that is not taken in the general case,
-which takes two to three clock cycles per poll.
-If polling is done very often, it can be done in a single
-memory read instruction on an address such that the MMU would trap or not.
-When it doesn't trap, the check takes one cycle, and when it does,
-the trap's implicit context save does half of the job
-of the intended high-level context switch.
-}
-	or by releasing and reacquiring locks at the end of atomic blocks,
-	which are ways to manually achieve strong liveness
-	as previously suggested.
-A more complicated but more efficient efficient technique
-	is to temporarily modify user code
-	(or use a shadow copy of modified user code)
-	so its jump out into the monitor
-		instead of continuing execution as usual;
-Ogesen used such technique for synchronizing the GC
-	in the EVM implementation of Java~\cite{SMLI-TR-98-70}.
-These techniques have different tradeoffs regarding
-	spending of space and time, cache coherency issues,
-	development complexity, etc.,
-	that make each of them suitede to different situations;
-however, a same system implementation
-	may use any combination of these techniques
-	so as to achieve observability in an overall efficient way.
-All techniques but polling suppose compiler support,
-	and even polling is better done by the compiler than by hand.
-
-\section{Comparison to Existing Approaches}
-
-\TODO{compare LOTOS, TLA+ and Refinement calculi}
-
-Whereas plenty of other formalisms have already been developed
-to specify one aspect or the other of the correctness of such implementations,
-none is generic enough to apply to to both
-arbitrary source language and arbitrary target language
-in a concurrent setting.
-
-Many have completely formalized and verified compilers
-\cite{GuttmanWand95,Pusch_TPiH1996,PfenningH92,Curzon93FINALTR,
-	VerifixBoppard98}
-but only for single-threaded centralized programming models,
-in ways that do not generalize obviously to specification
-	of arbitrary parallel or distributed programs.
-Araujo~\cite{gasm97-pdp} discusses correctness of a parallel implementation
-	of Prolog, but in a monotonous logic setting
-	where he needs not bother with atomicity,
-	which is precisely the main problem of concurrent implementations.
-Lamport has developed notions of atomicity and implementation
-	for concurrent systems~\cite{LamportIPC,LamportRefinement},
-but his single-universe formalism isn't immediately suitable
-	to specify higher-order systems,
-	even less metaprogramming or compilation.
-\TODO{
-XXX - cite ???
-lermer97compilation
-}
-
-As compared to existing formalisms
-that allow for multiple levels of ``refinement''
-our approach can be viewed as ``phenotypical''
---- based on the observable semantics of programs
-rather than ``genotypical'' ---
-based on each level's source code being an incremental modification
-of the previous level.
-Apart from being simpler and ``cleaner'',
-our approach also allows to express relationships of implementation
-between systems of a completely different genetic line,
-including systems developed in completely different languages of formalisms,
-as long as they have proper operational semantics.\footnote{
-Another completely misled use of a genotypic approach
-when a phenotypic approach is required
-is ``inheritance'' in statically typed object-oriented languages such as C++.
-Actually, in the original dynamically typed OO languages
-such as Smalltalk or CLOS,
-inheritance {\em can} indeed be used to model phenotypes.
-The statically typed OO language Java saves the day
-by having ``interfaces'' that allow to specify phenotypes
-whereas its usual inheritance follows the same misguided effort as in C++.
-Statically typed languages such as ML and Haskell
-do have phenotypic abstractions: functors and type classes.
-
-Now, this doesn't mean that genotypic abstractions are useless:
-indeed, inheritance can be used to model many things,
-and it is quite possible to have both inheritance and interfaces
-in a statically typed language, as demonstrates OCaml.
-But the genotypic approach is more of an ad-hoc hack
-that is strongly limited by problems of
-path-dependence, choice of representation, etc.
---- whereas the phenotypic approach is a universal conceptual tool
-that really allows to abstract over a problem.
-
-On the other hand, there is an important point in the genotypic approach
-that is not encoded as such in the genotypic approach:
-non-intrusive incremental development.
-But then, this feature of programming systems is much more general
-than the extremely limited particular cases of it made possible
-by a genotypic technique such as inheritance of classes in object-oriented.
-Indeed the genotypic approach allows incremental development
-only with respect to a predetermined incremental representation of programs,
-whereas the phenotypic approach allows incremental development
-with respect to arbitrary incremental changes to programs,
-including global transformations.
-See more about global program transformations
-in our section on metaprogramming.
-}
-
-In {\picalc} and variants thereof,
-the notion of simulation can be seen as
-a particular kind of implementation,
-and bisimulation as a particular kind
-of mutual simultaneous complete implementation.
-\TODOcite{}
-Our notion or implementation can be considered
-as a generalization of simulation,
-in a generalized setting where the calculi
-of the original and simulated programs
-need not be both the same variant of {\picalc}.
-The properties of implementations that we defined
-have equivalent in the vocabulary
-of simulations in {\picalc} that we know of.
-
-The originality of our approach, as compared to the above,
-lies in several points:
-\begin{itemize}
-\item
-  Our formalism is at the meta-level:
-  it considers whole computing systems are objects.
-  This allows us to express general properties of relations between systems,
-  and combine implementations as components of larger constructions,
-  instead of only being able to study one implementation at a time.
-\item
-  We have a general setting that can be further specialized
-  in several ways by specifying additional properties,
-  instead of an ad-hoc setting only suited
-  to one specific proof of implementation.
-  This allows us to simultaneously interoperate
-  with various existing paradigms
-  while being able to adapt to their specificities.
-\item
-  We handle the general case of concurrent or distributed execution,
-  both for the language being implemented and the language implementing it,
-  and we provide a new framework for expressing synchronization primitives
-  (observability).
-  In particular, we do not require a global ``true'' notion of atomicity,
-  but can express each abstract calculus' own notion of atomicity
-  and account for how synchronization may happen at the concrete level.
-\end{itemize}
-
-
 
 % \TODOcite{IntentionalProgramming} %cite Intentional Programming?
 
