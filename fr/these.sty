@@ -1,12 +1,12 @@
 % Package pour ecrire des theses francaises (c) Eddy Fromentin 1996
-% légèrement trafiqué par Florent de Dinechin 1997
-% légèrement trafiqué en octobre 97 pour repondre a la scol
+% l\'eg\`erement trafiqu\'e par Florent de Dinechin 1997
+% l\'eg\`erement trafiqu\'e en octobre 97 pour repondre a la scol
 \NeedsTeXFormat{LaTeX2e}[1995/12/01]
 \typeout{}
 \typeout{(Jingle jingle) Style these.sty fourni par l'ADOC (jingle jingle)}
 \typeout{}
 %
-% Packages Nécéssaires
+% Packages N\'ec\'essaires
 %
 \RequirePackage{latexsym} % anciens symboles latex
 \RequirePackage{makeidx}
@@ -16,12 +16,12 @@
 \RequirePackage[french]{babel}
 
 %
-% Définition des commandes utiles
+% D\'efinition des commandes utiles
 %
 % page de titre
 \newcommand{\NOORDRE}{000}
-\newcommand{\PRESENTATION}{présentée}
-\newcommand{\SOUTENUE}{À soutenir}
+\newcommand{\PRESENTATION}{pr\'esent\'ee}
+\newcommand{\SOUTENUE}{\`A soutenir}
 
 \newcommand{\AUTp}{Jean}
 \newcommand{\AUTn}{\textsc{Dupont}}
@@ -40,7 +40,7 @@
 \newcommand{\EXAni}{\textsc{Durant}}
 \newcommand{\EXAqi}{schtroumpf faineant}
 \newcommand{\Mpres}{M}
-\newcommand{\TPres}{Président}
+\newcommand{\TPres}{Pr\'esident}
 \newcommand{\Mrap}{M}
 \newcommand{\TRap}{Rapporteur}
 \newcommand{\Mexa}{MM}
@@ -56,10 +56,10 @@
 
 
 \newcommand{\Lrap}[1]{%
-& {\csname RAPp#1\endcsname} & {\csname RAPn#1\endcsname}%
+\& {\csname RAPp#1\endcsname} \& {\csname RAPn#1\endcsname}%
 }
 \newcommand{\Lexa}[1]{%
-& {\csname EXAp#1\endcsname} & {\csname EXAn#1\endcsname}%
+\& {\csname EXAp#1\endcsname} \& {\csname EXAn#1\endcsname}%
 }
 
 \newcommand{\newExam}[4]{%
@@ -77,14 +77,14 @@
 \newcommand{\JURY}{
 \begin{center}
 \begin{tabular}{r@{\protect\hspace{0.5cm}}ll@{\protect\hspace{1.0cm}}l}
-\Mpres.~:&\PRESp &\PRESn &\TPres\\
-\Mrap.~:\Lrap{i}&\TRap\\
+\Mpres.~:\&\PRESp \&\PRESn \&\TPres\\
+\Mrap.~:\Lrap{i}\&\TRap\\
 \setcounter{III}{1}%
 \whiledo{{\value{III}<\value{nrap}}}{\stepcounter{III}\Lrap{\roman{III}}\\}%
-\Mexa.~:\Lexa{i}&\TExa\\
+\Mexa.~:\Lexa{i}\&\TExa\\
 \setcounter{III}{1}%
 \whiledo{{\value{III}<\value{nexa}}}{\stepcounter{III}\Lexa{\roman{III}}\\}%
-& \ADVp  & \ADVn\\
+\& \ADVp  \& \ADVn\\
 \end{tabular}
 \end{center}
 }
@@ -92,30 +92,30 @@
 \newcommand{\makethese}{%
     \thispagestyle{empty}
     \begin{flushleft}
-      $\mbox{N}^{{}_o}$ d'ordre: \NOORDRE\\[\baselineskip]
+      $\mbox{N}^{{}\_o}$ d'ordre: \NOORDRE\\[\baselineskip]
     \end{flushleft}
     \begin{center}
-      {\LARGE 
-        \textbf{THÈSE}\\[\baselineskip]
+      {\LARGE
+        \textbf{TH\`ESE}\\[\baselineskip]
       }
       \PRESENTATION\\[\baselineskip]
       {\Large
-        \textbf{devant l'École Nationale Supérieure des Télécommunications}
+        \textbf{devant l'\'Ecole Nationale Sup\'erieure des T\'el\'ecommunications}
 	\\[\baselineskip]
       }
       pour obtenir\\[\baselineskip]
-      {\large 
+      {\large
         le grade de~: \emph{\textsc{Docteur}}\\
         Mention \textsc{Informatique}\\[\baselineskip]
       }
       par\\[\baselineskip]
-      {\large 
+      {\large
         \AUTp\ \AUTn\\[\baselineskip]
       }
-Département~: \EQP\\
-École Doctorale~: Sciences Pour l'Ingénieur\\
+D\'epartement~: \EQP\\
+\'Ecole Doctorale~: Sciences Pour l'Ing\'enieur\\
 Composante universitaire~: \COMPU\\[\baselineskip]~\\[\baselineskip]
-      Titre de la thèse~:\\[\baselineskip]
+      Titre de la th\`ese~:\\[\baselineskip]
       \TITRE\\[\baselineskip]
       \vfill
       \SOUTENUE\ le \DATE\ devant la commission d'examen\\[\baselineskip]
@@ -127,8 +127,8 @@ Composante universitaire~: \COMPU\\[\baselineskip]~\\[\baselineskip]
 \newcommand{\remerciements}[1]{%
 \thispagestyle{empty}
 \section*{Remerciements}
-Je remercie \PRESp\ \PRESn, \PRESq, qui me fait l'honneur 
-de présider ce jury.\\[\baselineskip]
+Je remercie \PRESp\ \PRESn, \PRESq, qui me fait l'honneur
+de pr\'esider ce jury.\\[\baselineskip]
 
 Je remercie %
 \setcounter{III}{1}%
@@ -136,7 +136,7 @@ Je remercie %
 \pnqRAP{\roman{III}}%
 \stepcounter{III}%
 \ifthenelse{\value{III}=\value{nrap}}{, et }{, }%
-}\pnqRAP{\roman{nrap}}, d'avoir bien voulu accepter la charge 
+}\pnqRAP{\roman{nrap}}, d'avoir bien voulu accepter la charge
 de rapporteur.\\[\baselineskip]
 
 Je remercie %
@@ -147,10 +147,10 @@ Je remercie %
 \ifthenelse{\value{III}=\value{nexa}}{, et }{, }%
 }\pnqEXA{\roman{nexa}}, d'avoir bien voulu juger ce travail.\\[\baselineskip]
 
-Je remercie enfin \ADVp\ \ADVn, \ADVq, 
-qui a dirigé ma thèse.\\[\baselineskip]
+Je remercie enfin \ADVp\ \ADVn, \ADVq,
+qui a dirig\'e ma th\`ese.\\[\baselineskip]
 
-#1 
+#1
 \vfill
 }
 \setlength{\hoffset}{0mm}
@@ -204,7 +204,7 @@ qui a dirigé ma thèse.\\[\baselineskip]
 %====================< Commandes Utilisateur >========================
 
 % ignore le texte en parametre
-\newcommand{\ignore}[1]{} 
+\newcommand{\ignore}[1]{}
 % remarque, lors de l'ecriture de la these
 \newcommand{\rmq}[1]{{\noindent\texttt{\textbf{Remarque:}#1}}}
 % interdit les cesures
@@ -225,11 +225,11 @@ qui a dirigé ma thèse.\\[\baselineskip]
 % Theoremes , etc
 %
 
-\newtheorem{Definition}{Définition}%[chapter]
+\newtheorem{Definition}{D\'efinition}%[chapter]
 %\@addtoreset{Definition}{}
-\newtheorem{Propriete}{Propriété}%[chapter]
+\newtheorem{Propriete}{Propri\'et\'e}%[chapter]
 %\@addtoreset{Propriete}{}
-\newtheorem{Theoreme}{Théorème}%[chapter]
+\newtheorem{Theoreme}{Th\'eor\`eme}%[chapter]
 %\@addtoreset{Theoreme}{}
 \newtheorem{Corollaire}{Corollaire}%[chapter]
 %\@addtoreset{Corollaire}{}
@@ -248,7 +248,7 @@ qui a dirigé ma thèse.\\[\baselineskip]
 
 \newenvironment{propriete}{%
 \begin{Propriete}%
-}{%    
+}{%
 \hfill$\Box$\\%
 \end{Propriete}%
 }
@@ -269,7 +269,7 @@ qui a dirigé ma thèse.\\[\baselineskip]
 
 \newenvironment{remarque}{%
 \begin{Remarque}%
-}{%  
+}{%
 \hfill$\Box$\\%
 \end{Remarque}%
 }
@@ -288,10 +288,10 @@ qui a dirigé ma thèse.\\[\baselineskip]
 \newcommand{\footlab}[1]{\label{foot:#1}}
 \newcommand{\footref}[1]{\raisebox{1ex}{\footnotesize\protect\ref{foot:#1}}}
 
-% Commandes pour la première page uniquement
+% Commandes pour la premi\`ere page uniquement
 % Cette commande doit etre presente si la these est soutenue
-\newcommand{\soutenue}{% 
-\renewcommand{\PRESENTATION}{Présentée devant}%
+\newcommand{\soutenue}{%
+\renewcommand{\PRESENTATION}{Pr\'esent\'ee devant}%
 \renewcommand{\SOUTENUE}{soutenue}%
 }
 
@@ -320,7 +320,7 @@ qui a dirigé ma thèse.\\[\baselineskip]
 % Prenom Nom Qualite du president du jury
 \newcommand{\President}[4][M]{%
 \renewcommand{\Mpres}{#1}%
-\ifthenelse{\equal{#1}{Me}}{\renewcommand{\TPres}{Présidente}}{}%
+\ifthenelse{\equal{#1}{Me}}{\renewcommand{\TPres}{Pr\'esidente}}{}%
 \renewcommand{\PRESp}{#2}%
 \renewcommand{\PRESn}{\textsc{#3}}%
 \renewcommand{\PRESq}{#4}%
@@ -353,12 +353,3 @@ qui a dirigé ma thèse.\\[\baselineskip]
 \newcommand{\ordre}[1]{%
 \renewcommand{\NOORDRE}{#1}%
 }
-
-
-
-
-
-
-
-
-

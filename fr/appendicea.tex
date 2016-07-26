@@ -1,18 +1,18 @@
-\chapter{Sémantique des langages amorcés}
+\chapter{SÃ©mantique des langages amorcÃ©s}
 
-Voici les détails expliquant le langage amorcé.
+Voici les dÃ©tails expliquant le langage amorcÃ©.
 
 
 \section{L4}
 
 Langage de niveau 4 (L4 dans \ref{plan amorcage}):
 un dialect LISP avec pattern abstraits
-qui expriment des objets dans des catégories de calcul arbitraire,
+qui expriment des objets dans des catÃ©gories de calcul arbitraire,
 et l'association entre ces patterns et des ressources effectives.
-Un pattern est annoté par son niveau d'abstraction.
+Un pattern est annotÃ© par son niveau d'abstraction.
 
 Un langage logico-fonctionnel de haut niveau
-spécialisé dans l'écriture de compilateur.
+spÃ©cialisÃ© dans l'Ã©criture de compilateur.
 
 \begin{schemedisplay}
 (define-syntax setq
@@ -30,31 +30,31 @@ spécialisé dans l'écriture de compilateur.
 Langage de niveau 3 (L3 dans \ref{plan amorcage}):
 un dialecte LISP minimal avec domaines.
 
-C'est le pivot opérationnel du système.
+C'est le pivot opÃ©rationnel du systÃ¨me.
 
-C'est un langage opérationnel
-(i.e. non déclaratif, dont la sémantique opérationnelle
-est clairement définie)
+C'est un langage opÃ©rationnel
+(i.e. non dÃ©claratif, dont la sÃ©mantique opÃ©rationnelle
+est clairement dÃ©finie)
 de haut niveau,
-capable d'exprimer par réflexion des invariants arbitraires
-(point très important).
+capable d'exprimer par rÃ©flexion des invariants arbitraires
+(point trÃ¨s important).
 
-Essentiellement un langage de réduction de graphe.
+Essentiellement un langage de rÃ©duction de graphe.
 
-Dans le compilateur d'amorçage initial,
-tous les domaines sont gérés par le GC du métasystème $M$.
+Dans le compilateur d'amorÃ§age initial,
+tous les domaines sont gÃ©rÃ©s par le GC du mÃ©tasystÃ¨me $M$.
 
 
 \section{L2}
 
 Langage de niveau 2 (L2 dans \ref{plan amorcage}):
-un langage algébrique de bas niveau.
+un langage algÃ©brique de bas niveau.
 
 Abstraction du processeur.
 
-Variables linéaires explicites?
+Variables linÃ©aires explicites?
 
-Annotations pour décompiler et/ou éditer des liens au niveau L3.
+Annotations pour dÃ©compiler et/ou Ã©diter des liens au niveau L3.
 
 \section{L1}
 

@@ -1,84 +1,84 @@
-\chapter{Théorie Générale des Systèmes Réflexifs}
+\chapter{ThÃ©orie GÃ©nÃ©rale des SystÃ¨mes RÃ©flexifs}
 
 \EXERGUE{
 	Quand les mots n'ont pas un sens clair,
 	les discours sont vains et
-	les actions ne mènent à rien.
+	les actions ne mÃ¨nent Ã  rien.
 }{Confucius}
 
 
-La ``réflexion'' est un concept plus vieux que l'informatique,
-utilisé de longue date dans des systèmes
+La ``rÃ©flexion'' est un concept plus vieux que l'informatique,
+utilisÃ© de longue date dans des systÃ¨mes
 de logique formelle ou d'intelligence artificielle,
-qui connaît un regain d'intérêt comme outil pour faire face
-à la complexité croissante des systèmes logiciels,
-notamment les domaines des systèmes répartis ou distribués.
-Cependant n'existe aucune définition formelle de la réflexion\xswap{.}
+qui connaÃ®t un regain d'intÃ©rÃªt comme outil pour faire face
+Ã  la complexitÃ© croissante des systÃ¨mes logiciels,
+notamment les domaines des systÃ¨mes rÃ©partis ou distribuÃ©s.
+Cependant n'existe aucune dÃ©finition formelle de la rÃ©flexion\xswap{.}
 {\offensive{
-, ce qui tend à réduire le mot à un slogan,
-tel le plus récent et plus populaire ``orienté-objet''
+, ce qui tend Ã  rÃ©duire le mot Ã  un slogan,
+tel le plus rÃ©cent et plus populaire ``orientÃ©-objet''
 }}
 
-Nous définissons un cadre théorique permettant d'élucider
-les notions clés qui se cachent derrière ce mot,
-dont celles de {\em représentation} et de {\em\metasys}.
-Partant, nous établissons les limites
-des systèmes dits ``réflexifs'' actuellement existants,
-et étudions ce que la réflexion telle que nous la concevons
-peut vraiment apporter au génie logiciel.
+Nous dÃ©finissons un cadre thÃ©orique permettant d'Ã©lucider
+les notions clÃ©s qui se cachent derriÃ¨re ce mot,
+dont celles de {\em reprÃ©sentation} et de {\em\metasys}.
+Partant, nous Ã©tablissons les limites
+des systÃ¨mes dits ``rÃ©flexifs'' actuellement existants,
+et Ã©tudions ce que la rÃ©flexion telle que nous la concevons
+peut vraiment apporter au gÃ©nie logiciel.
 
 Finalement, nous proposons .....
-et discutons des difficultés spécifiquement soulevées ou non
-par la réflexion au cours du développement de systèmes réflexifs.
+et discutons des difficultÃ©s spÃ©cifiquement soulevÃ©es ou non
+par la rÃ©flexion au cours du dÃ©veloppement de systÃ¨mes rÃ©flexifs.
 
 
-\section{Systèmes}
+\section{SystÃ¨mes}
 
-\subsection{Approche catégorique}
+\subsection{Approche catÃ©gorique}
 
-Un système de calcul $C$ est la donnée
-primo, d'une catégorie $S_C$,
-dont les objets sont les états du système,
-et les flèches les transitions possibles,
-secundo, d'une sous-catégorie pleine $I_C$ de $S_C$,
-dont les flèches sont les entrées 
+Un systÃ¨me de calcul $C$ est la donnÃ©e
+primo, d'une catÃ©gorie $S_C$,
+dont les objets sont les Ã©tats du systÃ¨me,
+et les flÃ¨ches les transitions possibles,
+secundo, d'une sous-catÃ©gorie pleine $I_C$ de $S_C$,
+dont les flÃ¨ches sont les entrÃ©es 
 
 
-secundo, d'une monade $A_S$ (catégorie à objet unique),
-dont les flèches sont les 
+secundo, d'une monade $A_S$ (catÃ©gorie Ã  objet unique),
+dont les flÃ¨ches sont les 
 
 
 
 
 \subsection{Rapports avec des formalismes existants}
 
-\section{Implémentation}
+\section{ImplÃ©mentation}
 
 \subsection{}
 
 \subsection{}
 
-\section{Métaprogrammation}
+\section{MÃ©taprogrammation}
 
-\section{Expressivité}
+\section{ExpressivitÃ©}
 
-\subsection{Expression contre implémentation}
+\subsection{Expression contre implÃ©mentation}
 
 Le pouvoir d'expression d'un langage \INENGLISH{expressive power}
-n'est pas la même chose que
-son pouvoir de réalisation \INENGLISH{implementative power}.
+n'est pas la mÃªme chose que
+son pouvoir de rÃ©alisation \INENGLISH{implementative power}.
 
-Le fait que l'on puisse implémenter Haskell en C et réciproquement
-n'implique pas que les deux langages soient d'expressivité équivalente.
-Le pouvoir de réalisation d'un langage encapsule
+Le fait que l'on puisse implÃ©menter Haskell en C et rÃ©ciproquement
+n'implique pas que les deux langages soient d'expressivitÃ© Ã©quivalente.
+Le pouvoir de rÃ©alisation d'un langage encapsule
 l'ensemble des comportements que peut avoir
-un programme écrit dans ce langage, un fois terminé.
-Dans le cadre classique de développement de logiciels fermés,
+un programme Ã©crit dans ce langage, un fois terminÃ©.
+Dans le cadre classique de dÃ©veloppement de logiciels fermÃ©s,
 c'est bien la seule chose qui importe,
 \offensive{
-et c'est pourquoi quarante ans de logiciel fermé
-ont conditionné les informaticiens à ne se soucier de plus
-que cette forme limitée d'expressivité.
+et c'est pourquoi quarante ans de logiciel fermÃ©
+ont conditionnÃ© les informaticiens Ã  ne se soucier de plus
+que cette forme limitÃ©e d'expressivitÃ©.
 }
 
 The language could be "write-only",
@@ -108,38 +108,38 @@ implemented language, for that matter.
 
 \subsection{Flux d'Information}
 
-Si on considère les implémentations,
-les entrées correspondent à des prédicats universels,
-les sorties à des prédicats existentiels;
-elles doivent être explicitement distinguées par le formalisme.
+Si on considÃ¨re les implÃ©mentations,
+les entrÃ©es correspondent Ã  des prÃ©dicats universels,
+les sorties Ã  des prÃ©dicats existentiels;
+elles doivent Ãªtre explicitement distinguÃ©es par le formalisme.
 
-Flux de stabilité:
+Flux de stabilitÃ©:
 aux transactions sur certains objets abstraits
-correspondent des transactions sur les objets concrets qui les implémentent.
-Dans un système concurrent, il est important de maîtriser
-le flux de stabilité pour maintenir un système cohérent (sound).
+correspondent des transactions sur les objets concrets qui les implÃ©mentent.
+Dans un systÃ¨me concurrent, il est important de maÃ®triser
+le flux de stabilitÃ© pour maintenir un systÃ¨me cohÃ©rent (sound).
 
 
-\subsection{Système Universel}
+\subsection{SystÃ¨me Universel}
 
 
-Existe-t-il un système universel~?
+Existe-t-il un systÃ¨me universel~?
 
-\section{Réflexivité}
+\section{RÃ©flexivitÃ©}
 
 \EXERGUE{
 Reality is that which, when you stop believing in it, doesn't go away.
 }{Philip K. Dick}
 
 \TODO{
-Modèle effectif de soi-même, au sein d'un modèle de la réalité.
-Si le modèle est effectif, il va devenir un outil essentiel.
-(cf. émergence de la notion de conscience chez Hofstadter;
-toutefois, nous ne prétendons pas arriver immédiatement ou jamais
-à la fin d'un tel processus, mais seulement à son tout début).
+ModÃ¨le effectif de soi-mÃªme, au sein d'un modÃ¨le de la rÃ©alitÃ©.
+Si le modÃ¨le est effectif, il va devenir un outil essentiel.
+(cf. Ã©mergence de la notion de conscience chez Hofstadter;
+toutefois, nous ne prÃ©tendons pas arriver immÃ©diatement ou jamais
+Ã  la fin d'un tel processus, mais seulement Ã  son tout dÃ©but).
 }
 
 
-John Harrison ... dans les systèmes de logique formelle \cite{}
+John Harrison ... dans les systÃ¨mes de logique formelle \cite{}
 
 

@@ -74,29 +74,29 @@ ENGLISHTEX = thesis.tex \
 
 build/thesis.dvi: $(ENGLISHTEX) common.sty
 	-cd build && \
-	echo "Première compilation (thesis)" ; \
+	echo "PremiÃ¨re compilation (thesis)" ; \
 	slatex -n thesis.tex ; \
 	$(LATEX) thesis.tex ; \
 	grep -q "Warning: Citation" thesis.log && \
 	echo "Making thesis.bbl" && bibtex thesis || : ; \
 	grep -q "Rerun to get" thesis.log && \
-	echo "Deuxième compilation" && $(LATEX) thesis.tex ; \
+	echo "DeuxiÃ¨me compilation" && $(LATEX) thesis.tex ; \
 	grep -q "Rerun to get" thesis.log && \
-	echo "Troisième compilation" && $(LATEX) thesis.tex
+	echo "TroisiÃ¨me compilation" && $(LATEX) thesis.tex
 
 pdfthesis.pdf: $(ENGLISHTEX) common.sty
 	-cd build ; \
 	ln -sf thesis.tex pdfthesis.tex ; \
-	echo "Première compilation (pdfthesis)" ; \
+	echo "PremiÃ¨re compilation (pdfthesis)" ; \
 	slatex -n pdfthesis.tex ; \
 	$(PDFLATEX) pdfthesis.tex ; \
 	grep -q "Warning: Citation" pdfthesis.log && \
 	echo "Making pdfthesis.bbl" && bibtex pdfthesis || : ; \
 	grep -q "Warning: Citation" pdfthesis.log && \
 	grep -q "Rerun to get" pdfthesis.log && \
-	echo "Deuxième compilation" && $(PDFLATEX) pdfthesis.tex ; \
+	echo "DeuxiÃ¨me compilation" && $(PDFLATEX) pdfthesis.tex ; \
 	grep -q "Rerun to get" pdfthesis.log && \
-	echo "Troisième compilation" && $(PDFLATEX) pdfthesis.tex
+	echo "TroisiÃ¨me compilation" && $(PDFLATEX) pdfthesis.tex
 
 build/thesis.pdf: build/thesis.ps
 	cd build ; \

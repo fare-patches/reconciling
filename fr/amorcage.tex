@@ -1,4 +1,4 @@
-\chapter{Amorçage d'un Système Réflexif}
+\chapter{AmorÃ§age d'un SystÃ¨me RÃ©flexif}
 
 \EXERGUE{
 Actually a person does not {\em really} understand something
@@ -6,117 +6,117 @@ until teaching it to a {\em computer}, i.e. expressing it as an algorithm.
 }{D.E. Knuth.}
 
 
-Après avoir théorisé la possibilité, les modalités et les avantages
-	d'un système réflexif,
-il nous reste à en exhiber un qui satisfasse à nos critères.
-Développer un système réflexif à partir d'outils externes
-ne participant pas de ce système
-(et n'ayant en général pas eux-mêmes d'affinités particulières
-avec le système à construire)
-s'appelle traditionnellement l'amorçage \INENGLISH{bootstrap}
-du système\xswap{.}{\footnote{
-Dans l'optique statique classique, l'amorçage d'un système s'arrête
-au moment où un compilateur du langage statiquement spécifié
-a été obtenu et réécrit dans ledit langage.
-Dans l'optique dynamique, le système étant en constante évolution,
-l'amorçage peut être considéré comme un processus continu
-d'enrichissement du système à partir de versions antérieures;
-pour un système réflexif, cet enrichissement permet de rendre superflus
-les outils méta externes jusqu'à
-ce qu'ils soient réduits à leur strict minimum, à savoir le matériel\xswap{.}
+AprÃ¨s avoir thÃ©orisÃ© la possibilitÃ©, les modalitÃ©s et les avantages
+	d'un systÃ¨me rÃ©flexif,
+il nous reste Ã  en exhiber un qui satisfasse Ã  nos critÃ¨res.
+DÃ©velopper un systÃ¨me rÃ©flexif Ã  partir d'outils externes
+ne participant pas de ce systÃ¨me
+(et n'ayant en gÃ©nÃ©ral pas eux-mÃªmes d'affinitÃ©s particuliÃ¨res
+avec le systÃ¨me Ã  construire)
+s'appelle traditionnellement l'amorÃ§age \INENGLISH{bootstrap}
+du systÃ¨me\xswap{.}{\footnote{
+Dans l'optique statique classique, l'amorÃ§age d'un systÃ¨me s'arrÃªte
+au moment oÃ¹ un compilateur du langage statiquement spÃ©cifiÃ©
+a Ã©tÃ© obtenu et rÃ©Ã©crit dans ledit langage.
+Dans l'optique dynamique, le systÃ¨me Ã©tant en constante Ã©volution,
+l'amorÃ§age peut Ãªtre considÃ©rÃ© comme un processus continu
+d'enrichissement du systÃ¨me Ã  partir de versions antÃ©rieures;
+pour un systÃ¨me rÃ©flexif, cet enrichissement permet de rendre superflus
+les outils mÃ©ta externes jusqu'Ã 
+ce qu'ils soient rÃ©duits Ã  leur strict minimum, Ã  savoir le matÃ©riel\xswap{.}
 {\footnote{
-Même le matériel n'est pas le strict minimum,
-car idéalement, le système gère lui-même
-la fabrication de futurs versions de matériels sur lesquels il tournera.
+MÃªme le matÃ©riel n'est pas le strict minimum,
+car idÃ©alement, le systÃ¨me gÃ¨re lui-mÃªme
+la fabrication de futurs versions de matÃ©riels sur lesquels il tournera.
 En fait, il n'y a pas de minimum absolu,
-	car au fur et à mesure que le système intègre la gestion
-	de ressources plus nombreuses à son propre développement,
-	il se rapproche de l'IA et diminue l'ensemble des outils méta
-	externe au système et susceptibles
+	car au fur et Ã  mesure que le systÃ¨me intÃ¨gre la gestion
+	de ressources plus nombreuses Ã  son propre dÃ©veloppement,
+	il se rapproche de l'IA et diminue l'ensemble des outils mÃ©ta
+	externe au systÃ¨me et susceptibles
 }}
 
-on peut toutefois distinguer une phases initiale d'avancement plus aigüe
-durant laquelle le système restreint considérablement
-l'étendue du méta-système externe sur lequel repose son implémentation.
+on peut toutefois distinguer une phases initiale d'avancement plus aigÃ¼e
+durant laquelle le systÃ¨me restreint considÃ©rablement
+l'Ã©tendue du mÃ©ta-systÃ¨me externe sur lequel repose son implÃ©mentation.
 }}
-C'est l'exercice auquel nous nous sommes prêté durant cette thèse.
+C'est l'exercice auquel nous nous sommes prÃªtÃ© durant cette thÃ¨se.
 
 \TODO{
 Citer notamment les travaux de
 Jacques Pitrat \cite{Metaconnaissance}
 et Jean-Luc Dormoy \cite{Dormoy};
-le Dragon Book fait remonter aux milieu des années 50 la notion d'amorçage,
+le Dragon Book fait remonter aux milieu des annÃ©es 50 la notion d'amorÃ§age,
 avec les premiers compilateurs, et cite \cite{Strong58};
-les diagrammes en T sont attribués à \cite{Bratman61}.
+les diagrammes en T sont attribuÃ©s Ã  \cite{Bratman61}.
 }
 
 
 \section{Principe et contraintes}
 
-Le point de vue statique classique serait de considérer le problème
-	«~Quelle sera la structure du système, une fois terminé~?~»,
-et de partir de la décomposition obtenue
-	de ce système en un ensemble de modules,
-	pour écrire chacun de ces modules
-	et les assembler en un système complet.
+Le point de vue statique classique serait de considÃ©rer le problÃ¨me
+	Â«~Quelle sera la structure du systÃ¨me, une fois terminÃ©~?~Â»,
+et de partir de la dÃ©composition obtenue
+	de ce systÃ¨me en un ensemble de modules,
+	pour Ã©crire chacun de ces modules
+	et les assembler en un systÃ¨me complet.
 Le point de vue dynamique est qu'il faut prendre en compte
-	le processus de développement,
-	car selon l'ordre de disponibilité des composants,
-	le développement des composants suivants
-	peut se trouver simplifié voire rendu possible;
-il est même possible envisageable que certaines décisions de développement
-	ne soient prises qu'après qu'une certaine expérimentation
-	aient montré le bon choix à faire,
-	voire aient suggéré le type d'évolution souhaitable.
+	le processus de dÃ©veloppement,
+	car selon l'ordre de disponibilitÃ© des composants,
+	le dÃ©veloppement des composants suivants
+	peut se trouver simplifiÃ© voire rendu possible;
+il est mÃªme possible envisageable que certaines dÃ©cisions de dÃ©veloppement
+	ne soient prises qu'aprÃ¨s qu'une certaine expÃ©rimentation
+	aient montrÃ© le bon choix Ã  faire,
+	voire aient suggÃ©rÃ© le type d'Ã©volution souhaitable.
 
-La problématique dynamique de développement d'un système
-	consiste donc en la donnée d'un point de départ
-	et d'un ensemble de contraintes sur le but à atteindre;
-à partir de cette problématique,
-	on détermine dynamiquement le composant
+La problÃ©matique dynamique de dÃ©veloppement d'un systÃ¨me
+	consiste donc en la donnÃ©e d'un point de dÃ©part
+	et d'un ensemble de contraintes sur le but Ã  atteindre;
+Ã  partir de cette problÃ©matique,
+	on dÃ©termine dynamiquement le composant
 	qui semble avoir le meilleur rendement,
 	compte tenu de ses avantages amortis
-	par rapport à son coût de développement
-	étant donné l'état actuel du système.
+	par rapport Ã  son coÃ»t de dÃ©veloppement
+	Ã©tant donnÃ© l'Ã©tat actuel du systÃ¨me.
 
-Le point de départ de notre système est l'ensemble
-	des outils de développement librement disponibles sur l'Internet.
-Les systèmes d'exploitation libres {\swLinux} ou {\swBSD}
-	fournissent ainsi toute une infrastructure de développement
-	qui est relativement standardisée,
-	largement compatible avec de nombreux systèmes,
-	bien documentée, soigneusement implémentée,
+Le point de dÃ©part de notre systÃ¨me est l'ensemble
+	des outils de dÃ©veloppement librement disponibles sur l'Internet.
+Les systÃ¨mes d'exploitation libres {\swLinux} ou {\swBSD}
+	fournissent ainsi toute une infrastructure de dÃ©veloppement
+	qui est relativement standardisÃ©e,
+	largement compatible avec de nombreux systÃ¨mes,
+	bien documentÃ©e, soigneusement implÃ©mentÃ©e,
 	corrigibles en cas d'erreur,
-	et adaptable aux besoins spécifiques des utilisateurs.
-C'est donc naturellement de nombreux implémenteurs
-	de langages de programmation et de systèmes de calcul
-	ont choisi cette infrastructure pour développer leur système,
-	et que de même nous l'avons choisie,
+	et adaptable aux besoins spÃ©cifiques des utilisateurs.
+C'est donc naturellement de nombreux implÃ©menteurs
+	de langages de programmation et de systÃ¨mes de calcul
+	ont choisi cette infrastructure pour dÃ©velopper leur systÃ¨me,
+	et que de mÃªme nous l'avons choisie,
 	enrichie de tous lesdits langages.
 
-La direction vers laquelle nous voulons faire évoluer le système
-	est celle d'un système réflexif
+La direction vers laquelle nous voulons faire Ã©voluer le systÃ¨me
+	est celle d'un systÃ¨me rÃ©flexif
 	qui serait universel du point de vue
-	de la métaprogrammation de systèmes répartis
-	(par delà ce qu'offrent {\Erlang} ou {\JoCaml}),
-	et qui serait complètement amorcé au-dessus
+	de la mÃ©taprogrammation de systÃ¨mes rÃ©partis
+	(par delÃ  ce qu'offrent {\Erlang} ou {\JoCaml}),
+	et qui serait complÃ¨tement amorcÃ© au-dessus
 	du noyau {\swLinux} (comme {\Pliant} ou {\Oberon}),
-	voire du matériel PC
+	voire du matÃ©riel PC
 	(comme {\Retro}, {\NativeOberon},
-	ou l'intégrale de {\swGNULinux} ou d'un {\swBSD}).
+	ou l'intÃ©grale de {\swGNULinux} ou d'un {\swBSD}).
 
-Selon la maxime «~vivre selon ses propres préceptes~»
+Selon la maxime Â«~vivre selon ses propres prÃ©ceptes~Â»
 	\INENGLISH{eat your own dog food},
-	le système devra effectivement être utilisé,
+	le systÃ¨me devra effectivement Ãªtre utilisÃ©,
 	autant que possible,
-	durant son propre développement.
-C'est de toute façon l'essence même du point de vue dynamique
-	de développement logiciel
-	que d'utiliser les composants précédemment développés
-	pour créer les composants suivants.
+	durant son propre dÃ©veloppement.
+C'est de toute faÃ§on l'essence mÃªme du point de vue dynamique
+	de dÃ©veloppement logiciel
+	que d'utiliser les composants prÃ©cÃ©demment dÃ©veloppÃ©s
+	pour crÃ©er les composants suivants.
 
 
-\section{Plan d'amorçage} \label{plan amorcage}
+\section{Plan d'amorÃ§age} \label{plan amorcage}
 
 \exergue{
 Greenspun's Tenth Rule of Programming: any sufficiently complicated C
@@ -124,144 +124,144 @@ or Fortran program contains an ad hoc informally-specified bug-ridden
 slow implementation of half of Common Lisp.
 }
 
-Le coeur d'un système réflexif de métaprogrammation
+Le coeur d'un systÃ¨me rÃ©flexif de mÃ©taprogrammation
 est son infrastructure de transformation de code,
-dont la première fonction sera de compiler des programmes
-d'un langage de haut niveau vers du code exécutable par la machine.
-Cette infrastructure sera utilisée de façon omniprésente % in a pervasive way
-dans tout le reste du système,
-et est donc à développer avant le reste.
-Le sous-but suivant sera de développer un système interactif
+dont la premiÃ¨re fonction sera de compiler des programmes
+d'un langage de haut niveau vers du code exÃ©cutable par la machine.
+Cette infrastructure sera utilisÃ©e de faÃ§on omniprÃ©sente % in a pervasive way
+dans tout le reste du systÃ¨me,
+et est donc Ã  dÃ©velopper avant le reste.
+Le sous-but suivant sera de dÃ©velopper un systÃ¨me interactif
 capable de faire profiter au mieux l'utilisateur de cette infrastructure
-pour développer des programmes,
-et tout particulièrement des programmes concurrents ou répartis.
+pour dÃ©velopper des programmes,
+et tout particuliÃ¨rement des programmes concurrents ou rÃ©partis.
 
 En s'inspirant de la structure des compilateurs existants,
-on peut diviser a priori de manière grossière le compilateur
+on peut diviser a priori de maniÃ¨re grossiÃ¨re le compilateur
 en plusieurs passes,
-correspondant à la traduction entre des couches d'abstraction du système.
+correspondant Ã  la traduction entre des couches d'abstraction du systÃ¨me.
 Les interfaces entre ces passes du compilateur
 seront autant de langages de programmation de plus ou moins haut niveau.
 Distinguons notamment, du plus concret au plus abstrait,
 les langages suivants:
 
 \begin{itemize}
-\item L0: binaire directement exécutable
+\item L0: binaire directement exÃ©cutable
 \item L1: (macro)assembleur
-\item L2: langage de bas niveau à la {\Cminmin}
-\item L3: langage algébrique élémentaire (LISP non sûr)
-\item L4: langage algébrique de haut niveau (LISP + filtrage)
-\item L5: système expert basé sur des règles de réécriture
+\item L2: langage de bas niveau Ã  la {\Cminmin}
+\item L3: langage algÃ©brique Ã©lÃ©mentaire (LISP non sÃ»r)
+\item L4: langage algÃ©brique de haut niveau (LISP + filtrage)
+\item L5: systÃ¨me expert basÃ© sur des rÃ¨gles de rÃ©Ã©criture
 \end{itemize}
 
-Notons que ces langages évolueront avec la structure de compilation,
-bien que le but même de leur définition est l'espoir
-qu'ils évolueront relativement lentement par rapport au reste.
-Si tant est que des motifs apparaissent au cours de cette évolution,
-ils pourront être explicités dans le système en factorisant ces
+Notons que ces langages Ã©volueront avec la structure de compilation,
+bien que le but mÃªme de leur dÃ©finition est l'espoir
+qu'ils Ã©volueront relativement lentement par rapport au reste.
+Si tant est que des motifs apparaissent au cours de cette Ã©volution,
+ils pourront Ãªtre explicitÃ©s dans le systÃ¨me en factorisant ces
 langages en modules et foncteurs exprimant directement ces motifs.
 
-Étant donné comme but intermédiaire
-l'établissement de cette infrastructure de compilation,
-reste à déterminer un plan pour le développement de cette infrastructure.
-Étant donné les interactions entre composants,
-voici le plan adopté:
+Ã‰tant donnÃ© comme but intermÃ©diaire
+l'Ã©tablissement de cette infrastructure de compilation,
+reste Ã  dÃ©terminer un plan pour le dÃ©veloppement de cette infrastructure.
+Ã‰tant donnÃ© les interactions entre composants,
+voici le plan adoptÃ©:
 
 \begin{enumerate}
 \item {\em Amorcer un compilateur.}
 
-	Durant cette étape,
-	il faut choisir un métalangage $M$,
-	qui soit adapté à l'écriture d'un compilateur,
-	et qui soit lui-même assez une cible facile pour la métaprogrammation;
+	Durant cette Ã©tape,
+	il faut choisir un mÃ©talangage $M$,
+	qui soit adaptÃ© Ã  l'Ã©criture d'un compilateur,
+	et qui soit lui-mÃªme assez une cible facile pour la mÃ©taprogrammation;
 	les candidats naturels sont {\CommonLISP},
 	{\Scheme} (avec des extensions idoines),
 	{\OCaml} (avec {\camlpQ})\xswap{.}{\footnote{
 	Un langage comme {\Clang} ne convient pas,
-	étant d'un niveau d'abstraction très bas
-	qui rend malaisée l'écriture d'un compilateur,
-	tout en ayant de nombreuses limitations le rendant malaisé
+	Ã©tant d'un niveau d'abstraction trÃ¨s bas
+	qui rend malaisÃ©e l'Ã©criture d'un compilateur,
+	tout en ayant de nombreuses limitations le rendant malaisÃ©
 	comme cible d'un compilateur
 	(voir avec {\Cminmin} les efforts
-	pour créer un langage qui conviendrait à ce dernier usage).
+	pour crÃ©er un langage qui conviendrait Ã  ce dernier usage).
 	{\Cpluplu}, s'il permet entre autres
 	un style de programmation de plus haut niveau,
-	hérite toutefois la complexité d'aspects bas niveau de {\Clang}
-	(notamment concernant la gestion mémoire)
-	qui lui conservent sa lourdeur comme métalangage pour un compilateur,
-	et complexifient sa sémantique au point de rendre douteuse
-	son utilisation comme cible pour la métaprogrammation.
+	hÃ©rite toutefois la complexitÃ© d'aspects bas niveau de {\Clang}
+	(notamment concernant la gestion mÃ©moire)
+	qui lui conservent sa lourdeur comme mÃ©talangage pour un compilateur,
+	et complexifient sa sÃ©mantique au point de rendre douteuse
+	son utilisation comme cible pour la mÃ©taprogrammation.
 	{\Clang} et {\Cpluplu} ont tous deux
-	un modèle mal défini et peu utilisable
+	un modÃ¨le mal dÃ©fini et peu utilisable
 	en ce qui concerne la concurrence,
-	et sont donc très éloignés du modèle
-	que l'on cherche à atteindre lors de cet amorçage.
+	et sont donc trÃ¨s Ã©loignÃ©s du modÃ¨le
+	que l'on cherche Ã  atteindre lors de cet amorÃ§age.
 	Le langage {\Java} conviendrait beaucoup mieux
 	que {\Clang} et {\Cpluplu},
-	n'ayant pas les défauts précédents;
+	n'ayant pas les dÃ©fauts prÃ©cÃ©dents;
 	toutefois,
-	son utilisation reste très lourde dans l'écriture d'un compilateur,
-	en comparaison des langages considérés,
-	et l'intérêt principal du langage, sa portabilité,
-	n'est pas pertinente relativement au projet de développer
-	une infrastructure réflexive qui lui serait étrangère.
+	son utilisation reste trÃ¨s lourde dans l'Ã©criture d'un compilateur,
+	en comparaison des langages considÃ©rÃ©s,
+	et l'intÃ©rÃªt principal du langage, sa portabilitÃ©,
+	n'est pas pertinente relativement au projet de dÃ©velopper
+	une infrastructure rÃ©flexive qui lui serait Ã©trangÃ¨re.
 }}
-	Il s'agit d'obtenir une flèche \fleche{M}{L4}{L0}.
+	Il s'agit d'obtenir une flÃ¨che \fleche{M}{L4}{L0}.
 	En fait, on amorce d'abord
 		la partie haute du compilateur
 		\flecheX{M}{L4}{L3}{M};
-	puis, on peut écrire la partie basse
-		à l'aide du langage haut, par une flèche
+	puis, on peut Ã©crire la partie basse
+		Ã  l'aide du langage haut, par une flÃ¨che
 		\flecheXX{L4}{L3}{L2}{L1}{L0}.
-	À la fin de cette étape, le système,
-	tournant au dessus du métasystème $M$,
-	peut compiler du code à tous niveaux d'abstraction, de L4 à L0;
+	Ã€ la fin de cette Ã©tape, le systÃ¨me,
+	tournant au dessus du mÃ©tasystÃ¨me $M$,
+	peut compiler du code Ã  tous niveaux d'abstraction, de L4 Ã  L0;
 	accessoirement, du code de haut niveau L3 ou L4,
 	peut tourner au-dessus de $M$ s'il suit certaines restrictions.
 
-\item {\em Amorcer l'exécutif}
+\item {\em Amorcer l'exÃ©cutif}
 
-	Le code produit par le compilateur précédent dépend
-	de l'existence d'un exécutif pour fonctionner:
-	fonctions d'entrée/sortie de base,
+	Le code produit par le compilateur prÃ©cÃ©dent dÃ©pend
+	de l'existence d'un exÃ©cutif pour fonctionner:
+	fonctions d'entrÃ©e/sortie de base,
 	code d'initialisation
-	et autres interfaces avec le système,
-	mais aussi gestion automatique de la mémoire,
-	et toute une bibliothèque d'algorithmes variés.
-	C'est à cette étape que cet exécutif sera développé,
+	et autres interfaces avec le systÃ¨me,
+	mais aussi gestion automatique de la mÃ©moire,
+	et toute une bibliothÃ¨que d'algorithmes variÃ©s.
+	C'est Ã  cette Ã©tape que cet exÃ©cutif sera dÃ©veloppÃ©,
 	tandis que le compilateur fonctionne encore
-	au-dessus de l'infrastructure d'exécution du métasystème $M$.
-	À la fin de cette étape,
-	le compilateur de la première étape pourra donc compiler
-	du code écrit en L4 en un programme exécutable.
-	Or, on s'est précisément arrangé dans la première étape
-	pour que la majeure partie du code soit écrite en L4 !
+	au-dessus de l'infrastructure d'exÃ©cution du mÃ©tasystÃ¨me $M$.
+	Ã€ la fin de cette Ã©tape,
+	le compilateur de la premiÃ¨re Ã©tape pourra donc compiler
+	du code Ã©crit en L4 en un programme exÃ©cutable.
+	Or, on s'est prÃ©cisÃ©ment arrangÃ© dans la premiÃ¨re Ã©tape
+	pour que la majeure partie du code soit Ã©crite en L4 !
 	Moyennant une petite traduction (semi-automatique)
 	du reste du code de $M$ en $L4$,
-	il devient alors possible au système de se compiler lui-même,
-	et d'obtenir un exécutable indépendant de $M$.
+	il devient alors possible au systÃ¨me de se compiler lui-mÃªme,
+	et d'obtenir un exÃ©cutable indÃ©pendant de $M$.
 
 \item {\em Amorcer l'interacteur}
 
-	Une fois la chaîne de compilation autonome,
-	il devient possible de la compléter
-	en un système de développement interactif.
-	L'intérêt de l'exercice n'est pas
-	dans le développement d'une n-ème interface utilisateur
+	Une fois la chaÃ®ne de compilation autonome,
+	il devient possible de la complÃ©ter
+	en un systÃ¨me de dÃ©veloppement interactif.
+	L'intÃ©rÃªt de l'exercice n'est pas
+	dans le dÃ©veloppement d'une n-Ã¨me interface utilisateur
 	graphique ou textuelle,
-	mais dans la définition et l'implémentation effective
-	d'un ensemble cohérent d'abstractions
-	pour la métaprogrammation interactive incrémentale
-	dans le contexte dynamique d'un système concurrent
-	en cours d'exécution.
+	mais dans la dÃ©finition et l'implÃ©mentation effective
+	d'un ensemble cohÃ©rent d'abstractions
+	pour la mÃ©taprogrammation interactive incrÃ©mentale
+	dans le contexte dynamique d'un systÃ¨me concurrent
+	en cours d'exÃ©cution.
 	Ces abstractions comprendront toutes les briques de bases
 	au-dessus desquelles
 
-\item {\em Amorcer le système de développement}
+\item {\em Amorcer le systÃ¨me de dÃ©veloppement}
 
-	Au-dessus des primitives fournies par l'intéracteur,
+	Au-dessus des primitives fournies par l'intÃ©racteur,
 	
-	La paradigme de développement.
+	La paradigme de dÃ©veloppement.
 
 
 \end{enumerate}
@@ -271,41 +271,41 @@ voici le plan adopté:
 
 \section{Le compilateur}
 
-\subsection{Choix du métalangage initial}
+\subsection{Choix du mÃ©talangage initial}
 
-Notre choix pour le métalangage $M$ s'est porté sur {\CommonLISP},
+Notre choix pour le mÃ©talangage $M$ s'est portÃ© sur {\CommonLISP},
 pour une convergence de raisons.
 
 Tout d'abord, la structure syntaxique flexible des dialectes {\LISP},
-permet d'économiser sur le coût de parseurs dans les phases initiales
-où la structure des langages traités change rapidement.
-Grâce à cette même simplicité syntaxique,
-{\CommonLISP} dispose de facilités standardisées
-pour certaines formes de métaprogrammation dynamique
-à l'intérieur même du système, à l'aide de macros et de compilation dynamique.
-{\CommonLISP} dispose aussi d'un large corps de fonctions prédéfinies,
-dans lesquelles puiser au besoin sans avoir à les implémenter avant.
-et qu'il ne sera donc pas nécessaire d'impl
+permet d'Ã©conomiser sur le coÃ»t de parseurs dans les phases initiales
+oÃ¹ la structure des langages traitÃ©s change rapidement.
+GrÃ¢ce Ã  cette mÃªme simplicitÃ© syntaxique,
+{\CommonLISP} dispose de facilitÃ©s standardisÃ©es
+pour certaines formes de mÃ©taprogrammation dynamique
+Ã  l'intÃ©rieur mÃªme du systÃ¨me, Ã  l'aide de macros et de compilation dynamique.
+{\CommonLISP} dispose aussi d'un large corps de fonctions prÃ©dÃ©finies,
+dans lesquelles puiser au besoin sans avoir Ã  les implÃ©menter avant.
+et qu'il ne sera donc pas nÃ©cessaire d'impl
 
 {\OCaml}
 
-\section{L'exécutif}
+\section{L'exÃ©cutif}
 
 \exergue{Eat our own dogfood}
 
-Partie dure: la gestion automatique de la mémoire.
-Développement d'un GC:
-étant donné la fragilité des choix d'implémentation
-vis-à-vis du reste du compilateur, des applications, etc,
-le développement d'un GC efficace passe par le développement
-d'une infrastructure flexible au méta-niveau,
-pour adapter les choix d'implémentation du GC au reste du système.
-On obtient alors un ``Méta-GC''.
+Partie dure: la gestion automatique de la mÃ©moire.
+DÃ©veloppement d'un GC:
+Ã©tant donnÃ© la fragilitÃ© des choix d'implÃ©mentation
+vis-Ã -vis du reste du compilateur, des applications, etc,
+le dÃ©veloppement d'un GC efficace passe par le dÃ©veloppement
+d'une infrastructure flexible au mÃ©ta-niveau,
+pour adapter les choix d'implÃ©mentation du GC au reste du systÃ¨me.
+On obtient alors un ``MÃ©ta-GC''.
 
-Partie facile, mais lourde: bibliothèque de fonctions diverses.
-Point intéressant, la structuration modulaire.
+Partie facile, mais lourde: bibliothÃ¨que de fonctions diverses.
+Point intÃ©ressant, la structuration modulaire.
 
-Partie technique, l'interface avec le système sous-jacent.
+Partie technique, l'interface avec le systÃ¨me sous-jacent.
 Choix {\swLinux}.
 
 
@@ -318,7 +318,7 @@ Nihil in intellectu nisi prius in sensu \\
 
 
 
-\section{Le système de développement}
+\section{Le systÃ¨me de dÃ©veloppement}
 
 \EXERGUE{
 In the old days, an operating system was designed to optimize
@@ -327,7 +327,7 @@ In the future, its main goal will be to optimize the user's time.
 }{Jakob Nielsen \myurl{http://www.useit.com/}}
 
 
-La dernière étape dans l'amorçage du système
-consiste à internaliser complètement le {\metasys} de développement
+La derniÃ¨re Ã©tape dans l'amorÃ§age du systÃ¨me
+consiste Ã  internaliser complÃ¨tement le {\metasys} de dÃ©veloppement
 dans l'interacteur.
 
