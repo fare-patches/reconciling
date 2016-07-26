@@ -65,8 +65,9 @@ FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
 	fr/appendicea.tex \
 	$(COMMONTEX)
 ENGLISHTEX = thesis.tex \
-	00-front.tex 01-abstract.tex 02-resume.tex 03-contents.tex 05-introduction.tex \
-	10-semantics.tex 40-architecture.tex 50-conclusion.tex \
+	00-front.tex 01-abstract.tex 02-resume.tex 03-contents.tex \
+	05-introduction.tex 10-semantics.tex 20-protocol.tex \
+	30-application.tex 40-architecture.tex 50-conclusion.tex \
 	60-formalisms.tex 70-bootstrap.tex 80-distribution.tex 90-languages.tex \
 	99-bibliography.tex \
 	$(COMMONTEX)

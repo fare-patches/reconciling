@@ -1,9 +1,48 @@
-\chapter{A Protocol for First-Class Implementations}
+\part{First-Class Implementations}
+\label{part:First-Class}
+
+\chapter{From Semantics to Protocol}
+
+From our diagrams about the properties of implementations in general,
+we extract a runtime protocol to interact with such implementations at runtime.
+The extraction is type-directed, as per the Curry-Howard isomorphism:
+the protocol is the \emph{computational content} of the properties we presented.
+
+For the purpose of simplification, we propose an API
+that ignores the logical constraints between the considered entities.
+For instance if a property has as hypotheses a node and an arrow
+that has this node as domain, then we will extract a function
+that takes a node and an arrow as arguments,
+and we will omit this requirement from the function signature.
+It will be the responsibility of the programmers to ensure that
+the function is called with proper parameters and/or
+dynamically checks at runtime that the parameters are suitable.
+
+A formalization of the same properties in a dependently-typed system like Agda or Coq
+might instead have included extra parameters to encode these logical constraints
+and enforce them at compile-time,
+making possibly to simultaneously be safe and eschew dynamic checking.
+
+
+\section{Computing with Categories}
+
+A Category can be formulated as a record of:
+\begin{itemize}
+\item A set \Qt{Ob} of objects, the nodes of the category.
+\item For every pair of objects \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{Hom A B}
+  of homomorphisms from \Qt{A} to \Qt{B}, the arrows of the category.
+\item For every object \Qt{A}, an identity arrow \Qt{id A} in \Qt{Hom A A}.
+\item A composition function \Qt{$\circ$} that composes arrows.
+\item Logical identity laws regarding arrows.
+\end{itemize}
+
+
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
+
 \NOP{
-}
+
 
 \chapter{Expressing Known Phenomena}
 
@@ -952,3 +991,4 @@ Indeed, custom {\AOP} systems can be built quite effectively
 by writing metaprograms in a suitable
 logic programming framework \cite{DeVolder98}.
 
+}
