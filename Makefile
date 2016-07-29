@@ -102,6 +102,10 @@ build/thesis.pdf: build/thesis.ps
 	cd build ; \
 	ps2pdf thesis.ps
 
+bespin: build/thesis.pdf
+	rsync -avz $< bespin.org:files/tmp/pdf/
+	echo "Visit at URL:" ; echo "http://fare.tunes.org/files/tmp/phd/thesis.pdf"
+
 build/thesis.html: $(ENGLISHTEX) common.hva
 	cd build ; \
 	hevea -nosymb -I ../../texstuff thesis.tex

@@ -65,11 +65,13 @@ The underscores help declare infix syntax, and the curly braces declare
 implicit arguments  that can usually be omitted and inferred from the context.
 
 The logical laws would be expressed as additional fields,
-containing proofs of properties like associativity:
+containing proofs of the required properties:
 
 \begin{agda}
-assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D}
-          → (h ∘ g) ∘ f ≡ h ∘ (g ∘ f)
+    identityˡ : ∀ {A B} (f : A ⇒ B) → (id ∘ f) ≡ f
+    identityʳ : ∀ {A B} (f : A ⇒ B) → (f ∘ id) ≡ f
+    assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D}
+                → (h ∘ g) ∘ f ≡ h ∘ (g ∘ f)
 \end{agda}
 
 
@@ -233,8 +235,6 @@ for some suitable monad \Qt{m}, typically the \Qt{IO} monad. \TODOcite{Kleisli a
 In a meta-language with unrestricted side-effects, such as an ML dialect,
 it would be that meta-language's regular function type \Qt{x -> y}.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 
 \subsection{Running Computations}
 
@@ -265,20 +265,51 @@ and a function \Qt{advance} as follows:
 
 \begin{agda}
     advancing : ∀ {A B} → (A ⇒ B) → Set a
-    advance⇒ : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B) → advancing ar)
+    done : (A : Obj) → ∀ {B} → (ar : A ⇒ B) → ¬ (advancing ar)
+    advance⇒ : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B)
+                                  → (terminated A) ⊎ (advancing ar))
+\end{agda}
+
+The above supposes the following laws for advancing:
+
+\begin{agda}
+    advancingAbsorbsˡ : ∀ {A B C} → (f : A ⇒ B) → (g : B ⇒ C)
+                            →  advancing g → advancing (g ∘ f)
+    advancingAbsorbsʳ : ∀ {A B C} → (f : A ⇒ B) → (g : B ⇒ C)
+                            →  advancing f → advancing (g ∘ f)
+    identityNotAdvancing : ∀ {A} → ¬ (advancing (id A))
 \end{agda}
 
 The simplified API function in a non-dependent setting
-would make advancing a runtime predicate returning a boolean,
-and would omit \Qt{B} and the proof that the arrow is advancing:
+would make advancing and terminated runtime predicates returning a boolean,
+and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
     advancing? : Arrow → Boolean
+    done? : Node → Boolean
     advance : Node ⇢ Arrow
 \end{agda}
 
+And the following function would run the computation until it completes
+and reaches a state where it is done:
+
+\begin{agda}
+    eval : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B) → terminated B)
+\end{agda}
+
+The extracted API function would simply have the following type:
+
+\begin{agda}
+    eval! : Node ⇢ Arrow
+\end{agda}
+
+Note how \Qt{advance} and \Qt{eval!} have the same type;
+without dependent types, the two cannot be distinguished at compile-time.
+
 
 \NOP{
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \chapter{Expressing Known Phenomena}
 
