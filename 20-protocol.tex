@@ -75,36 +75,43 @@ assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D}
 
 \subsection{Extraction}
 
-In a language with first-order logic only, there could be
+Extraction is a well-known concept notably popularized by Coq\TODOcite{Coq program extraction}.
+In a language without dependent types, there could be
 one common type \Qt{Node} for nodes of all categories,
 and one common type \Qt{Arrow},
 or a finite enumeration of such types for a finite number of categories or of kinds of categories.
-A category would be a record of just the functions:
+A category would be a record of just the following types and functions
+(or just functions with constant types, if the language accepts no type parameters):
 
 \begin{agda}
-record simpleCategory : Set₀ where
+record Category₀ : Set₀ where
   field
+    Node : Set₀
+    Arrow : Set₀
     id : Node → Arrow
     compose : Arrow → Arrow → Arrow
 \end{agda}
 
-Since in such languages the logical correctness of programs cannot be proven at compile-time,
-either the runtime would trust programmers to only do operations on nodes and arrows of proper compatible categories.
-
+Note that for the above types to simply be total functions using \Qt{→},
+unless the category is a monoid, the type \Qt{Arrow} must be an option or otherwise include a null case,
+to encode invalid compositions and applications. Alternatively, side effects could be used.
+Since without dependent types the logical correctness of programs cannot usually be proven at compile-time,
+either the runtime would trust programmers to only do operations on compatible nodes and arrows,
+or there would be systematic checks at runtime that nodes and arrows operated on are indeed compatible.
 One solution could be that a category can recognize which objects in the global \Qt{Node} type are part of it
-(optionally, we could have the definition or identity \Qt{isMemberNode node = isMemberArrow (id node)}).
+(optionally, we could have the definition or identity \Qt{containsNode node = containsArrow (id node)}).
 
 \begin{agda}
-    isMemberNode : Node → Boolean
-    isMemberArrow : Arrow → Boolean
+    containsNode : Node → Boolean
+    containsArrow : Arrow → Boolean
 \end{agda}
 
 Another (non-exclusive) approach could be that nodes and arrows
 know which (principal) category they are part of:
 
 \begin{agda}
-    nodeCategory : Node → Category
-    arrowCategory : Arrow → Category
+    nodeCategory : Node → Category₀
+    arrowCategory : Arrow → Category₀
 \end{agda}
 
 And of course, before you may compose arrows, you have to check their domain and codomain at runtime,
@@ -115,7 +122,7 @@ using the below functions:
     codomain : Arrow → Node
 \end{agda}
 
-The two functions are present, with more elaborate type, in the original dependently-typed protocol.
+The two functions above are present, with more elaborate type, in the original dependently-typed protocol.
 The other functions would be trivial to define.
 But in a dependently-typed setting, they would be checked at compile-time as part of type-checking,
 whereas in a more poorly-typed dynamic setting, they would be checked at runtime,
@@ -155,18 +162,57 @@ where the dashed arrow \Qt{⇢} denotes a computation with side-effects at the m
 in whatever outer category represents ``actual'' computations.\footnote{
   Note that we're hereby using the words ``reify'' and ``reflect'' in a manner consistent with
   mainstream Computer Science tradition.\TODOcite{reflection}
-  This manner is notably opposite to the popular Haskell library \Qt{reflection} written by Edward Kmett,
+  However, our usage is notably opposite to that of
+  the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
   that itself follows the contrarian nomenclature used by Chung-Chieh Chan and Oleg Kiselyov
   in their 2004 technical report
   ``Functional Pearl: Implicit Configurations --- or Type Classes Reflect the Values of Types''
-  % http://okmij.org/ftp/Haskell/tr-15-04.pdf
+  \TODOcite{} % http://okmij.org/ftp/Haskell/tr-15-04.pdf
+  Our preference would be to generally avoid the word reflection for a specific operation,
+  and use it only to describe the general protocol.
+  We'd call \bydef{representation} the function from ambient computation node to first-class computation node
+  (at compile-time);
+  we'd call \bydef{realization} the function from first-class computation node to ambient computation node
+  (at runtime);
+  we'd call \bydef{reification} the function from ambient computation arrow to first-class computation arrow
+  (at compile-time);
+  we'd call \bydef{execution} the function from first-class computation arrow to ambient computation arrow
+  (at runtime).
+  \TODOcite{
+    BC Smith says ``reified'' and ``absorbed''.
+    Brian Cantwell Smith. "Reflection and Semantics in a Procedural Language".
+    PhD. Thesis. Massachusetts Institute of Technology. MIT-LCS-TR-272. January 1982. Available online: pdf.
+    https://dspace.mit.edu/handle/1721.1/15961
+    https://dspace.mit.edu/bitstream/handle/1721.1/15961/08995844-MIT.pdf
+
+    2 dimensions of ``meta'': higher/lower, before(pre)/after(post)
+    meta literally means ``after'',
+    from Metaphysics being the Aristotle's otherwise unnamed collection of books
+    that was traditionally classified \emph{after} his Physics (Nature),
+    but dealing with what Aristotle himself called \emph{first philosophy}, and
+    with the nature of reality and of the sciences that describe it.
+    The relation of metaphysics to physics was originally that of a textual sequence:
+    metaphysics came after physics, hence the name.
+    People have tried to infer a completely different meaning for meta,
+    that generalizes how the subject of the book Metaphysics relate to the subject of the books Physics:
+    thus meta- means relative to the first principles, foundations, meaning and epistemological organization
+    of the subject considered.
+    That's opposite of the original greek meaning of ``meta'', being ``after''.
+    It now means things that epistemologically come before and conceptually lay lower.
+    But these are two orthogonal dimensions!
+    I'd like to encourage a clarification whereby we distinguish those two dimensions,
+    and speak of pre- and post- to describe evaluation staging,
+    and speak of lower- and higher- to describe abstraction level.
+  }
+
+  %\metarem{\TODO{Move this footnote to a Nomenclature subsection of the Introduction.}}
 }
 The corresponding signature in Agda would be as follows,
 where \Qt{meta : Level} is a suitable index in the type hierarchy:
 
 \begin{agda}
-  reflectObj : Obj → Set meta
-  reflect⇒ : ∀ {A B} → (A ⇒ B) → reflectNode A ⇢ reflectNode B
+    reflectObj : Obj → Set meta
+    reflect⇒ : ∀ {A B} → (A ⇒ B) → reflectNode A ⇢ reflectNode B
 \end{agda}
 
 Extracting the protocol into a setting without dependent type,
@@ -176,38 +222,63 @@ the type dependencies \Qt{\{A B\}} would be dropped.
 The simplified functions would thus be:
 
 \begin{agda}
-  reflectNode : Node → MachineState
-  reflectArrow : Arrow → MachineState ⇢ MachineState
+    reflectNode : Node → MachineState
+    reflectArrow : Arrow → MachineState ⇢ MachineState
 \end{agda}
 
 As for the meta-level arrow \Qt{⇢}, it would typically correspond to
 the meta-language's native functions with general side-effects.
-For instance, in Haskell, \Qt{x ⇢ y} could be extracted using the \Qt{IO} monad as \Qt{x -> IO y}.
+For instance, in Haskell, \Qt{x ⇢ y} could be extracted as the Kleisli arrows \Qt{x -> m y}
+for some suitable monad \Qt{m}, typically the \Qt{IO} monad. \TODOcite{Kleisli arrows}
 In a meta-language with unrestricted side-effects, such as an ML dialect,
-it would be a regular function type.
+it would be that meta-language's regular function type \Qt{x -> y}.
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
+\subsection{Running Computations}
+
+The protocol so far allows one to realize first-class representations of computation states
+into actual computation states, and to execute a given first-class representation of change
+into an actual change from one actual computation state to the next.
+Now the point of having a computation is for it to do the computing for you,
+not for you to tell it what change to effect and when.
+Therefore, a first-class computation protocol requires an additional function as follows,
+that given a node \Qt{A}, runs the first-class computation a bit,
+as an effectful meta-level computation \Qt{⇢},
+and returns (the dependent product of) a node \Qt{B} and an arrow \Qt{A ⇒ B}:
+
+\begin{agda}
+    run⇒ : (A : Obj) ⇢ ∃ (λ {B : Obj} → A ⇒ B)
+\end{agda}
+
+The simplified API function in a non-dependent setting would be as follows,
+where the node \Qt{B} can be omitted since it can be deduced from the arrow as its domain:
+
+\begin{agda}
+    run : Node ⇢ Arrow
+\end{agda}
+
+Now, such interface provides no guarantee that the computation will make progress,
+much less terminate. For progress, we need an advancing subset \Qt{advancing} of arrows,
+and a function \Qt{advance} as follows:
+
+\begin{agda}
+    advancing : ∀ {A B} → (A ⇒ B) → Set a
+    advance⇒ : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B) → advancing ar)
+\end{agda}
+
+The simplified API function in a non-dependent setting
+would make advancing a runtime predicate returning a boolean,
+and would omit \Qt{B} and the proof that the arrow is advancing:
+
+\begin{agda}
+    advancing? : Arrow → Boolean
+    advance : Node ⇢ Arrow
+\end{agda}
+
+
 \NOP{
-
-
-\TODOcite{Coq program extraction}
-
-For the purpose of simplification, we propose an API
-that ignores the logical constraints between the considered entities.
-For instance if a property has as hypotheses a node and an arrow
-that has this node as domain, then we will extract a function
-that takes a node and an arrow as arguments,
-and we will omit this requirement from the function signature.
-It will be the responsibility of the programmers to ensure that
-the function is called with proper parameters and/or
-dynamically checks at runtime that the parameters are suitable.
-
-might instead have included extra parameters to encode these logical constraints
-and enforce them at compile-time,
-making possibly to simultaneously be safe and eschew dynamic checking.
-
 
 \chapter{Expressing Known Phenomena}
 
