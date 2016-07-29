@@ -7,11 +7,11 @@
 \usepackage{aeguill} % makes do instead
 \usepackage{amsmath,amstext,amssymb}
 \usepackage{ifpdf}
-
 \usepackage{fare,faretex}
 
+
 %\usepackage[english]{babel} % ,french             %% Babel
-%\selectlanguage{english}
+%\selectlanguage{english}>
 %\def\selectlanguage#1{}
 
 \ifpdf
@@ -78,5 +78,10 @@
 
 
 %%\usepackage{verbatim}\newenvironment{agda}{\verbatim}{\endverbatim}
-
 \usepackage{fancyvrb}\DefineVerbatimEnvironment{agda}{Verbatim}{} % Add fancy options here if you like.
+
+\usepackage{tikz}
+\newcommand*{\DashedArrow}[1][]{\mathbin{\tikz[baseline=-0.25ex,-latex, dashed,#1]\draw[#1](0pt,0.5ex) -- (1.3em,0.5ex);}}
+\newsavebox{\dashedarrowbox}
+\begin{lrbox}{\dashedarrowbox}$\DashedArrow[->,densely dotted,line width=.8pt]$\end{lrbox}
+\DeclareUnicodeCharacter{8674}{\usebox{\dashedarrowbox}} % We can't call \DashedArrow in verbatim, but we can use the box.

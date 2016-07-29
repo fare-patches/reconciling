@@ -24,6 +24,12 @@ This yields types that can be used to specify the protocol functions in these la
 Depending on the language, various approximations must be consistently used
 to extract different variants of the protocol.
 
+In this section, we will show how to can extract a runtime protocol
+from our formalization of computations, yielding first-class computations.
+Then in the next section, we can apply the same technique
+to extract a runtime protocol from the more elaborate formalization of implementations,
+yielding first-class implementations.
+
 
 \subsection{Categories}
 
@@ -34,7 +40,7 @@ A Category can be formalized as a record of the following items:
 \item For every pair of objects \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A⇒B} of arrows.
 \item For every object \Qt{A}, an identity arrow \Qt{id A} in \Qt{A⇒A}.
 \item A composition function \Qt{∘} that composes compatible arrows.
-\item Logical laws: \Qt{id} arrows being identity (both left and right),
+\item Logical laws: \Qt{id} arrows being identity (left and right),
   and composition being associative.
 \end{itemize}
 
@@ -44,9 +50,9 @@ omitting the logical laws for now:
 \begin{agda}
 record Category (o a : Level) : Set (suc (o ⊔ a)) where
   field
-    Obj : Set o
-    _⇒_ : Rel Obj a
-    id  : ∀ {A} → (A ⇒ A)
+    Obj : Set o       -- objects, at level o
+    _⇒_ : Rel Obj a  -- binary relations between objects, at level a
+    id : ∀ {A} → (A ⇒ A)
     _∘_ : ∀ {A B C} → (B ⇒ C) → (A ⇒ B) → (A ⇒ C)
   …
 \end{agda}
@@ -59,7 +65,7 @@ The underscores help declare infix syntax, and the curly braces declare
 implicit arguments  that can usually be omitted and inferred from the context.
 
 The logical laws would be expressed as additional fields,
-containing compile-time proofs of properties like associativity:
+containing proofs of properties like associativity:
 
 \begin{agda}
 assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D}
@@ -76,9 +82,9 @@ or a finite enumeration of such types for a finite number of categories or of ki
 A category would be a record of just the functions:
 
 \begin{agda}
-record Category : Set₀ where
+record simpleCategory : Set₀ where
   field
-    id  : Node → Arrow
+    id : Node → Arrow
     compose : Arrow → Arrow → Arrow
 \end{agda}
 
@@ -118,8 +124,67 @@ failing which an exception would be raised.
 In a language with a higher-order parametrically polymorphic type system (such as OCaml or Haskell),
 the notion of Category could abstract over the types \Qt{Node} and \Qt{Arrow},
 using some kind of module or typeclass. \TODOcite{}
-But the dynamic checks would by and large remain.
+But, lacking dependent types, the dynamic checks would by and large remain.
 
+
+\subsection{First-Class Computations}
+
+Now, when we consider categories as operational semantics,
+then a node (``object'' in categorical terms) is a state of a computation,
+and an arrow (``morphism'' or ``homomorphism'' in categorical terms) is a labelled state transition.
+
+As a first-class object, a node may therefore encode
+the captured state of a light-weight thread in some high-level programming language or its virtual machine:
+the registers, stack and heap or a low-level program,
+the continuation of a scheme program (and also its store if it's stateful),
+the S, E, C, D registers of a SECD machine, etc.
+It may also encode the frozen state of an outside operating system process being debugged,
+or otherwise attached with the Unix \Qt{ptrace(2)} system.
+An arrow is then a first-class frozen representation of a change that may happen that takes one from one state to another.
+For instance, it would record that some registers and memory addresses were modified from one value to another,
+and that some I/O operations happened.
+
+The protocol for actually using these first-class representations would consist in
+taking these representations and instantiating them as actual computations that enact the represented effects.
+These ``actual'' computations take place in the category of computations happening at the meta-level;
+some function \Qt{reflectNode} will lift a reified first-class node \Qt{A}
+into an actual computation node type \Qt{reflectNode A};
+a function \Qt{reflectArrow} will lift a reified first-class arrow \Qt{A ⇒ B}
+into an actual computation of type \Qt{reflectNode A ⇢ reflectNode B},
+where the dashed arrow \Qt{⇢} denotes a computation with side-effects at the meta-level,
+in whatever outer category represents ``actual'' computations.\footnote{
+  Note that we're hereby using the words ``reify'' and ``reflect'' in a manner consistent with
+  mainstream Computer Science tradition.\TODOcite{reflection}
+  This manner is notably opposite to the popular Haskell library \Qt{reflection} written by Edward Kmett,
+  that itself follows the contrarian nomenclature used by Chung-Chieh Chan and Oleg Kiselyov
+  in their 2004 technical report
+  ``Functional Pearl: Implicit Configurations --- or Type Classes Reflect the Values of Types''
+  % http://okmij.org/ftp/Haskell/tr-15-04.pdf
+}
+The corresponding signature in Agda would be as follows,
+where \Qt{meta : Level} is a suitable index in the type hierarchy:
+
+\begin{agda}
+  reflectObj : Obj → Set meta
+  reflect⇒ : ∀ {A B} → (A ⇒ B) → reflectNode A ⇢ reflectNode B
+\end{agda}
+
+Extracting the protocol into a setting without dependent type,
+\Qt{A ⇒ B} would be simplified as above into the type \Qt{Arrow};
+\Qt{reflectNode} would not depend on the value of its argument but return some constant type \Qt{MachineState};
+the type dependencies \Qt{\{A B\}} would be dropped.
+The simplified functions would thus be:
+
+\begin{agda}
+  reflectNode : Node → MachineState
+  reflectArrow : Arrow → MachineState ⇢ MachineState
+\end{agda}
+
+As for the meta-level arrow \Qt{⇢}, it would typically correspond to
+the meta-language's native functions with general side-effects.
+For instance, in Haskell, \Qt{x ⇢ y} could be extracted using the \Qt{IO} monad as \Qt{x -> IO y}.
+In a meta-language with unrestricted side-effects, such as an ML dialect,
+it would be a regular function type.
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 

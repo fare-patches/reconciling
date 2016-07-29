@@ -52,8 +52,8 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 (defparameter feol "\\\\ " "forced end-of-line for LaTeX")
 
 (defparameter =label-style= "\\black\\scriptstyle ")
-(defparameter =colorname= "barcolor")
-(defparameter =color= `#(foo ,=colorname= #\space))
+(defparameter =colorname= "conclusioncolor")
+(defparameter =color= `#(the ,=colorname=))
 (defparameter =colorparams=
   `((linecolor . ,=colorname=) (fillcolor . ,=colorname=)))
 (defparameter =color-rgb=
@@ -402,7 +402,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 
 (defun LaTeX-make-node (node)
   (let ((attribute
-	 (if (eq (node-type node) :c) `(,=color=)))) ; conclusion?
+	 (if (eq (node-type node) :c) `(,=color= #\space)))) ; conclusion?
 	;; else (if *has-conclusion* =bold=) ...
   `(rput"[B](",(node-x node)",",(- (node-y node))")"
     (_Rnode(,(node-tag node))(,@attribute,(node-label node)))
@@ -420,7 +420,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 	   (label-style (list =label-style=)))
     (when (member ar-conclusion features)
 	(push `(linecolor . ,=colorname=) parameters)
-	(setf label-style (list =label-style= =color=)))
+	(setf label-style (list =label-style= =color= #\space)))
     ;; else (if *has-conclusion*
     ;;        (setf parameters (append =bold-parameters= parameters))) ...
     (cond ((member ar-association features) (setf fromtip "|"))
