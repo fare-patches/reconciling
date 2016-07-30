@@ -935,15 +935,18 @@ at one (or a few) levels of abstractions.
 
 The liveness family of properties assume that each computation $X$ comes with
 a subset $X^+$ of arrows that ``advance'' in $X$.
-Importantly, $X^+$ is closed by composition on either side with arrows in $X$.
-(i.e. the fact that advance happened is irreversible.)
+Importantly, $X^+$ is closed by composition on either side with arrows in $X$
+(this encodes the fact that advance is irreversible),
+and $X^+$ doesn't contain identity arrows.
 The complementary subset $X^0 = X \setminus{X^+}$ of arrows that don't advance is also notable:
-it always contains the identity arrows
-(at least some of them, or else $X^0$ is empty and $X^+$ is trivially equal to $X$);
-but it may contain additional arrows
-that may for instance encode reversible changes in representation,
-``administrative'' changes, uncommitted transactions, or
-interruptions and recovery from interruptions.
+it always contains the identity arrows,
+but it may contain additional arrows.
+Depending on what one is interested in viewing as ``advancing'',
+the non-advancing arrows may or may not include
+arrows that encode reversible changes in representation,
+``administrative'' changes, uncommitted transactions,
+internal computations without ``observable'' input or output or side-effect,
+or interruptions and recovery from interruptions.
 
 A very same computation (e.g. as an isomorphic category) can typically be equipped
 with several (infinitely many) notions of ``advancing'',

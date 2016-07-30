@@ -104,7 +104,7 @@ build/thesis.pdf: build/thesis.ps
 
 bespin: build/thesis.pdf
 	rsync -avz $< bespin.org:files/tmp/pdf/
-	echo "Visit at URL:" ; echo "http://fare.tunes.org/files/tmp/phd/thesis.pdf"
+	@echo ; echo "Visit at URL:" ; echo "    http://fare.tunes.org/files/tmp/phd/thesis.pdf" ; echo
 
 build/thesis.html: $(ENGLISHTEX) common.hva
 	cd build ; \
@@ -188,7 +188,7 @@ build.dir:
 	mkdir -p build
 
 fci:
-	slideshow --start $${S:-1} fci-bh2016.ss # --comment-on-slide
+	slideshow --start $${p:-1} fci-bh2016.ss # --comment-on-slide
 
 fci-bh2016.pdf:	fci-bh2016.ss
 	slideshow --pdf -o $@ $<
