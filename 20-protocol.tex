@@ -15,9 +15,9 @@ the protocol is the \emph{computational content} of the properties we presented.
 
 First, we formalize these properties in a dependently-typed system.
 We chose Agda as our formalization language, because of its relative simplicity
-and the fact that it is simultaneously
-a programming language and a proof verification environment.
-We could have used Coq instead.
+and the fact that thanks to its type system having dependent types,
+it is simultaneously a programming language and a proof verification environment.
+We could as well have used Coq or Idris.
 
 Second, we can omit logical constraints, that in Agda are resolved at compiled time,
 and approximate away type dependencies, that cannot be expressed in languages with less expressive type systems.
@@ -45,8 +45,11 @@ A Category can be formalized as a record of the following items:
   and composition being associative.
 \end{itemize}
 
-In the dependently-typed language Agda, the definition looks as follows,
-omitting the logical laws for now:
+Even though we usually abide by the terminology of nodes and arrows
+rather than the mathematical terminology of objects and (homo)morphisms,
+here we call the type of nodes \Qt{Obj} to match the name used
+in the Agda library for categories.
+In this library, the definition for the type \Qt{Category} looks as follows:
 
 \begin{agda}
 record Category (o a : Level) : Set (suc (o ⊔ a)) where
@@ -65,8 +68,8 @@ a category lives at a level strictly above that of both nodes and arrows.
 The underscores help declare infix syntax, and the curly braces declare
 implicit arguments  that can usually be omitted and inferred from the context.
 
-The logical laws would be expressed as additional fields,
-containing proofs of the required properties:
+The Agda definition also includes logical laws,
+as additional parameter fields containing proofs of the required properties:
 
 \begin{agda}
     identityˡ : ∀ {A B} (f : A ⇒ B) → (id ∘ f) ≡ f
@@ -186,6 +189,8 @@ which however precludes these nodes and arrows being part of more than one:
 
 \subsection{First-Class Computations}
 
+\subsubsection{Computations}
+
 Now, when we consider categories as operational semantics,
 then a node (``object'' in categorical terms) is a state of a computation,
 and an arrow (``morphism'' or ``homomorphism'' in categorical terms) is a labelled state transition.
@@ -201,80 +206,93 @@ An arrow is then a first-class frozen representation of a change that may happen
 For instance, it would record that some registers and memory addresses were modified from one value to another,
 and that some I/O operations happened.
 
-The protocol for actually using these first-class representations would consist in
-taking these representations and instantiating them as actual computations that enact the represented effects.
-These ``actual'' computations take place in the category of computations happening at the meta-level;
-some function \Qt{reflectNode} will lift a reified first-class node \Qt{A}
-into an actual computation node type \Qt{reflectNode A};
-a function \Qt{reflectArrow} will lift a reified first-class arrow \Qt{A ⇒ B}
-into an actual computation of type \Qt{reflectNode A ⇢ reflectNode B},
-where the dashed arrow \Qt{⇢} denotes a computation with side-effects at the meta-level,
-in whatever outer category represents ``actual'' computations.\footnote{
-  Note that we're hereby using the words ``reify'' and ``reflect'' in a manner consistent with
-  mainstream Computer Science tradition.\TODOcite{reflection}
-  However, our usage is notably opposite to that of
-  the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
-  that itself follows the contrarian nomenclature used by Chung-Chieh Chan and Oleg Kiselyov
-  in their 2004 technical report
-  ``Functional Pearl: Implicit Configurations --- or Type Classes Reflect the Values of Types''
-  \TODOcite{} % http://okmij.org/ftp/Haskell/tr-15-04.pdf
-  where Chan and Kiselyov oddly consider that numbers and data objects are abstract whereas types are concrete.
-  Our preference would be to generally avoid the word reflection for a specific operation,
-  and use it only to describe the general protocol.
-  We'd call \bydef{representation} the function from ambient computation node to first-class computation node
-  (at compile-time);
-  we'd call \bydef{realization} the function from first-class computation node to ambient computation node
-  (at runtime);
-  we'd call \bydef{reification} the function from ambient computation arrow to first-class computation arrow
-  (at compile-time);
-  we'd call \bydef{execution} the function from first-class computation arrow to ambient computation arrow
-  (at runtime).
-  \TODOcite{
-    BC Smith says ``reified'' and ``absorbed''.
-    Brian Cantwell Smith. "Reflection and Semantics in a Procedural Language".
-    PhD. Thesis. Massachusetts Institute of Technology. MIT-LCS-TR-272. January 1982. Available online: pdf.
-    https://dspace.mit.edu/handle/1721.1/15961
-    https://dspace.mit.edu/bitstream/handle/1721.1/15961/08995844-MIT.pdf
+What distinguishes a computation from a random category, though,
+is that somehow these categories \bydef{represent} the operational semantics of some computation
+and these representations can be \bydef{reflected} into the computation being executed by an actual computer.
 
-    2 dimensions of ``meta'': higher/lower, before(pre)/after(post)
-    meta literally means ``after'',
-    from Metaphysics being the Aristotle's otherwise unnamed collection of books
-    that was traditionally classified \emph{after} his Physics (Nature),
-    but dealing with what Aristotle himself called \emph{first philosophy}, and
-    with the nature of reality and of the sciences that describe it.
-    The relation of metaphysics to physics was originally that of a textual sequence:
-    metaphysics came after physics, hence the name.
-    People have tried to infer a completely different meaning for meta,
-    that generalizes how the subject of the book Metaphysics relate to the subject of the books Physics:
-    thus meta- means relative to the first principles, foundations, meaning and epistemological organization
-    of the subject considered.
-    That's opposite of the original greek meaning of ``meta'', being ``after''.
-    It now means things that epistemologically come before and conceptually lay lower.
-    But these are two orthogonal dimensions!
-    I'd like to encourage a clarification whereby we distinguish those two dimensions,
-    and speak of pre- and post- to describe evaluation staging,
-    and speak of lower- and higher- to describe abstraction level.
-  }
 
-  %\metarem{\TODO{Move this footnote to a Nomenclature subsection of the Introduction.}}
-}
+\subsubsection{Nomenclature}
+
+We will use the following nomenclature when discussing the reflection of computations:
+
+\begin{itemize}
+\item We will call \bydef{representation} the transformation
+  from an actual computation node to a first-class computation node.
+  The corresponding function will be called \Qt{represent}, its results a representation.
+\item We will call \bydef{realization} the transformation
+  from a first-class computation node to an actual computation node.
+  The corresponding function will be called \Qt{realize}, its results a realization.
+\item We will call \bydef{reification} the transformation
+  from an actual computation arrow to a first-class computation arrow.
+  The corresponding function will be called \Qt{reify}, its results a reification.
+\item We will call \bydef{execution} the transformation
+  from an actual computation arrow to a first-class computation arrow.
+  The corresponding function will be called \Qt{execute}, its results an execution.
+\end{itemize}
+
+Also, we will use the double-arrow \Qt{⇒} to denote first-class computations seen as representations,
+whereas we will use the dashed-arrow \Qt{⇢} to denote actual computations, as executed with actual side-effects
+(as for the regular arrow \Qt{→} it will keep denoting either logical implication
+or pure total functions without side-effects, equivalently as per the Curry-Howard isomorphism).
+The difference is invisible at the level of logic:
+all that logic manipulates is representations, anyway,
+and from a logical point of view, both first-class and actual computations
+have the same kind of semantics.
+But there is a lot of difference from the point of view of program extraction.
+Arrows denoted by \Qt{⇢} correspond to computations that may be executed in the current machine,
+whatever ``current'' may mean at a given time or in a given evaluation context,
+whereas arrows denoted by \Qt{⇒} correspond to computations that are reified in the current evaluation context.
+
+Of course, in the case of compilation, macro-expansion, and more generally staged evaluation,
+there may be several distinct such evaluation contexts involved.
+Then, when moving from a context to the other, some arrows may change from one shape to the other.
+It is also possible to develop theories with many distinct shapes of arrows,
+or arrows numbered by evaluation stage, where these stages are indeed well separated.
+
+\subsubsection{Reflection}
+
 The corresponding signature in Agda would be as follows,
 where \Qt{meta : Level} is a suitable index in the type hierarchy:
 
 \begin{agda}
-    reflectNode : Obj → Set meta
-    reflectArrow : ∀ {A B} → (A ⇒ B) → reflectNode A ⇢ reflectNode B
+    realize : Obj → Set meta
+    execute : ∀ {A B} → (A ⇒ B) → (realize A ⇢ realize B)
 \end{agda}
+
+The protocol for actually using these first-class representations would consist in
+taking these representations and instantiating them as actual computations that enact the represented effects.
+These ``actual'' computations take place in the category of computations happening at the meta-level;
+some function \Qt{realize} will lift a reified first-class node \Qt{A}
+into an actual computation node type \Qt{realize A};
+a function \Qt{execute} will lift a reified first-class arrow \Qt{A ⇒ B}
+into an actual computation of type \Qt{realize A ⇢ realize B},
+where the dashed arrow \Qt{⇢} denotes a computation with side-effects at the meta-level,
+in whatever outer category represents ``actual'' computations.\footnote{
+  Note that we're hereby using the words ``reify'' and ``reflect'' in a manner consistent with
+  mainstream Computer Science tradition.\TODOcite{reflection}
+  However, this usage for reify and reflect is notably opposite to that of
+  the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
+  that itself follows the contrarian nomenclature used by Chung-Chieh Chan and Oleg Kiselyov
+  in their 2004 technical report
+  ``Functional Pearl: Implicit Configurations --- or Type Classes Reflect the Values of Types''.
+  \TODOcite{} % http://okmij.org/ftp/Haskell/tr-15-04.pdf
+  Chan and Kiselyov oddly consider that numbers and data objects are abstract whereas types are concrete,
+  and that reify then goes from objects to types.
+  That point of view may have validity in the context of a program's types being representations
+  for integers in a meta-program (generator, compiler, preprocessor, macro-expander, staged evaluator, etc.).
+  But the remarkable functions they describe are run at runtime, not compile-time,
+  and types are decidedly more abstract in this setting.
+}
 
 Extracting the protocol into a setting without dependent type,
 \Qt{A ⇒ B} would be simplified as above into the type \Qt{Arrow};
-\Qt{\&reflectNode} would not depend on the value of its argument but return some constant type \Qt{MachineState};
+\Qt{\&realize} would not depend on the value of its argument but return some constant type \Qt{MachineState};
 the type dependencies \Qt{\{A B\}} would be dropped.
 The simplified functions would thus be:
 
 \begin{agda}
-    &reflectNode : Node → MachineState
-    &reflectArrow : Arrow → MachineState ⇢ MachineState
+    &realize : Node → MachineState
+    &execute : Arrow → MachineState ⇢ MachineState
 \end{agda}
 
 As for the meta-level arrow \Qt{⇢}, it would typically correspond to
@@ -295,7 +313,7 @@ not for you to tell it what change to effect and when.
 Therefore, a first-class computation protocol requires an additional function as follows,
 that given a node \Qt{A}, runs the first-class computation a bit,
 as an effectful meta-level computation \Qt{⇢},
-and returns (the dependent product of) a node \Qt{B} and an arrow \Qt{A ⇒ B}:
+and returns (the dependent product of a node \Qt{B} and) an arrow \Qt{A ⇒ B}:
 
 \begin{agda}
     run : (A : Obj) ⇢ ∃ (λ {B : Obj} → A ⇒ B)
@@ -361,6 +379,32 @@ merely from their signature.
 \section{A Protocol for Implementations}
 
 \subsection{Intent}
+
+Having seen how to extract a protocol from a specification
+using the Computations as an illustration,
+we can now apply the same to Implementations.
+
+An implementation of an abstract hyper-computation with a concrete concrete hypo-computation
+is first the datum of a partial functor of the concrete computation to the abstract one;
+this partial functor is the same as a total functor from a full sub-category of the concrete to the abstract:
+
+\begin{agda}
+  record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
+    Abstract : Category ao aa
+    Concrete : Category co ca
+    Observable : FullSubCategory Concrete
+    interpret : Functor Concrete Abstract
+\end{agda}
+
+Extracting the computational contents, we get something like:
+
+\begin{agda}
+  record &Implementation : Set₀ where
+    Abstract : &Category
+    Concrete : &Category
+    interpretNode : Concrete.Node → Maybe Abstract.Node
+    interpretArrow : Concrete.Arrow → Maybe Abstract.Arrow
+\end{agda}
 
 
 

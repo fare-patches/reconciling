@@ -43,6 +43,100 @@ I gave a talk at BostonHaskell on May 18, 2016 on this topic: \\
 \myurl{https://youtu.be/heU8NyX5Hus}
 }%\end{boxit}
 
+
+\section{Two Dimensions of Meta}
+
+\subsubsection{Going Meta}
+
+Literally, \emph{meta} is a greek word that means ``after''
+(its opposite being \emph{anti}, that means ``before'').
+But in the \XXth{} century, it has come to be used in English and other languages
+as a prefix to mean something different: discourse \emph{about} a topic.
+
+This use has its origin with ``Metaphysics'', a collection of books by Aristotle,
+that when his complete works were first compiled, were published
+\emph{after} his treatise on nature --- ``Physics'' in greek.
+The relation of Metaphysics to Physics was thus that of a textual sequence:
+one volume came after the other.
+The name had not been given by Aristotle himself,
+but by whoever compiled his complete works,
+and failed to imagine a better name to fit the unusual topics in that volume.
+Indeed, in ``Metaphysics'', Aristotle discussed various topics of philosophy
+that didn't fit in any known, named domain:
+he started with what he called \emph{first philosophy},
+principles on which the rest of philosophy rests,
+and went on discussing the nature of the sciences, of reality, of ``being'' itself.
+
+Now for people who studied Philosophy, and who kept reading ``Metaphysics'' (in translated versions)
+long after anyone interested in nature had stopped reading ``Physics'',
+and who weren't fluent in greek, the prefix ``meta'' was inferred
+as denoting a semantic relation between ``Metaphysics'' and ``Physics'':
+if Physics was the Science that studies Nature, then
+Metaphysics was the Science that studies the Science of Nature.
+In the early \XXth{} century, the Science that studies Mathematics and its foundations,
+itself using a lot of Mathematics, was dubbed Metamathematics.
+Since then, meta-\Qt{X} came to be used to mean anything science or activity \emph{about} \Qt{X},
+especially (but not only) when it involves a lot of \Qt{X}, whatever \Qt{X} may be.
+A metalogical variable is a logical variable in a model of logic;
+a meta-discussion is a discussion about a discussion, etc.
+This use was made famous by Douglas Hofstadter's works
+\emph{Gödel, Escher, Bach} and \emph{Metamagical Themas},
+and by computer scientists who deal with such situations all the time.
+
+
+\subsubsection{Meta-computations}
+
+As pertains to computations, however,
+the prefix \emph{meta} has come to mean two very different things,
+that most programmers tend to confuse, yet
+that are essential to distinguish for the purposes of this thesis:
+
+\begin{itemize}
+\item
+  At compile-time, a metaprogram is one that manipulates other programs,
+  reading, modifying, transforming and/or generating them.
+  The important way that the metaprogram is ``meta'' is that
+  it runs \emph{before} the other ones
+  (at least, before those it generates),
+  in a sequence (or, more generally, hierarchy) of staged evaluations.
+  This is ironic, since in greek, meta means \emph{after}, which is the opposite of before.
+  To describe this phenomenon, I propose that
+  the (latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
+\item
+  At runtime, a metaprogram (or metaobject) is
+  one that implements one or several programs (or objects),
+  and often enables behavior unexpressible at the level of abstraction
+  usually used to describe or use those programs (or objects).
+  The important way that the metaprogram is ``meta'' is that
+  it runs \emph{below} the level of abstraction of the other ones.
+  To describe this phenomenon, I propose that
+  the (greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
+    I would have prefered be consistent in using either all latin or all greek prefixes,
+    but the common use of meta conflicts with greek in the first case,
+    and the common use of super and sub to denote temporal inclusion conflict with latin in the second case.
+    I could have proposed \emph{ana} (up) and \emph{cata} (down) in the second case,
+    but I figure that hypo and hyper are more familiar prefixes,
+    and there is also an existing use of ana- and cata- in category theory, that is unrelated,
+    whereas \emph{hypo-} and \emph{hyper-} seem to be up for grabs.
+}
+\end{itemize}
+
+These are two independent dimensions:
+one can go ``meta'' by going ``ante'' without going ``hypo'', or going both,
+or several steps of one and a different number of steps of the other dimension,
+or steps towards ``meta'' in one dimension, and steps opposite it in the other dimension, etc.
+We will deal appropriately with these situations,
+and we will be careful to specify precisely what we mean when we speak of metaprograms.
+
+Of course, it is often the case that to write simpler programs,
+one will write an ante-program that will enable hyper-post-programs,
+i.e. later-run programs that will be higher-level than otherwise;
+and the ante-program does that by compiling the hyper-program
+into hypo-programs that invoke a suitable hypo-programming runtime.
+These two dimensions are thus often both relevant in describing ``meta'' programming.
+but it remains useful to distinguish them.
+
+
 \NOP{
 
 \section{Foreword}
@@ -309,6 +403,16 @@ to take this knowledge into account.
 In this thesis, based on our understanding of what reflection is,
 we will be able to conceptualize what can make it useful,
 which is an endeavour in software engineering.
+
+\subsection{Reflection}
+
+Brian Cantwell Smith. "Reflection and Semantics in a Procedural Language".
+PhD. Thesis. Massachusetts Institute of Technology. MIT-LCS-TR-272. January 1982.
+https://dspace.mit.edu/handle/1721.1/15961
+https://dspace.mit.edu/bitstream/handle/1721.1/15961/08995844-MIT.pdf
+
+Brian Cantwell Smith says ``reified'' and ``absorbed''.
+
 
 \section{Cybernetics}
 
@@ -614,6 +718,8 @@ Where to go from now?
 \TODO{
 Plan of the dissertation
 }
+
+
 
 \section{Note on Formalisms Used}
 
