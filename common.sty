@@ -80,12 +80,22 @@
 %%\usepackage{verbatim}\newenvironment{agda}{\verbatim}{\endverbatim}
 \usepackage{fancyvrb}\DefineVerbatimEnvironment{agda}{Verbatim}{} % Add fancy options here if you like.
 
-\usepackage{tikz}
-\newcommand*{\DashedArrow}[1][]{\mathbin{\tikz[baseline=-0.25ex,-latex, dashed,#1]\draw[#1](0pt,0.5ex) -- (1.3em,0.5ex);}}
-\newsavebox{\dashedarrowbox}
-\begin{lrbox}{\dashedarrowbox}$\DashedArrow[->,densely dotted,line width=.8pt]$\end{lrbox}
-\DeclareUnicodeCharacter{8674}{\usebox{\dashedarrowbox}} % We can't call \DashedArrow in verbatim, but we can use the box.
+%\usepackage{tikz}
+%\newcommand*{\DashedArrow}[1][]{\mathbin{\tikz[baseline=-0.25ex,-latex, dashed,#1]\draw[#1](0pt,0.5ex) -- (1.3em,0.5ex);}}
+%\newsavebox{\dashedarrowbox}
+%\begin{lrbox}{\dashedarrowbox}$\DashedArrow[->,densely dotted,line width=.8pt]$\end{lrbox}
+%\DeclareUnicodeCharacter{8674}{\usebox{\dashedarrowbox}} % We can't call \DashedArrow in verbatim, but we can use the box.
+
+\DeclareUnicodeCharacter{8674}{\ensuremath{\dashrightarrow}} % from AMS
+
+% U+2907 Rightwards double arrow from bar.
+\usepackage{stmaryrd}
+\DeclareUnicodeCharacter{10503}{\ensuremath{\Mapsto}}
+
+\DeclareUnicodeCharacter{8603}{\ensuremath{\nrightarrow}}
+
 \DeclareUnicodeCharacter{737}{\ensuremath{{}^{\mathrm{\tt l}}}}
+
 
 
 \newcommand{\XXth}{XX${}^{th}$}

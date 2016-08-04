@@ -116,7 +116,7 @@ record &Category : Set₀ where
     Node : Set₀
     Arrow : Set₀
     &id : Node → Arrow
-    &compose : Arrow → Arrow → Arrow
+    &compose : Arrow → Arrow ↛ Arrow
 \end{agda}
 
 Note that in this text we name our extracted functions with an ampersand \Qt{\&} prefix
@@ -127,33 +127,43 @@ on the other hand, it might also rename functions to avoid name clashes
 with standard library functions or reserved keywords.
 We will usually omit the ampersand prefix for types, that will have different names and shapes.
 
-Also note how \Qt{\&compose} returns an \Qt{Arrow}, but
-the result is only guaranteed to make sense when the right arrow's codomain is the left arrow's domain,
+Also note how \Qt{\&compose} returns an \Qt{Arrow}, but is a partial function, denoted by \Qt{↛}:
+result is only guaranteed to make sense when the right arrow's codomain is the left arrow's domain,
 which cannot be enforced by the type system when simplifying away dependent types.
-With the type we used, \Qt{\&compose} has to return some non-sensical result when that's not the case.
+We could use a total function, but then \Qt{\&compose} would have to return
+some non-sensical result when that's not the case.
 We could have made it return the option type \Qt{Maybe Arrow} and use the value \Qt{nothing}
-when the arrows fail to compose.
+when the arrows fail to compose; that's one way to express partial functions,
+that \Qt{↛} may use especially so if required to work without dependent types.
 In a language where functions can have side-effects such as throwing exceptions,
-or where the \Qt{Arrow} type implicitly or explicitly includes a null case, these might have been used instead.
+or where the \Qt{Arrow} type implicitly or explicitly includes a null case,
+these might have been used instead, which we could denote using \Qt{⇢}.
+
 
 \subsubsection{Runtime checking}
 
-Since without dependent types the logical correctness of programs cannot usually be proven at compile-time,
-it would befall on the programmers to that they only do operations on compatible nodes and arrows.
-One solution would be to first write their program in a dependently-typed language, then extract it;
-another would be for the programmers to check at runtime that nodes and arrows operated on are indeed compatible.
-The check could be done either by those who implement the categories (which is safer),
-or by those who use it (which is more efficient, but unforgiving of mistakes they might make).
-To check whether two arrows can be composed, the domain and codomain may be called at runtime,
-using the below functions:
+Since without dependent types the logical correctness of programs
+cannot usually be proven at compile-time,
+it would befall on the programmers to that they only do operations
+on compatible nodes and arrows.
+One solution would be to first write their program
+in a dependently-typed language that ensures safety, then extract it;
+another would be for the programmers to check at runtime
+that nodes and arrows operated on are indeed compatible.
+The check could be done either by those who implement the categories (which is safer), or
+by those who use it (which is more efficient, but unforgiving of mistakes they might make).
+To check whether two arrows can be composed,
+the domain and codomain may be determined at runtime, using the below functions:
 
 \begin{agda}
     &domain : Arrow → Node
     &codomain : Arrow → Node
 \end{agda}
 
-The two functions could have been \emph{defined} as follows in the original dependently-typed protocol,
-rather than be required function parameters to be provided as part of the category implementation:
+The two functions could have been \emph{defined} as follows
+in the original dependently-typed protocol,
+rather than be required function parameters
+to be provided as part of the category implementation:
 
 \begin{agda}
     domain : ∀ {A B} → (A ⇒ B) → Obj
@@ -164,7 +174,8 @@ rather than be required function parameters to be provided as part of the catego
 
 Furthermore, if, lacking sufficient type abstraction,
 the types \Qt{Node} and \Qt{Arrow} have to be shared across categories,
-then functions that use nodes and arrows may have to check that they are in the same category
+then functions that use nodes and arrows
+may have to check that they are in the same category
 before they may be somehow used together.
 This can be done using the following functions as part of the \Qt{\&Category} signature
 whereby a category can recognize which objects type are part of it\footnote{
@@ -334,8 +345,8 @@ and a function \Qt{advance} as follows:
 \begin{agda}
     advancing : ∀ {A B} (A ⇒ B) → Set a
     done : (A : Node) → ∀ {B} (ar : A ⇒ B) → ¬ (advancing ar)
-    advance : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B)
-                                  → (done A) ⊎ (advancing ar))
+    advance : (A : Obj) ⇢
+        ∃₂ (λ {B : Obj} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
 \end{agda}
 
 The above supposes the following laws for advancing:
@@ -362,7 +373,8 @@ And the following function would run the computation until it completes
 and reaches a state where it is done:
 
 \begin{agda}
-    eval : (A : Obj) ⇢ ∃ (λ {B : Obj} → (ar : A ⇒ B) → done B)
+    eval : (A : Obj) ⇢
+        ∃₂ (λ {B : Obj} (ar : A ⇒ B) → done B)
 \end{agda}
 
 The extracted API function would simply have the following type:
@@ -378,33 +390,175 @@ merely from their signature.
 
 \section{A Protocol for Implementations}
 
-\subsection{Intent}
+\subsection{Partial Functor}
 
 Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
 we can now apply the same to Implementations.
 
 An implementation of an abstract hyper-computation with a concrete concrete hypo-computation
-is first the datum of a partial functor of the concrete computation to the abstract one;
-this partial functor is the same as a total functor from a full sub-category of the concrete to the abstract:
+is first the datum of a partial functor of the concrete computation to the abstract one:
 
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
     Abstract : Category ao aa
     Concrete : Category co ca
-    Observable : FullSubCategory Concrete
-    interpret : Functor Concrete Abstract
+    interpret : PartialFunctor Concrete Abstract
 \end{agda}
 
-Extracting the computational contents, we get something like:
+This partial functor from \Qt{Concrete} to \Qt{Abstract} is the same as
+a (total) functor from a full sub-category \Qt{Observable} of \Qt{Concrete} to \Qt{Abstract}.
+A \Qt{PartialFunctor}, like all functions, be they total or partial, deterministic or non-deterministic,
+will define a relation \Qt{↦} between objects in their domain and those they map to in their codomain.
+A \Qt{PartialFunctor}, like all functors and profunctors, will also define
+a relation \Qt{⤇} between arrows in their domain and those they map to in their codomain.
+
+It can be extracted as follows, where
+\Qt{X ↛ Y} denotes a partial function from \Qt{X} to \Qt{Y},
+which could be expressed as \Qt{X → Maybe Y}
+or something equivalent in the target language;
+such a partial function \Qt{f} would define a relation \Qt{f.↦}
+between objects in \Qt{X} and in \Qt{Y}:
 
 \begin{agda}
   record &Implementation : Set₀ where
-    Abstract : &Category
-    Concrete : &Category
-    interpretNode : Concrete.Node → Maybe Abstract.Node
-    interpretArrow : Concrete.Arrow → Maybe Abstract.Arrow
+    &Abstract : &Category
+    &Concrete : &Category
+    &interpret : &Concrete ↛ &Abstract
 \end{agda}
+
+
+\subsection{Totality}
+
+Recall the diagram for totality:
+\thfig{\totality}
+
+The specification for totality is that
+given what's in black, i.e. the abstract object $a$,
+we can deduce what's in blue, i.e. the concrete object $c$,
+with the constraint that $a = \Phi(c)$.
+In Agda, we can formalize it as
+a total function \Qt{totallyRepresent} from \Qt{Abstract.Obj} to \Qt{Concrete.Obj},
+with an additional law:
+
+\begin{agda}
+    totallyRepresent : Abstract.Obj → Concrete.Obj
+    totallyRepresentLeftInverseOfInterpret :
+        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
+        (a totallyRepresent.↦ c) → (c interpret.↦ a)
+\end{agda}
+
+It can be extracted as follows, dropping the corresponding law:
+
+\begin{agda}
+    &totallyRepresent : &Abstract.Node → &Concrete.Node
+\end{agda}
+
+But it suggests that even without totality, you probably want a partial function:
+
+\begin{agda}
+    tryRepresent : Abstract.Obj ↛ Concrete.Obj
+    tryRepresentLeftInverseOfInterpret :
+        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
+        (a tryRepresent.↦ c) → (c interpret.↦ a)
+\end{agda}
+
+Or instead with arbitrary meta-level side-effects
+(e.g. partiality, non-determinism, exceptions, etc.):
+
+\begin{agda}
+    represent : Abstract.Obj ⇢ Concrete.Obj
+    representLeftInverseOfInterpret :
+        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
+        (a represent.↦ c) → (c interpret.↦ a)
+\end{agda}
+
+Which extract as:
+
+\begin{agda}
+    &tryRepresent : &Abstract.Node ↛ &Concrete.Node
+\end{agda}
+
+And:
+
+\begin{agda}
+    &represent : &Abstract.Node ⇢ &Concrete.Node
+\end{agda}
+
+
+\subsection{Completeness}
+
+Now recall the diagram for completeness:
+\thfig{\completeness}
+
+The specification for completeness is that
+given what's in black, i.e. a concrete object $c$ that interprets into abstract object $a$,
+and an abstract arrow $f$ from $a$ to some $a'$,
+we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some object $c'$,
+with the constraint that $f = \Phi(g)$.
+In other words, we have total function \Qt{completelyReify} from
+\Qt{Concrete.Obj} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
+
+\begin{agda}
+    completelyReify :
+        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
+            {c interpret.↦ a} (a Abstract.⇒ a') →
+            ∃ (λ {c' : Concrete.Obj} → (c Concrete.⇒ c'))
+    completelyReifyLeftInverseOfInterpret :
+        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
+            {f : a ⇒ a'} {g : c ⇒ c'} →
+            (f completelyReify.↦ g) → (g interpret.↦ f)
+\end{agda}
+
+Omitting proofs and implicit arguments that can be deduced from the explicit ones,
+it can be extracted more simply as:
+
+\begin{agda}
+    &completelyReify : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+\end{agda}
+
+
+But as with totality, this suggests that even without completeness,
+you probably want a partial function:
+
+\begin{agda}
+    tryReify :
+        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
+            {c interpret.↦ a} (a Abstract.⇒ a') ↛
+            ∃ (λ {c' : Concrete.Obj} → (c Concrete.⇒ c'))
+    tryReifyLeftInverseOfInterpret :
+        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
+            {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
+            (f tryReify.↦ g) → (g interpret.↦ f)
+\end{agda}
+
+Or instead with arbitrary meta-level side-effects
+(e.g. partiality, non-determinism, exceptions, etc.):
+
+\begin{agda}
+    reify :
+        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
+            {c interpret.↦ a} (a Abstract.⇒ a') ⇢
+            ∃ (λ {c' : Concrete.Obj} → (c ⇒ c'))
+    reifyLeftInverseOfInterpret :
+        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
+            {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
+            (f reify.↦ g) → (g interpret.↦ f)
+\end{agda}
+
+Which extract as:
+
+\begin{agda}
+    &tryReify : &Concrete.Node → &Abstract.Arrow → Maybe &Concrete.Arrow
+\end{agda}
+
+And:
+
+\begin{agda}
+    &reify : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
+\end{agda}
+
+
 
 
 
