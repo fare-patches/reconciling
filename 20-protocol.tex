@@ -104,7 +104,8 @@ that can be used together to express things not previously possible.
 
 \subsubsection{Extracting Categories}
 
-Without dependent types, and when nodes represent values that can change at runtime within a type \Qt{Node},
+Without dependent types, and
+when nodes represent values that can change at runtime within a type \Qt{Node},
 the type for arrows in a category cannot depend on the values of nodes.
 Therefore, for each category, there will be a type \Qt{Arrow} for all the arrows in the category.
 A category representing a runtime computation would therefore be a record
@@ -119,9 +120,11 @@ record &Category : Set₀ where
     &compose : Arrow → Arrow ↛ Arrow
 \end{agda}
 
-Note that in this text we name our extracted functions with an ampersand \Qt{\&} prefix
-to clearly distinguish them from the functions in our original specification on an obvious syntactic basis.
-The extraction in some other language may eschew that prefix (that might not be syntactically valid in that language),
+Note that in this text we name our extracted functions
+with an ampersand \Qt{\&} prefix to clearly distinguish them
+from the functions in our original specification on an obvious syntactic basis.
+The extraction in some other language may eschew that prefix
+(that might not be syntactically valid in that language),
 since there would be no clash with identifiers in this specification;
 on the other hand, it might also rename functions to avoid name clashes
 with standard library functions or reserved keywords.
@@ -390,14 +393,15 @@ merely from their signature.
 
 \section{A Protocol for Implementations}
 
-\subsection{Partial Functor}
+\subsection{Soundness}
 
 Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
 we can now apply the same to Implementations.
 
 An implementation of an abstract hyper-computation with a concrete concrete hypo-computation
-is first the datum of a partial functor of the concrete computation to the abstract one:
+is first the datum of a partial functor of the concrete computation to the abstract one.
+The functoriality automatically gives us soundness:
 
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
@@ -549,7 +553,7 @@ Or instead with arbitrary meta-level side-effects
 Which extract as:
 
 \begin{agda}
-    &tryReify : &Concrete.Node → &Abstract.Arrow → Maybe &Concrete.Arrow
+    &tryReify : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
 \end{agda}
 
 And:
@@ -559,7 +563,92 @@ And:
 \end{agda}
 
 
+\subsection{Fullness}
 
+We'll go faster over fullness. Fullness was this property:
+\thfig{\fullness}
+
+It can be formalized and extracted as follows, and
+can also have weaker variants ending with \Qt{↛} or \Qt{⇢},
+that we'll omit.
+
+\begin{agda}
+    fullyReify :
+        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
+            {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
+            (c Concrete.⇒ c'))
+    fullyReifyLeftInverseOfInterpret :
+        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
+            {c interpret.↦ a} {c' interpret.↦ a'}
+            {f : a ⇒ a'} {g : c ⇒ c'} →
+            (f fully.↦ g) → (g interpret.↦ f)
+
+    &fullyReify :
+        &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+\end{agda}
+
+We now see how we could deduce Completeness from Strong Completeness,
+the conjunction of Fullness and Totality.
+The computational content of it would be equivalent
+to defining \Qt{\&completelyReify} as follows:
+
+\begin{agda}
+  &completelyReify c f =
+    let c' = &totallyRepresent (&codomain f) in &fullyReify c c' f
+\end{agda}
+
+And then we see that if there are any non-deterministic choices in representation,
+this will be very inefficient when the choices made for \Qt{c' = (\&totallyRepresent (\&codomain f))}
+don't match those made for \Qt{c}, whereas an efficient implementation of \Qt{\&completelyReify}
+could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
+determine the choices made in \Qt{c'}.
+Implementing Completeness via Strong Completeness is over-constraining \Qt{c'}
+without taking into account the information in \Qt{c} and \Qt{f};
+and \Qt{\&totallyRepresent} can be much more expensive than reifying \Qt{f}
+by following steps from a previously computed representation \Qt{c}.
+
+
+\subsection{Liveness}
+
+It will be somewhat more subtle to extract a protocol from Liveness.
+Recall the diagram:
+\thfig{\liveness}
+
+It can be formalized more or less like this:
+
+\begin{agda}
+    liveness :
+        ∀ {c : Functor (StrictOrder ℕ <) (StrictOrder Concrete advancing)}
+            {a : Abstract.Obj} {c₀ : Concrete.Obj}
+            {0 c.↦ c₀} {c₀ interpret.↦ a}
+            ∃₂ (λ (c' c'' : Concrete.Obj) →
+            ∃₂ (λ (n : ℕ) (n c.↦ cₙ) →
+            ∃₂ (λ (f : c Concrete.⇒ c') (g : c' Concrete.⇒ cₙ) →
+            ∃₂ (λ (a' : Abstract.Obj) (h : a Abstract.⇒ a') →
+            ∃ (λ (c' interpret.↦f a') →
+            (f interpret.↦ h))))))
+\end{agda}
+
+Now, positting an infinite sequence of advancing concrete steps isn't very constructive:
+first, no one is going to actually provide that as an input;
+second, unless in practice there's a small enough bound on \Qt{n},
+the property isn't actually useful.
+
+
+%\begin{agda}
+%\end{agda}
+
+
+\subsubsection{Bounded and/or Strong Liveness}
+\subsubsection{(Bounded) Strong Step Preservation}
+
+\subsection{Co-Liveness}
+\subsubsection{Relevance}
+\subsubsection{Advance Preservation}
+
+\subsection{Observability}
+\subsection{Bounded Observability}
+\subsection{Strong Observability}
 
 
 \NOP{
