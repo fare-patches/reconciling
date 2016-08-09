@@ -187,8 +187,8 @@ whereby a category can recognize which objects type are part of it\footnote{
 }:
 
 \begin{agda}
-    &containsNode : Node → Boolean
-    &containsArrow : Arrow → Boolean
+    &containsNode : Node → Bool
+    &containsArrow : Arrow → Bool
 \end{agda}
 
 Another (non-exclusive) approach could be that nodes and arrows
@@ -343,12 +343,16 @@ where the node \Qt{B} can be omitted since it can be deduced from the arrow as i
 
 Now, such interface provides no guarantee that
 the computation will make progress, much less terminate.
-For progress, we need an advancing subset \Qt{advancing} of arrows,
+For progress, we need a partition of arrows between advancing
+and non-advancing subsets, such that you can tell whether
+an arrow is advancing or not, and whether a node has advancing arrows from it or not.
 and a function \Qt{advance} as follows:
 
 \begin{agda}
     advancing : ∀ {A B} (A ⇒ B) → Set a
-    done : (A : Node) → ∀ {B} (ar : A ⇒ B) → ¬ (advancing ar)
+    advancing-or-not : ∀ {A B} (ar : A ⇒ B) → (advancing ar) ⊎ ¬ (advancing ar)
+    done : (A : Obj) → ∀ {B} (ar : A ⇒ B) → ¬ (advancing ar)
+    done-or-not : ∀ (A : Obj) → (done A) ⊎ ¬ (done A)
     advance : (A : Obj) ⇢
         ∃₂ (λ {B : Obj} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
 \end{agda}
@@ -368,8 +372,8 @@ would make advancing and done runtime predicates returning a boolean,
 and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
-    &advancing : Arrow → Boolean
-    &done : Node → Boolean
+    &advancing : Arrow → Bool
+    &done : Node → Bool
     &advance : Node ⇢ Arrow
 \end{agda}
 
@@ -387,9 +391,12 @@ The extracted API function would simply have the following type:
     &eval : Node ⇢ Arrow
 \end{agda}
 
-Note how \Qt{\&advance} and \Qt{\&eval} have the same type:
-without dependent types, the two cannot be distinguished at compile-time
-merely from their signature.
+Note how \Qt{\&run}, \Qt{\&advance} and \Qt{\&eval} have the same type:
+without dependent types, three cannot be distinguished at compile-time
+merely from their signature;
+what distinguishes them is the logical guarantees about the result they return;
+more variants could be produced,
+for instance, to take into account time and other resources.
 
 
 \section{A Protocol for Implementations}
@@ -703,6 +710,28 @@ precisely without imposing any overly specific guarantee.
 
 
 \subsection{Co-Liveness}
+
+Co-liveness was not expressible as a diagram in our simple language of diagrams,
+because that language cannot directly deal with
+either negation or logical disjunction,
+and therefore couldn't represent either the done predicate
+or its relationship with advancing.
+(That language of diagrams could of course be extended
+to support one kind of logical ``or'' or another,
+but that's a different issue).
+The logical language of Agda has no such limitation, and
+it can express co-liveness simply as follows,
+where done is the same as in subsection \ref{Running Computations}:
+
+\begin{agda}
+     co-live :
+        ∀ (c : Concrete.Obj) {a : Abstract.Obj} {c interpret.↦ a} →
+            Concrete.done c → Abstract.done a
+\end{agda}
+
+\TODO{more...}
+
+
 \subsubsection{Relevance}
 \subsubsection{Advance Preservation}
 
