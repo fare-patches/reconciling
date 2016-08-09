@@ -318,6 +318,7 @@ it would be that meta-language's regular function type \Qt{x -> y}.
 
 
 \subsection{Running Computations}
+\label{Running Computations}
 
 The protocol so far allows one to realize first-class representations of computation states
 into actual computation states, and to execute a given first-class representation of change
@@ -609,16 +610,18 @@ by following steps from a previously computed representation \Qt{c}.
 
 
 \subsection{Liveness}
+\label{Liveness}
 
 It will be somewhat more subtle to extract a protocol from Liveness.
 Recall the diagram:
 \thfig{\liveness}
 
-It can be formalized more or less like this:
+A direct formalization goes something like this,
+assuming an appropriate definition for \Qt{StrictMonotonicFunction}:
 
 \begin{agda}
     liveness :
-        ∀ {c : Functor (StrictOrder ℕ <) (StrictOrder Concrete advancing)}
+        ∀ {c : StrictMonotonicFunction ℕ.< Concrete.advancing}
             {a : Abstract.Obj} {c₀ : Concrete.Obj}
             {0 c.↦ c₀} {c₀ interpret.↦ a}
             ∃₂ (λ (c' c'' : Concrete.Obj) →
@@ -629,18 +632,75 @@ It can be formalized more or less like this:
             (f interpret.↦ h))))))
 \end{agda}
 
-Now, positting an infinite sequence of advancing concrete steps isn't very constructive:
-first, no one is going to actually provide that as an input;
+Now, positting an infinite sequence of advancing concrete steps isn't very constructive;
+in other words, its computational contents aren't very usable:
+first, no one is going to actually provide an infinite sequence of transitions as reified input;
 second, unless in practice there's a small enough bound on \Qt{n},
-the property isn't actually useful.
+the property alone is too weak to be directly useful.
+Still the property being weak is a good criterion to reject as less-than-generally-useful
+implementations that do \emph{not} possess the property.
 
+However, a more useful point of view is to realize that
+this infinite sequence of advancing concrete steps is to be understood
+not as reified progress that the meta-level can coldly reason about,
+but reflected progress that the meta-level is experiencing in all its side-effectful glory:
+something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{→}.
+Formally, it would look like that, where the dashed arrow is analogous to
+that of \Qt{advance} in subsection \ref{Running Computations}:
 
-%\begin{agda}
-%\end{agda}
+\begin{agda}
+     abstractAdvance :
+        ∀ (c : Concrete.Obj) {a : Abstract.Obj} {c interpret.↦ a} ⇢
+            ∃₂ (λ (c' c'' : Concrete.Obj) →
+            ∃₂ (λ (f : c Concrete.advance.↦ c') (g : c' Concrete.⇒ c'') →
+            ∃₂ (λ (a' : Abstract.Obj) (h : a Abstract.⇒ a') →
+            ∃ (λ (f interpret.⤇ h) →
+            a Abstract.advance.↦ a'))))
+\end{agda}
 
+The formula above just says that you can achieve an abstract advance from \Qt{a}
+(the final term of the dependent product)
+by a meta-level computation (the first, dashed, arrow, after the hypotheses)
+starting from a concrete representation of the abstract computation.
+The extracted interface is then simply as follows,
+a way to emulate the abstract computation's \Qt{\&Abstract.\&advance}
+just by acting on the concrete computation:
 
-\subsubsection{Bounded and/or Strong Liveness}
-\subsubsection{(Bounded) Strong Step Preservation}
+\begin{agda}
+    &abstractAdvance : &Concrete.Node ⇢ &Concrete.Arrow
+\end{agda}
+
+The implicit contract (lost during extraction) being that
+the result represents an advance in the concrete computation
+that goes past (a concrete arrow that interprets as)
+an advance in the abstract computation.
+
+\subsubsection{Variants of Liveness}
+
+Bounded Liveness, Strong Liveness, Bounded Strong Liveness, Strong Step Preservation
+(see subsection \ref{Liveness}) have stronger contracts than Liveness,
+that make them more usable in many ways.
+A proper formalization of their respective contracts would require more effort
+than we're interested in putting for that purpose,
+and we're leaving it as an exercise to the reader:
+you need to equip your operational semantics with some kind of additive measure
+and/or set of atomic computation arrows, and assert
+that an adequate advance in the abstract computation can be achieved
+through a sufficient advance in the concrete computation.
+Interestingly, though, when you extract the computational content of these properties,
+you still get the same type after erasing the logical part of the contract:
+
+\begin{agda}
+    &abstractAdvanceVariant : &Concrete.Node ⇢ &Concrete.Arrow
+\end{agda}
+
+It's just that your advance variants have slightly different requirements and guarantees
+attached to both the abstract and concrete computations under consideration,
+with respect to real-time bounds, coherence, synchronization.
+For all its weakness, the virtue of Liveness is to embody
+the common spirit of these many properties, their common computational content,
+precisely without imposing any overly specific guarantee.
+
 
 \subsection{Co-Liveness}
 \subsubsection{Relevance}
