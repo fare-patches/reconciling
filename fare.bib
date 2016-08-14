@@ -64,6 +64,15 @@
 	Note1={The original paper on LISP}
 }
 
+@book{LISP15,
+  % McCarthy:1962:LPM:1096473,
+  Author = {John McCarthy},
+  Title = {LISP 1.5 Programmer's Manual},
+  Year = {1962},
+  ISBN = {0262130114},
+  Publisher = {The MIT Press},
+}
+
 @Book{ESJ-progappl,
 	Title={La programmation applicative
 		(de {LISP} \`a la machine en passant par le lambda-calcul)},
@@ -368,7 +377,7 @@
 	Author={Fran\c{c}ois-Ren\'e Rideau},
 	Title={Traduction de {B} en {Coq}},
 	Institution={MMFAI},
-	type={Rapport de stage de Maîtrise},
+	type={Rapport de stage de Ma\^itrise},
 	Year={1994}
 }
 
@@ -461,14 +470,14 @@
 @Manual{Coq-RefMan-V6.1,
 	Author={C. Cornes and
 		J. Courant and
-		J.-C. Filliâtre and
+		J.-C. Filli\^atre and
 		G. Huet and
 		P. Manoury and
 		C. Paulin-Mohring and
-		C. Muñoz and
+		C. Mu\~noz and
 		C. Murthy and
 		C. Parent and
-		A. Saïbi and
+		A. Sa\"ibi and
 		B. Werner},
 	Key={Coq 96},
 	Title={The {Coq} Proof Assistant Reference Manual},
@@ -559,9 +568,17 @@
 	Year={1983}
 }
 
+@PhDThesis{ProceduralReflectionPL,
+	Title={{P}rocedural {R}eflection in {P}rogrammign {L}anguages},
+	Author={Brian Cantwell Smith},
+	School={MIT},
+	Month={May},
+	Year={1982}
+}
+
 @InProceedings{ImplProcRefl,
 	Title={{I}mplementation of {P}rocedurally {R}eflective {L}anguages},
-	Author={Brian Cantwell Smith and Jim des Rivières},
+	Author={Brian Cantwell Smith and Jim des Rivi\`eres},
 	Publisher={ACM},
 	BookTitle={Proceedings of the 1986 {C}onference on
 			{L}isp and {F}unctional {P}rogramming},
@@ -572,9 +589,17 @@
 
 @Book{AMOP,
 	Title={The {A}rt of the {M}eta-{O}bject {P}rotocol},
-	Author={Bobrow, Daniel and Kiczales, Gregor and des Rivières, Jim},
+	Author={Bobrow, Daniel and Kiczales, Gregor and des Rivi\`eres, Jim},
 	Publisher={MIT Press},
 	Year={1991}
+}
+
+@InProceedings{Demers95reflectionin,
+    author = {FranÃ§ois-Nicola Demers and Jacques Malenfant},
+    title = {Reflection in logic, functional and object-oriented programming: a Short Comparative Study},
+    booktitle = {In IJCAI '95 Workshop on Reflection and Metalevel Architectures and their Applications in AI},
+    year = {1995},
+    pages = {29--38}
 }
 
 @Article{ShiversLL96,
@@ -589,13 +614,6 @@
 	Publisher={Springer},
 	Year={1996},
 	Note={\myurl{http://www.ai.mit.edu/~shivers/}}
-}
-
-@PhDThesis{DeVolder98,
-	Author={Kris De Volder},
-	Title={{T}ype-{O}riented {L}ogic {M}eta {P}rogramming},
-	Month={August},
-	Year={1998}
 }
 
 @InProceedings{AOP1997,
@@ -613,19 +631,33 @@
 	Note={\myurl{http://www.parc.xerox.com/spl/projects/aop/}}
 }
 
-
-%%
-%% CATEGORY:
-%% Computer-Human Interface
-%%
-
-% Not sure about the Year: 1993 ???
-@TechReport{ProofByPointing,
-        Title={{P}roof by {P}ointing},
-	Author={Yves Bertot and Gilles Kahn and Laurent Th{\'e}ry},
-	Institution={INRIA Sophia Antipolis},
-	Year={199x}
+@PhDThesis{DeVolder98,
+	Author={Kris De Volder},
+	Title={{T}ype-{O}riented {L}ogic {M}eta {P}rogramming},
+	Month={August},
+	Year={1998}
 }
+
+@TechReport{ccshan-oleg-implicit-configurations,
+  author    = {Oleg Kiselyov and Chung{-}chieh Shan},
+  title     = {Functional pearl: implicit configurations-or, type classes reflect
+               the values of types},
+  Year      = {2004},
+  number    = "TR-15-04",
+  Institution= "Harvard University, Division of Engineering and Applied Sciences",
+  Note={\myurl{http://okmij.org/ftp/Haskell/tr-15-04.pdf}}
+  %%% Abbreviated version @InProceedings of...
+  %booktitle = {Proceedings of the {ACM} {SIGPLAN} Workshop on Haskell, Haskell 2004,
+  %             Snowbird, UT, USA, September 22-22, 2004},
+  %Pages     = {33--44},
+  %crossref  = {DBLP:conf/haskell/2004},
+  %url       = {http://doi.acm.org/10.1145/1017472.1017481},
+  %doi       = {10.1145/1017472.1017481},
+  %timestamp = {Wed, 07 Nov 2012 21:41:26 +0100},
+  %biburl    = {http://dblp2.uni-trier.de/rec/bib/conf/haskell/KiselyovS04},
+  %bibsource = {dblp computer science bibliography, http://dblp.org},
+}
+
 
 %%
 %% CATEGORY:
@@ -633,11 +665,11 @@
 %%
 
 @article{Goedel31,
-	Author={Kurt Gödel},
-	Title={{Ü}ber formal unentscheidbare {S}ätze
+	Author={Kurt G\"odel},
+	Title={{\"U}ber formal unentscheidbare {S}\"atze
 		der {\em {P}rincipia {M}athematica}
 		und {V}erwandter {S}ysteme, {I}.},
-	Journal={Monatshefte für Mathematik und Physik},
+	Journal={Monatshefte f\"ur Mathematik und Physik},
 	Pages={173--198},
 	Volume=38,
 	Year={1931}
@@ -667,7 +699,7 @@
 
 @MastersThesis{Rideau97,
 	Author={Fran{\c{c}}ois-Ren{{\'e}} Rideau},
-	Title={Système de Preuves pour un Langage Purement Fonctionnel},
+	Title={Syst{\`e}me de Preuves pour un Langage Purement Fonctionnel},
 	School={{U}niversit{\'e} de {N}ice},
 	Type={Rapport de {DEA}},
 	Year={1997}
@@ -705,13 +737,27 @@
 
 @Book{Guide-LaTeX2e,
 	Author={Helmut Kopka and Patrick William Daly},
-	Institution={Max-Planck-Institut für Aeronomie},
+	Institution={Max-Planck-Institut f\"ur Aeronomie},
 	Title={A Guide to {\LaTeX2e},
 		Documentation Preparation for Beginners and Advanced Users},
 	Edition={Second},
 	Publisher={Addison--Wesley},
 	Year={1995},
 	ISBN={0-201-42777-X}
+}
+
+
+%%
+%% CATEGORY:
+%% Computer-Human Interface
+%%
+
+% Not sure about the Year: 1993 ???
+@TechReport{ProofByPointing,
+        Title={{P}roof by {P}ointing},
+	Author={Yves Bertot and Gilles Kahn and Laurent Th{\'e}ry},
+	Institution={INRIA Sophia Antipolis},
+	Year={199x}
 }
 
 
@@ -779,7 +825,7 @@
 @Book{ProgScheme,
 	Author={Jacques Chazarain},
 	Title={{P}rogrammer avec {S}cheme},
-	SubTitle={De la {P}ratique à la {T}h{\'e}orie},
+	SubTitle={De la {P}ratique {\`a} la {T}h{\'e}orie},
 	Publisher={International Thomson Publishing},
 	Town={Paris},
 	Year={1996},
@@ -1341,7 +1387,7 @@ pages   =       "341--346"
 	Title={Verification of Meta-Interpreters},
 	Journal={Journal of Logic and Computation},
 	Publisher={AAAI Press and MIT Press},
-	Institution={Università di Pisa},
+	Institution={Universit\`a di Pisa},
 	Year={1996},
 }
 
@@ -1359,7 +1405,7 @@ pages   =       "341--346"
 	BrokenNote={\myurl{ftp://ftp.netcom.com/pub/hb/hbaker/}}
 }
 
-% demander à jmch
+% demander Ã  jmch
 @Book{RSP97,
 	Author={Claude Kirchner and H\'el\`ene Kirchner},
 	Title={{R}ewriting, {S}olving, {P}roving},
@@ -1383,7 +1429,7 @@ pages   =       "341--346"
 }
 
 @TechReport{IB-B931074,
-  Author=      "Seán Matthews",
+  Author=      "Se{\'a}n Matthews",
   title=       "Reflection in Logical Systems",
   address=     "Saarbruecken",
   year=        "1992",
@@ -2144,7 +2190,7 @@ http://www.cl.cam.ac.uk/users/pc/procos94.html
 @TechReport{PLISP9x,
 	Author={R. Kaer and Th. Mahler},
 	Title={{I}ntroducing and {M}odeling {P}olycontextural {L}ogics},
-	Institution={Institut für Kybernetik und Systemtheorie},
+	Institution={Institut f\"ur Kybernetik und Systemtheorie},
 	Year="1998",
 	Note={\myurl{http://www.techno.net/pcl/tm/plisp/}}
 }
@@ -2183,12 +2229,16 @@ http://www.cl.cam.ac.uk/users/pc/procos94.html
 	Note =	{\myurl{http://www.cs.cmu.edu/~petel/papers/pcc/pcc.html}}
 }
 
-@misc{harrison95metatheory,
-  author = "John Harrison",
-  title = "Metatheory and reflection in theorem proving:
-		A survey and critique",
-  year = "1995",
-  note = "\myurl{http://citeseer.nj.nec.com/harrison95metatheory.html}"
+@TechReport{harrison-reflection,
+        author          = "John Harrison",
+        title           = "Metatheory and Reflection in Theorem Proving:
+                           A Survey and Critique",
+        institution     = "SRI Cambridge",
+        address         = "Millers Yard, Cambridge, UK",
+        year            = 1995,
+        type            = "Technical Report",
+        number          = "CRC-053",
+        note = "\myurl{http://www.cl.cam.ac.uk/~jrh13/papers/reflect.html}"
 }
 
 @TechReport{LISPvsRISC,
@@ -2331,4 +2381,28 @@ Communications of the ACM, 4(3), 142.
   booktitle =    {European Lisp Symposium},
   year =         2014,
   Note = {\myurl{http://github.com/fare/asdf3-2013}}
+}
+
+
+@article{DBLP:journals/lisp/Stump09,
+  author    = {Aaron Stump},
+  title     = {Directly reflective meta-programming},
+  journal   = {Higher-Order and Symbolic Computation},
+  volume    = {22},
+  number    = {2},
+  pages     = {115--144},
+  year      = {2009},
+%  url       = {http://dx.doi.org/10.1007/s10990-007-9022-0},
+%  doi       = {10.1007/s10990-007-9022-0},
+%  timestamp = {Thu, 09 Sep 2010 12:35:38 +0200},
+%  biburl    = {http://dblp.uni-trier.de/rec/bib/journals/lisp/Stump09},
+%  bibsource = {dblp computer science bibliography, http://dblp.org},
+  Note = {\myurl{http://homepage.cs.uiowa.edu/~astump/papers/archon.pdf}}
+}
+
+@inproceedings{Ferber1989ComputationalRI,
+  title={Computational Reflection in Class-Based Object-Oriented Languages},
+  author={Jacques Ferber},
+  booktitle={OOPSLA},
+  year={1989}
 }
