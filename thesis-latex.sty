@@ -4,13 +4,15 @@
 
 \usepackage{url}
 \urlstyle{tt}
-\renewcommand{\myurl}[1]{\url{#1}} % do not use href until fixed
+%\renewcommand{\myurl}[1]{\url{#1}} % do not use href until fixed
 
 \newcommand{\thfig}[1]{$$#1$$}
 \input out.tex % output of the figures generating program
 
-\NNOP{ % Should we use hyperref?
+%\NNOP{ % Should we use hyperref?
 \usepackage[a4paper,colorlinks=true,breaklinks,backref,ps2pdf]{hyperref}
+\usepackage{breakurl}
+
 % dvips-based output prevents cutting lines within URLs!
 \hypersetup{
   pdfauthor = {Francois-Rene Rideau},
@@ -22,6 +24,6 @@
 }
 \usepackage{marvosym}\newcommand{\urlsymbol}{\Pointinghand} %{\Mundus}
 \newcommand{\myUrl}{\begingroup \Url} % url.sty's \url w/o hyperref premption
-\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \myUrl{#1}}
+%\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \myUrl{#1}}
 %\renewcommand{\myurl}[1]{\href{#1}{\urlsymbol} \tt{#1}}
-}
+%}

@@ -1,6 +1,8 @@
 \part{First-Class Implementations}
 \label{part:First-Class}
 
+%\TODO{Fix applications of arrows of type ⇢}
+
 \chapter{From Semantics to Protocol}
 
 \section{Computing with Categories}
@@ -9,26 +11,32 @@
 
 From our diagrams about the properties of implementations in general,
 we extract a runtime protocol to interact with such implementations at runtime.
-This illustrates how theoretical considerations can have direct practical applications.
-The extraction is type-directed, as per the Curry-Howard isomorphism\TODOcite{Curry-Howard}:
+This illustrates how theoretical considerations
+can have direct practical applications.
+The extraction is type-directed,
+as per the Curry-Howard isomorphism\TODOcite{Curry-Howard}:
 the protocol is the \emph{computational content} of the properties we presented.
 
 First, we formalize these properties in a dependently-typed system.
 We chose Agda as our formalization language, because of its relative simplicity
-and the fact that thanks to its type system having dependent types,
-it is simultaneously a programming language and a proof verification environment.
+and the fact that thanks to its type system having dependent types, it is
+simultaneously a programming language and a proof verification environment.
 We could as well have used Coq or Idris.
 
-Second, we can omit logical constraints, that in Agda are resolved at compiled time,
-and approximate away type dependencies, that cannot be expressed in languages with less expressive type systems.
-This yields types that can be used to specify the protocol functions in these languages.
+Second, we can omit logical constraints,
+that in Agda are resolved at compiled time,
+and approximate away type dependencies,
+that cannot be expressed in languages with less expressive type systems.
+This yields types that can be used
+to specify the protocol functions in these languages.
 Depending on the language, various approximations must be consistently used
 to extract different variants of the protocol.
 
 In this section, we will show how to can extract a runtime protocol
 from our formalization of computations, yielding first-class computations.
-Then in the next section, we can apply the same technique
-to extract a runtime protocol from the more elaborate formalization of implementations,
+Then in the next section,
+we can apply the same technique to extract a runtime protocol
+from the more elaborate formalization of implementations,
 yielding first-class implementations.
 
 
@@ -37,25 +45,21 @@ yielding first-class implementations.
 A Category can be formalized as a record of the following items:
 
 \begin{itemize}
-\item A set \Qt{Obj} of objects, the nodes of the category.
-\item For every pair of objects \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A⇒B} of arrows.
-\item For every object \Qt{A}, an identity arrow \Qt{id A} in \Qt{A⇒A}.
+\item A set \Qt{Node} of the nodes of the category.
+\item For every pair of nodes \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A⇒B} of arrows.
+\item For every node \Qt{A}, an identity arrow \Qt{id A} in \Qt{A⇒A}.
 \item A composition function \Qt{∘} that composes compatible arrows.
 \item Logical laws: \Qt{id} arrows being identity (left and right),
   and composition being associative.
 \end{itemize}
 
-Even though we usually abide by the terminology of nodes and arrows
-rather than the mathematical terminology of objects and (homo)morphisms,
-here we call the type of nodes \Qt{Obj} to match the name used
-in the Agda library for categories.
-In this library, the definition for the type \Qt{Category} looks as follows:
+In the Agda library the definition for a Category could be as follows:
 
 \begin{agda}
-record Category (o a : Level) : Set (suc (o ⊔ a)) where
+record Category (n a : Level) : Set (suc (n ⊔ a)) where
   field
-    Obj : Set o       -- objects, at level o
-    _⇒_ : Rel Obj a  -- binary relations between objects, at level a
+    Node : Set n       -- nodes, at level n
+    _⇒_ : Rel Node a  -- binary relations between objects, at level a
     id : ∀ {A} → (A ⇒ A)
     _∘_ : ∀ {A B C} → (B ⇒ C) → (A ⇒ B) → (A ⇒ C)
   …
@@ -63,10 +67,15 @@ record Category (o a : Level) : Set (suc (o ⊔ a)) where
 
 Note how in Agda we had to explicitly deal with type hierarchies
 necessary to avoid the Russel Paradox:
-\Qt{o}, \Qt{a} and \Qt{(suc (o ⊔ a))} are manually managed type levels, so that
+\Qt{n}, \Qt{a} and \Qt{(suc (n ⊔ a))} are manually managed type levels, so that
 a category lives at a level strictly above that of both nodes and arrows.
 The underscores help declare infix syntax, and the curly braces declare
 implicit arguments  that can usually be omitted and inferred from the context.
+
+Also note that in the actual Agda library \Qt{categories},
+the \Qt{Node} type is actually called \Qt{Obj} (and its level \Qt{o}),
+to reprise the common mathematical terminology where nodes are called objects,
+and arrows are called morphisms (or homomorphisms).
 
 The Agda definition also includes logical laws,
 as additional parameter fields containing proofs of the required properties:
@@ -74,8 +83,8 @@ as additional parameter fields containing proofs of the required properties:
 \begin{agda}
     identityˡ : ∀ {A B} (f : A ⇒ B) → (id ∘ f) ≡ f
     identityʳ : ∀ {A B} (f : A ⇒ B) → (f ∘ id) ≡ f
-    assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D}
-                → (h ∘ g) ∘ f ≡ h ∘ (g ∘ f)
+    assoc : ∀ {A B C D} {f : A ⇒ B} {g : B ⇒ C} {h : C ⇒ D} →
+                (h ∘ g) ∘ f ≡ h ∘ (g ∘ f)
 \end{agda}
 
 \subsection{Extraction}
@@ -192,9 +201,9 @@ rather than be required function parameters
 to be provided as part of the category implementation:
 
 \begin{agda}
-    domain : ∀ {A B} → (A ⇒ B) → Obj
+    domain : ∀ {A B} → (A ⇒ B) → Node
     domain = λ {A B} f → A
-    codomain : ∀ {A B} → (A ⇒ B) → Obj
+    codomain : ∀ {A B} → (A ⇒ B) → Node
     codomain = λ {A B} f → B
 \end{agda}
 
@@ -270,7 +279,7 @@ possess a function \Qt{run} that given a starting node \Qt{A},
 and returns (the dependent product of a node \Qt{B} and) an arrow \Qt{A ⇒ B}.
 
 \begin{agda}
-    run : (A : Obj) ⇢ ∃ (λ {B : Obj} → A ⇒ B)
+  run : (A : Node) ⇢ ∃ (λ {B : Node} → A ⇒ B)
 \end{agda}
 
 The signature for an extracted function in a non-dependent setting
@@ -278,7 +287,7 @@ would be as follows, where the node \Qt{B} can be omitted
 since it can be deduced from the arrow as its domain:
 
 \begin{agda}
-    &run : Node ⇢ Arrow
+  &run : Node ⇢ Arrow
 \end{agda}
 
 Now, notice the above use of a dashed arrow.
@@ -319,38 +328,38 @@ and whether a node is done or not-done, where it is done
 if and only if there is no advancing arrow with it as domain:
 
 \begin{agda}
-    advancing? : ∀ {A B} (A ⇒ B) → Bool
-    done? : (A : Obj) → Bool
+  advancing? : ∀ {A B} (A ⇒ B) → Bool
+  done? : (A : Node) → Bool
 \end{agda}
 
 For reasoning, we can define the following predicates:
 
 \begin{agda}
-    advancing : ∀ {A B} (A ⇒ B) → Set a
-    advancing f = (advancing? f ≡ true)
-    not-advancing : ∀ {A B} (A ⇒ B) → Set a
-    not-advancing f = (advancing? f ≡ false)
-    done : ∀ {A B} (A ⇒ B) → Set a
-    done f = (done? f ≡ true)
-    not-done : ∀ {A B} (A ⇒ B) → Set a
-    not-done f = (done? f ≡ true)
+  advancing : ∀ {A B} (A ⇒ B) → Set a
+  advancing f = (advancing? f ≡ true)
+  not-advancing : ∀ {A B} (A ⇒ B) → Set a
+  not-advancing f = (advancing? f ≡ false)
+  done : ∀ {A B} (A ⇒ B) → Set a
+  done f = (done? f ≡ true)
+  not-done : ∀ {A B} (A ⇒ B) → Set a
+  not-done f = (done? f ≡ true)
 \end{agda}
 
 The following laws hold for \Qt{advancing}:
 
 \begin{agda}
-    advancing-absorbsˡ : ∀ {A B} {f : A ⇒ B} advancing f
-                          {C} {g : C ⇒ A} → advancing (f ∘ g)
-    advancing-absorbsʳ : ∀ {A B} {f : A ⇒ B} advancing f
-                          {C} {g : B ⇒ C} → advancing (g ∘ f)
-    identity-not-advancing : ∀ {A} → ¬ (advancing (id A))
+  advancing-absorbsˡ : ∀ {A B} {f : A ⇒ B} advancing f
+                        {C} {g : C ⇒ A} → advancing (f ∘ g)
+  advancing-absorbsʳ : ∀ {A B} {f : A ⇒ B} advancing f
+                        {C} {g : B ⇒ C} → advancing (g ∘ f)
+  identity-not-advancing : ∀ {A} → ¬ (advancing (id A))
 \end{agda}
 
 And the following law relates \Qt{advancing} and \Qt{done}:
 
 \begin{agda}
-    done-iff-cannot-advance :
-       ∀ {A} (done A) ↔ ∀ {B} (ar : A ⇒ B) → (not-advancing ar)
+  done-iff-cannot-advance :
+     ∀ {A} (done A) ↔ ∀ {B} (ar : A ⇒ B) → (not-advancing ar)
 \end{agda}
 
 Then we can specify the functions \Qt{step} and \Qt{advance} as follows,
@@ -360,10 +369,10 @@ depending on the particulars of the implementation, on interruptions, etc.,
 which side-effects are represented using the meta-language arrow \Qt{⇢}:
 
 \begin{agda}
-    step : (A : Obj) →
-        ∃₂ (λ {B : Obj} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
-    advance : (A : Obj) ⇢
-        ∃₂ (λ {B : Obj} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
+  step : (A : Node) →
+    ∃₂ (λ {B : Node} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
+  advance : (A : Node) ⇢
+    ∃₂ (λ {B : Node} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
 \end{agda}
 
 The simplified API function in a non-dependent setting
@@ -371,10 +380,10 @@ would make advancing and done runtime predicates returning a boolean,
 and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
-    &advancing? : Arrow → Bool
-    &done? : Node → Bool
-    &step : Node → Arrow
-    &advance : Node ⇢ Arrow
+  &advancing? : Arrow → Bool
+  &done? : Node → Bool
+  &step : Node → Arrow
+  &advance : Node ⇢ Arrow
 \end{agda}
 
 
@@ -386,13 +395,13 @@ that will keep running and advancing the computation
 until it completes and reaches a state where it is done:
 
 \begin{agda}
-    eval : (A : Obj) ⇢ ∃₂ (λ {B : Obj} (ar : A ⇒ B) → done B)
+  eval : (A : Node) ⇢ ∃₂ (λ {B : Node} (ar : A ⇒ B) → done B)
 \end{agda}
 
 The extracted API function would simply have the following type:
 
 \begin{agda}
-    &eval : Node ⇢ Arrow
+  &eval : Node ⇢ Arrow
 \end{agda}
 
 Note how \Qt{\&run}, \Qt{\&advance} and \Qt{\&eval} have the same type:
@@ -488,8 +497,8 @@ who only care that the computation has the desired observable effect,
 and aren't otherwise interested in the details when they perform the effects.
 
 \begin{agda}
-    perform.∙ : Obj → State
-    perform.⇒ : ∀ {A B} → (A ⇒ B) → (State ⇢ State)
+  perform.∙ : Node → State
+  perform.⇒ : ∀ {A B} → (A ⇒ B) → (State ⇢ State)
 \end{agda}
 
 In other words, the node-wise component of \Qt{perform} instantiates
@@ -501,8 +510,8 @@ into an actual computation change with all its actual side-effects.
 Extracting the computational contents, we have the simpler:
 
 \begin{agda}
-    &perform.∙ : Node → State
-    &perform.⇒ : Arrow → (State ⇢ State)
+  &perform.∙ : Node → State
+  &perform.⇒ : Arrow → (State ⇢ State)
 \end{agda}
 
 \subsubsection{Recording Computations}
@@ -518,15 +527,15 @@ that your code may indirectly depend upon.
 It is functorial, and the signature of its components are:
 
 \begin{agda}
-    record.∙ : State → Obj
-    record.⇒ : State → (State ⇢ State) ⇢ ∃₂ (λ {A B} → A ⇒ B)
+  record.∙ : State → Node
+  record.⇒ : State → (State ⇢ State) ⇢ ∃₂ (λ {A B} → A ⇒ B)
 \end{agda}
 
 The extracted computational contents are:
 
 \begin{agda}
-    &record.∙ : State → Node
-    &record.⇒ : State → (State ⇢ State) ⇢ Arrow
+  &record.∙ : State → Node
+  &record.⇒ : State → (State ⇢ State) ⇢ Arrow
 \end{agda}
 
 In other words, the node-wise component of \Qt{record}
@@ -552,7 +561,7 @@ as part of a separate meta-level process.
 We will call \Qt{instrument} a variant of \Qt{record}
 that suppresses or simulates side-effects.
 
-\subsection{Evaluatively Reflected Protocol}
+\subsection{Evaluative Reflection Protocol}
 
 \subsubsection{Cutting the Middle-Man}
 
@@ -569,25 +578,37 @@ as data in the ante-computation.
 
 \subsubsection{Reflected Computations}
 
-We will suppose that the node-wise components
+Let us suppose that the node-wise components
 of \Qt{perform} and \Qt{record} are simple and cheap,
-and that instantiating \Qt{Node} into a \Qt{State}
-or extracting a \Qt{Node} back from a \Qt{State} is trivial.
-Now, when extracting protocol functions, instead of returning arrows,
-they are immediately performed.
+and that instantiating \Qt{Node} or \Qt{Node} into a \Qt{State}
+or extracting an \Qt{Node} or \Qt{Node} back from a \Qt{State} is trivial.
+This is especially the case in a monadic or linear setting,
+where there is only one active \Qt{Node} or \Qt{Node} at a time,
+and it is already embedded in a \Qt{State} when used.
+Then, we can abstract away any underlying \Qt{State}
+and have an interface that works directly on \Qt{Node}.
+
+Now, importantly, when extracting protocol functions,
+instead of returning arrows, they are immediately performed.
 Thus, using \Qt{!} as prefix for such reflected interfaces,
 the corresponding functions would be:
 
 \begin{agda}
-    !run : Node ⇢ Node
-    !step : Node ⇢ Node
-    !advance : Node ⇢ Node
-    !eval : Node ⇢ Node
+  !run : State ⇢ State
+  !step : State ⇢ State
+  !advance : State ⇢ State
+  !eval : State ⇢ State
 \end{agda}
 
 The previous functions \Qt{\&run}, \Qt{\&step}, \Qt{\&advance}, \Qt{\&eval}
 could then be seen as instrumented variants that do not effect the changes
-but capture them into an arrow.
+but capture them into an arrow with some variant of \Qt{instrument},
+only simulating the computation.
+Meanwhile, the evaluative reflection protocol allows users to
+both ``actually'' and ``directly'' run the code,
+rather than to either merely simulate it,
+or having to go through the indirection of
+explicitly instantiating a separate process.
 
 
 \section{A Protocol for Implementations}
@@ -610,11 +631,15 @@ The functoriality automatically gives us soundness:
 \end{agda}
 
 This partial functor from \Qt{Concrete} to \Qt{Abstract} is the same as
-a (total) functor from a full sub-category \Qt{Observable} of \Qt{Concrete} to \Qt{Abstract}.
-A \Qt{PartialFunctor}, like all functions, be they total or partial, deterministic or non-deterministic,
-will define a relation \Qt{↦} between objects in their domain and those they map to in their codomain.
+a (total) functor from a full sub-category \Qt{Observable} of \Qt{Concrete}
+to \Qt{Abstract}.
+A \Qt{PartialFunctor}, like all functions,
+be they total or partial, deterministic or non-deterministic,
+will define a relation \Qt{↦} between objects in their domain
+and those they map to in their codomain.
 A \Qt{PartialFunctor}, like all functors and profunctors, will also define
-a relation \Qt{⤇} between arrows in their domain and those they map to in their codomain.
+a relation \Qt{⤇} between arrows in their domain
+and those they map to in their codomain.
 
 It can be extracted as follows, where
 \Qt{X ↛ Y} denotes a partial function from \Qt{X} to \Qt{Y},
@@ -627,14 +652,9 @@ between objects in \Qt{X} and in \Qt{Y}:
   record &Implementation : Set₀ where
     &Abstract : &Category
     &Concrete : &Category
-    &interpret : &Concrete ↛ &Abstract
+    &interpret.∙ : &Concrete.Node ↛ &Abstract.Node
+    &interpret.⇒ : &Concrete.Arrow ↛ &Abstract.Arrow
 \end{agda}
-
-A particular case of implementation would be the reflected case,
-where \Qt{\&Concrete} is the underlying category \Qt{Process}
-of processes running ``natively'' in the current Operating System.
-We will call them reflected implementations.
-
 
 \subsection{Totality}
 
@@ -646,53 +666,52 @@ given what's in black, i.e. the abstract object $a$,
 we can deduce what's in blue, i.e. the concrete object $c$,
 with the constraint that $a = \Phi(c)$.
 In Agda, we can formalize it as
-a total function \Qt{totally-represent} from \Qt{Abstract.Obj} to \Qt{Concrete.Obj},
+a total function \Qt{totally-represent-∙} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
 with an additional law:
 
 \begin{agda}
-    totally-represent : Abstract.Obj → Concrete.Obj
-    totally-represent-left-inverse-of-interpret :
-        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
-        (a totally-represent.↦ c) → (c interpret.↦ a)
+  totally-represent-∙ : Abstract.Node → Concrete.Node
+  totally-represent-∙-left-inverse-of-interpret :
+    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    (totally-represent-∙ a = c) → (c interpret.↦ a)
 \end{agda}
 
 It can be extracted as follows, dropping the corresponding law:
 
 \begin{agda}
-    &totally-represent : &Abstract.Node → &Concrete.Node
+  &totally-represent-∙ : &Abstract.Node → &Concrete.Node
 \end{agda}
 
 But it suggests that even without totality, you probably want a partial function:
 
 \begin{agda}
-    try-represent : Abstract.Obj ↛ Concrete.Obj
-    try-represent-left-inverse-of-interpret :
-        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
-        (a try-represent.↦ c) → (c interpret.↦ a)
+  try-represent-∙ : Abstract.Node ↛ Concrete.Node
+  try-represent-∙-left-inverse-of-interpret :
+    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    (a try-represent-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
 Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-    represent : Abstract.Obj ⇢ Concrete.Obj
-    represent-left-inverse-of-interpret :
-        ∀ {a : Abstract.Obj} {c : Concrete.Obj}
-        (a represent.↦ c) → (c interpret.↦ a)
+  represent-∙ : Abstract.Node ⇢ Concrete.Node
+  represent-∙-left-inverse-of-interpret :
+    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    (a represent-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-    &try-represent : &Abstract.Node ↛ &Concrete.Node
+  &try-represent-∙ : &Abstract.Node ↛ &Concrete.Node
 \end{agda}
 
 And:
 
 \begin{agda}
-    &represent : &Abstract.Node ⇢ &Concrete.Node
+  &represent-∙ : &Abstract.Node ⇢ &Concrete.Node
 \end{agda}
-
 
 \subsection{Completeness}
 
@@ -704,25 +723,25 @@ given what's in black, i.e. a concrete object $c$ that interprets into abstract 
 and an abstract arrow $f$ from $a$ to some $a'$,
 we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some object $c'$,
 with the constraint that $f = \Phi(g)$.
-In other words, we have total function \Qt{completely-reify} from
-\Qt{Concrete.Obj} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
+In other words, we have total function \Qt{completely-represent-⇒} from
+\Qt{Concrete.Node} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
 
 \begin{agda}
-    completely-reify :
-        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
-            {c interpret.↦ a} (a Abstract.⇒ a') →
-            ∃ (λ {c' : Concrete.Obj} → (c Concrete.⇒ c'))
-    completely-reify-left-inverse-of-interpret :
-        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-            {f : a ⇒ a'} {g : c ⇒ c'} →
-            (f completely-reify.↦ g) → (g interpret.⤇ f)
+  completely-represent-⇒ :
+    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+      {c interpret.↦ a} (a Abstract.⇒ a') →
+      ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
+  completely-represent-⇒-left-inverse-of-interpret :
+    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+      {f : a ⇒ a'} {g : c ⇒ c'} →
+      (f completely-represent-⇒.⤇ g) → (g interpret.⤇ f)
 \end{agda}
 
 Omitting proofs and implicit arguments that can be deduced from the explicit ones,
 it can be extracted more simply as:
 
 \begin{agda}
-    &completely-reify : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+  &completely-represent-⇒ : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 
@@ -730,42 +749,41 @@ But as with totality, this suggests that even without completeness,
 you probably want a partial function:
 
 \begin{agda}
-    try-reify :
-        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
-            {c interpret.↦ a} (a Abstract.⇒ a') ↛
-            ∃ (λ {c' : Concrete.Obj} → (c Concrete.⇒ c'))
-    try-reify-left-inverse-of-interpret :
-        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-            {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-            (f try-reify.↦ g) → (g interpret.⤇ f)
+  try-represent-⇒ :
+    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+      {c interpret.↦ a} (a Abstract.⇒ a') ↛
+      ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
+  try-represent-⇒-left-inverse-of-interpret :
+    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+      {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
+      (f try-represent-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
 
 Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-    reify :
-        ∀ (c : Concrete.Obj) {a a' : Abstract.Obj}
-            {c interpret.↦ a} (a Abstract.⇒ a') ⇢
-            ∃ (λ {c' : Concrete.Obj} → (c ⇒ c'))
-    reify-left-inverse-of-interpret :
-        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-            {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-            (f reify.↦ g) → (g interpret.⤇ f)
+  represent-⇒ :
+    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+      {c interpret.↦ a} (a Abstract.⇒ a') ⇢
+      ∃ (λ {c' : Concrete.Node} → (c ⇒ c'))
+  represent-⇒-left-inverse-of-interpret :
+    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+      {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
+      (f represent-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-    &try-reify : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
+  &try-represent-⇒ : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
 \end{agda}
 
 And:
 
 \begin{agda}
-    &reify : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
+  &represent-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
 \end{agda}
-
 
 \subsection{Fullness}
 
@@ -777,38 +795,41 @@ can also have weaker variants ending with \Qt{↛} or \Qt{⇢},
 that we'll omit.
 
 \begin{agda}
-    fully-reify :
-        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-            {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
-            (c Concrete.⇒ c'))
-    fully-reify-left-inverse-of-interpret :
-        ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-            {c interpret.↦ a} {c' interpret.↦ a'}
-            {f : a ⇒ a'} {g : c ⇒ c'} →
-            (f fully.↦ g) → (g interpret.⤇ f)
+  fully-represent-⇒ :
+    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+      {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
+      (c Concrete.⇒ c'))
+  fully-represent-⇒-left-inverse-of-interpret :
+    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+      {c interpret.↦ a} {c' interpret.↦ a'}
+      {f : a ⇒ a'} {g : c ⇒ c'} →
+      (f fully.↦ g) → (g interpret.⤇ f)
 
-    &fully-reify :
-        &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+  &fully-represent-⇒ :
+    &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 We now see how we could deduce Completeness from Strong Completeness,
 the conjunction of Fullness and Totality.
 The computational content of it would be equivalent
-to defining \Qt{\&completely-reify} as follows:
+to defining \Qt{\&completely-represent-⇒} as follows:
 
 \begin{agda}
-  &completely-reify c f =
-    let c' = &totally-represent (&codomain f) in &fully-reify c c' f
+  &completely-represent-⇒ c f =
+    let c' = &totally-represent-∙ (&codomain f) in &fully-represent-⇒ c c' f
 \end{agda}
 
-And then we see that if there are any non-deterministic choices in representation,
-this will be very inefficient when the choices made for \Qt{c' = (\&totally-represent (\&codomain f))}
-don't match those made for \Qt{c}, whereas an efficient implementation of \Qt{\&completely-reify}
+And then we see that if there are any
+non-deterministic choices in representation,
+this will be very inefficient when the choices made
+for \Qt{c' = (\&totally-represent-∙ (\&codomain f))}
+don't match those made for \Qt{c},
+whereas an efficient implementation of \Qt{\&completely-represent-⇒}
 could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
 determine the choices made in \Qt{c'}.
 Implementing Completeness via Strong Completeness is over-constraining \Qt{c'}
 without taking into account the information in \Qt{c} and \Qt{f};
-and \Qt{\&totally-represent} can be much more expensive than reifying \Qt{f}
+and \Qt{\&totally-represent-∙} can be much more expensive than representing \Qt{f}
 by following steps from a previously computed representation \Qt{c}.
 
 
@@ -823,16 +844,16 @@ A direct formalization goes something like this,
 assuming an appropriate definition for \Qt{StrictMonotonicFunction}:
 
 \begin{agda}
-    liveness :
-        ∀ {c : StrictMonotonicFunction ℕ.< Concrete.advancing}
-            {a : Abstract.Obj} {c₀ : Concrete.Obj}
-            {0 c.↦ c₀} {c₀ interpret.↦ a}
-            ∃₂ (λ (c' c'' : Concrete.Obj) →
-            ∃₂ (λ (n : ℕ) (n c.↦ cₙ) →
-            ∃₂ (λ (f : c Concrete.⇒ c') (g : c' Concrete.⇒ cₙ) →
-            ∃₂ (λ (a' : Abstract.Obj) (h : a Abstract.⇒ a') →
-            ∃ (λ (c' interpret.↦f a') →
-            (f interpret.⤇ h))))))
+  liveness :
+    ∀ {c : StrictMonotonicFunction ℕ.< Concrete.advancing}
+      {a : Abstract.Node} {c₀ : Concrete.Node}
+      {0 c.↦ c₀} {c₀ interpret.↦ a}
+      ∃₂ (λ (c' c'' : Concrete.Node) →
+      ∃₂ (λ (n : ℕ) (n c.↦ cₙ) →
+      ∃₂ (λ (f : c Concrete.⇒ c') (g : c' Concrete.⇒ cₙ) →
+      ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
+      ∃ (λ (c' interpret.↦ a') →
+      (f interpret.⤇ h))))))
 \end{agda}
 
 Now, positting an infinite sequence of advancing concrete steps isn't very constructive;
@@ -852,13 +873,13 @@ Formally, it would look like that, where the dashed arrow is analogous to
 that of \Qt{advance} in subsection \ref{Running Computations}:
 
 \begin{agda}
-     advance-abstract-computation :
-        ∀ (c : Concrete.Obj) {a : Abstract.Obj} {c interpret.↦ a} ⇢
-            ∃₂ (λ (c' c'' : Concrete.Obj) →
-            ∃₂ (λ (f : c Concrete.advance.↦ c') (g : c' Concrete.⇒ c'') →
-            ∃₂ (λ (a' : Abstract.Obj) (h : a Abstract.⇒ a') →
-            ∃ (λ (f interpret.⤇ h) →
-            a Abstract.advance.↦ a'))))
+  advance-abstract-computation :
+    ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a} ⇢
+      ∃₂ (λ (c' c'' : Concrete.Node) →
+      ∃₂ (λ (f : c Concrete.advance.↦ c') (g : c' Concrete.⇒ c'') →
+      ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
+      ∃ (λ (f interpret.⤇ h) →
+      a Abstract.advance.↦ a'))))
 \end{agda}
 
 The formula above just says that you can achieve an abstract advance from \Qt{a}
@@ -870,7 +891,7 @@ a way to emulate the abstract computation's \Qt{\&Abstract.\&advance}
 just by acting on the concrete computation:
 
 \begin{agda}
-    &advance-abstract-computation : &Concrete.Node ⇢ &Concrete.Arrow
+  &advance-abstract-computation : &Concrete.Node ⇢ &Concrete.Arrow
 \end{agda}
 
 The implicit contract (lost during extraction) being that
@@ -894,7 +915,14 @@ Interestingly, though, when you extract the computational content of these prope
 you still get the same type after erasing the logical part of the contract:
 
 \begin{agda}
-    &advance-abstract-computation-variant : &Concrete.Node ⇢ &Concrete.Arrow
+  &advance-abstract-computation-in-bounded-time :
+    &Concrete.Node ⇢ &Concrete.Arrow
+  &advance-abstract-computation-to-observable-point :
+    &Concrete.Node ⇢ &Concrete.Arrow
+  &advance-abstract-computation-to-observable-point-in-bounded-time :
+    &Concrete.Node ⇢ &Concrete.Arrow
+  &step-abstract-computation-in-bounded-time :
+    &Concrete.Node ⇢ &Concrete.Arrow
 \end{agda}
 
 It's just that your advance variants have slightly different requirements and guarantees
@@ -920,10 +948,10 @@ it can express co-liveness simply as follows,
 where \Qt{done} is the same as in subsection \ref{Running Computations}:
 
 \begin{agda}
-     done-means-done :
-         ∀ (c c' : Concrete.Obj) {a : Abstract.Obj} {c interpret.↦ a}
-         (c Concrete.⇒ c') Concrete.done c →
-         ∃₂ (λ (a' : Abstract.Obj) {c' interpret.↦ a'} → Abstract.done a')
+  done-means-done :
+    ∀ (c c' : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
+    (c Concrete.⇒ c') Concrete.done c →
+    ∃₂ (λ (a' : Abstract.Node) {c' interpret.↦ a'} → Abstract.done a')
 \end{agda}
 
 Here is a case where there is no computational contents to extract:
@@ -952,13 +980,13 @@ The diagram for advance preservation was as follows:
 It can be formalized as follows:
 
 \begin{agda}
-     advance-abstract-computation-if-possible :
-         ∀ (c : Concrete.Obj) {a : Abstract.Obj} {c interpret.↦ a}
-         {a' : Abstract.Obj} {f : a Abstract.⇒ a'} (Abstract.advancing f) →
-         ∃₂ (λ (c'' : Concrete.Obj) (g : c Concrete.⇒ c'') →
-         ∃₂ (λ {c'' interpret.↦ a''} {h : a Abstract.⇒ a''} →
-         ∃ (λ {g interpret.⤇ h} →
-         Abstract.advancing h)))
+  advance-abstract-computation-if-possible :
+    ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
+    {a' : Abstract.Node} {f : a Abstract.⇒ a'} (Abstract.advancing f) →
+    ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
+    ∃₂ (λ {c'' interpret.↦ a''} {h : a Abstract.⇒ a''} →
+    ∃ (λ {g interpret.⤇ h} →
+    Abstract.advancing h)))
 \end{agda}
 
 But in the end, the extraction has the same type as for liveness:
@@ -969,7 +997,7 @@ As usual the subtle difference in meaning is left implicit
 in the poorer extraction target type system.
 
 \begin{agda}
-    &advance-abstract-computation-if-possible : &Concrete.Node → &Concrete.Arrow
+  &advance-abstract-computation-if-possible : &Concrete.Node → &Concrete.Arrow
 \end{agda}
 
 
@@ -982,23 +1010,25 @@ has the following diagram:
 It can be formalized as follows:
 
 \begin{agda}
-     observe :
-         ∀ {c : Concrete.Obj} {a : Abstract.Obj} {c interpret.↦ a}
-         (c' : Concrete.Obj) {f : c Concrete.⇒ c'} →
-         ∃₂ (λ (c'' : Concrete.Obj) (g : c Concrete.⇒ c'') →
-         ∃₂ (λ (a'' : Abstract.Obj) {h : a Abstract.⇒ a''} →
-         ∃ (λ (not-advancing g)
-         (g Concrete.∘ f) interpret.⤇ h)))
+  observe :
+    ∀ {c : Concrete.Node} {a : Abstract.Node} {c interpret.↦ a}
+    (c' : Concrete.Node) {f : c Concrete.⇒ c'} →
+    ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
+    ∃₂ (λ (a'' : Abstract.Node) {h : a Abstract.⇒ a''} →
+    ∃ (λ (not-advancing g)
+    (g Concrete.∘ f) interpret.⤇ h)))
 \end{agda}
 
 Its computational contents can then be reduced to the following:
 
 \begin{agda}
-    &observe : &Concrete.Node → &Concrete.Arrow
+  &observe : &Concrete.Node → &Concrete.Arrow
 \end{agda}
 
-Take a concrete node \Qt{c'} and return a non-advancing transition arrow \Qt{g}
+The function takes a concrete node \Qt{c'}
+and returns a non-advancing transition arrow \Qt{g}
 from \Qt{c'} to an observable state \Qt{c'{}'}.
+
 Note how we're not passing any of \Qt{c} or \Qt{a} or \Qt{f} as parameters,
 or returning any of \Qt{a'{}'} or \Qt{h}, anymore than the correctness proofs:
 we assume that they are part of the prerequisite logical constraints
@@ -1008,30 +1038,152 @@ will only be called on a node \Qt{c'} that is indeed
 the interrupted intermediate state of a computation;
 and we assume the returned values are correct.
 
-Now, when the point of the implementation is to execute the concrete computation
-as a means to efficiently achieve the abstract computation, e.g., most usually,
-the interesting function is the one that takes an interrupted machine state,
-and synchronizes to an observable machine state:
+We can then define the following utility functions:
 
 \begin{agda}
-  !synchronize-to-safe-point : State ⇢ State
-  !synchronize-to-safe-point s = (&execute s (&observe (&reify s)))
+  &observe.∙ : &Concrete.Node → &Concrete.Node
+  &observe.∙ c = (&Concrete.&codomain (&observe c))
+
+  &observe.⇒ : &Concrete.Arrow → &Concrete.Arrow
+  &observe.⇒ f = (&observe.∙ (&Concrete.&codomain f)) &Concrete.∘ f
 \end{agda}
 
-The above definitional equality is meant as a specification,
+\Qt{\&observe.∙} synchronizes a concrete node to a safe point that is observable.
+\Qt{\&observe.⇒} takes a concrete arrow \Qt{f} from an observable node \Qt{c}
+to an arbitrary node \Qt{c'}, and returns
+an arrow from \Qt{c} to an observable state \Qt{c'{}'}
+that is the composition of a non-advancing transition arrow \Qt{g} with \Qt{f}.
+
+\subsection{Variants of Observability}
+
+There again, Observability has many variants,
+such as Observability for correct programs,
+Bounded Observability, or Strong Observability.
+Formalizing them logically will require a lot of additional formalism,
+such as a definition of correct program,
+or a notion of length for concrete computations,
+and some specific notion of advancing
+that may differ from that used in other contexts.
+We leave this formalization as an exercise to the reader who cares.
+In the end, all these logical variants involve passing as extra arguments
+and/or receiving as extra results some compile-time values
+that witness a proof of correctness of the extra invariants required.
+But when you extract functions for a computational protocol,
+all these these extra arguments and results disappear,
+and the function signature remains:
+
+\begin{agda}
+  &observe-variant : &Concrete.Node → &Concrete.Arrow
+\end{agda}
+
+In the end, all these variants of Observability correspond to
+taking the concrete computation at an arbitrary intermediate point,
+and synchronizing to the nearest safe point,
+at which the concrete computation is observable,
+and an interpretation can be obtained.
+
+\section{Implementation Reflection}
+
+\subsection{Properties as Abstractive Reflection}
+
+If we look closely at the computational content of
+all the nice properties we may require from an implementation,
+it appears they constitute a protocol for Abstractive Reflection
+(see section \ref{Two Dimensions of Meta-Computations}).
+
+Indeed, underlying Totality and Completeness,
+or even partiality and incompleteness, is a representation protocol.
+And underlying Soundness, combined with Observability,
+is an interpretation protocol.
+The computational content of these properties is the ability
+to navigate up and down the levels of a tower of abstraction
+with interpret and represent functors.
+
+\subsection{Lifting Evaluative Reflection Protocols}
+
+As for Liveness, combined with Observability,
+it allows to lift the Concrete computation's evaluative reflection protocol
+into an evaluative reflection protocol for the Abstract computation.
+
+First we can lift the abstract perform and record from the concrete ones:
+
+\begin{agda}
+  &Abstract.&perform.∙ : &Abstract.Node → State
+  &Abstract.&perform.∙ a = &Concrete.&perform.∙ (&represent.∙ a)
+
+  &Abstract.&perform.⇒ : &Abstract.Arrow → State ⇢ State
+  &Abstract.&perform.⇒ a s =
+    let c = (&represent.∙ s) in
+      &Concrete.&perform.⇒ (&represent.⇒ c s) c
+
+  &Abstract.&record.∙ : State → &Abstract.Node
+  &Abstract.&record.∙ s = &interpret.∙ (&Concrete.&record.∙ s)
+
+  &Abstract.&record.⇒ : State → (State ⇢ State) ⇢ &Abstract.Arrow
+  &Abstract.&perform.⇒ s a =
+    &interpret.⇒ (&observe.⇒ (&Concrete.&perform s a))
+\end{agda}
+
+Then we can lift the \Qt{\&run} and sibling functions:
+
+\begin{agda}
+&Abstract.&run : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&run s =
+    &interpret.⇒ (&observe.⇒ (&Concrete.&perform s))
+
+  &Abstract.&step : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&step s =
+    &interpret.⇒ (&advance-abstract-computation-one-step-in-bounded-time s)
+
+  &Abstract.&advance : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&advance s =
+    &interpret.⇒ (&observe.⇒ (&advance-abstract-computation s))
+
+  &Abstract.&eval : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&eval s =
+    &interpret.⇒ (&Concrete.&eval s)
+
+\end{agda}
+
+Finally with the help of a helper function \Qt{!observe},
+we can lift the evaluatively reflected function \Qt{!run} and its siblings:
+
+\begin{agda}
+  !observe : State ⇢ State
+    !observe = &Concrete.&perform.⇒ (&observe (&Concrete.&record.∙ s)) s
+
+  &Abstract.!run : State ⇢ State
+  &Abstract.!run s = !observe (&Concrete.!run s)
+
+  &Abstract.!step : State ⇢ State
+  &Abstract.!step s =
+    &Concrete.&perform
+      (&step-abstract-computation-in-bounded-time (&Concrete.&record.∙ s)) s
+
+  &Abstract.!advance : State ⇢ State
+  &Abstract.!advance s = (&advance-abstract-computation
+    !observe
+      (&Concrete.&perform
+        (&advance-abstract-computation (&Concrete.&record.∙ s)) s)
+
+  &Abstract.!eval : State ⇢ State
+  &Abstract.!eval s = &Concrete.!eval s
+\end{agda}
+
+Note that the above definitions equality are meant as a specification,
 but not as a naive computational recipe:
-it is computationally absurdly expensive to reify the entire computation state
-only to reflect back a small change to it;
-now if the reification is done lazily,
+it can be computationally expensive to record the entire computation state
+only to perform back a small change to it;
+but if the reification is done lazily,
 if meta-level computation is inlined,
-if the intermediate data structures are deforested away, etc.,
-if the specification is properly ``optimized'',
+if the intermediate data structures are deforested away,
+or if the specification is otherwise properly ``optimized'',
 then yes, this specification can be compiled into code of acceptable quality
 that may synchronize the computation being currently executed
 in a provably correct way.
 
 
-\subsection{Bounded Observability}
-\subsection{Strong Observability}
+%\chapter{Compiling with First-Class Implementations}
 
+%\section{Compilation as Representation}
 
