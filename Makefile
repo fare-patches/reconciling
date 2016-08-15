@@ -103,7 +103,7 @@ build/thesis.pdf: build/thesis.ps
 	ps2pdf thesis.ps
 
 bespin: build/thesis.pdf
-	rsync -avz $< bespin.org:files/tmp/pdf/
+	rsync -avz $< bespin.org:files/tmp/phd/
 	@echo ; echo "Visit at URL:" ; echo "    http://fare.tunes.org/files/tmp/phd/thesis.pdf" ; echo
 
 build/thesis.html: $(ENGLISHTEX) common.hva
