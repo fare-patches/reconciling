@@ -46,8 +46,8 @@ A Category can be formalized as a record of the following items:
 
 \begin{itemize}
 \item A set \Qt{Node} of the nodes of the category.
-\item For every pair of nodes \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A⇒B} of arrows.
-\item For every node \Qt{A}, an identity arrow \Qt{id A} in \Qt{A⇒A}.
+\item For every pair of nodes \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A ⇒ B} of arrows.
+\item For every node \Qt{A}, an identity arrow \Qt{id A} in \Qt{A ⇒ A}.
 \item A composition function \Qt{∘} that composes compatible arrows.
 \item Logical laws: \Qt{id} arrows being identity (left and right),
   and composition being associative.
@@ -59,7 +59,7 @@ In the Agda library the definition for a Category could be as follows:
 record Category (n a : Level) : Set (suc (n ⊔ a)) where
   field
     Node : Set n       -- nodes, at level n
-    _⇒_ : Rel Node a  -- binary relations between objects, at level a
+    _⇒_ : Rel Node a  -- binary relations between nodes, at level a
     id : ∀ {A} → (A ⇒ A)
     _∘_ : ∀ {A B C} → (B ⇒ C) → (A ⇒ B) → (A ⇒ C)
   …
@@ -213,7 +213,7 @@ then functions that use nodes and arrows
 may have to check that they are in the same category
 before they may be somehow used together.
 This can be done using the following functions as part of the \Qt{\&Category} signature
-whereby a category can recognize which objects type are part of it\footnote{
+whereby a category can recognize which nodes are part of it\footnote{
   These two functions satisfy the following identity: \\
 \Qt{∀ \{node\} → \&contains-node node ≡ \&contains-arrow (\&id node)}
 }:
@@ -413,6 +413,7 @@ for instance, to take into account time and other resources.
 
 
 \subsection{Evaluative Reflection}
+\label{Evaluative Reflection}
 
 \subsubsection{Realization vs Simulation}
 
@@ -432,7 +433,7 @@ on the actual computer system it's supposed to run on.
 
 Inherent in the notion of first-class computation, therefore,
 is the fact that these first-class computations,
-as data objects manipulated or reasoned about by some meta-system,
+as data items manipulated or reasoned about by some meta-system,
 can be instantiated as code into actual computing system,
 that will run with actual side-effects.
 In other words, first-class computations implicitly assume
@@ -444,7 +445,7 @@ and these first-class computation \bydef{record} computations
 that an actual computer will presumably \bydef{perform} later,
 with actual side-effects, as a \emph{post}-computation.
 
-\subsubsection{Formalizing Evaluation Reflection}
+\subsubsection{Formalizing Evaluative Reflection}
 
 When describing comptations, we use two kinds of computation arrows.
 First, the double-arrow \Qt{⇒} denotes first-class computations
@@ -561,9 +562,8 @@ as part of a separate meta-level process.
 We will call \Qt{instrument} a variant of \Qt{record}
 that suppresses or simulates side-effects.
 
-\subsection{Evaluative Reflection Protocol}
-
-\subsubsection{Cutting the Middle-Man}
+\subsubsection{Implemented Computations}
+\label{Implemented Computations}
 
 For every function that computes on first-class computations
 and returns first-class computations,
@@ -571,12 +571,24 @@ there corresponds evaluatively reflected variants
 that do notionally the same thing,
 but rely on actually performing the computation
 rather than playing with representations.
+
 Informally, these variants correspond to
 compiling a program and running it as code in a post-computation,
 rather than interpreting the program by manipulating it
 as data in the ante-computation.
+Of course, a valid ``compilation'' strategy is always
+to ship an interpreter with the program being interpreted;
+but indeed, then the interpreter becomes part
+of the post-program doing the actual running,
+rather than of the ante-program reasoning about the running.
 
-\subsubsection{Reflected Computations}
+When there is a protocol that ensures that a computation can be actually run,
+we will say that the computation is \emph{actually implemented}.
+If the computation is a selection of all the programs in a programming language,
+then the language is \emph{actually implemented}.
+
+
+\subsubsection{Reflected Protocol}
 
 Let us suppose that the node-wise components
 of \Qt{perform} and \Qt{record} are simple and cheap,
@@ -662,55 +674,55 @@ Recall the diagram for totality:
 \thfig{\totality}
 
 The specification for totality is that
-given what's in black, i.e. the abstract object $a$,
-we can deduce what's in blue, i.e. the concrete object $c$,
+given what's in black, i.e. the abstract node $a$,
+we can deduce what's in blue, i.e. the concrete node $c$,
 with the constraint that $a = \Phi(c)$.
 In Agda, we can formalize it as
-a total function \Qt{totally-represent-∙} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
+a total function \Qt{totally-implement-∙} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
 with an additional law:
 
 \begin{agda}
-  totally-represent-∙ : Abstract.Node → Concrete.Node
-  totally-represent-∙-left-inverse-of-interpret :
+  totally-implement-∙ : Abstract.Node → Concrete.Node
+  totally-implement-∙-left-inverse-of-interpret :
     ∀ {a : Abstract.Node} {c : Concrete.Node}
-    (totally-represent-∙ a = c) → (c interpret.↦ a)
+    (totally-implement-∙ a = c) → (c interpret.↦ a)
 \end{agda}
 
 It can be extracted as follows, dropping the corresponding law:
 
 \begin{agda}
-  &totally-represent-∙ : &Abstract.Node → &Concrete.Node
+  &totally-implement-∙ : &Abstract.Node → &Concrete.Node
 \end{agda}
 
 But it suggests that even without totality, you probably want a partial function:
 
 \begin{agda}
-  try-represent-∙ : Abstract.Node ↛ Concrete.Node
-  try-represent-∙-left-inverse-of-interpret :
+  try-implement-∙ : Abstract.Node ↛ Concrete.Node
+  try-implement-∙-left-inverse-of-interpret :
     ∀ {a : Abstract.Node} {c : Concrete.Node}
-    (a try-represent-∙.↦ c) → (c interpret.↦ a)
+    (a try-implement-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
 Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-  represent-∙ : Abstract.Node ⇢ Concrete.Node
-  represent-∙-left-inverse-of-interpret :
+  implement-∙ : Abstract.Node ⇢ Concrete.Node
+  implement-∙-left-inverse-of-interpret :
     ∀ {a : Abstract.Node} {c : Concrete.Node}
-    (a represent-∙.↦ c) → (c interpret.↦ a)
+    (a implement-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-  &try-represent-∙ : &Abstract.Node ↛ &Concrete.Node
+  &try-implement-∙ : &Abstract.Node ↛ &Concrete.Node
 \end{agda}
 
 And:
 
 \begin{agda}
-  &represent-∙ : &Abstract.Node ⇢ &Concrete.Node
+  &implement-∙ : &Abstract.Node ⇢ &Concrete.Node
 \end{agda}
 
 \subsection{Completeness}
@@ -719,29 +731,29 @@ Now recall the diagram for completeness:
 \thfig{\completeness}
 
 The specification for completeness is that
-given what's in black, i.e. a concrete object $c$ that interprets into abstract object $a$,
+given what's in black, i.e. a concrete node $c$ that interprets into abstract node $a$,
 and an abstract arrow $f$ from $a$ to some $a'$,
-we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some object $c'$,
+we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some node $c'$,
 with the constraint that $f = \Phi(g)$.
-In other words, we have total function \Qt{completely-represent-⇒} from
+In other words, we have total function \Qt{completely-implement-⇒} from
 \Qt{Concrete.Node} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
 
 \begin{agda}
-  completely-represent-⇒ :
+  completely-implement-⇒ :
     ∀ (c : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} (a Abstract.⇒ a') →
       ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
-  completely-represent-⇒-left-inverse-of-interpret :
+  completely-implement-⇒-left-inverse-of-interpret :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f completely-represent-⇒.⤇ g) → (g interpret.⤇ f)
+      (f completely-implement-⇒.⤇ g) → (g interpret.⤇ f)
 \end{agda}
 
 Omitting proofs and implicit arguments that can be deduced from the explicit ones,
 it can be extracted more simply as:
 
 \begin{agda}
-  &completely-represent-⇒ : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+  &completely-implement-⇒ : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 
@@ -749,40 +761,40 @@ But as with totality, this suggests that even without completeness,
 you probably want a partial function:
 
 \begin{agda}
-  try-represent-⇒ :
+  try-implement-⇒ :
     ∀ (c : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} (a Abstract.⇒ a') ↛
       ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
-  try-represent-⇒-left-inverse-of-interpret :
+  try-implement-⇒-left-inverse-of-interpret :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-      (f try-represent-⇒.↦ g) → (g interpret.⤇ f)
+      (f try-implement-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
 
 Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-  represent-⇒ :
+  implement-⇒ :
     ∀ (c : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} (a Abstract.⇒ a') ⇢
       ∃ (λ {c' : Concrete.Node} → (c ⇒ c'))
-  represent-⇒-left-inverse-of-interpret :
+  implement-⇒-left-inverse-of-interpret :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-      (f represent-⇒.↦ g) → (g interpret.⤇ f)
+      (f implement-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-  &try-represent-⇒ : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
+  &try-implement-⇒ : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
 \end{agda}
 
 And:
 
 \begin{agda}
-  &represent-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
+  &implement-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
 \end{agda}
 
 \subsection{Fullness}
@@ -795,42 +807,42 @@ can also have weaker variants ending with \Qt{↛} or \Qt{⇢},
 that we'll omit.
 
 \begin{agda}
-  fully-represent-⇒ :
+  fully-implement-⇒ :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
       (c Concrete.⇒ c'))
-  fully-represent-⇒-left-inverse-of-interpret :
+  fully-implement-⇒-left-inverse-of-interpret :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} {c' interpret.↦ a'}
       {f : a ⇒ a'} {g : c ⇒ c'} →
       (f fully.↦ g) → (g interpret.⤇ f)
 
-  &fully-represent-⇒ :
+  &fully-implement-⇒ :
     &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 We now see how we could deduce Completeness from Strong Completeness,
 the conjunction of Fullness and Totality.
 The computational content of it would be equivalent
-to defining \Qt{\&completely-represent-⇒} as follows:
+to defining \Qt{\&completely-implement-⇒} as follows:
 
 \begin{agda}
-  &completely-represent-⇒ c f =
-    let c' = &totally-represent-∙ (&codomain f) in &fully-represent-⇒ c c' f
+  &completely-implement-⇒ c f =
+    let c' = &totally-implement-∙ (&codomain f) in &fully-implement-⇒ c c' f
 \end{agda}
 
 And then we see that if there are any
-non-deterministic choices in representation,
+non-deterministic choices in implementation,
 this will be very inefficient when the choices made
-for \Qt{c' = (\&totally-represent-∙ (\&codomain f))}
+for \Qt{c' = (\&totally-implement-∙ (\&codomain f))}
 don't match those made for \Qt{c},
-whereas an efficient implementation of \Qt{\&completely-represent-⇒}
+whereas an efficient implementation of \Qt{\&completely-implement-⇒}
 could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
 determine the choices made in \Qt{c'}.
 Implementing Completeness via Strong Completeness is over-constraining \Qt{c'}
 without taking into account the information in \Qt{c} and \Qt{f};
-and \Qt{\&totally-represent-∙} can be much more expensive than representing \Qt{f}
-by following steps from a previously computed representation \Qt{c}.
+and \Qt{\&totally-implement-∙} can be much more expensive than implementing \Qt{f}
+by following steps from a previously computed implementation \Qt{c}.
 
 
 \subsection{Liveness}
@@ -885,7 +897,7 @@ that of \Qt{advance} in subsection \ref{Running Computations}:
 The formula above just says that you can achieve an abstract advance from \Qt{a}
 (the final term of the dependent product)
 by a meta-level computation (the first, dashed, arrow, after the hypotheses)
-starting from a concrete representation of the abstract computation.
+starting from a concrete implementation of the abstract computation.
 The extracted interface is then simply as follows,
 a way to emulate the abstract computation's \Qt{\&Abstract.\&advance}
 just by acting on the concrete computation:
@@ -895,7 +907,7 @@ just by acting on the concrete computation:
 \end{agda}
 
 The implicit contract (lost during extraction) being that
-the result represents an advance in the concrete computation
+the result implements an advance in the concrete computation
 that goes past (a concrete arrow that interprets as)
 an advance in the abstract computation.
 
@@ -938,7 +950,7 @@ precisely without imposing any overly specific guarantee.
 Co-liveness was not expressible as a diagram in our simple language of diagrams,
 because that language cannot directly deal with
 either negation or logical disjunction,
-and therefore couldn't represent either the done predicate
+and therefore couldn't express either the done predicate
 or its relationship with advancing.
 (That language of diagrams could of course be extended
 to support one kind of logical ``or'' or another,
@@ -1092,18 +1104,22 @@ it appears they constitute a protocol for Abstractive Reflection
 (see section \ref{Two Dimensions of Meta-Computations}).
 
 Indeed, underlying Totality and Completeness,
-or even partiality and incompleteness, is a representation protocol.
+or even partiality and incompleteness, is an implementation protocol:
+specifications for a profunctor \Qt{implement}
+and its extraction as functions \Qt{\&implement.∙} and \Qt{\&implement.⇒}.
 And underlying Soundness, combined with Observability,
-is an interpretation protocol.
+is an interpretation protocol:
+specifications for a partial functor \Qt{interpret}
+and its extraction as functions \Qt{\&interpret.∙} and \Qt{\&interpret.⇒}.
 The computational content of these properties is the ability
-to navigate up and down the levels of a tower of abstraction
-with interpret and represent functors.
+to navigate up and down the levels of a tower of abstraction.
 
 \subsection{Lifting Evaluative Reflection Protocols}
 
 As for Liveness, combined with Observability,
 it allows to lift the Concrete computation's evaluative reflection protocol
 into an evaluative reflection protocol for the Abstract computation.
+For simplicity, we will only show how to lift the extracted versions.
 
 First we can lift the abstract perform and record from the concrete ones:
 
@@ -1182,8 +1198,196 @@ then yes, this specification can be compiled into code of acceptable quality
 that may synchronize the computation being currently executed
 in a provably correct way.
 
+\subsection{Implementations as Implementations}
 
-%\chapter{Compiling with First-Class Implementations}
+In subsection \ref{Implemented Computations} above,
+we called it for a computation to be \emph{actually implemented}
+if there existed an evaluative reflection protocol for it.
+We just justified why the name \emph{Implementation}
+befits the entity we called ``Implementation'':
+if there is an Implementation of an abstract computation \Qt{A}
+with a concrete computation \Qt{C} and \Qt{C} is \emph{actually implemented}
+(down to e.g. being the states of an Operating System process),
+then indeed \Qt{A} is also \emph{actually implemented}
+thanks the the lifting described in the previous subsection.
 
-%\section{Compilation as Representation}
+An Implementation thus allows us to \emph{reduce}
+the problem of actually implementing a computation \Qt{A}
+to that of actually implementing a computation \Qt{C}.
 
+
+\chapter{Compiling with First-Class Implementations}
+
+\section{Compilation as Implementation}
+
+\subsection{Intent}
+
+Our notion of implementation provides an obvious semantic framework
+to reason about the correctness of compilers,
+and the many properties that these compilers may or may not guarantee
+with respect to the implementation they provide for the programs they compile.
+Once again, Totality, for instance, is out of reach
+for the implementation of an infinite language on a finite machine;
+but the failures may be clearly confined to one level of abstraction
+at which point there could be better defined coping strategies compared to
+a situation where the looming existence of failure cases inevitably exists
+but escapes specification.
+
+But thinking in terms of implementations can bring broader insight as to
+the nature of the activity of implementing and using a programming language.
+We will use some of our diagrams to illustrate such insight.
+
+
+\subsection{A simple view}
+
+The simplest way of thinking of a compiler, then,
+is as an implementation profunctor,
+that takes computations in an abstract category $A$,
+that embodies the programs as specified by the programmer,
+and returns computations in a concrete category $C$,
+that embodies the programs as actually runnable by the computer.
+In our diagrams, we will keep representing the functorial interpretation arrows
+rather than the co-functorial implementation arrows.
+The diagram for this simple way of thinking is therefore as follows:
+\thfig{\compilationxI}
+
+And the signature would be:
+
+\begin{agda}
+  compile : {A C} Implementation A C → (A.Node ⇢ C.Node)
+  compile I a = I.&implement.∙ a
+\end{agda}
+
+Of course, this compiler may be made of many \emph{passes},
+which means that it can be seen as the composition of many implementations,
+each further transforming the computation while preserving its semantics.
+But since functions can always be decomposed
+into further more elementary functions,
+we will not usually represent that in our diagrams ---
+that will remain the obvious implicit.
+Instead, we will focus on diagrams that can't be simplified by merging passes.
+
+
+\subsection{Source as Representation}
+
+Now, the previous diagram assumed that programmers
+can directly specify the computation they mean,
+in the abstract category of programs with their associated semantics.
+But actually, what programmers manipulate is not abstract programs,
+but concrete \emph{source code}.
+
+Source code contains many details that are irrelevant
+to the abstract program that is \emph{meant} for the computer to run.
+For instance, comments are directed to other programmers,
+whereas identifiers are interchangeable labels
+for the sake of the running program:
+some of them matter when displaying debugging information,
+but that's usually not all of them, and only in a special failure mode;
+in a deep sense they don't matter to the semantics of the program.
+The source program may also include a lot of distinctions that will hopefully be
+\emph{optimized away}, such as the order in which some operations are done,
+or the fine details of some arithmetic formula.
+
+The compiler is allowed and \emph{expected} to transform the program ``up to''
+equivalence with respect to the semantics of some abstract computation $A$,
+then emit an implementation of this equivalent program
+in the concrete computation $C$.
+But the programmer actually writes in a programming language $S$
+that is in a way ``lower level'' than $A$,
+since it includes many additional details and distinctions:
+it's just lower level in a different way than matters to the computer;
+it's lower-level in a way that matters for human brains.
+
+The diagram for this slightly more elaborate way of thinking is as follows:
+\thfig{\compilationxII}
+
+And the signature would be:
+
+\begin{agda}
+  compile : {S A C} Implementation A S → Implementation A C →
+            (S.Node ⇢ C.Node)
+  compile IAS IAC = IAC.&implement.∙ ∘ IAC.&interpret.∙
+\end{agda}
+
+
+\subsection{Semantic Gap between Meaning and Understanding}
+
+Now, the above picture is an improvement in explaining what a compiler is about,
+but it still doesn't tell the entire stories.
+
+So, programmers write their programs in $S$,
+but actually intend to denote some abstract program in $A$
+where equivalent computations are identified together as a same ideal program.
+The hope is that the compiler can then consider all computations
+equivalent to the meaning source program, and
+\emph{rewrite} the program into one that can be most efficiently translated
+to machine code that the computer can actually run.
+
+However, equivalence of computations is not a computable criterion:
+an algorithmic way to identify all equivalent programs would trivially
+solve the halting problem which we know is impossible \cite{Turing1936}.
+Therefore, what an algorithmic compiler does
+is necessarily \emph{weaker} than that.
+The algorithmic compiler can only consider computations \emph{up to}
+a computable subcategory $U$ of $A$,
+where only \emph{some} of the valid rewrites are considered,
+and other potential rewrites are ignored.
+
+The diagram for this yet more elaborate way of thinking is as follows:
+\thfig{\compilationxIII}
+
+And the signature would be:
+
+\begin{agda}
+  compile : {S U C} Implementation U S → Implementation U C →
+            (S.Node ⇢ C.Node)
+  compile IUS IUC = IUC.&implement.∙ ∘ IUC.&interpret.∙
+\end{agda}
+
+
+\subsubsection{The Understanding Gap is also for Humans}
+
+Note that conversely, programmers have to specify their programs
+in the logic of $A$, but their actual intent could be both
+wider or narrower than what the logic of $A$ allows to express.
+
+On the one hand, a programmer might actually want
+``any program that solves his problem'',
+and there might be a large class of such programs beyond the one he writes;
+the differences might be cosmetic, as in using icons of a different color;
+or they might be profound, as in using a radically different approach
+to realizing a real-world solution
+(such as designing an cheap analog physical sorter to distinguishing zipper tabs
+instead of an elaborate robot with digital AI vision software to recognize them,
+when improving the robotized manufacture of zippers). \TODOcite{xxx}
+Ideally (from the point of view of the programmer),
+he could just use one instruction ``DWIM'' \TODOcite{jargon} and,
+taking into account the context, the compiler could be able to rewrite that
+into a program that best solves his issue.
+
+On the other hand, the programmer might be mistaken in what rewrites $A$ allows
+and write a program that happens to work in $U$
+because the compiler won't rewrite the program
+into one that doesn't work anymore for the programmer's purpose;
+but an update to the compiler might include deeper analyses
+and a wider set of optimizing rewrites,
+resulting in a larger semantics $U'$ closer to $A$,
+in which the same program is indeed rewritten
+into one that fails catastrophically.
+This latter phenomenon is unhappily frequent in C programs,
+whereby compilers are allowed to arbitrarily rewrite programs
+in the advent of a large class of specified ``Undefined Behaviors'' (UB);
+earlier compilers do not rewrite some programs despite their UB,
+and the compiled programs then happen to match the intent of the programmer;
+then a latter compiler is able to recognize the UB,
+and rewrites programs in ways that defeat the intent of the programmer,
+which can introduce computer crashes, data loss, data corruption,
+or security vulnerabilities.\TODOcite{}
+
+And of course, humans can fail to properly understand
+any of those computation categories at all,
+or to act on this understanding ---
+but that constitutes a more trivial class of bugs
+about which the above diagram bring no enlightenment.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}

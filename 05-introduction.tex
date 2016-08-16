@@ -82,7 +82,7 @@ and logical systems are used to reason about computer programs.
 
 A universal meta-computing system, is thus one where programs and programmers
 can see code as data, and data as code.
-A little bit of theory\cite{Turing36}
+A little bit of theory\cite{Turing1936}
 shows that in any sufficiently expressive \emph{base} computing system
 (where any system capable of expressing simple arithmetics suffices),
 it is always possible to go from data to code
@@ -100,7 +100,7 @@ but it is also less fragile as the programming language evolves.
 
 Reflection is the instrumental device relied upon
 by the the very foundational works of
-Kurt Gödel\cite{Goedel31} and Alan Turing\cite{Turing36},
+Kurt Gödel\cite{Goedel1931} and Alan Turing\cite{Turing1936},
 that started both modern logic and modern computer science in the 1930s.
 In the 1960s, John McCarthy's LISP programming language\cite{McCarthy-recursive}
 led to the discovery of simple and cheap ways of
@@ -307,11 +307,11 @@ but will refine it as follows when distinguishing our two dimensions of ``meta''
   The function and by extension the object $c$ resulting from it
   will be called ``interpretation''.
 
-\item We will use the verb \bydef{represent} to denote the function
+\item We will use the verb \bydef{implement} to denote the function
   from an abstract entity $a$ in a \emph{hyper}-system
   to a concrete entity $c$ in a \emph{hypo}-system that describes it.
   The function and by extension the object $c$ resulting from it
-  will be called ``representation''.
+  will be called ``implementation''.
 
 \item We will use the verb \bydef{perform} to denote the function
   from an anterior entity $r$ in an \emph{ante}-system
@@ -327,7 +327,7 @@ but will refine it as follows when distinguishing our two dimensions of ``meta''
 \end{itemize}
 
 The word ``reflect'' depending on context can mean ``interpret'' or ``perform''.
-The word ``reify'' depending on context can mean ``represent'' or ``record''.
+The word ``reify'' depending on context can mean ``implement'' or ``record''.
 
 Note that ``Reflecting'', whether ``interpreting'' or ``performing'',
 is well-defined, straightforward, possible and easy in any computing system:
@@ -335,10 +335,11 @@ by writing a simple interpreter, one can always translate
 a data structure into another data structure or into actual effects;
 that's the very basis of any programming ---
 though system support is required to do it really efficiently.
-``Reifying'' on the hand, whether ``representing'' or ``recording'',
+``Reifying'' on the hand, whether ``implementing'' or ``recording'',
 cannot generally be done without support from the system
---- short of expensively reimplementing the \emph{entire} system
-to add the feature, then living entirely within that slower less efficient system.
+--- short of expensively rewriting the \emph{entire} system
+on top of the existing one to add the feature,
+then living entirely within that slower less efficient system.
 
 It is important to agree on well-defined words for the phenomena at stake
 to avoid confusion.
