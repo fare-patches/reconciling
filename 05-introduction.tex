@@ -366,18 +366,29 @@ when they read other papers and software libraries.\footnote{
 }
 
 
-\section{Our Approach}
+\section{Our Contribution}
 
-Some specific characteristics of our approach,
-compared to the existing literature about reflection are:
+\subsection{Our Approach}
+
+Our approach differs from previous presentations of Reflection in literature,
+in at least following ways:
 
 \begin{itemize}
 \item
   We put an emphasis on formal semantics,
-  within a universal framework that applies to all systems,
-  of which reflective ones are just a special case.
-  Most programs are suppposed to remain oblivious of reflective features,
-  and reflective programs manage mostly such ``normal'' programs
+  where previous works remained largely informal or semi-formal,
+  at best formally describing a single reflective system.
+\item
+  Our formalism is not aimed at describing a single system
+  that would happen to be reflective;
+  instead, it describes a universal framework that applies to all systems;
+  most systems described are not ``reflective'' as such
+  (unlike the meta-system).
+\item
+  Reflection emerges as fixed points are sought.
+  Such fixed points naturally emerge when building general meta-systems
+  that reason about other systems
+  (but neither more nor less so than any meta-system).
 \item
   We apply the notion of reflection to entire computations.
   In a concurrent system, reflection applies to
@@ -388,6 +399,52 @@ compared to the existing literature about reflection are:
   or passive entities that do not compute and do not have state,
   that is not it's primary feature.
 \item
-  We capture not just state but transitions between states,
-  with their side-effects, as part of our categorical approach.
+  As part of our categorical approach,
+  our formalization of reification notably captures not just state
+  but also transitions between states, with their side-effects.
 \end{itemize}
+
+\subsection{Our Plan}
+
+In the first part of our thesis, we present a general-purpose formal theory
+to describe the operational semantics of various computing systems,
+and relations of implementation between them.
+This theory as such is but a restatement of well-known techniques;
+however, we introduce the key concept of \bydef{Observability},
+by which the abstract state of a system can be recovered
+from the concrete state of its implementation.
+
+In the second part of our thesis, we present a protocol to describe
+and manipulate implementations as \bydef{first-class} entities at runtime.
+This protocol can be seen as the computational content
+that can be extracted from the previous theory.
+We discuss how to reinterpret compilation,
+static type analysis or aspect-oriented programming
+in the context of this protocol.
+
+In the third part of our thesis,
+we present potential applications of this protocol,
+and how it can be used to reinterpret many existing techniques,
+and reimplement them in simpler ways.
+For instance, a general concept of \bydef{migration} subsumes
+process migration, garbage collection, zero copy routing,
+dynamic configuration or JIT compilation.
+It makes it possible to modify at runtime
+the semantic tower that implements a program.
+Other applications include the modelling of
+fault-tolerance, optimistic evaluation.
+
+In the fourth part of our thesis, we propose
+a runtime meta-programming architecture based on the previous protocol,
+wherein every program has an associated semantic tower
+at runtime, and an associated controller meta-program.
+This architecture may apply to any kind of development platform,
+user interface shell, operating system, or
+distributed and virtualized application manager.
+It may be considered as a reenactment in a more formal setting
+of the reflective towers from the 1980s.
+
+\metarem{
+  We have currently completed part I, and are working on part II.
+  See the BostonHaskell video for a presentation of the rest of our approach.
+}

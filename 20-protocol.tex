@@ -4,6 +4,7 @@
 %\TODO{Fix applications of arrows of type ⇢}
 
 \chapter{From Semantics to Protocol}
+\label{From Semantics to Protocol}
 
 \section{Computing with Categories}
 
@@ -1216,9 +1217,9 @@ the problem of actually implementing a computation \Qt{A}
 to that of actually implementing a computation \Qt{C}.
 
 
-\chapter{Compiling with First-Class Implementations}
+\chapter{Programming with First-Class Implementations}
 
-\section{Compilation as Implementation}
+\section{Elucidating Compilation}
 
 \subsection{Intent}
 
@@ -1238,7 +1239,7 @@ the nature of the activity of implementing and using a programming language.
 We will use some of our diagrams to illustrate such insight.
 
 
-\subsection{A simple view}
+\subsection{Compilation as Implementation}
 
 The simplest way of thinking of a compiler, then,
 is as an implementation profunctor,
@@ -1322,6 +1323,12 @@ The hope is that the compiler can then consider all computations
 equivalent to the meaning source program, and
 \emph{rewrite} the program into one that can be most efficiently translated
 to machine code that the computer can actually run.
+From the point of view of the compiler specification,
+these rewrites can be seen as non-advancing arrows
+mutually relating all starting nodes
+in each equivalence class of the computation:
+the compiler may pick any of these semantic-preserving ``optimization'' rewrites
+when it implements the program.
 
 However, equivalence of computations is not a computable criterion:
 an algorithmic way to identify all equivalent programs would trivially
@@ -1332,6 +1339,9 @@ The algorithmic compiler can only consider computations \emph{up to}
 a computable subcategory $U$ of $A$,
 where only \emph{some} of the valid rewrites are considered,
 and other potential rewrites are ignored.
+The ``optimization'' rewrite arrows included in $U$
+are a strict subset of the rewrite arrows allowed in $A$;
+in other words, $U$ is not a \emph{full} implementation of $A$.
 
 The diagram for this yet more elaborate way of thinking is as follows:
 \thfig{\compilationxIII}
@@ -1346,6 +1356,7 @@ And the signature would be:
 
 
 \subsubsection{The Understanding Gap is also for Humans}
+\label{The Understanding Gap is also for Humans}
 
 Note that conversely, programmers have to specify their programs
 in the logic of $A$, but their actual intent could be both
@@ -1357,8 +1368,10 @@ and there might be a large class of such programs beyond the one he writes;
 the differences might be cosmetic, as in using icons of a different color;
 or they might be profound, as in using a radically different approach
 to realizing a real-world solution
-(such as designing an cheap analog physical sorter to distinguishing zipper tabs
-instead of an elaborate robot with digital AI vision software to recognize them,
+(such as designing an cheap analog physical sorter
+to distinguishing zipper tabs
+instead of an elaborate robot with digital AI vision software
+to recognize them then pick them
 when improving the robotized manufacture of zippers). \TODOcite{xxx}
 Ideally (from the point of view of the programmer),
 he could just use one instruction ``DWIM'' \TODOcite{jargon} and,
@@ -1390,4 +1403,208 @@ or to act on this understanding ---
 but that constitutes a more trivial class of bugs
 about which the above diagram bring no enlightenment.
 
+
+\subsection{Static Typing}
+
+In chapter \ref{From Semantics to Protocol},
+our implementations ultimately rested upon a same type \Qt{State}
+into which all computations were reduced,
+whatever their level of abstraction was.
+However, this doesn't mean that in the end our implementation framework
+reduces down to a trivially typed or otherwise ``dynamically typed'' system.
+Indeed, while all abstraction levels \emph{for a given computation}
+reduce to a same single type, different computations may each be reduced
+to their own distinct type.
+
+Indeed, be reminded that our computations, as categories,
+embody \emph{operational semantics}.
+Types, by contrast are \emph{denotational semantics},
+which as we saw in subsection \ref{Denotational Semantics},
+are more abstract categories with no non-trivial arrows.
+Therefore, when a computation is typed,
+we have an \emph{abstract interpretation} (see \ref{Abstract Interpretation})
+from said computation to the the type system.
+If a node in the computation is mapped to a given type,
+all the arrows reachable from a node in this computation
+are necessarily mapped to the identity arrow for that type
+(which the only arrow with that type as a domain),
+and all nodes reachable from said node
+are therefore also mapped to the same type.
+This property, known as \emph{subject reduction},
+is a basic soundness property for static type systems.\TODOcite{}
+
+We can thus visualize compilation of a typed language
+as per the following diagram:
+\thfig{\abstractInterpretation}
+
+Let's consider the source language $S$,
+the abstract computation $A$ representing
+the desired operational semantics of all well-formed programs in $S$,
+and the type system $T$ for valid programs in $A$.
+We have partial functors from $S$ to $A$ and $A$ to $T$,
+where the partiality indicates that not all programs are well-formed,
+and not all well-formed programs are well-typed.
+Now, the well-formed and well-typed programs of type $\tau$
+constitute a subcategory $S_\tau$ or $S$,
+and their operational semantics constitute a subcategory $A_\tau$ of $A$,
+and by definition they type into a single type $\tau$.
+Knowing that the program is well-typed and
+that its static analysis yields type $\tau$,
+the compiler can apply a number of type-specific rewrite strategies
+specific to $A_\tau$, not all of which would be valid in all of $A$.
+Of course,
+as per subsection \ref{The Understanding Gap is also for Humans} above,
+the actual strategies it \emph{will} are necessarily a computable subset
+$U_\tau$ of $A_\tau$ (where $U$ once again stands for Understood semantics).
+
+
+\section{Further Compilation Topics}
+
+\subsection{Aspect Oriented Programming}
+
+An interesting case of multiple programming
+with multiple abstraction levels is {\AOP} \cite{AOP1997},
+where the multiple levels are used not for software analysis,
+but for software synthesis.
+
+{\AOP} (AOP) is a programming paradigm according to which
+programmers will separately specify
+several distinct \emph{aspects} of their programs,
+such as authentication and access policies,
+logging of various events,
+allocation of resources,
+strategies to follow for various tasks, etc.
+
+The hope is that by keeping each of many aspects separate,
+it becomes easier to reason about the program
+than if the programmer has to understand all the aspects at once;
+therefore, harder problems may be tackled with fewer bugs.
+The cost of it is creating and maintaining an architecture
+in which these aspects are and remain independent enough indeed
+so that reasoning about one aspect doesn't involve pulling in
+all the other aspects into the reasoning context.
+
+The problem would be trivial
+if the aspects were independent (or ``orthogonal'').
+with a solution being simply (an implementation of)
+the cartesian product of the aspects.
+But what makes AOP interesting is precisely
+the automation of weaving when the aspects are not independent.
+Aspects are then said to \bydef{cross-cut}.
+This can be stated formally by adding constraints
+on the cartesian product of the aspects
+that restrict what computations are valid in the intended system.
+
+A useful tool for specifying the cross-cutting of aspects
+in a declarative way is \bydef{join-points}.
+A specific join-point is are events such as
+a named function being called with certain parameters, or its returning.
+Various aspects may then specify additional behavior
+that has to happen at, before, after or around such join-points:
+checking the caller has proper credentials,
+logging the event, tracking ownership of the computation,
+allocating then deallocating some resources,
+etc. Whatever that specific aspect deals with.
+
+Once the aspects are specified, they are \bydef{weaved} together
+by an ante-program called an \bydef{aspect weaver}
+to generate the actual program.
+Priority rules may further constrain how the weaver may combine or schedule
+the behaviors specified by the various aspects.
+That weaver may then fail with an error if the aspects specify
+an invalid combination (or if any aspect is invalid by itself).
+
+Using our notion of implementations, we can model the semantics of AOP
+in terms of simultaneously implementing several programs, one per aspect.
+Formally, a programming language is specified by having
+a number of aspects, say $A_1$, $A_2$, $A_3$.
+Join-points correspond to forgetful functors,
+say $\Psi_1$, $\Psi_2$, $\Psi_3$,
+linking each aspect to an aspect-less computation $J$
+that specifies the join-points
+(each $\Psi_n$ forgets the specifics of aspect $A_n$).
+Finally, some forgetful functors, say $\Phi_1$, $\Phi_2$, $\Phi_3$,
+map a more concrete language $C$ to each of these aspects
+(each $\Psi_n$ forgets the specifics of all aspects \emph{except} $A_n$).
+The diagram is as follows:
+
+\thfig{\aopxI}
+
+Given abstract programs in each of these aspects, say, $a_1$, $a_2$, $a_3$,
+the problem is then to find a concrete program $c$
+that simultaneously implements each of those abstract programs:
+
+\thfig{\aopxII}
+
+AOP can thus be formalized using our framework.
+Within that framework, the aspects $a_1 \ldots a_n$ appear as
+constraints on the specified hypo-program $c$;
+and weaving the aspects appears as a problem in
+Constraint Logic Programming \TODOcite{},
+except at the meta-level (the ante-stage, in our nomenclature):
+the aspect weaver is a constraint solving logic metaprogram.
+And indeed, custom {\AOP} systems can be built quite effectively
+by writing ante-programs in a suitable
+logic programming framework \cite{DeVolder98}.
+What our approach suggests is a way that aspect constraints can be formalized,
+to enable reasoning about correctness proofs
+for logical properties of aspect-oriented programs.
+
+\subsection{Navigating the Semantic Tower}
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+When figuring out how a program works or fails to work,
+so as to use it or improve it,
+programmers have to work at several levels of abstraction.
+The ability of navigating the many levels of abstraction involved in a program
+is perhaps the defining quality of good programmers;
+it is certainly a factor that limits how elaborate programs can get
+before they become impossible to write and maintain.
+
+Our framework makes it possible to formalize this problem to a point;
+and it suggests a class of tools that could be developed
+to help with the issue. Consider the following diagram:
+
+\thfig{\semanticTower}
+
+\subsection{Refactoring}
+
+\thfig{\refactoring}
+
+\subsection{Developing}
+
+The above semantic tower was all about exploring the semantics
+of the program as it exists, i.e. was lies below $A$.
+But of course, we could instead explore the semantics
+of the program as it should be, i.e. was lies above $A$.
+Here is a diagram to illustrate what we might find:
+
+\thfig{\developing}
+
+At the bottom of the semantic tower,
+you have the current computation in source code form $S$.
+What it does is embodied in an abstract computation $A$ above it.
+The goal is to find another source program $S'$,
+corresponding to an abstraction computation $A'$,
+that itself is included in a larget set of computations $D$,
+that the D stands for ``DWIM'', or ``Do What I Mean'':
+programs that solve the programmer's problems.
+
+For that, the programmer can hopefully rely on the space $R$
+of programs that can be automatically obtained by algorithmic ``refactoring''.
+But in the end, he may have to manually edit the code,
+in the space of all source programs possible.
+The possibility to explore this entire space is represented by
+the top category $\top$ on top of the diagram:
+it's the terminal category, a trivial category with one node and one arrow;
+all programs are mapped to that same node,
+and thus are seen as equivalent inasmuch as they all
+equally implement that same most abstract of nodes.
+Any source program goes.
+
+But in the end, the programmer is responsible for determining
+what programs are acceptable and describing those criteria in
+a way that is constructive enough for the computer to
+synthesize such a program from the given specifications.
+
