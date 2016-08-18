@@ -426,7 +426,7 @@
   (ar :type :pf :from 5 :to 4)
   (ar :type :pf :from 6 :to 5)
   (ar :type :pf :from 7 :to 6)
-  (ar :type :pf :from 8 :to 4 :curvature +20))
+  (ar :type :pf :from 8 :to 3 :curvature +20))
  (developing
   (node 0 :label "\\top" :x 1 :y 0)
   (node 1 :label "R" :x 0.6 :y 0.8)
@@ -446,10 +446,10 @@
   (node 1 :label "A" :x 1 :y 0)
   (node 2 :label "U" :x 1 :y 1)
   (node 3 :label "S" :x 0 :y 2)
-  (node 4 :label "S'" :x 2 :y 2)
+  (node 4 :label "S'" :x 2 :y 2 :type :c)
   (ar :type :pf :from 2 :to 1 :label "Gap")
   (ar :type :pf :from 3 :to 2 :label "\\Phi" :curvature 15)
-  (ar :type :pf :from 4 :to 2 :label "\\Phi'" :curvature -15))
+  (ar :type :cpf :from 4 :to 2 :label "\\Phi'" :curvature -15))
  (transitivity
   (node 1 :label "c")
   (node 2 :label "c'")

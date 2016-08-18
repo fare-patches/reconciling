@@ -1117,8 +1117,8 @@ to navigate up and down the levels of a tower of abstraction.
 
 \subsection{Lifting Evaluative Reflection Protocols}
 
-As for Liveness, combined with Observability,
-it allows to lift the Concrete computation's evaluative reflection protocol
+As for Liveness, combined with Observability, it allows to \bydef{lift}
+the Concrete computation's evaluative reflection protocol
 into an evaluative reflection protocol for the Abstract computation.
 For simplicity, we will only show how to lift the extracted versions.
 
@@ -1216,6 +1216,18 @@ An Implementation thus allows us to \emph{reduce}
 the problem of actually implementing a computation \Qt{A}
 to that of actually implementing a computation \Qt{C}.
 
+However, we also realize the importance of some of the properties
+that were otherwise neglected in existing software and previous literature:
+
+\begin{itemize}
+\item
+  Observability, notably, is necessary to maintain full abstraction
+  of the details of hypo-computations when reasoning about hyper-computations.
+\item
+  The ability to interpret, implement and reason about
+  not just nodes, but also arrows,
+  is also crucial in maintaining this protocol.
+\end{itemize}
 
 \chapter{Programming with First-Class Implementations}
 
@@ -1312,6 +1324,7 @@ And the signature would be:
 
 
 \subsection{Semantic Gap between Meaning and Understanding}
+\label{Semantic Gap between Meaning and Understanding}
 
 Now, the above picture is an improvement in explaining what a compiler is about,
 but it still doesn't tell the entire stories.
@@ -1368,7 +1381,7 @@ and there might be a large class of such programs beyond the one he writes;
 the differences might be cosmetic, as in using icons of a different color;
 or they might be profound, as in using a radically different approach
 to realizing a real-world solution
-(such as designing an cheap analog physical sorter
+(such as designing a cheap analog physical sorter
 to distinguishing zipper tabs
 instead of an elaborate robot with digital AI vision software
 to recognize them then pick them
@@ -1541,7 +1554,7 @@ Within that framework, the aspects $a_1 \ldots a_n$ appear as
 constraints on the specified hypo-program $c$;
 and weaving the aspects appears as a problem in
 Constraint Logic Programming \TODOcite{},
-except at the meta-level (the ante-stage, in our nomenclature):
+ except at the meta-level (the ante-stage, in our nomenclature):
 the aspect weaver is a constraint solving logic metaprogram.
 And indeed, custom {\AOP} systems can be built quite effectively
 by writing ante-programs in a suitable
@@ -1552,15 +1565,13 @@ for logical properties of aspect-oriented programs.
 
 \subsection{Navigating the Semantic Tower}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 When figuring out how a program works or fails to work,
 so as to use it or improve it,
 programmers have to work at several levels of abstraction.
 The ability of navigating the many levels of abstraction involved in a program
 is perhaps the defining quality of good programmers;
 it is certainly a factor that limits how elaborate programs can get
-before they become impossible to write and maintain.
+before they become impossible to either write or maintain.
 
 Our framework makes it possible to formalize this problem to a point;
 and it suggests a class of tools that could be developed
@@ -1568,9 +1579,75 @@ to help with the issue. Consider the following diagram:
 
 \thfig{\semanticTower}
 
+When specifying a computation, programmers provide the computer system
+source code $S$ in some programming language (or set of such).
+The formal specification for $S$ defines an abstract semantics $A$ for it.
+
+Programmers also specify at what level of abstraction
+the program should be considered.
+This level of abstraction, $U_2$ in the above diagram,
+indicates what rewrites are permissible to the compiler
+for the sake of ``optimization''
+(see previous subsection \ref{Semantic Gap between Meaning and Understanding}).
+
+Above are higher levels of abstractions,
+that allow for more rewrites, but sacrificing some details
+that the programmer might (or then again might not) care about.
+That's $U_1$, $A$ in the diagram,
+but of course, there is no limit to how many levels and sub-levels
+could be considered instead,
+they need not constitute a linear order,
+and $A$ is a false top because no finitely describable system
+can encode all the true logical properties of the computation\cite{Goedel1931}.
+
+Below are lower levels of abstractions,
+that add more details that the programmer doesn't usually care about
+(or else he would have specifically selected a higher level of abstraction
+and enabled more compiler optimizations;
+then again, he might only trust the compiler so much).
+That's $U_1$, $C_1$, $C_2$, $H$ in the diagram,
+where the $C_n$ are supposedly more concrete representations,
+bottoming out to $H$, which stands for the hardware.
+However, at the bottom no less than at the top,
+there is no limit to how many levels and sub-levels
+could be considered,
+they need not constitute a linear order,
+and you could always descend into lower layers of physics
+when describing the underlying computational substrate.
+
+Note that the user can select not just between the levels $U_n$
+of formal understanding of the language by the compiler, but also
+between the levels $C_n$ of concrete representation used by the compiler,
+by carefully choosing which version of which compiler is used ---
+or even by modifying the compiler. It is possible for programmers
+to have as much (or as little) control as they want at compile-time.
+They can even change the hardware level $H$ by running on a different CPU,
+whether through physical hardware, or through software emulation.
+
+But this control doesn't have to be at compile-time!
+If each implementation in the semantic tower provides
+a full reflection protocol both abstractive and evaluative,
+then programmers can decide \emph{at runtime}
+what level of abstraction they are interested in.
+This means that when they are debugging a difficult issue,
+they can record and replay the interaction,
+zoom in and out at will, locate the issue and focus on it
+until they pinpoint the bug at the level of detail that best explains it.
+If they have enough recordings of what good looks like,
+they could even train programs to do
+most of the detection work automatically.
+
+We'll elaborate on that topic in the following chapters.
+
 \subsection{Refactoring}
 
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+Refactoring a program can be understood in terms of our semantic diagrams:
+
 \thfig{\refactoring}
+
+
 
 \subsection{Developing}
 

@@ -531,16 +531,16 @@ or any small or large interval of floors in that tower.
 
 Note however that these computations are not compile-time only entities:
 they include runtime state such as a control stack, a set of bindings,
-a data heap, memory mappings, open file descriptors and
+a data heap, memory mappings, open file descriptors,
 other interactions with the Operating System, etc.
-When looking deep enough, the programming languages are be considered
-together with their actual runtime support, and with any linked libraries
+Programming languages must be considered together with
+their actual runtime support, and with any linked libraries
 written in the same or a different programming languages,
 or with non-standard extensions, using extended operating system features,
-various configuration settings, etc.
+various configuration settings, or machine-specific capabilities.
 When analyzing the semantics of a program,
 anything that partakes in its behavior
-may have to be taken into consideration.
+must be taken into consideration.
 On the other hand, we often are only interested
 in a small fragment of a larger computation,
 at which point a whole lot of irrelevant details can be omitted.
