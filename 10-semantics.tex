@@ -1193,29 +1193,37 @@ then $A,O$-advance preservation is composable with $O,O'$-advance preservation, 
 
 \subsubsection{A last family of properties}
 
-Observability and its variants constitute a last family of properties in this series,
-but not the least.
-Observability guarantees that some observable abstract meaning can always be extracted
-from an intermediate concrete computation state.
+Observability and its variants constitute
+a last family of properties in this series, but not the least.
+Observability guarantees that some observable abstract meaning
+can always be extracted from an intermediate concrete computation state.
 
-We saw above that, combined with advance preservation, it implies relevance that implies co-liveness.
+We saw above that, combined with advance preservation,
+it implies relevance that implies co-liveness.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
-We are not aware of any general variant of this property having been studied in the past,
+We are not aware of any general variant of this property
+having been studied in the past,
 and believe we discovered its importance in our 1999 article
-``Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection''
-\cite{RideauFNI99} (unpublished), where we originally called it ``soundness''
-(and called ``safety'' what we now call soundness, after Lamport~\cite{LamportSpecify}).
+``Formalizing the Notion of Implementation,
+as Illustrated with Concurrent Garbage Collection''
+\cite{RideauFNI99} (unpublished),
+where we originally called it ``soundness''
+(and called ``safety'' what we now call soundness,
+after Lamport~\cite{LamportSpecify}).
 However, a specific variant of this property was famously discovered
-by the MIT hackers who developed ITS in the 1970s, and dubbed ``PCLSRing'' (pee-cee-luser-ing);
+by the MIT hackers who developed ITS in the 1970s,
+and dubbed ``PCLSRing'' (pee-cee-luser-ing);
 this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
 
 
 \subsubsection{Observability}
 
-\bydef{Observability} is the property that given an intermediate concrete computation state $c'$,
-an observable computation state $c''$ can be extracted by applying a non-advancing transition.
+\bydef{Observability} is the property that
+given an intermediate concrete computation state $c'$,
+an observable computation state $c''$ can be extracted
+by applying a non-advancing transition.
 The diagram is as follows:
 \thfig{\observability}
 
@@ -1224,32 +1232,38 @@ has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
 to a further observable state $c''$ by computing in $C$ without advancing.
 
-Note however that the notion of advancing used with Observability is often different from
-the notion of advancing used in other contexts (e.g. as used for Liveness or Co-Liveness):
+Note however that the notion of advancing used with Observability
+is often different from the notion of advancing used in other contexts
+(e.g. as used for Liveness or Co-Liveness):
 often, when considering Liveness, a wide view of state and I/O is considered,
 where any change to any aspect of the computation is considered as advancing;
-by contrast, often, when considering Observability, a more narrow view of state and I/O is considered,
+by contrast, often, when considering Observability,
+a more narrow view of state and I/O is considered,
 where only input (or synchronous output) is typically excluded from $C^0$,
-and any kind of change that involves no input and has low enough latency is included.
-Indeed, a typical way to implement Observability is for an interrupted computation
-to be resumed and allowed to run and otherwise make some progress
-until it reaches the next ``safe point''.
+and any kind of change that involves no input
+and has low enough latency is included.
+Indeed, a typical way to implement Observability
+is for an interrupted computation to be resumed and allowed to run
+and otherwise make some progress until it reaches the next ``safe point''.
 Therefore, when using Observability in other contexts,
 the deduced arrow must be considered as being an arbitrary arrow in $C$,
 rather than an arrow in $C^0$ with respect to advancing in that context.
 
-In other words,
-the concrete computation mustn't have meaningless transitions into the permanently unobservable;
+In other words, the concrete computation
+mustn't have meaningless transitions into the permanently unobservable;
 it mustn't spontaneously and unrecoverably go wild or enter a deadlock;
-it mustn't require the external world to do special magic I/O so as to allow it to be observable again.
+it mustn't require the external world to do special magic I/O
+so as to allow it to be observable again.
 Instead, starting from an observable state,
 it must always keep the possibility
 of evolving into an observable state, of ``stabilizing'',
 in a way that doesn't require the special knowledge by the external world.
 
 Observability is a composable property:
-given an observable implementations $\Inv\Phi$ of $P$ with $A$ and $\Inv\Psi$ of $A$ with $C$,
-with notions of advancing such that $\Psi$ induces implementation of $A^0$ with $C^0$
+given an observable implementations $\Inv\Phi$ of $P$ with $A$
+and $\Inv\Psi$ of $A$ with $C$,
+with notions of advancing such that
+$\Psi$ induces implementation of $A^0$ with $C^0$
 that is complete (see \ref{ss:completeness}),
 then we can compose the observability as follows,
 then use completeness to deduce a $c'''$ that fulfills the requirements:
@@ -1257,10 +1271,12 @@ then use completeness to deduce a $c'''$ that fulfills the requirements:
 
 Note however that most programming languages do not provide a standard interface
 to declare safe points and let users provide observability for the languages
-(whether domain-specific or general purpose) that they define on top of their existing platform.
-Thus, even if the implementation does provide some notion of observability internally,
-this notion cannot be exposed in a usable way to the end-user who will be using a program
-written on top of the platform.
+(whether domain-specific or general purpose)
+that they define on top of their existing platform.
+Thus, even if the implementation does provide
+some notion of observability internally,
+this notion cannot be exposed in a usable way to the end-user
+who will be using a program written on top of the platform.
 
 
 \subsubsection{Observability for correct programs}
@@ -1272,9 +1288,11 @@ Usually, this is formalized by just considering an implementation
 of the proper subcomputation of $A$.
 
 Unhappily, some programming languages (such as C) make it easy to inadvertently
-stumble upon ``undefined behavior'', at which point typical implementations will go wrong,
-and it is not possible to recover a meaningful abstract observable state anymore
-from the computation --- what more, the same language makes it hard to distinguish whether
+stumble upon ``undefined behavior'',
+at which point typical implementations will go wrong,
+and it is not possible to recover a meaningful abstract observable state
+anymore from the computation ---
+what more, the same language makes it hard to distinguish whether
 you're still observing correct computations, or
 are being fed garbage due to previous undefined behavior.
 When such a language, directly or indirectly,
@@ -1285,10 +1303,12 @@ if not otherwise triggering one of these cases of ``undefined behavior''.
 \subsubsection{Bounded Observability}
 
 \bydef{Bounded Observability} is a stronger variant of Observability,
-whereby we assume we have a notion of ``length'' of transition paths between two states,
+whereby we assume we have a notion of
+``length'' of transition paths between two states,
 and we require that the exhibited transition path from $c'$ to $c''$
 be of length less than some maximum admissible response time,
-or more generally that it fits within some maximum pre-allocated amount of resources.
+or more generally that it fits within
+some maximum pre-allocated amount of resources.
 Bounded observability is important for real-time applications,
 particularly in presence of global synchronization of concurrent threads.
 \TODOcite{ xref section on concurrent GC}

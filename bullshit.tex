@@ -5,7 +5,7 @@
 %%% Originally in 05-introduction.tex
 
 \section{Foreword}
-\NOP{\TODO{
+\TODO{
 Retrouver cette citation de Montaigne sur la façon dont l'écriture cristallise
 nos vaporeuses pensées, leur donnant structure et solidité,
 quoique restreignant leur portée à une forme concrète limitée,
@@ -90,7 +90,6 @@ I also wish at least some of my readers find
 some joy and enlightenment while reading this thesis.
 }
 
-\NOP{
 \section{Reflection}
 
 \subsection{What it is}
@@ -816,13 +815,11 @@ to nodes in an Operational Category.
   $f < g$ iff there exists $h$ such that $f h = g$;
   in other words, iff $g$ is a future for $f$.
   We can similarly define a history pre-order on the action category.
-\NOP{
 \item
   History-equivalence:
   $f$ and $g$ are said to be history-equivalent if $f < g$ and $g < f$.
   By quotienting the set of arrows by this equivalence relation,
   we can obtain a partial order.
-}
 \item
   Future:
   the future of an arrow $f$ is the set of all arrows $g$
@@ -880,7 +877,6 @@ to nodes in an Operational Category.
   to express termination explicitly within the system as special
   observable transitions from potentially terminal states
   to states of actual termination.
-\NOP{
 \item
   History Comparability:
   two arrows $f$ and $g$ are comparable iff
@@ -1581,107 +1577,7 @@ or arrows numbered by evaluation stage, where these stages are indeed well separ
 % ------>8------>8------>8------>8------>8------>8------>8------>8------>8------
 %%%% Older stuff in 20-protocol.tex
 
-\NOP{
-
-\chapter{Expressing Known Phenomena}
-
-We can test the power of our formalism by seeing
-how it provides a common framework to express known techniques and concepts
-in computer science.
-
-All the below techniques are very well known.
-What we are trying to do is to suggest how our approach is relevant
-to the specification of their behaviour,
-which can be used informally during design and analysis of systems,
-or formally when building proofs of correction of systems,
-or systems that automatically prove correctness of what they do.
-Our underlying claim is that as soon as it becomes obvious how to relate
-these existing techniques to our notion of implementation,
-all the power of the meta-level composable and specializable framework
-we propose becomes available for
-the analysis, design and correct development of systems using these techniques.
-We concede that this is all easier said than done,
-but nonetheless claim that it is better said than remained implicit,
-or worse, ignored.
-
-\section{Interpretation and Compilation}
-\label{ssec:Interprepation and Compilation}
-
-Our formalism directly applies to specification and verification of correctness
-of interpreting and compiling implementations of programming languages.
-
-\subsubsection{Interpretation}
-
-Interpretation is the usual case of having the system comprised
-of the interpreter together with the program source
-behave as an implementation
-for the abstract program
-(whose semantics is defined by its abstract language),
-with proper constraints as to the way the concrete I/O behaviour
-matches the abstract I/O behaviour.
-Here, ``together with'' means, that the initial state of the concrete system
-can be seen as the cartesian product of the interpreter's internal data
-with a straightforwardly encoded equivalent of the program's syntax.
-Alternatively, the program's syntax can be encoded in a straightforward
-way into some I/O operations at the concrete level,
-and the interpreter is the initial state of the concrete system,
-that after these I/O operations must behave as specified.
-These two ways are but the internal vs external representation of state
-as discussed above in section \ref{ssec:Internal and External State}.
-The details can be adapted to a particular interpreter,
-and it only matters to fixate them when comparing
-the relative properties of two interpreters.
-Somehow, interpretation is already a meta-level phenomenon:
-it involves the abstraction of an implementation over an input program.
-In other words, an interpret is a concrete object of type
-\Qt{Abstract Program Representation -> Behaviour}.
-Note that as explained above in \ref{ssec:System-specific Constraints},
-the matching of behaviour between
-the abstract language's primitives and its interpreted implementation
-is usually an external constraint over which
-the implementer of the interpreter has but limited choice,
-depending on the human conventions as to the {\em intent}
-of the I/O primitives,
-and to more specific conventions of the computer,
-its hardware and its operating system.
-
-\subsubsection{Compilation}
-
-Compilation is a process
-that takes as an input (the source of) an abstract program,
-and outputs (a proper representation of) a concrete program
-that implements it.
-Compilation is interesting to formalize,
-because it is neatly a concept at the meta-level:
-it is about a system that manipulates encodings
-of the semantics of other systems both as input and output.
-In other words, a compiler is an object of type
-\Qt{Abstract Program Representation -> Concrete Program Representation}
-in some computing system possibly unrelated
-to the source and target systems.
-Once again, input and output of the compilation process can be encoded
-either as external I/O or as internal state.
-What is more interesting is that this data must be defined in terms
-of an externally constrained encoding convention for programs.
-This encoding may be obvious in the case of source programs:
-a stream of (ASCII or whatever) characters, or the equivalent.
-In the case of the target program, there must also be
-a similar encoding convention:
-an ``object file'' respecting the operating system's ABI
-for ``native'' executable code,
-a system memory image for computer ROM or other bootable device,
-an archive of bytecode for some virtual machine,
-another stream of characters for source in a lower-level language
-(Java, C, assembler, VHDL, silicon mask), etc.
-What is notable is that as ``low-level'' as we get,
-programs are always encoded as data,
-and the actual code, the semantics, is always dependent on
-an implicit, external processor:
-the operating system, the CPU, the virtual machine implementation,
-the semi-conductor fabrication process, the laws of electricity,
-the laws of logical reasoning, etc.
-As usual, the encodings are an external constraint
-with little choice for the implementer.
+\chapter{Known Phenomena}
 
 \subsubsection{Semi-Compilation and Semi-Interpretation}
 
@@ -1725,29 +1621,6 @@ while an interpreted database application
 will dynamically compile SQL queries, digest user input files, etc.
 
 \subsubsection{Simple Diagrams}
-
-A simplified diagram to describe what compilation is about
-would be as follows:
-\thfig{\compilationxI}
-take an abstract computation $A$ and dump a concrete computation $C$
-that is correct according to an interpretation $\Phi$.
-
-However, you cannot usually directly manipulate the abstract computation $A$:
-it cannot manipulate programs up to operational equivalence,
-since operational equivalence of abstract computations is not computable.
-You can only manipulate data structures that encode computations.
-In practice, you start from a source representation $S$ of $A$,
-with a semantics $\Sigma$:
-\thfig{\compilationxII}
-
-Now, the compilation process itself cannot fully fill the semantic gap
-between the source data structure and the abstract computation;
-it will manipulate programs up to some equivalence
-that is weaker than operational equivalence.
-The compiler thus manipulates an intermediate category $U$
-of the semantics actually ``understood'' by the compiler,
-that still has a semantic gap $\mtsf{Gap}$, albeit a smaller one.
-	\thfig{\compilationxIII}
 
 Finally, the compiler doesn't output a running computation,
 but a compile-time representation of a future running computation.

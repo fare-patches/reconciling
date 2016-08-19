@@ -491,7 +491,8 @@ Now, \Qt{perform} is actually cofunctorial, and has
 both node-wise and arrow-wise components.
 Its signature involves the type \Qt{State},
 of the states of the operating system processes, programming language threads,
-or virtual or real machines that are to run the code for the current computation;
+or virtual or real machines that are
+to run the code for the current computation;
 this type \Qt{State} may depend on the Category of computation being performed,
 as well as on the machine on which it is performed.
 It can be largely opaque to a lot of users of the protocol,
@@ -584,7 +585,7 @@ of the post-program doing the actual running,
 rather than of the ante-program reasoning about the running.
 
 When there is a protocol that ensures that a computation can be actually run,
-we will say that the computation is \emph{actually implemented}.
+we will say that the computation is \emph{actually implemented}. % runnable
 If the computation is a selection of all the programs in a programming language,
 then the language is \emph{actually implemented}.
 
@@ -1231,6 +1232,61 @@ that were otherwise neglected in existing software and previous literature:
 
 \chapter{Programming with First-Class Implementations}
 
+\section{Expressing Known Phenomena}
+
+\subsection{Testing a theory}
+
+You don't test the validity of a theory
+by seeing that it says correct things, but
+by seeing that it doesn't say incorrect things.
+What you test by seeing that it does say
+correct \emph{and previously unpredicted} things,
+is the interest of a theory you've tested to be valid.
+
+In logic and mathematics, any theory is valid as long as it is consistent;
+this as such is a very low bar, but then it can be quite hard to discover
+something \emph{interesting} that can be proven to be valid.
+In computer science, logical constraints are even laxer,
+and any code that compiles can be considered valid,
+as long as no overly broad promise is made as to what the code does;
+as for criteria of interest,
+they tend to be even more subjective than in mathematics ---
+which makes for a large \emph{market} in ideas that someone, anyone,
+finds interesting enough to spend resources on.
+
+The theory we propose is quite poor in terms of new results.
+The few relatively new constructs it proposes,
+mainly having to do with how Observability generalizes PCLSRing,
+are quite trivial, at least after the fact.
+Subsequent chapters will build on these constructs,
+but provide even less theory -- and even then,
+most of the applications we propose have already been achieved somehow
+even in absence of our theory.
+The question is then: is our theory interesting,
+beside obvious making the importance of this one concept, Observability?
+
+\subsection{A Simplifying Paradigm}
+
+We will argue that our theory is useful in that
+it allows to think in simple terms
+a lot of phenomena that are well-known in computer science,
+yet seldom discussed clearly, by lack of an adequate paradigm.
+We will thus suggest a few ways that our theory underlies
+a simplifying paradigm that can clarify existing techniques and concepts.
+
+All the techniques we'll discuss are very well known.
+Yet we contend that our approach can be bring some new insight,
+or at least make some old insight simpler and more obvious.
+This insight can be used
+informally when designing or analyzing systems
+or formally when developing correctness proofs of systems,
+or systems that automatically prove correctness of what they do.
+And this insight leads to developing and using
+composable metaprogramming frameworks at both compile-time and runtime.
+Of course this is all easier said than done;
+nonetheless it is better said than kept implicit, or worse, ignored.
+
+
 \section{Elucidating Compilation}
 
 \subsection{Intent}
@@ -1253,12 +1309,18 @@ We will use some of our diagrams to illustrate such insight.
 
 \subsection{Compilation as Implementation}
 
-The simplest way of thinking of a compiler, then,
+A compiler is clear meta-level concept:
+it is an ante-program, running in the ambient operating system,
+that given a (first-class representation of a) program
+generates a (first-class representation of a) machine-runnable hypo-program
+that preserves its semantics.
+The simplest way of thinking of a compiler
 is as an implementation profunctor,
 that takes computations in an abstract category $A$,
-that embodies the programs as specified by the programmer,
+that embodies the programs as specified by the programmer's source code,
 and returns computations in a concrete category $C$,
-that embodies the programs as actually runnable by the computer.
+that embodies the binary machine code actually runnable by the computer.
+
 In our diagrams, we will keep representing the functorial interpretation arrows
 rather than the co-functorial implementation arrows.
 The diagram for this simple way of thinking is therefore as follows:
@@ -1344,17 +1406,24 @@ the compiler may pick any of these semantic-preserving ``optimization'' rewrites
 when it implements the program.
 
 However, equivalence of computations is not a computable criterion:
-an algorithmic way to identify all equivalent programs would trivially
-solve the halting problem which we know is impossible \cite{Turing1936}.
+an algorithmic way to identify all operationally equivalent programs
+would trivially solve the halting problem
+which we know is impossible \cite{Turing1936}.
 Therefore, what an algorithmic compiler does
 is necessarily \emph{weaker} than that.
 The algorithmic compiler can only consider computations \emph{up to}
-a computable subcategory $U$ of $A$,
+some computable equivalence relation
+that is weaker than operational equivalence.
+This computable equivalence relation
+corresponds to a computable subcategory $U$ of $A$,
 where only \emph{some} of the valid rewrites are considered,
-and other potential rewrites are ignored.
+and most potential rewrites are actually ignored.
 The ``optimization'' rewrite arrows included in $U$
-are a strict subset of the rewrite arrows allowed in $A$;
-in other words, $U$ is not a \emph{full} implementation of $A$.
+are a strict subset of the rewrite arrows allowed in $A$.
+In other words, $U$ is not a \emph{full} implementation of $A$;
+there is necessarily a semantic gap (denoted by the arrow $\mtsf{Gap}$ below)
+between the full semantics and the little that the compiler can actually
+take into account when optimizing while keeping the problem tractable.
 
 The diagram for this yet more elaborate way of thinking is as follows:
 \thfig{\compilationxIII}
@@ -1424,7 +1493,8 @@ our implementations ultimately rested upon a same type \Qt{State}
 into which all computations were reduced,
 whatever their level of abstraction was.
 However, this doesn't mean that in the end our implementation framework
-reduces down to a trivially typed or otherwise ``dynamically typed'' system.
+necessarily reduces down to a trivially typed
+or otherwise ``dynamically typed'' system.
 Indeed, while all abstraction levels \emph{for a given computation}
 reduce to a same single type, different computations may each be reduced
 to their own distinct type.
@@ -1469,6 +1539,17 @@ Of course,
 as per subsection \ref{The Understanding Gap is also for Humans} above,
 the actual strategies it \emph{will} are necessarily a computable subset
 $U_\tau$ of $A_\tau$ (where $U$ once again stands for Understood semantics).
+
+Thus, when compiling an expression of type $\tau$
+from a high-level programming language to a low-level programming language,
+the actual type \Qt{State} of all the nodes
+in the concrete computation at the bottom may actually be
+\Qt{ConcreteState $\tau$} where \Qt{ConcreteState}
+is some appropriate functor parametrized by $\tau$.
+Note that $\tau$ here is not necessarily the human-readable type
+used by in static type system designed for humans to specify;
+it can actually be an even finer type resulting from some
+arbitrarily elaborate static flow analysis of the program behavior.
 
 
 \section{Further Compilation Topics}
@@ -1609,26 +1690,34 @@ That's $U_1$, $C_1$, $C_2$, $H$ in the diagram,
 where the $C_n$ are supposedly more concrete representations,
 bottoming out to $H$, which stands for the hardware.
 However, at the bottom no less than at the top,
-there is no limit to how many levels and sub-levels
-could be considered,
+there is no limit to how many levels and sub-levels could be considered,
 they need not constitute a linear order,
-and you could always descend into lower layers of physics
-when describing the underlying computational substrate.
+and you could always descend lower:
+not just into hardware instructions,
+not just into VHDL specifications or silicon masks,
+but into equations describing electric potentials,
+or the behavior of quantum particles, or superstrings,
+or hypothetical entities computing digital physics \TODOcite{}.
 
-Note that the user can select not just between the levels $U_n$
+Note that programmers can select not just between the levels $U_n$
 of formal understanding of the language by the compiler, but also
-between the levels $C_n$ of concrete representation used by the compiler,
-by carefully choosing which version of which compiler is used ---
-or even by modifying the compiler. It is possible for programmers
-to have as much (or as little) control as they want at compile-time.
+between the levels $C_n$ of concrete representation used by the compiler:
+not only can programmers inspect the bytecode or assembly files
+produced by the compiler, they can also carefully pick
+which version of which compiler is used --- and even modify the compiler.
+It is possible for programmers to have as much (or as little) control
+as they want at compile-time.
 They can even change the hardware level $H$ by running on a different CPU,
 whether through physical hardware, or through software emulation.
 
-But this control doesn't have to be at compile-time!
+\subsubsection{Navigating Abstraction Levels at Runtime}
+
+Now, this control doesn't have to be at compile-time!
 If each implementation in the semantic tower provides
 a full reflection protocol both abstractive and evaluative,
-then programmers can decide \emph{at runtime}
+then it becomes possible for programmers to decide \emph{at runtime}
 what level of abstraction they are interested in.
+
 This means that when they are debugging a difficult issue,
 they can record and replay the interaction,
 zoom in and out at will, locate the issue and focus on it
@@ -1639,14 +1728,40 @@ most of the detection work automatically.
 
 We'll elaborate on that topic in the following chapters.
 
-\subsection{Refactoring}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\subsection{Refactoring}
 
 Refactoring a program can be understood in terms of our semantic diagrams:
 
 \thfig{\refactoring}
 
+A source program $S$ has some understood semantics $U$,
+that itself is a computable subset of some abstract semantics $A$.
+Another source program $S'$ is sought that is better in some way,
+but within the constraint that the change shall preserve
+the very same semantics $U$.
+
+A suitable ante-system in which $U$ is formalized
+can help automate part or totality of this change,
+while ensuring that the constraint is satisfied in the end.
+Even when automated decisions can't be made for sure
+(e.g. splitting an identifier in two initially equivalent identifiers),
+it might keep track of how far you are from the goal,
+by maintaining a checklist of places where decisions need be made
+(the occurrence of the old identifier),
+and offer sensible options (pick one or the other of the new options).
+
+Sometimes $U$ and $A$ differ slightly from the semantics
+used during execution, which might reflect
+a limitation in the refactoring tool being used,
+or a choice by the programmer to somewhat actually modify
+the execution semantics or the program
+while preserving some of its other aspects.
+
+It is often useful to alternate modifications to a program
+that provably preserve its semantics and
+mofifications that don't (yet that preserve some other aspects).
+Ante-programming a first-class computation can help in both cases.
 
 
 \subsection{Developing}
@@ -1684,4 +1799,6 @@ But in the end, the programmer is responsible for determining
 what programs are acceptable and describing those criteria in
 a way that is constructive enough for the computer to
 synthesize such a program from the given specifications.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
