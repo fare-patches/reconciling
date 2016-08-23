@@ -1635,7 +1635,7 @@ Within that framework, the aspects $a_1 \ldots a_n$ appear as
 constraints on the specified hypo-program $c$;
 and weaving the aspects appears as a problem in
 Constraint Logic Programming \TODOcite{},
- except at the meta-level (the ante-stage, in our nomenclature):
+except at the meta-level (the ante-stage, in our nomenclature):
 the aspect weaver is a constraint solving logic metaprogram.
 And indeed, custom {\AOP} systems can be built quite effectively
 by writing ante-programs in a suitable
@@ -1677,7 +1677,6 @@ that the programmer might (or then again might not) care about.
 That's $U_1$, $A$ in the diagram,
 but of course, there is no limit to how many levels and sub-levels
 could be considered instead,
-they need not constitute a linear order,
 and $A$ is a false top because no finitely describable system
 can encode all the true logical properties of the computation\cite{Goedel1931}.
 
@@ -1688,10 +1687,12 @@ and enabled more compiler optimizations;
 then again, he might only trust the compiler so much).
 That's $U_1$, $C_1$, $C_2$, $H$ in the diagram,
 where the $C_n$ are supposedly more concrete representations,
-bottoming out to $H$, which stands for the hardware.
+from high-level language down to virtual machine,
+to linkage with some low-level language like C, to assembly language,
+and bottoming out to $H$, which stands for the hardware.
+
 However, at the bottom no less than at the top,
 there is no limit to how many levels and sub-levels could be considered,
-they need not constitute a linear order,
 and you could always descend lower:
 not just into hardware instructions,
 not just into VHDL specifications or silicon masks,
@@ -1710,6 +1711,7 @@ as they want at compile-time.
 They can even change the hardware level $H$ by running on a different CPU,
 whether through physical hardware, or through software emulation.
 
+
 \subsubsection{Navigating Abstraction Levels at Runtime}
 
 Now, this control doesn't have to be at compile-time!
@@ -1727,6 +1729,59 @@ they could even train programs to do
 most of the detection work automatically.
 
 We'll elaborate on that topic in the following chapters.
+
+
+\subsubsection{Non-Linearity in the Tower}
+
+Of course, we already saw when discussing {\AOP}
+that abstraction needs not be a linear order,
+but can be of any partial order.
+Thus the semantic tower needs not be linear,
+but can have any shape.
+Consiider the following, arbitrary, diagram:
+
+\thfig{\semanticTowerxII}
+
+Not every pair of node is comparable:
+in the above diagram,
+$U_2$ and $U_4$ deal with mutually irreducible aspects,
+although if you descend to level $U_5$
+you can express both concern;
+Yet again, if you descend into $C_1$ or $C_2$
+you have mutually irreducible computations.
+Mutually irreducible computations could take into account aspects such as
+serializing thousands of concurrent computations
+into events on a handful of CPUs,
+taking garbage collection cycles into account,
+the accounting of various resources,
+the logging of progress messages,
+the intermediate states in a distributed transaction protocol,
+the exact addresses of various data structures in memory, etc.
+
+The programmer may at times want to focus on
+any of those levels of abstration.
+What more, while debugging an issue,
+he may be considering some lower level of abstraction
+on the part of the program experiencing the issue
+than on the rest of the system that is behaving as expected.
+What more, if there are $a$ distinct abstraction levels available
+at which to consider one piece of the program
+(that would be $14$ including source code level
+in the above arbitrary diagram),
+then for every way that one may factor part of the computation
+as the interaction of $n$ similarly abstractable pieces,
+there will be $a^n$ ways of abstracting the overall system.
+
+Therefore, while the simple diagram of a linear semantic tower
+with a small number of totally ordered abstraction levels might make sense
+when describing the architecture of a single compiler's passes,
+it just isn't applicable in the more general case of
+navigating abstraction levels at runtime,
+as becomes possible with our protocol:
+there are infinitely many ways to decompose and recompose software,
+to rearrange existing abstraction layers into new hierarchies;
+and there are even more ways to contrive and use wholly new abstraction layers,
+including ones that hadn't been invented yet when the program was first started.
 
 
 \subsection{Refactoring}
@@ -1762,6 +1817,12 @@ It is often useful to alternate modifications to a program
 that provably preserve its semantics and
 mofifications that don't (yet that preserve some other aspects).
 Ante-programming a first-class computation can help in both cases.
+
+Note that refactoring is usually done at compile-time by an ante-program,
+but that the same principle can be used \emph{at runtime}
+by a controlling hypo-program;
+the corresponding phenomenon is then \bydef{migration},
+which we will study in detail in next chapter.
 
 
 \subsection{Developing}

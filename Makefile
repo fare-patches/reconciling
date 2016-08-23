@@ -178,7 +178,7 @@ test.x:	tps
 	view.sh build/test.ps
 
 test.v:	build/test.pdf
-	view.sh build/test.pdf
+	xpdf -z page -fullscreen build/test.pdf ${p}
 
 WC:	html
 	cd build ; \

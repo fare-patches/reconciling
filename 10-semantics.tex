@@ -281,12 +281,14 @@ where computations involve intermediate states between initial and final values.
 \subsection{Abstract Interpretation}
 \label{Abstract Interpretation}
 
-Our notion of Implementation is be related to Abstract Interpretation.\TODOcite{}
-An Abstract Interpretation can also be viewed as a partial functor
+Our notion of Implementation is related
+to Abstract Interpretation \cite{CouCou77}.
+An Abstract Interpretation is also a partial functor
 between two categories, themselves typically using denotational semantics.
 For instance, given a category of computations and a category of types,
-an abstract interpretation could associate to each computation their type,
-from the subset of well-typed computations.
+an abstract interpretation could associate to each computation their type;
+some computations would not be well-typed, and
+the abstract interpretation wouldn't be defined on these computations.
 However, there are two main differences:
 First, Abstract Interpretation usually focuses on static semantics,
 whereas (concrete) Implementation focuses on dynamic semantics.
@@ -294,19 +296,20 @@ Second, Abstract Interpretation goes from concrete to abstract,
 whereas (concrete) Implementation goes from abstract to concrete.
 
 Thus, Abstract Interpretations, being applied as part of static analysis,
-abstracts over some all possible future runtime context for a programming language.
-That programming language is typically computable,
-but once you have to notionally follow all the computation paths in all possible
-evaluation contexts at once, the result isn't computable anymore;
-but such is the ``concrete computation'' used as input of the Abstract Interpretation.
+abstracts over all possible future runtime contexts for a program.
+The programming language under analysis is typically computable,
+but once you have to notionally follow all the computation paths
+in all possible evaluation contexts at once,
+the result isn't computable anymore.
+However, such is the ``concrete computation''
+used as input of the Abstract Interpretation.
 Its abstract computation is therefore a computable approximation from above
 of that concrete computation that is itself not computable.
 Both the concrete and abstract computations in an Abstract Interpretation
 are usually denotational semantics, where computation values
 are sets of values of the initial programming language,
 structured in a lattice of approximation.
-The Abstract Interpretation is usually a total functor,
-and approximation gives rise to an adjunct functor
+The approximation gives rise to an adjunct functor
 mapping the abstract types of the interpretation
 to concrete sets of values.
 
@@ -320,16 +323,20 @@ The implementation is not allowed to approximate,
 except in that it may sometimes fail to give an answer at all.
 Both the concrete and abstract computations are usually operational semantics;
 the implementation is seldom total, and there is no adjunct functor.
-%% ??? though see section \ref{sec:observability} on observability for an adjunct profunctor ???
+%% ??? though see section \ref{sec:observability}
+%% on observability for an adjunct profunctor ???
+%% TODO re-read about Abstract Interpretation and Adjunction.
 
 Both Abstract Interpretation and Concrete Implementation often take as input
 a fully expressive programming language used by humans;
 but Abstract Interpretation goes ``up'' from the concrete to the abstract,
-whereas Concrete Implementation goes ``down'' from the abstract to the concrete.
+whereas Concrete Implementation goes ``down''
+from the abstract to the concrete.
 Thus, Abstract Interpretation preserves computation structure;
 it is thus functorial and deterministic;
 and it may (and typically will) lose some structural information.
-Concrete Implementation by contrast is co-functorial, non-deterministic and noisy;
+Concrete Implementation by contrast is
+co-functorial, non-deterministic and noisy;
 as the computation structure gets enriched with details relating to execution
 (such as e.g. memory addresses, but also an evaluation context),
 there may be (sometimes infinitely) many possible ways

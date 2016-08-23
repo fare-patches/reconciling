@@ -1620,34 +1620,9 @@ the printf sublanguage, its own configuration file language, etc.,
 while an interpreted database application
 will dynamically compile SQL queries, digest user input files, etc.
 
-\subsubsection{Simple Diagrams}
-
-Finally, the compiler doesn't output a running computation,
-but a compile-time representation of a future running computation.
-Whereas the previous arrows were conceptual arrows
-in a category of transformations to reason about,
-the compiler is an arrow $\mtsf{Compile}$
-in a category $CT$ of effective computations,
-and there is an arrow $\mtsf{Run}$
-to turn the result of compilation into an actual runtime computation.
-	\thfig{\compilationxIV}
-
-\subsubsection{Formalization Potential}
-
-All in all, we have only scratched the surface
-of using our formalism to specify the behaviour of compilers and interpreters,
-and we already find the opportunity to illustrate how it
-can serve to express in a simple way a few crucial phenomena.
-We believe that our clarification of the notion of implementation
-offers great opportunity for the formal study of interpreters and compilers,
-and the building of staged compilers, the proof of compiler correctness,
-the modular development of compilers into components
-with well-defined interfaces,
-or the manipulation of program transformations as first-class objects.
-
 \section{Abstract Interpretation}
 
-A topic related to implementations is Abstract Interpretation \cite{CouCou77}.
+A topic related to implementations is Abstract Interpretation
 Given an implementation $\Inv\Phi = j \circ \Inv\phi$
 of $A$ with $C$ through $O$,
 we called $\Phi$ a partial abstract interpretation,
@@ -1699,6 +1674,8 @@ up to a set of transformations known to be valid for such type,
 and $C$ is the concrete computing system implementing the desired
 abstract computation $A$:
 	\thfig{\abstractInterpretation}
+
+
 
 \section{Migration}
 \label{ssec:Migration}
