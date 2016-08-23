@@ -1220,7 +1220,7 @@ where we originally called it ``soundness''
 (and called ``safety'' what we now call soundness,
 after Lamport~\cite{LamportSpecify}).
 However, a specific variant of this property was famously discovered
-by the MIT hackers who developed ITS in the 1970s,
+by the MIT hackers who developed ITS in the 1970s \cite{ITS15},
 and dubbed ``PCLSRing'' (pee-cee-luser-ing);
 this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
 
@@ -1280,8 +1280,9 @@ Note however that most programming languages do not provide a standard interface
 to declare safe points and let users provide observability for the languages
 (whether domain-specific or general purpose)
 that they define on top of their existing platform.
-Thus, even if the implementation does provide
-some notion of observability internally,
+Thus, even though modern programming language implementations
+often go to great length to provide
+some notion of observability internally
 this notion cannot be exposed in a usable way to the end-user
 who will be using a program written on top of the platform.
 
@@ -1358,6 +1359,7 @@ we can precisely identify an abstract state $a'$
 that corresponds to $c'$, even if $c'$ is not observable yet.
 It then becomes trivial to extend $\phi$ from $O$
 to the whole subset of elements in $C$ reachable from $O$.
+
 
 \subsubsection{Discussion}
 

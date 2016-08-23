@@ -1,7 +1,7 @@
 \part{First-Class Implementations}
 \label{part:First-Class}
 
-%\TODO{Fix applications of arrows of type ⇢}
+%\TODO{Fix syntax for ``applying'' an arrows of type ⇢}
 
 \chapter{From Semantics to Protocol}
 \label{From Semantics to Protocol}
@@ -150,7 +150,8 @@ The extraction in some other language may eschew that prefix
 since there would be no clash with identifiers in this specification;
 on the other hand, it might also rename functions to avoid name clashes
 with standard library functions or reserved keywords.
-We will usually omit the ampersand prefix for types, that will have different names and shapes.
+We will usually omit the ampersand prefix for types,
+that will have different names and shapes.
 
 Also note how \Qt{\&compose} returns an \Qt{Arrow}, but
 is a partial function, denoted by \Qt{↛}:
@@ -292,28 +293,36 @@ since it can be deduced from the arrow as its domain:
 \end{agda}
 
 Now, notice the above use of a dashed arrow.
-Running the computation mmay take an arbitrary amount of time;
+Running the computation may take an arbitrary amount of time;
 it may be non-deterministic; it may not terminate;
 it may involve communication with other computations;
 it may or may not have other side-effects.
 For all these reasons, it cannot be a simple function,
-but must be some effectful computation,
-at the meta-level (more precisely an \emph{ante}-computation),
-as represented by the arrow \Qt{⇢}.
+but must be some effectful computation.
+The arrow \Qt{⇢} therefore represents
+native functions with general side-effects
+in the meta-language that manipulates the first-class computation.
+It is therefore an arrow at the meta-level
+(more precisely the \emph{ante}-stage).
 Implicit in the notion of first-class computation
 is therefore the notion of evaluative reflection,
 which we'll explore in the next section (\ref{Evaluative Reflection}).
+In Haskell, for instance, \Qt{x ⇢ y} could be extracted as
+the Kleisli arrows \Qt{x -> m y} for some suitable monad \Qt{m},
+typically the \Qt{IO} monad. \TODOcite{Kleisli arrows}
+In a meta-language with unrestricted side-effects, such as an ML dialect,
+it would be that meta-language's regular function type \Qt{x -> y}.
 
-Notice also how this signature says nothing about
-when the function \Qt{run} stops.
+Notice also how the signature for \Qt{run} says nothing about
+when that function stops.
 It may return immediately without effecting any transition
 and without advancing in any way.
 It may never return, vainly trying to complete a computation
 that loops forever and never stops.
 It may return an intermediate step, stopping after a while for whatever reason.
 Or it may run the computation to completion until it returns with a result.
-While the informal contract of the function may be
-to run until either the program completes or some meaningful interruption happens,
+While the informal contract of the function may be to
+run until either the program completes or some meaningful interruption happens,
 the current type does not say anything;
 a model of what advancing, completing or interrupting means
 is necessary to improve on that type.
@@ -1454,7 +1463,7 @@ to realizing a real-world solution
 to distinguishing zipper tabs
 instead of an elaborate robot with digital AI vision software
 to recognize them then pick them
-when improving the robotized manufacture of zippers). \TODOcite{xxx}
+when improving the robotized manufacture of zippers). \TODOcite{XXX}
 Ideally (from the point of view of the programmer),
 he could just use one instruction ``DWIM'' \TODOcite{jargon} and,
 taking into account the context, the compiler could be able to rewrite that
@@ -1846,10 +1855,21 @@ programs that solve the programmer's problems.
 
 For that, the programmer can hopefully rely on the space $R$
 of programs that can be automatically obtained by algorithmic ``refactoring''.
-But in the end, he may have to manually edit the code,
-in the space of all source programs possible.
-The possibility to explore this entire space is represented by
-the top category $\top$ on top of the diagram:
+$R$ represents what is easy to achieve incrementally;
+it includes importing libraries of existing functions,
+refactoring strategies provided by an Integrated Development Environment,
+and any tricks made possible by the editor,
+made easier or harder by the language syntax,
+and by any available combination of parsers, processors and pretty-printers.
+
+Ideally, the intersection between $R$ and $D$ would not be empty,
+and the computer system may help semi-automatically find a solution.
+But this need not be the case, and
+the programmer may just have to manually write a lot of code.
+From a semantic preservation stand point,
+the only semantics preserved are the fact of being
+in the space of all source programs possible,
+i.e. the top category $\top$, as represented on the top the diagram:
 it's the terminal category, a trivial category with one node and one arrow;
 all programs are mapped to that same node,
 and thus are seen as equivalent inasmuch as they all
@@ -1860,6 +1880,14 @@ But in the end, the programmer is responsible for determining
 what programs are acceptable and describing those criteria in
 a way that is constructive enough for the computer to
 synthesize such a program from the given specifications.
+And that's $D$.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+When writing a new program ``from scratch'',
+then $S$ is initially the empty program
+--- Ehud Shapiro indeed formalized the idea of synthesizing programs
+as \emph{debugging the empty program} \cite{Algorithmic-Program-Debugging}.
+But when developing a program, at most points,
+$S$ is a previous iteration of the program and $S'$ the next,
+where $D$ itself is approximated in a series of iterations
+each times with more features and (hopefully) fewer bugs.
 

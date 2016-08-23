@@ -1,6 +1,9 @@
 %%%%% These remarks are being removed from the first version of the text.
 %%%%% Maybe they can be recycled later.
 
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+
 % ------>8------>8------>8------>8------>8------>8------>8------>8------>8------
 %%% Originally in 05-introduction.tex
 
@@ -1404,149 +1407,6 @@ lies in several points:
 % ------>8------>8------>8------>8------>8------>8------>8------>8------>8------
 %%%%% Originally in 20-protocol.tex
 
-\begin{agda}
-  interpret : PartialFunctor Concrete Abstract
-
-  ↦ = λ (c : Concrete.Obj) (a : Abstract.Obj) →
-    ∃₂ (λ (o : interpret.Observable) →
-       (embed-in-concrete.∙ o = c) →
-       (map-to-abstract.∙ o = a))
-  ⇒ = λ (c c' : Concrete.Obj) {a a' : Abstract.Obj}
-        {c↦a : c ↦ a} {c'↦a' : c' ↦ a'} (f : c Concrete.⇒ c') →
-	let o = invert
-
-\end{agda}
-
-A \Qt{PartialFunction} could be defined either as the data of
-the domain being a Set, the codomain being a Set being,
-the effective domain being a subset D of A
-an injection f
-
-\begin{agda}
-  PartialFunction A B = ∃₂ (λ O : Set) (  Set → Set → Set
-\end{agda}
-
-
-
-The protocol for actually using these first-class representations would consist in
-taking these representations and instantiating them
-as actual computations that enact the represented effects.
-These ``actual'' computations take place
-in the category of computations happening at the meta-level;
-some function \Qt{realize} will lift a reified first-class node \Qt{A}
-into an actual computation node type \Qt{realize A};
-a function \Qt{execute} will lift a reified first-class arrow \Qt{A ⇒ B}
-into an actual computation of type \Qt{realize A ⇢ realize B},
-where the dashed arrow \Qt{⇢} denotes a computation with side-effects at the meta-level,
-in whatever outer category represents ``actual'' computations.
-Extracting the protocol into a setting without dependent type,
-\Qt{A ⇒ B} would be simplified as above into the type \Qt{Arrow};
-\Qt{\&realize} would not depend on the value of its argument
-but return some constant type \Qt{State};
-the type dependencies \Qt{\{A B\}} would be dropped.
-The simplified functions would thus be:
-
-\begin{agda}
-    &realize : Node → State
-    &execute : Arrow → State ⇢ State
-\end{agda}
-
-As for the meta-level arrow \Qt{⇢}, it would typically correspond to
-the meta-language's native functions with general side-effects.
-For instance, in Haskell, \Qt{x ⇢ y} could be extracted as the Kleisli arrows \Qt{x -> m y}
-for some suitable monad \Qt{m}, typically the \Qt{IO} monad. \TODOcite{Kleisli arrows}
-In a meta-language with unrestricted side-effects, such as an ML dialect,
-it would be that meta-language's regular function type \Qt{x -> y}.
-
-Note that \Qt{State} would be the node type
-of a particular category \Qt{Process},
-the category of processes running ``natively''
-in the current Operating System.
-While that category could be used and reasoned about like any other one,
-the usual way of using it would be through interfaces in which
-side-effects are not usually reified as arrows,
-but executed directly, i.e. where regular functions would return an arrow,
-reflected functions would return a node, and effect the side-effects,
-always using \Qt{⇢} rather than \Qt{→}.
-
-
-
-\subsubsection{Reflective Functions}
-
-We will call \bydef{interpretation} the transformation
-from a concrete computation node or arrow
-to an abstract computation node or arrow that constitutes its meaning.
-The result of the transformation may by extension also be called an interpretation (or meaning).
-The ``function'' \Qt{interpret} is actually a partial functor,
-that has both a node-wise and an arrow-wise component.
-
-\begin{agda}
-  Concrete : Category
-  Abstract : Category
-  interpret : PartialFunctor Concrete Abstract
-\end{agda}
-
-It could be seen as a record of objects with the following types,
-plus various other logical properties:
-
-\begin{agda}
-  Observable : Category
-  embed-in-concrete : Functor Observable Concrete
-  map-to-abstract : Functor Observable Concrete
-  observable-is-embedding : isInjectiveFaithfulFull embed-in-concrete
-  ↦ : REL Concrete.Obj Abstract.Obj
-  ⤇ : ∀ (c c' : Concrete.Obj) {a a' : Abstract.Obj} {c ↦ a} {c' ↦ a'} →
-        REL (c Concrete.⇒ c') (a Abstract.⇒ a')
-\end{agda}
-
-When you extract the computational contents of this partial functor, though,
-it isn't practical to introduce a subcategory \Qt{Observable} or \Qt{Concrete},
-then passing around a lot of logical witnesses of existence and proofs of properties.
-Instead, it is simpler to use some concept of extract a partial function from \Qt{X} to \Qt{Y},
-into a function \Qt{f : X → Maybe Y}, or something equivalent in the target language.
-We will abstract that as \Qt{f : X ↛ Y}.
-Such a function will still define a relation \Qt{f.↦}
-between objects in \Qt{X} and in \Qt{Y}.
-Then, the extraction of a partial functor like interpret will have a signature that looks like this:
-
-\begin{agda}
-  &Concrete : &Category
-  &Abstract : &Category
-  &interpret.∙ : &Concrete.Node ↛ &Abstract.Node
-  &interpret.⇒ : &Concrete.Arrow ↛ &Abstract.Arrow
-\end{agda}
-
-We will call \bydef{representation} the transformation
-from an abstract computation node or arrow
-to a concrete computation node or arrow that interprets back into it.
-The result of the transformation may by extension also be called a representation.
-The corresponding ``function'' will be called \Qt{represent};
-its logical contents are the same as for \Qt{interpret},
-just viewed from the other direction.
-When extracting functions, though, we find that
-the node-wise component \Qt{\&represent.∙},
-being the inverse of a partial function,
-is in the general case a partial non-deterministic function.
-In practice, usually computational users only care
-for one of the possible representations,
-and will be happy with the computer making the choice for them,
-so a partial function will be enough.
-However, when representing an arrow, it may then become important
-which specific representation was picked for the starting point (or end point),
-especially since the choices made during the representation may be path-dependent.
-Therefore, the arrow-wise component \Qt{\&represent.⇒}
-will take a concrete node as extra parameter
-(as for the abstract node, we will assume
-it can be extracted from the abstract arrow as its domain;
-if the extraction of an abstract arrow doesn't include that information,
-it will also have to be explicitly passed as a parameter).
-
-\begin{agda}
-  &represent.∙ : &Abstract.Node ↛ &Concrete.Node
-  &represent.⇒ : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
-\end{agda}
-
-
 Since our reflective ``functions'' are actually
 Functors, Partial Functors, Profunctors or Co-Profunctors,
 and operate both on nodes and on arrows,
@@ -1559,7 +1419,6 @@ the arrow-wise component of a reflective ``function''
 and its relation to the node-wise component
 is an original contribution of that follows from
 our using the categorical approach in formalizing computations.
-
 
 
 Of course, in the case of compilation, macro-expansion,
