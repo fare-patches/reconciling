@@ -2173,3 +2173,1678 @@ $S_2$, $S_3$ and $S_4$, or $S_2'$, $S_3'$ and $S_4$:
 \thfig{\nonLinearTower}
 
 
+
+
+\TODO{TO BE CONTINUED HERE...} % XXXXXXX
+
+\EXERGUE{%
+I'd rather write programs that write programs than write programs.
+}{Dick Sites} % XXX Whozzat?
+
+\section{Intent}
+
+Up to this point, we have studied implementations
+as given logical entities outside and above the considered computing systems;
+they were obscure input parameters to logical statements
+that assess correctness properties
+of these implementations and combinations thereof.
+Our next concern is to consider implementations themselves
+as computational objects that can be built as part of computing systems.
+In other words, we want to consider the ``logic''
+with which we discuss computing systems and their interrelationships
+(implementation or otherwise) no more as a black box
+at a ``superior'' level outsidethe world of computing,
+but as a computing process of its own right.
+We will begin by justifying this desire
+with a quick taxonomy of possible applications.
+
+To be able to express an implementation,
+we will need a framework where the computing system being implemented
+and the computing system implementing it will be data objects
+manipulated by a computing system at a level above them:
+a ``meta-level'' computing system,
+as distinguished from the ``base'' system
+the implementation of which being expressed.
+The distinction between the base level and the meta-level is formalized
+as the problem of {\em representation},
+with concepts allowing discourse about the base level computing system
+being reified as {\em data} manipulated by the meta-level formal system.
+
+Programming at that meta-level in general,
+and manipulating (base-level) programs in particular
+will be called ``metaprogramming''.
+Metaprogramming can be used for many tasks beyond implementation,
+including but not limited to all the intermediate tasks
+that may be useful to implement the base system,
+and any kind of programming tasks
+that may ever be of interest to programmers.
+In other words, the meta-system is a computing system of its own\xfootnote{.}
+{
+This is why it is a better practice to design a metasystem
+as a full-fledged computing system
+with a particular extended functionality to manipulate code,
+than as a code representation extended
+with ad-hoc transformation tools.
+Indeed,
+\TODO{XXXX
+Compare C macros, C++ templates, Lisp macros, camlp4,
+Prolog or Lisp metacircular interpreters.
+Issues of runtime vs compile-time, load-time, coffee-time, etc.
+}
+And should there be specific strict security or termination issues
+with respect to metaprograms,
+they can be better solved by considering them
+as constraints about the design of a suitable metalanguage
+than by growing random features in which to write metaprograms
+until they don't fit the constraints anymore.
+}
+
+Since a meta-program can be considered as a program
+in some computing system of its own,
+it may also be manipulated by a meta-program
+that is in an according meta-level ---
+the meta-level of the meta-level is called the meta-meta-level,
+and its programs are meta-meta-programs;
+and so on for further elaboration in ever deeper {\metan}programming.
+Note that contrary to a common --- and, we think, misleading --- usage,
+we like to think conceptually of the meta-level as being
+{\em below} the base level.
+Indeed, it is arguably foundational to the base-level
+rather than elaborated on top of it\xfootnote{.}
+{
+The foundational nature of the meta-level with respect to the base-level
+can be argued with the following metaphor:
+the meta-level is used to specify the semantics of the base-level;
+the meta-system has to exist before the base-system;
+when implementing a system with a meta-system,
+the base-system sits on top of the meta-system.
+When implementing a system,
+it is always possible to dig deeper foundations
+that have more layers of meta-depths,
+but there is a quickly decreasing return on investment
+to dig deeper foundations to the system being built.
+It is always possible, though at a cost,
+to dig below an existing system
+so as to change and enhance its foundations without modifying the system,
+just like it is possible to rest on the existing foundations
+to modify the existing system or to build a new one.
+
+With such a metaphor, one can also wonder about what could be
+a boat that floats on a sea of liquid changing semantics,
+\TODO{
+a semi-portable program that automagically adapts
+to a variety of small semantic discrepancies
+in the underlying target computing systems,
+such as a portable Scheme program.
+}
+or a submarine that preserves its integrity deep below the surface,
+\TODO{
+embedded programs written in the lambda-calculus or some other virtual machine,
+(the "hull"), that has implementations at each of many meta-depths;
+useful for an inspector or debugger that can dynamically adapt
+to the semantic depth required to provide the user with a proper view.
+}
+or a plane that takes off some solid ground area to land on another,
+\TODO{code migration and translation accross languages.
+}
+or a lighter-than-air
+\TODO{higher-order code in some abstract version
+of pure typed lambda-calculus.
+}
+or a hydroplane, etc.
+\TODO{
+portable migratable code such as the Tube
+}
+Of course, the metaphor has limits, too,
+especially since it only takes into account
+one dimension of relationship between computing systems.
+
+We can trace the origins of this upside-down association
+of ``meta'' with ``high''
+to metaphysics, metaprogramming, and other meta-level sciences
+looking like lofty abstract theological discussions
+about things that don't matter unless you're already high in a hierarchy
+relevant to that activity.
+Actually, quite the opposite is true.
+Just like metaphysics is about the foundational questions of existence,
+that matter for everyone at every moment.
+Of course, not everyone needs to become a specialist in metaprogramming,
+just like not everyone needs be a specialist in metaphysics,
+just like not everyone needs be a specialist
+in bakery, motorcycle maintenance, beer brewery or haircutting.
+It's a specialized task, like everything,
+and most people are best off knowing just enough of the general principles
+to not do anything obviously counterproductive
+when interacting with the work of specialists.
+
+Thus what matters, economically and socially,
+is not the lofty "conceptually above" reputation of metaprogramming
+as much its being "implementationally below":
+infrastructure that serves developers,
+
+}
+
+\TODO{Move this as final remark of the meta-programming chapter,
+or first remark of the next}
+Sometimes,
+the meta-level computing system in which metaprogramming happens
+and the base-level computing system that is being metaprogrammed
+will be somehow ``the same'',
+for some notion of sameness to be specified on a case-by-case basis.
+In these cases, the system being its own metasystem
+is said to be ``reflective''.
+
+To express metaprogramming in its full generality,
+we will require a universal framework in which any computing system
+can be represented as data and manipulated.
+This framework can itself be implemented as part of a computing system;
+by virtue of the universality of the framework,
+said computing system can itself be represented within the framework,
+and is thus reflective --- possibly in many different ways.
+However, universality proves to be
+a more interesting property than merely as a tool to achieve reflection,
+and has more applications.
+\footnote{
+\TODO{TO MOVE SOMEWHERE DOWN THE REST OF THE MAIN TEXT:}
+the universality guarantees that it is always possible
+to solve problems each with a language that expresses exactly
+the abstractions required by the given problem,
+rather than having to suffer the impedance mismatch
+between problem and language that is inevitable
+in systems with only one abstraction level,
+whether they are reflective or not
+--- thus avoiding both the risks of
+being desperately abstract and slow,
+and of being overly low-level and drowned in details.
+}
+
+\TODO{
+Reflection is useful in conjunction with universality.
+It is always conceptually possible to have
+but it isn't constructible a posteriori
+internally within a system known to be universal.
+Indeed, unless you have some "magic" help from the outside,
+you can't determine internally which of the infinitely many systems
+that you can express is ``the'' current one,
+which representation adequately fits the current system.
+And indeed, the only to be sure that a system representation
+accurately describes the current system is to cheat,
+so as to make the system fit it description
+as much as the description is based on the system.
+This is especially true in dynamic (as opposed to merely static)
+systems that dynamically evolve or change or grow variants,
+and you want the representation you'll use for current system
+to evolve with the system, so as to track these changes.
+
+Just like universality is useful beyond a tool to implement reflection,
+reflection is useful beyond a mere trick to illustrate universality.
+
+}
+
+\section{Taxonomy of Metaprograms}
+
+\EXERGUE{Taxonomy is the death of science}{A. N. Whitehead}
+
+We can classify pure static metaprograms, by giving them a type
+in a variant of the simply typed lambda-calculus with suitable extensions:
+a type $P$ for program representations, a type $D$ for generic data.
+To simplify things, $P$ is included in $D$ (through a canonical injection $j$)
+and programs can be thought as being of type $D\rightarrow D$,
+through an evaluator $eval: P\rightarrow D \rightarrow D$.
+
+Actually this setting is essentially the same as what is studied
+in recursion theory \TODO{(cite Kleene, Smullyan)},
+except that recursion theorists go through the pains
+of systematically encoding functions as data through $eval$,
+and bookkeeping their actual type (or types, when there are many,
+with puns being made possible by $j$ being implicit) aside.
+
+Note that this setting exhibits the subtle difference
+between metaprograms and higher-order functions:
+because they operate on program representations
+instead of programs as black boxes that can only be invoked,
+metaprograms may look ``inside'' the functions being processed,
+% mistake in Wand & X 1998, where programs are opaquely xsboxed.
+whereas their functional arguments remain opaque to higher-order functions.
+To illustrate this point, here is a list of general ideas for metaprograms,
+each with a simple type.
+This list was taken from our earlier article \cite{RideauMPFAS99}.
+Note that other taxonomies than the below
+have been proposed for metaprograms \cite{taxonomymeta},
+based on XXX
+
+XXX Examples XXX
+
+\section{The Necessity of Metaprogramming}
+\EXERGUE{Chassez le naturel, il revient au galop}{XXX}
+
+Note that the functions that go from data to algorithmic behavior
+can very well be achieved with higher-order functions
+(by writing an interpreter,
+or a ``compiler'' that composes proper higher-order combinators);
+what can't be done with higher-order function
+is to see inside a functional argument,
+to decompose an arbitrary algorithm merely by watching its results
+(though there exist subclasses of algorithms for which
+such reflection principles hold).
+Of course, by coding programs in a way that explicitly ``declare''
+just the information needed about themselves
+for the purpose of intended metaprogramming effects,
+it is possible to achieve the same features as provide metaprograms
+without actually resorting to metaprogramming;
+moreover, with suitable higher-order combinators
+(if expressible in the programming language),
+it is possible to keep a ``direct style'' of programming while doing so.
+However, this technique of keeping ``just enough'' information
+for given metaprograms to be written as normal functions
+is of course doomed to entail complete rewrite of the whole program
+if a new metaprogramming effect is ever to be invoked
+that requires more (or different) information than was previously encoded.
+To allow arbitrary metaprograms to be run,
+the developers will end up keeping
+``all the information'' about their programs,
+which amounts to making the source code available
+as well as a precise mapping from source to object code.
+At this point, the system may as well be an interpreter for ``scripts''
+written in a language with metaprogramming facilities.
+But this has a cost as compared to using a language
+with builtin  metaprogramming facilities:
+a naïve implementation will incur
+quite a negative performance impact on the resulting code;
+an efficient implementation that be robust enough for deployment purposes
+will require to spend lots of expensive talents and resources;
+there remains a trick consisting in having developers redundantly provide
+separate versions of their code,
+one being oriented toward efficient execution
+and the other being oriented toward program manipulation;
+but in such a setting, ensuring the consistency between declared semantics
+and implicit programmed semantics becomes a maintenance nightmare.
+The conclusion is that while you may manually cope with the absence
+of a metaprogramming framework to achieve given metaprogramming features,
+you cannot escape a robust metaprogramming framework
+to achieve these features with any kind of
+performance, robustness and human cost effectiveness.
+
+Arrows in the base system as nodes of in the meta-system.
+Cartesian Closed Categories with Internal Cartesian Closed Category...
+
+\TODO{Things like PCLOS, etc. : extend existing languages
+not only with new features,
+but also with new semi-automatically managed aspects.
+}
+
+\section{Representation}
+
+semantic representation.....
+data vs code.
+Data is "all there".
+It has trivial semantics.
+It is passive.
+Recursively enumerable, decidably comparable.
+
+\xfootnote{.}{
+My school experience as math buff made me particularly frustrated
+with the fact that some particular things
+that had trivial cost in math
+cost so much in computer engineering:
+changes in representation.
+}
+
+Jean Goubault's lambda-eval-quote calculus.
+Write-only QUOTE (=boxing inside lambda)
+vs source-code pattern-matching
+(intermediate states are possible).
+Lisp SEXP and camlp4 grammars.
+
+\subsubsection{Language Extension}
+
+ASTs (Abstract Syntax Trees) are great
+for referentially transparent languages
+--- or rather, for a referentialy transparent description
+of the language's semantics.
+But in any other settings, it is necessary
+to carry from the surrounding context
+so as to make sense of a parse tree.
+Even the semantics of Lisp macros depends on an ``environment''.
+Now, for arbitrary extensions in the language's semantics,
+a macro could potentially require an arbitrary extension
+to what is contained in said ``environment''.
+
+i.e. when all relevant grammar attributes
+are synthetized rather than inherited.
+Of course, higher-order attributes
+that are ultimately called with the right top-level environment
+can make do for inherited attributes.
+
+Extensible grammars.
+Inherited attributes: take expectations into account when macro-expanding.
+
+\section{Programming as Implementation}
+
+Programming consists in defining the semantics of an application
+in terms of the semantics of the programming language being used.
+A program is thus the implementation of an abstract system $A$,
+the application, with a concrete system $C$,
+the programming language's execution environment.
+
+In as much as the behaviour of $A$ consists
+in reacting to environmental input by enacting proper output action,
+then the program can be viewed as an interpreter
+for the language of input actions $I$
+to the language of output actions $O$.
+This is the ``using as programming'' paradigm,
+through which all uses of a computer are seen as programming.
+(The difference between a user and a programmer
+is that the programmer knows that
+there is no difference between using and programming.)
+
+\section{Building Domain-Specific Languages}
+
+Centaur is a dedicated system meta-language.
+Compiler-building tools.
+
+\section{Internal Extension}
+
+\TODO{
+Incremental building of DSLs. \cite{ShiversLL96}
+
+Object systems built as internal extensions
+to LISP \cite{AMOP}, FORTH \cite{Mops}.
+
+Paul Graham's On Lisp \cite{OnLisp}.
+CLOS, MEXP, Screamer, etc.
+
+FORTH: Mops, OpenBoot; low-level and non-standard.
+
+Poplog: pop-11, prolog, commonlisp, ml.
+}
+
+%\section{}
+
+\chapter{Reflection}
+
+\EXERGUE{%
+One person's data is another person's program
+}{Guy L. Steele, Jr.}
+
+\section{Intent}
+
+\noindent
+\TODO{
+``Loops'' in Metaprogramming system.
+(As usual, formal mathematical approach: fix-points.)
+
+Reflection is about a computer system
+maintaining an effective model of itself,
+within a its model of the real world.
+
+If the model is effective, it can become an essential tool.
+cf. emergence of the notion of conscience, as described by Hofstadter;
+however, we do not claim that ``reflection'' is enough
+to ever reach the end of such a process;
+we only suggest that it may be necessary early on.
+
+John Harrison ... in systems of formal logic \cite{harrison-reflection}.
+Lev Balishev \cite{Balishev-Provability-and-Reflection}.
+
+Linear logic as combinators for monadic computing systems.
+
+Cite all the people in \myurl{http://tunes.org/Review/Reflection.html} ?
+}
+
+
+\section{Reification}
+
+The issue of source code reification.
+
+KWOTE.
+
+Internal semantic reification of functional objects
+\cite{RideauRNDLC99}.
+Must loose one restriction among the following...
+Be actually lower-level than advertised, and/or include non-determinism.
+
+
+\section{Self-Reference Demystified}
+
+\TODO{
+XXX this paragraph needs work:
+A bit more formally, given a ``base'' formal system
+and its formalization in some ``meta'' system,
+it is often possible, if the ``base'' system is expressive enough,
+to find internal data structures within the base system that ``reflect''
+its formalism
+what is usually seen as programs with implicit semantics
+in a ``base'' system.
+Viewing code as data in the ``meta'' system
+allows to manipulate it in arbitrary ways for a great variety of purposes,
+whereas in the ``base'' system,
+you can only either execute it or ignore it\xfootnote{.}
+{Reflection thus depends on code being open and available
+for inspection, manipulation and modification,
+rather than considered as black-box opaque systems.
+A semi-formal discussion of reflection
+and its relationship with source codpe availability
+can be found in our 1999 paper
+``Metaprogramming and Free Availability of Sources''
+\cite{RideauMPFAS99}.}
+
+Same reflective self-reference viewed at various meta levels:
+base, meta, meta-meta;
+internal, base, meta;
+internally internal, internal, base.
+}
+
+\section{Meta-Circular Interpreters}
+
+\TODO{
+Turing machines,
+LISP 1.0,
+about any language can do it.
+mind special I/O.
+eval in null-env.
+
+Causal connection:
+the fact that the implementation at one level
+is also a correct implementation at another level.
+Going ``down'' indefinitely.
+}
+
+\section{Introspection and Intercession}
+
+\TODO{
+dynamic typing were there was static typing.
+eval in current (global) env.
+eval in current local env?
+
+Self-Observation, Self-Modification
+incompatibility between correctness, completion, and determinism
+\cite{RideauRNDLC99}.
+}
+
+\section{Procedural Reflection}
+
+\TODO{
+Tower model: 3Lisp, etc.
+Graph model: PLISP \cite{PLISP9x}
+}
+
+Maintenance and partiality.
+
+\begin{citation}
+When thinking about self-representations in reflective systems,
+it's important to bear in mind that they are just that
+--- {\em representations}.
+The causal connection, and in particular the computational effectiveness
+which it supports,
+can lead to a confusion between the representation
+and the mechanism which is represented.
+Similarly, the metaphoric relationship drawn
+between reflective systems and mechanical ones
+--- a story in which mechanism is ``exposed to view'',
+and in which users can ``reach in'' to effect changes
+--- can also contribute to this confusion.
+When thinking of the design of a MOP-based system,
+there are at least two important aspects of the representation
+{\em qua representation} to be borne in mind;
+{\em maintenance} and {\em partiality}.
+
+{\em Maintenance} refers to the way in which the representation
+is actively maintained by the reflective system.
+Elements of the representation are created as needed,
+and/or maintained in correspondence with elements of the system itself,
+rather than being continually present.
+The lazily-created reflective interpreter layers of the 3-Lisp implementation
+illustrate this.
+While the 3-Lisp model guarantees that the representation
+is always available when requested,
+it may not actually exist {\em until} its requested.
+At the point where it is created,
+the elements of the representation
+(or rather, of any instance of the representation)
+are a rationalisation of the system's state
+according to an idealised model.
+so, when designing the model,
+and considering the terms in which the meta-level interface is cast,
+it's important to remember the distinction between ``exposed structure''
+and the {\em actual} implementation mechanisms;
+a distinction that the system maintains actively.
+
+A second critical property,
+which follows from the maintenance of the representation,
+is its inherent {\em partiality}.
+The purpose of the representation is not to provide
+an absolute, decontextualized or impartial description
+of the system's activity.
+Rather, the representation describes some aspects of the system's behaviour
+for the purposes of some domain of expected behaviour.
+It reveals certain aspects of behaviour, and hides others;
+similarly, it supports certain forms of tailoring and modification,
+but not others.
+The representation is a {\em designed} artifact;
+and, in line with perceived needs and expectations,
+the designer sets the bounds on the flexibility which it embodies.
+
+\flushright --- Paul Dourish \cite{citeseer:dourish96open}
+\end{citation}
+
+\section{Compile-Time Reflection}
+
+\TODO{
+Macros.
+LISP 1.5, Common LISP, etc.
+Napier88, CRML, OpenC++, OpenJava, Pliant, camlp4...
+
+Many systems with an open compiler are somehow compile-time reflective.
+
+Static vs Dynamic compile-time reflection
+}
+
+\section{Language-based Reflection}
+
+Does not exist yet.
+
+
+\chapter{Expressive Power}
+
+\section{Illative Computational Logic}
+
+\TODO{Fcite Curry
+}
+self-fulfilling completeness of reflective systems \cite{RideauRNDLC99}
+\TODO{
+XXX contact specialist of computability about that
+}
+
+\section{Beyond Computability}
+
+\TODO{
+\cite{RideauMPFAS99}
+
+Peter Wegner...
+
+not everything is in the programmer's head
+
+Even if the target must specifically not be reflective,
+if it is a static one-off piece of software,
+where all information is to be given before-hand
+(because it is to be statically checked with an external tool;
+because it is to run on an autonomous embedded system; etc.)
+reflection is useful in the metaprogramming environment for that target system.
+And even then, the reflective capabilities can be kept in the front-end,
+for debugging, upgrade, etc.
+
+Game theory: interaction between system, user and external world.
+probabilistic errors in user interaction.
+}
+
+\section{Expression vs implementation}
+
+The {\em expressive power} of a language
+is not the same as its {\em implementatory power}.
+\footnote{
+A promising way to distinguish them is through
+probabilistic models for programmer code modification,
+including programmer mistake.
+Since expression takes into account statically or dynamically enforceable
+contracts with respect to incremental code modifications,
+it can considerably enhance narrow the set of checkably correct programs,
+allowing to make humanly probable useful programs that would be
+extremely improbable (infinitesimally probable) in presence of human errors.
+Such models could be checked, albeit at a some non-negligible cost,
+against real-life software development practices in various companies,
+from a software engineering point of view.
+}
+Matthias Felleisen \cite{eppl91}
+
+The possibility of implementing Haskell in C, and conversely,
+does not the least imply that both languages be of equivalent expressive power.
+
+The implementation power of a language enbodies the class of behaviours
+that can be described in the language as complete programs.
+Within the framework of classic proprietary software development,
+that may be the only thing that matters, to a first approximation\xswap{.}
+{\offensive{,
+and that could be why forty years of proprietary software
+have conditionned computer scientists into not caring
+about any kind of expressive power beyond that.
+}}
+
+The language could be "write-only",
+and "write-once", implementative power wouldn't be less.
+Expressive power is the information you can exchange using
+the language with other people with whom you work.
+When programming is an incremental undertaking,
+what you care about is expressive power.
+That's what people need in the world of
+free software computing. To be very expressive,
+the language must be "read-write" and "write-indefinitely".
+For instance, a language to describe finite state machines
+operating on an indefinite tape (Turing Machines) can implement
+any one-shot computations from integers to integers
+in asymptotically optimal space and time.
+But as a tool for interprogrammer communication,
+it is not nearly as expressive as Cayenne that allows to describe
+arbitrary functions from arbitrary higher-order types to any other,
+including the ability to define statically enforced logical invariants.
+In Cayenne (which compiles into Haskell,
+which can be compiled into machine code,
+bypassing C for everything but for system interface and runtime support),
+you can define a type whose elements are precisely all sort
+functions, excluding any buggy function that sometimes fail.
+The language can thus express much more than C
+or any other implemented language, for that matter.
+
+That reflective systems have no more implementatory power than other
+``Turing-equivalent'' systems is quite a good sign:
+it means that we can actually implement reflective systems
+with our usual kind of non-reflective universal programming languages.
+
+\section{Information Flow}
+
+\TODO{
+When considering implementations,
+inputs correspond to universal predicates,
+and output to existential predicates.
+They must thus be explicitly distinguished by the formalism.
+
+Stability flow:
+to transactions on some abstract objects
+correspond transactions on the concrete objects that implement them.
+In a concurrent system, it's important to master the ``stability flow''
+so as to maintain an observable system.
+}
+
+\section{Universal Systems}
+
+\TODO{
+Does there exist a Universal System?
+
+C isn't a universal language.
+When you formalize the concept of ``Turing-equivalence'',
+you can see many reasons why it isn't.
+John Tromp \cite{JohnTromp}.
+
+... are {universal systems}
+with respect to metaprogramming and metareasoning...
+Such systems are, in particular,
+computationally and logically reflective.
+But their power does not reside in this sole amusing side-effect
+(that may be and is often used to prove or disprove fixpoint theorems);
+their power resides in this universality,
+that allows any structure
+to be modelled, manipulated, and executed inside them,
+in a way as easy as physically possible (but not easier)
+with respect to intrinsic complexity...
+
+Not a chaotic enumeration of capabilities;
+instead, a way to unify existing capabilities within a same framework.
+Whatever is ``primitive'' is a question of point of view ---
+choosing between points of view is not a CS question but a SE question.
+
+}
+
+\TODO{TO BE CONTINUED HERE...}
+
+\TODO{
+
+{\nondet}:
+Mitch Wand \cite{Wand-FEXPR-Trivial}
+showed that the (equational) theory of F-expr is trivial;
+that is, if you can completely access and deconstruct
+the source code of an expression at runtime,
+then (obviously), you can always distinguish expressions
+that do not have the exact same source code.
+Well, thanks to non-determinism,
+we can build a variant on F-expr, the R-expr,
+the equational theory of which is exactly
+as trivial or as elaborate as one wishes,
+within some interesting limits.
+Indeed, if we only allow access to the deconstructed source code
+of a compiled expression
+{\em up to replacement by a provably equivalent expression},
+then we can have an equational theory of R-expr
+that be about as elaborate as we wish.
+The limits to constructing such R-expr is
+in the choice of the equivalence up to which
+the system can substitute an expression for another.
+
+{\nondet} as incomplete self-information.
+Elaborate schemes to cheat at the \metai{n+1}level,
+by maintaining the information that the \metai{n}level believes
+is the most accurate while having the additional information
+that describes how things {\em really} happen at the \metai{n+1}level.
+
+To promise not to use additional information:
+wrap the program into an equational rewriter that removes the information
+while preserving the abstract semantics.
+Have a standard idiom with this declared semantics.
+
+How to express side effects???
+(in a concurrent/distributed system)
+reification principle: ``if you can enclose it, you can reify it''.
+}
+
+%\nocite{BM79}
+%\nocite{ACL2}
+%\nocite{Metaconnaissance}
+%\nocite{CMTN88}
+%\nocite{SPIKE_Reflection}
+%\nocite{}
+\TODO{
+cite
+Articles de Reflection 96;
+Bawden: quasiquote;
+Bawden: macros?
+
+Add "dynamic vs static point of view" in the introduction.
+Move personal rambling to foreword
+Split in parts.
+
+Plan:
+- intro, plan.
+ To actually discuss implementation internals,
+ must open the box and discuss programming at the meta-level
+ metaprogramming not just done within implementations.
+ natural and artificial barriers.
+- static approach:
+ ad hoc crippled transformation languages (macros, templates)
+ compilers as black box.
+ but still, compilers have internals.
+- representation (static pov: data structure; dynamic pov: computing system)
+ abstraction level from text to semantics; inevitable gap
+- static vs dynamic pov
+ "should we stick to a computational representation?"
+ doh! dynPOV: we always have a computational system;
+ the question is how much of the target system's semantics is implicit
+ (and relieves us from thinking about it),
+ and how much is explicit (and allows for expressing transformation).
+ Making something explicit without allowing transformations == useless PAIN.
+- metaprogramming. staged computation.
+- dynamic approach:
+ same generic language for metaprogramming (plus API)
+ as for base-level programming.
+ compile-time reflection (API may be higher or lower level).
+ mixing stages = runtime-reflection
+
+Expressiveness: input, output, control, state
+
+If all you want is to use a program, you don't really care
+in what programming language it was written.
+Languages are for programmers.
+Expressiveness means nothing to dead programs,
+it's all about live programming projects.
+
+
+Q: if full first-class continuations are bad compared to delimited continuations,
+shouldn't first-class implementations similarly be delimited implementations
+between two virtualization boxes?
+}
+
+
+\chapter{A Reflective Runtime Architecture}
+\label{chapter:Architecture}
+
+%\EXERGUE{Foo!}{bar}
+
+\TODO{
+Starting from the conclusions of our previous chapter on CS.
+Software engineering rather than CS point of view;
+or rather, a dynamic point of view of computer system programming.
+
+Paradigm of interaction between human programmers and the computer system.
+Universal system for such a paradigm, to maximize expressiveness.
+[Though tuning parameters vary depending on relative knowledge and strength
+of various humans and computers, and help identify the shape of the
+universal system (defined up to transformation, with quite some liberty).
+
+}
+
+\section{System Architecture in Concurrent Systems}
+
+\TODO{
+Include architecture1.tex et architecture2.tex
+
+}
+
+\subsection{}
+
+\TODO{
+
+Must consider...
+
+Ultimately, this is software engineering.
+
+Conclusion: No kernel.
+}
+
+\subsection{Security}
+
+A programmer wants to program his application
+in as high a level of abstraction that suits his needs as possible.
+However, security is an overall property of a system,
+that can be defeated by people having access to effects that are hidden
+by the abstraction level for which the secure system was designed.
+A system that is ``secure'' for some abstraction level
+might not be secure anymore when attacked with lower-level effects
+that evade its abstract model of security.
+
+\subsubsection{Integrity Breach Through Invisible Effects}
+\label{integrity-breach}
+
+When security is specified at too high an abstraction level,
+invisible low-level effects can be used breach the integrity of data.
+
+A well-known trick to access data that is meant to stay secret
+by using lower-level effects than considered by the security model
+is measure the power consumption of a smartcard
+while it is multiplying two numbers.
+Indeed, multiplication is typically done by repeating the loop
+of adding the multiplicand to the result if the multiplicator's low bit is set
+then shift multiplicand left and multiplicator right.
+Since adding consumes more current than not adding,
+one can thus easily identify the bits in the multiplicator
+on the power consumption curve.
+\TODO{cite}
+
+Some password systems, safe locks, etc., are also known to have been cracked
+by measuring the time, number of cache misses, etc., needed to reject a
+login attempt.
+\TODO{cite}
+
+In a purportedly secure system that accepted as extension
+arbitrary code that is ``provably secure'' according to some abstract model
+of security, it is similarly possible to have certified code
+actively reveal secret data and breaching the system's integrity.
+By using low-level effects such as delays and cache misses,
+the innocuous-looking program could communicate secret data
+on a subliminal channel while still respecting abstract security invariants.
+
+This would be a non-trivial feat,
+and might slow things down enough to be noticeable.
+On the other hand, when spying cryptographic communications,
+it is often only needed transmit a 56- to 256- bit session key
+once in a while, so if one manages to interleave
+the subliminal message with normal use, there is no need for a high bit rate.
+A program with more access rights on the same system
+could observe this information and relay it on other channels,
+possibly with subliminal channels on other media.
+
+\subsubsection{Temporary Tampering}
+\label{temporary-tampering}
+
+In a setting where security is specified at too high an abstraction level
+that ignores some hidden side-effects, ``provably secure'' code could also
+temporarily alter variables between stable states.
+
+Malicious code that can communicate with external programs
+and interact with them as if it were in a stable state,
+can for all practical purpose alter sensitive variables.
+It might have to restore the safety invariants
+before next stable state is reached,
+but by postponing reaching such a stable state long enough (or indefinitely),
+it can take control of the system's sensitive data until it is too late.
+
+And of course, linking to external code that is not proven correct at all,
+or removing safety checks for ``efficiency'' reasons can allow malicious code
+to enter an otherwise secure system.
+
+\subsubsection{Secure multi-level architecture}
+
+The possibility of these attacks does not mean that it is impossible
+to secure a system with multiple abstraction levels,
+or that such a system is intrinsically less secure than one with just
+one abstraction level.
+On the contrary, security is something intrinsically complex,
+and factoring the system into levels of abstractions allows to keep it
+as simple as possible, though no simpler.
+
+\subsubsection{Preventing Lower-Level Effects}
+
+Preventing lower-level effects:
+ensure that all code except some kernel
+is written at higher-levels of the system;
+audit the kernel.
+This prevents malicious software from running,
+but doesn't prevent loss of integrity through lower-level observation.
+
+So that the compiler doesn't introduce insecurity,
+have a macro-expansion model of compilation from high-level to low-level,
+together with a set of allowed transformations (potential optimizations)
+that reduce the set of potentially problematic effects, never increases it.
+
+\section{Reflective Development Methodology}
+
+\EXERGUE{%
+The complexity of software is an essential property, not an accidental one.
+Hence, descriptions of a software entity that abstract away its complexity
+often abstract away its essence.
+}{Fred Brooks, Jr.}
+
+\TODO{
+\noindent
+There is an intrinsic complexity in software development,
+and an extrinsic complexity.
+Reflection allows to define a process to minimize extrinsic complexity.
+}
+
+\subsection{}
+
+\EXERGUE{%
+Software development consists in incrementally debugging the empty program.
+}{(inspired by) Ehud Shapiro, Algorithmic Program Debugging}
+\TODO{find original citation by Ehud Shapiro}
+
+\section{Expert Systems}
+
+\subsection{AI vs IA}
+
+\EXERGUE{%
+The meta-Turing test counts a thing as intelligent if it seeks to apply
+Turing tests to objects of its own creation.
+}{Lew Mammel, Jr.}
+
+\offensive{
+When such thing as basing a computing system on an expert system is considered,
+many people are upset \NOP{(freak out)} and start expressing their fear and
+disbelief with respect to the possibility of an Artificial Intelligence (AI).
+They contend that an AI is impossible and that therefore,
+such an ``AI'' approach of things is doomed to fail.
+
+Now, these fears stem from a fundamental misunderstanding
+of what expert systems are and try to be.
+Actually, despite their legacy as systems intended to build an ``AI'',
+expert systems can be seen as tools that can incrementally enhance
+the behavior of systems facing complex situations:
+they needn't ever achieve a state of autonomous ``intelligence''
+(hopefully, someday, they might, but they needn't);
+they may serve as a tool for Intelligence Amplification (IA),
+that extend the reach and power of the human developers' intelligence,
+by automating ``trivial'' tasks and ``grunt work'',
+and thus letting the human focus on the important things.
+
+\TODO{ cf Kimbly vs Kennel debate on comp.lang.misc, january 2001.}
+As an example, it has been suggested that Expert Systems be used
+to determine the proper low-level encoding for some high-level user-specified
+abstract data structure. Some compilers already do some of it
+using such techniques as deforestation \cite{deforestation},
+and other formalized techniques are known to enhance cache locality
+and decrease memory-to-disk swapping in programs ``crunching''
+large bodies of data \cite{largememory}, etc.
+People who oppose this reality will invoke
+the uncomputability of Kolmogorov complexity
+to argue that optimization is impossible.
+But, the word ``optimization'' is a misnomer:
+the ``optimizer'' doesn't try find the ``best'' possible implementation,
+merely one that is allegedly much better than a naïve interpretation,
+and hopefully good enough for the task at hand.
+
+As Peter Norvig puts it \cite{NorvigIEEE}, even though known optimization
+algorithms have dismal worst-case behavior, in practice, there most often
+exists a good enough algorithm among known ones, particularly
+The problem is to find a good enough one with an affordable cost,
+as small as possible (in economic term,
+considering overall human work and capital).
+
+If these people's argument was truly valid, ``optimizing'' compilers
+wouldn't be possible either; yet they are possible, and in daily use.
+These people are blinded and fail to see that ``optimizer'' is a marketing
+term that refers to a program that searches for a better result
+(as compared to what a naïve approach would yield, in practical situations),
+not for the ``best'' result (which would require a sensible framework
+to make such absolute statements, to begin with).
+Finding "good enough" program can be done as a routine task most of the time.
+Just like so called "optimizers" (who's the <censored/> who originally
+misapplied this term?) do not and cannot produce "optimal" programs,
+but only "fairly good" programs, by whatever dynamic standard emerges
+from competition.
+Just like Solomonoff induction is impossible, yet
+brains can pretty well induce properties from loads of samples.
+
+Thus, ``Expert System'' is a matter of point of view on software:
+existing compilers already do with their hardwired algorithms and heuristics
+a lot of things that used to be to be done in expert systems only.
+The difference is that with expert systems,
+you consider expertise as dynamically, incrementally, enhanceable knowledge,
+whereas compilers are generally intended as static entities
+with fixed knowledge.
+Now, in our architecture, you can dynamically compile code
+that will thereupon remain static,
+so that you can get the best of both approaches:
+the dynamic evolvability of expert systems,
+and the efficiency of statically compiled compilers.
+
+The specific data structures used in programs come
+as a result of an enormous history of deep human thought and progress.
+But this doesn't mean
+that any particular hacker really understands this history,
+or that any program really takes advantage of it all.
+Indeed, few people really master the wide diversity
+of algorithms relating to any particular subject,
+including their tradeoffs and optimization opportunities;
+and even fewer people master the algorithms relating to several subjects
+(exceptions like Donald Knuth receive Turing Awards).
+For each subject, there might be a handful of them at most worldwide,
+and even they will fail to be consistently good
+at programming more than very few projects at a time.
+Unless you want to restrict the number of programs written in the whole world
+to a handful, there is quite a room for expert systems that will automate
+the application of program-writing knowledge to the ``optimization'' of
+common programs.
+
+The ability to combine formalized knowledge from many domains,
+if implemented, might thus enable the development
+of a large body of multi-domain software
+that was previously too complex or expensive,
+involving the cooperation of too many very specialized experts,
+even though this formalized knowledge in each domain
+is only a small part of what experts know.
+
+AI-completeness of the task?
+Some might contend that for the expert-system approach to actually yield
+the best possible results in all cases is an AI-complete task
+(i.e. a satisfying expert system existed, one could extract
+an Artificial Intelligence out of it,
+so that the system cannot exist before AI is realized, if ever).
+However, ``best'' results are hardly ever needed,
+so there is no requirement for a strong AI.
+``good enough'' results is what is required for the approach to be useful,
+and pretty stupid systems are sufficient for that, as prove all
+the tools that have already been developed and used
+to help us develop programs,
+instead of having to switch binary code directly into the machine's memory,
+as seen in computers from the 1940's.
+}
+
+\TODO{
+Good example target for metaprogramming expert system: Garbage Collection.
+
+cggc (gaga): GC is typically a domain where people will manually
+propagate a lot of constraints all over the place.
+Moreover, efficient implementations rely on ``puns'',
+tightly matching the encoding of tags and the implementation of locks
+with the available instruction set and addressing modes,
+and on lots of tweaking with encoding, buffer sizes, etc.
+Finally, it has to be part of an integrated multi-layer design.
+All these just {\em call} for automation.
+
+}
+
+\section{Software Deployment from a Reflective Point of View}
+
+\TODO{
+Applying the above-described methodology to software deployment strategies.
+
+With a reflective system, there is no more need for binary compatibility,
+except in very marginal fringe cases necessary for bootstrap and interchange:
+there needs be a set of base meta-protocols used
+to dynamically negociate a common protocol between parties.
+
+This is about Communication Protocols in general,
+not just communication of executable code.
+}
+
+\subsection{Analyzing existing strategies}
+
+
+\subsubsection{Binary Compatibility}
+\TODO{understood as: at the Hardware-Executable Machine-Code Level}
+
+\EXERGUE{%
+As long as there is proprietary software,
+there will be binary compatibility;
+as long as there is binary compatibility,
+there will be x86 and similar horrors.
+}{}
+
+\noindent
+Programmers often complain about the inefficiency,
+complexity and/or lack of foresight
+of legacy hardware architectures (PC compatibility) or
+communication protocols (SMB, IIOP, XML-RPC), etc.
+Indeed, it is easy, with hindsight, to see the shortcomings
+of such legacy solutions as currently dominate the market;
+yet, by the mere inertia of the need
+to be binary-compatible with them, bit for bit,
+these legacy architectures and protocols persist,
+and prevent progress through the advent of new protocols.
+It is interesting to understand whence stems this inertia,
+and what positive counterparts make us accept to pay this price,
+so that we could devise a system architecture
+that would bring the same benefits without having the same problems.
+
+Obviously, binary compatibility is a technical measure
+that is as much beyond the understanding of the most numerous customers
+who participate in establishing its supremacy,
+as it is despised and superfluous to the lead technicians
+who complain about the limitations it imposes.
+Binary compatibility is thus not a goal per se,
+but a means to a goal, a device by which customers and technicians alike
+fulfill a goal that actually matter to them.
+This important goal is {\em the perennity of digital information},
+that is, the robustness of programs and data alike
+against changes in the execution environment
+due to diversity in space and time.
+Users, whether neophytes or specialists, want to not have to care
+about technical details of hardware and software compatibility.
+{\em Caring about compatibility, like caring about much anything, costs
+a lot of time that they prefer to spend solving their own problems instead.}
+
+Binary compatibility is a solution to the problem
+of having to care about hardware and software compatibility.
+When a set of computers are binary compatible,
+programs written for one can run on another;
+when a set of programs are designed to conform to
+the application binary interface for an architecture,
+they will run on any computer that provides said architecture.
+binary compatibility architectures thus provide a reference standard
+such that hardware manufacturers can produce hardware
+without having to worry too much about software support,
+software publishers can write software
+without to having to worry too much about hardware support,
+and computer users can easily buy hardware and software,
+either as a combination or as an independent upgrade,
+without having to worry too much about compatibility.
+Out of competing solutions, the market will quickly select,
+by a network effect, the economically most attractive solution,
+which is a priori distinct from the solution that experts
+would deem ``best'' on technical merits alone.
+
+if the architecture that supports the common binary compatibility
+is widely supported enough and perennial enough,
+programs written for one can be acquired once,
+and deployed many times over, without loss of either
+processing capability or accumulated data.
+Programs are assured to run at a partner's or a customer's,
+and to still run after an upgrade;
+conversely, computers built to standard specifications
+are assured to run anyone's programs,
+as long as they respect the compatible application binary interface (ABI).
+
+The principle of binary compatibility
+--- impliedly ``at the hardware executable level'' ---
+
+
+
+Indeed  defines a standard interface
+on both sides of which clearly defined competitive markets can evolve
+with the mutual insurance that the other side is strong.
+
+a lower-level compatibility that leaves part of the architecture unspecified
+introduces friction in the market
+(CP/M, graphics in PC-DOS, );
+
+reducing friction due to conflict of interest between
+providers and users of
+Interface... ABI...
+
+In the legal context of proprietary software,
+where vendors deploy black-box binary programs to the mass consumer market,
+and users are never sure they will be able to or want to get or afford
+binary upgrades (or whether the ``upgrade'' would suit them),
+binary compatibility is just a fact of life
+--- the only way to ensure perennity of software.
+
+However binary compatibility has many drawbacks.
+Mainly, it induces great inertia in software infrastructure,
+which prevents progress.
+That is, it forces any new version of the system to support all interfaces
+exactly as is.
+\TODO{
+forces low-level interfaces, which means different programs
+either inefficient marshalling or insecure sharing;
+compatibility with low-level programs means that only trivial invariants hold,
+so you can trust noone to respect your high-level invariants;
+choice of ABIs is mostly an ignorant precocious commitment;
+....
+}
+
+Now, this binary compatibility is not the only
+technical solution to the problem of software perennity,
+and other techniques already exist that palliate all its shortcomings.
+The justification behind the extreme dominance of binary compatibility
+has to be sought in legal issues, not in technical issues.
+However, the legal context of proprietary software sold for the masses
+isn't the only context for software deployment,
+nor might it survive in the long run.
+
+\subsubsection{Source Compatibility}
+
+Source compatibility takes an opposite point of view.
+The source code, as worked on by the original developers,
+is made available for users so they can taylor them to their changing needs.
+Proficient users can modify code themselves,
+and other ones can hire experts to do that for them.
+This supposes a completely different legal context with respect to software
+development than mass-licensed proprietary software.
+
+Technically, ....
+
+Fix the bugs rather than work around them.
+When they really must be worked around,
+do it in a taylored specific way.
+Contain bugs.
+
+The more standard the language,
+the more compatible the implementation,
+and the less work is required for porting.
+In the best cases, recompilation happens seamlessly.
+
+The work of making source adaptions can be nicely packaged and shared at large.
+
+
+
+However, source code without the right to modify it is mostly useless;
+it is even more useless than binary code that you can hack.
+Source code whose modifications you cannot share is prohibitively expensive,
+because you can't share the cost of modifying it.
+Indeed, with Free Software operating systems like GNU/Linux, FreeBSD, etc.,
+source-code compatibility has attained a high-level of stability
+and ease-of-
+If the source code is Free Software
+\TODO{find proper citation}
+rather than simply ``shared source'',
+\TODO{find proper citation}
+then
+
+Pre-compiled, pre-packaged binaries (debian, rpm)
+Compilation at installation-time (c-l-c).
+
+
+\subsubsection{Virtual Machines}
+
+....
+
+Features moving from software to hardware,
+from hardware to software.
+Floating-Point calculations were typically done in software
+until FPU became the norm, and are now done in hardware.
+On the other hand, the RISC concept has been to move
+many complex instructions from hardware to software.
+The whole m68k-based architecture was done in hardware
+in early Macintosh computers,
+and was done in software and in latter PowerMacintosh machines;
+the same happened for the x86 architecture with PC emulators,
+and with the recent Transmeta series of processors,
+where software serves to translate the x86 instruction set
+into hidden native instructions.
+\TODO{find proper citation}
+
+It takes some finite time (though not negligible)
+to rebuild executable ``native'' code from virtual machine code.
+This can be done on the fly, with dynamic translators, JIT, etc.
+Or this can be done in advance.
+It's all a matter of cacheing.
+Generic techniques can be applied to evaluate the right
+behaviour, considering expected tradeoffs.
+
+Transparent recompilation by the system is way of achieving
+the speed of native code compilation with the portability advantage
+of Virtual Machines.
+ANDF made it an explicit install-time feature,
+so did the Windows NT/Alpha x86 compatibility layer
+(optionally, for speed);
+Java JIT compilers make it an implicit run-time feature.
+
+So as to be really portable, virtual machines require
+a language with well-defined semantics,
+like Java, as opposed to C.
+The well-definedness requirements are even stricter
+if dynamic run-time mobility of data (or better, code),
+and not just static launch-time portability, is required.
+This is to be decoupled from the requirement of being high-level or low-level,
+that gives more or less freedom and responsibility for implementers
+to develop sophisticated efficient translation layer
+between the human specification and the machine implementation.
+x86 as a VM -- CISC instructions hardware translated RISC core,
+or software translated to a VLIW core.
+
+
+
+users care that their airline booking systems still work,
+that their payroll systems pay them the right amount every month,
+that their pacemakers beep at the appropriate intervals
+-- Dan Barlow
+
+
+this is a one-time thing
+recompiling is done once, when upgrading hardware
+and recompiling can be \emph{fast}
+only tight loops need be superoptimized
+e.g. the ocaml compiler is relatively fast
+
+theran notes that all major Lisp implementations have a facility to
+precompile {\em method dispatch} because users of production systems
+don't want to wait for cache misses.
+
+people are ready to wait 4 hours for their windows to install on their
+upgraded hardware. Why wouldn't they wait 4 hours for their old games
+to recompile?
+
+theran- gimme a break.  Every time I update Linux to a version with yet
+another ABI, shit breaks left and right for weeks.
+
+wli- It's fairly easy, in a large application, to chew too much CPU and
+too much RAM, and end up in a situation where no single thing is the
+bottleneck, esp. after a round of going and identifying "tight loops"
+and superoptimizing them.
+
+wli- The thing will be big and slow and unwieldy
+and there is no single culprit.
+if you chew up too much RAM, then using interpreted bytecodes for most of your program is a big win
+dan: this is because they're other people. its actually quite normal for them to have other priorities
+
+besides, nothing prevents you from superoptimizing.
+even less in the background, while you run, and/or while you're idle.
+high-level bytecodes have better code density than assembly, and can save cache misses.
+wli- Code density is generally not the problem. The problem is usually data.
+So what if you've got 20MB of code when the data set is 3GB?
+Fare- if you have bad datastructures, then superoptimizing won't help.
+In any case, you don't need binary compatibility.
+Actually, you better have source compatibility, so you can recompile your
+source with a compiler that knows about optimizing
+data structure representation.
+
+Fare-
+binary compatibility is a low-level way of achieving upgrade-irrelevance to software deployment.
+what the users care is this irrelevance, not the means to it.
+JVM bytecodes achieve the same hardware-irrelevance, and are accepted just as much.
+What users want is to copy around, archive and install packages,
+without having to worry about low-level compatibility details.
+binary-compatible hardware achieves that, at the cost of limiting hardware options.
+source-compatible software achieves that, at the cost of having to hack the source once in a while.
+the crux of compatibility is not hardware/software -- it's about
+what was once software is now hardware -- FPU operations.
+
+JVM bytecodes sure won't bring you performance.
+But Oberon/Tube bytecodes could.
+instead of having a virtual-machine with byte instructions,
+they encoded compressed high-level parse trees that they compile on the fly.
+no semantic loss, no performance loss.
+if ever you can get so much performance with oberon,
+you can get as much with their portable bytecode.
+the same principle applies to whatever language you want.
+They call it "slim" binaries
+-- only the essential performance gain as compared to what?
+it IS native code generation!
+Because I want to go the other direction. Not away from the machine, but toward it.
+wli- Sounds to me like you have the overhead of generating code at runtime in
+      addition to running the program.
+the portable bytecode is just a portable ENCODING for high-level
+       programs.
+the programs get compiled
+to native code.
+the oberon people did it at load time and showed it could be done
+       faster than the disk or network could feed bytecodes.
+matju- the JIT stuff could also work "on install", or a cached-to-disk
+	variant of "on load".
+besides, Java is giving a bad name to JIT, because efficient JITs must
+       decompile their bytecode into high-level code before to recompile it
+       down to native code
+with slim binary, no need to decompile.
+moreover, you can 1) cache precompiled packages 2) use "fit"
+       binaries instead of slim binaries.
+
+except it can be done in a declarative way that the system handles for
+       you, with a fallback in slim binary form, should your platform not have
+       special fat tactics
+wli- machine code generation operates on basic blocks, so you basically have
+      an expression dag where the live-outs are the roots of the dag and the
+      live-ins are the leaves.
+
+\subsubsection{The essence of software deployment}
+
+Three independent problems.
+
+compatibility ultimately only means that ...
+the best-defined the semantics, the easier is compatibility
+
+efficiency -- can itself be divided into complementary (not opposite)
+run-time and compile-time problems.
+
+run-time efficiency -- problem of adaptation between declared semantics
+and underlying hardware. The highest-level the semantics,
+the most opportunity for the adapter to make things efficient.
+If the declared semantics are too low-level,
+any gap between it and that of the underlying hardware
+makes implementation slow (abstraction inversion).
+
+compile-time efficiency -- the compromise is opposite
+however, compile-time can be reduced by cacheing
+(worst case: recompile at every run -- interpreter;
+next worst, recompile at every load -- JIT;
+then recompile at install, on every computer --
+then recompile at distribution-making, on  and for all).
+
+compromise of defining the abstraction level of the declared semantics.
+
+If you look at it carefully, just any compatibility is virtual machine,
+and virtual machine is always binary.
+Even source code has a binary ASCII representation
+with which you're compatible.
+Explicitly compiling it before execution
+is a matter of explicit or implicit cacheing infrastructure
+for efficient execution.
+
+According to a different point of view, ultimately,
+everything in a computer is binary code,
+yet you want to interoperate in compatible ways.
+But this isn't ``binary compatibility'' as we know it anymore.
+This is just interoperability.
+The binary code isn't the rigid ``don't touch, don't even look inside''
+immutable chunk of vendor-supplied code it used to be --
+it's a trustable intentional object
+whose pattern of bits evolve with circumstances.
+
+
+\subsection{A Reflective Approach}
+
+\subsubsection{Principles of Automation}
+
+\begin{itemize}
+\item
+The only incompressible user action is to express
+the intent of using some piece of software.
+\item
+Anything detail beyond that expression of intent
+must be automated away from the user's care,
+in as much as it can be done in a way efficient enough
+so the user won't want to work around it.
+\item
+Advanced users who have more specific needs
+and know how to precisely enough describe them
+must be able to do so as efficiently as possible.
+\item
+Implementation decisions should be taken dynamically and automatically,
+after sufficient information is available to take them;
+not statically and manually when onl wild guesses are possible.
+\end{itemize}
+
+\subsubsection{FIT binaries}
+
+FIT binaries are not FAT binaries; they are not Slim binaries.
+FIT is just a combination of both:
+have the software be generally Slim
+but add a tad of FAT in hot spots.
+That is, provide a portable high-level semantic description of the program,
+but also add architecture-dependent highly-optimized version
+of small parts of the program, so as to solve performance bottlenecks.
+These FAT portions can depend on fine-grained runtime configuration
+(precise processor model and stepping, availability of extension boards,
+various hardware or software options), and are typically precompiled
+with a expensive optimization settings or even hand-tuned in assembly.
+
+Such techniques are already done in unsystematic, ad-hoc ways
+that provide little portability and are not automatically reusable,
+for such things as graphics libraries in PC games,
+with bummed
+\TODO{find proper citation}
+versions of the rendering code depending on available vendor-specific
+instruction set extensions (MMX, 3DNow!, etc) or graphics accelerator hardware.
+
+The interface between Slim and FAT portions of code
+abide by some common ABI.
+
+
+\subsubsection{Protocol Negociation}
+
+With FIT binaries, we saw that the execution infrastructure
+had to have some sophistication in choosing how to implement
+such and such part of some software,
+rather than blindly jumping into a program,
+dispatching between several programs depending on the architecture,
+or using a black-box compiler.
+Once you accept the principle that the execution infrastructure
+can have any sophistication in selecting implementation strategies,
+you realize that there is no reason to stop here.
+
+
+
+
+
+\subsubsection{Reflective Architecture}
+
+What we're left at is a Meta-Protocol for protocol negociation,
+and a base protocol for bootstrapping the negociation
+(that needs be simple and straightforward rather than super-efficient).
+
+That's automating the choice abstraction level
+
+\subsubsection{Obstacles to implementation}
+
+The Oberon Tube people have implemented their Slim binaries;
+\TODO{find proper citation}
+it could be argued that Microsoft's .NET infrastructure
+follows this principle.
+FAT binaries are implemented in MacOS 8 and 9.
+Precompilation of binaries is implemented in WindowsNT/Alpha.
+Negociation protocols are as old as telnet.
+\TODO{find proper citation}
+Efficient search of an implementation path is trivial in Prolog,
+and is the basis of many instruction selection algorithm
+within compilers.
+\TODO{find proper citation}
+All these techniques already exist.
+Combining them would be a mild engineering feat,
+but would by no means be considered conceptually difficult by anyone.
+
+The obstacle to their deployment is not technical --
+all of these techniques
+if it ever was conceptual, it is no more, by this very chapter;
+the real obstacle is legal:
+proprietary software makes it binary compatibility almost a necessity,
+and biases the market strongly toward a dominant architecture.
+
+The residual Free Software market seens both its objectives and means
+shifted away from concerns that would lead to reflective solutions:
+\begin{itemize}
+\item
+the dominance of binary-compatible hardware due to proprietary software
+provides an easy way-out for free software developers seeking compatibility,
+and makes it uneconomical to seek better long-term solutions.
+\item
+non-modifiable proprietary software forces ignorant early commitment.
+\end{itemize}
+
+\TODO{
+We start from the specification of compilation of a programming language,
+and elaborate towards specification of reflective programming systems.
+We then generalize the approach towards specification
+	of correct metaprograms,
+and revisit existing techniques used
+	in the field of ``reflective'' and object-oriented programming.
+}
+
+\subsection{A MOP based on Implementation Theory}
+\TODO{
+
+Note that the above axioms do have an operational interpretation.
+
+Safety corresponds to interpretation of synchronization points
+(reifying the abstract state of the computation).
+
+Soundness corresponds to achieving synchronization
+(sending a signal to the implementation so it synchronizes).
+
+Completeness corresponds to implementing evaluation strategies
+(useful for interactive debugging and existential program proofs alike).
+
+Liveness corresponds to detecting advance of computation
+(useful for committing choices
+
+For {\em every} aspect $A$ that our concrete system $C$ is implementing,
+(including independent aspects, including synchronized aspects),
+we have an function $\phi_A : C \rightarrow A$ and the primitives
+corresponding to
+
+}
+
+\EXERGUE{%
+Reality is that which, when you stop believing in it, doesn't go away.
+}{Philip K. Dick}
+
+
+\NOP{
+\section{Contributions}
+
+\exergue{%
+  You don't test the validity of a theory
+  by seeing that it says correct things,
+  but by seeing that it doesn't say incorrect things.
+  What you test by seeing that it does say
+  correct {\em and previously unpredicted} things,
+  is the interest of a theory you've tested to be valid.
+}
+
+\TODO{\noindent
+  Résumer clairement ce qui a été établi, et ce qui n'a pas été établi.
+}
+
+\section{Comparison with other works}
+
+\section{Perspectives for Further Research}
+
+%\TODO{Un système réflexif comme pré-IA...}
+
+\section{Political Aspect}
+
+La question se pose:
+si les techniques réflexives ont tant d'avantage,
+et sont déjà largement connues,
+pourquoi ont-elles suscité si peu d'intérêt
+relativement aux autres techniques~?
+%
+Dans un article précédemment publié \cite{RideauMPFAS99},
+nous avons établi qu'un facteur politique
+jouait fortement contre l'investissement dans ces techniques:
+la P.I., ``Propriété Intellectuelle'', qui,
+en encourageant les entreprises à dresser des barrières légales
+empêchant l'accès à leurs logiciels,
+rendent largement inutiles des techniques consistant précisément
+en la manipulation dynamique de logiciels,
+et promeuvent un style de programmation ``bête et brutal''
+peu propice à la manipulation subséquente
+des programmes par d'autres programmes.
+%
+Cette tendance va sans doute disparaître dans les années qui viennent:
+avec le succès croissant des logiciels libres,
+publiés dans un esprit de liberté opposé au ``Protectionnisme Informationnel'',
+les techniques de métaprogrammation seront de plus en plus appréciées,
+et tôt ou tard, l'intérêt des systèmes réflexifs apparaîtra clairement.
+%
+Si nos explications sont justes, nous prévoyans alors un ``changement de phase''
+dans l'opinion publique, comparable à celui qui a lieu actuellement en
+faveur des logiciels libres contre les logiciels exclusifs;
+du jour au lendemain, le ``réflexif'' sera à la mode,
+et tout le monde en parlera, tandis que l'industrie migrera peu à peu,
+en commençant par les projets non excessivement alourdis
+par la compatibilité avec l'existant, et où la capacité des techniques
+réflexives à gérer le changement ou la complexité sera plus directement utile:
+systèmes répartis, systèmes multi-aspects,
+développement incrémental à long-terme.
+
+\section{Last Words}
+
+\TODO{Detailed Credits... in Appendix?}
+
+}%NOP

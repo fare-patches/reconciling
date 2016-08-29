@@ -46,6 +46,7 @@ localveryclean:
 	-@$(RM) $(wildcard \
 		*.pdf *.ps *.html \
 		fig/*.eps fig/*.pdf fig/*.gif fig/*.bak \
+		build/*.out \
 		.Z*)
 
 links: build.dir

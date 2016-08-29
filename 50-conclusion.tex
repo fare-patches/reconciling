@@ -5,69 +5,61 @@
 %\addcontentsline{toc}{chapter}{Conclusion}
 %\markboth{Conclusion}{Conclusion}
 
+%\part{Concluding Material}
+
 \chapter{Conclusion}
 
-\NOP{
-\section{Contributions}
+\section{Related Works and Opportunities}
 
-\exergue{%
-  You don't test the validity of a theory
-  by seeing that it says correct things,
-  but by seeing that it doesn't say incorrect things.
-  What you test by seeing that it does say
-  correct {\em and previously unpredicted} things,
-  is the interest of a theory you've tested to be valid.
-}
+Formal Methods for proving program correctness.
 
-\TODO{\noindent
-  Résumer clairement ce qui a été établi, et ce qui n'a pas été établi.
-}
+Open Implementation, AOP...
 
-\section{Comparison with other works}
+Many hacks for GC, Migration, Persistence...
 
-\section{Perspectives for Further Research}
+Virtualization, distribution...
 
-%\TODO{Un système réflexif comme pré-IA...}
+\section{Common Theme}
 
-\section{Political Aspect}
+Programming in the Large, not in the Small.
 
-La question se pose:
-si les techniques réflexives ont tant d'avantage,
-et sont déjà largement connues,
-pourquoi ont-elles suscité si peu d'intérêt
-relativement aux autres techniques~?
-%
-Dans un article précédemment publié \cite{RideauMPFAS99},
-nous avons établi qu'un facteur politique
-jouait fortement contre l'investissement dans ces techniques:
-la P.I., ``Propriété Intellectuelle'', qui,
-en encourageant les entreprises à dresser des barrières légales
-empêchant l'accès à leurs logiciels,
-rendent largement inutiles des techniques consistant précisément
-en la manipulation dynamique de logiciels,
-et promeuvent un style de programmation ``bête et brutal''
-peu propice à la manipulation subséquente
-des programmes par d'autres programmes.
-%
-Cette tendance va sans doute disparaître dans les années qui viennent:
-avec le succès croissant des logiciels libres,
-publiés dans un esprit de liberté opposé au ``Protectionnisme Informationnel'',
-les techniques de métaprogrammation seront de plus en plus appréciées,
-et tôt ou tard, l'intérêt des systèmes réflexifs apparaîtra clairement.
-%
-Si nos explications sont justes, nous prévoyans alors un ``changement de phase''
-dans l'opinion publique, comparable à celui qui a lieu actuellement en
-faveur des logiciels libres contre les logiciels exclusifs;
-du jour au lendemain, le ``réflexif'' sera à la mode,
-et tout le monde en parlera, tandis que l'industrie migrera peu à peu,
-en commençant par les projets non excessivement alourdis
-par la compatibilité avec l'existant, et où la capacité des techniques
-réflexives à gérer le changement ou la complexité sera plus directement utile:
-systèmes répartis, systèmes multi-aspects,
-développement incrémental à long-terme.
+Software Architecture that Scales.
 
-\section{Last Words}
+Semantics matter.
 
-\TODO{Detailed Credits... in Appendix?}
+Dimensions of Modularity beyond the usual.
 
-}%NOP
+
+\section{The Take Home Points (redux)}
+
+Implementation is co-(Abstract Interpretation).
+
+Safe points are a key concept.
+First-class: the opposite of magic.
+First-class safe points (= PCLSRing!).
+
+Applications: Migration, Optimistic Evaluation, etc.
+Composing implementations for fun and profit.
+
+Runtime meta-programming brings new modularity.
+
+
+\section{Challenge}
+
+Put First-class Implementations in your platform.
+
+Platform: PL, IDE, OS, Shell, Distributed System.
+
+Factor your software into meta-levels.
+
+Enjoy simplification, robustness, security.
+
+
+\section{The Meta-Story}
+
+My contribution is mostly not technical.
+It is more ambitious:
+A change of point of view about computing.
+
+My blog: \emph{Houyhnhnm Computing} \url{http://ngnghm.github.io/}
+
