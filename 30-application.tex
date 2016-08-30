@@ -3,7 +3,7 @@
 
 \chapter{Migration}
 
-\section{Reflective Protocol at Work}
+\section{Achieving Migration}
 
 \subsection{Intent}
 
@@ -35,7 +35,10 @@ migration as such is logically trivial.
 Of course, making migration \emph{efficient} can be a lot of work;
 but not \emph{more} so than making any software efficient.
 
-We'll discuss Migration from the point of view of a reflective system.
+In this and subsequent sections,
+we'll discuss Migration from the point of view of a reflective system,
+and contrast it with particular applications of Migration
+that are traditionally implemented without using general reflective mechanisms.
 
 
 \subsection{Migration Formally}
@@ -70,15 +73,19 @@ followed by running the implementation $K$:
   &migrate = Ψ.&run ∘ Ψ.&implement-∙ ∘ Φ.&interpret.∙ ∘ Φ.&observe.∙
 \end{agda}
 
+
 \subsection{Comparison with ad hoc Migration}
 
 The key step that most existing systems seem to be missing is
 the use of Observability.
-Without it, migration is altogether impossible.
+Without Observability, migration is altogether impossible.
+
 Now, many systems do implement some kind of migration
-at a fixed abstraction level; % see examples below
+at a fixed abstraction level;
 for that they reinvent an ad-hoc form of Observability,
-just for that level of abstraction.
+just for that level of abstraction ---
+typically one very low-level virtual machine
+(such as 370, x86, JVM or .NET),
 Then, their main problem is that,
 not having a general framework to think about runtime semantics,
 they cannot automate very little of
@@ -100,19 +107,263 @@ or left informal in terms of manual code organization.
 And the result of the effort is generally usable beyond a single use-case.
 
 
-\subsection{Optimizing Migration}
+\subsection{Example: Migrating Processes between Machines}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+An obvious example of migration would be to migrate running processes
+from one machine to another.
+In traditional systems without a reflective protocol,
+this would be extremely expensive:
+with proper hardware and software virtualization, and with heroic efforts,
+a snapshot of the machine at a very low-level might be taken
+and moved to run in another identical machine.
+In a reflective system using our protocol,
+migration would come for free, without any special hardware support,
+or additional software trickery:
+the abstract state of the computation can be recovered at any time
+to be migrated to a different underlying machine,
+and that machine not only doesn't have to be identical,
+but can sport a completely different kind of processor
+(e.g. ARM vs x86 vs a GreenArray processor vs ad hoc FPGA
+or something completely different).
 
-Migration (Optimized):
+Whereas a traditional system could always emulate one processor with another,
+this would come at a steep price, and every successive migration
+to a different processor would incur a large slowdown factor,
+making the scheme wholly impractical.
+By contrast, a reflective system can always use
+all the best known compilation techniques to implement
+the abstract computation specified by the user
+in the most efficient way for the target computer (as far as can be known).
+Indeed, migration might consist solely in updating an existing computation
+to use a newly released compiler with an improved set of optimizations
+(or try it out, and revert if there was no improvement,
+or try out many different combinations of flags, and see which work best,
+all automatically).
+
+Of course, with a some special purpose case of Observability,
+a traditional system could decide on one processor
+as THE reference virtual processor (e.g. IBM 370)
+then make sure that whatever real processor emulates it,
+it's always possible to recover the ``abstract'' state of the computation
+at the level of abstraction of a reference processor.
+Thus, there would be no compounding of slowdown factors at each migration;
+instead each target processor would have one slowdown or speedup factor
+with respect to the reference architecture
+(that would also vary with the application depending on
+which architectural features it most uses).
+But then, what was achieved in these traditional virtual machine systems
+is a particular subset of our reflection protocol,
+albeit one limited to a particular low-level processor architecture
+as being THE ``abstract'' computation that the system cares about,
+with no reflective support for computations at higher (or lower) levels
+of abstraction, at the cost of an expensive mainframe architecture
+(and accompanying software licenses).
+Reflection offers the promise of all the benefits of virtual architectures,
+and much more, at whichever level of abstraction users actually care about,
+without the cost of expensive hardware architectures and accompanying software.
+
+
+\section{Making Migration Efficient}
+
+\subsection{Optimizing the Abstract away}
+
+Migration may be logically trivial to achieve with the above formula,
+but a naive direct implementation thereof would be particularly slow:
+indeed, it concept involves reifying the entire state of the application,
+then processing that entire state include all runtime data
+to interpret it into a more abstract representation,
+then processing that to recompile it back into a new concrete representation,
+that is then executed.
+On an application that processes mega-, giga-, peta- or exa- bytes of data,
+a direct application of this recipe,
+that eagerly computes of each of these steps on a sequential machine
+(what more multiple times, for each intermediate layer of representation)
+cannot possibly be quick, much less instantaneous.
+Maybe the framework will ensure correctness by construction,
+and the application itself can never notices
+that its implementation has changed underneath;
+but the user will notice that the application is frozen for seconds,
+minutes, days, years, while the data is being processed.
+
+However, if the above formula is seen as a logical specification,
+the implementation of which is subject to optimization,
+then it can indeed be used as the template to
+generate migration procedures that are correct by construction.
+The many steps can to be merged,
+the intermediate representations as e.g. syntax trees
+can be deforested away\cite{Wadler1990-deforestation},
+remaining virtually conceptualized,
+but never actually realized.
+The diagram for optimized migration is as follows:
+where migration is represented as
+the squiggly association arrow from $c''$ to $k$ by $M$:
+
 \thfig{\migrationOpt}
 
-Migration (Implemented):
+That arrow is an association arrow, as indicated by
+its vertical bar at the beginning (as in $↦$).
+The arrow is also squiggly, indicating that $M$
+is not just partial but also non-deterministic.
+Indeed, $M = \Inv\Psi \circ \Phi$,
+and while interpretation $\Phi$ from $C$ to $A$
+is a (deterministic, but partial) function,
+$\Inv\Psi$ on the other hand,
+as the inverse of a function that is not (known to be) injective,
+is non-deterministic:
+there may be many ways to implement a node or arrow in $A$
+with one in $K$ that are consistent with
+inversing the partial application $\Psi$.
+association of one element to another by a function,
+rather relation of one set to another by a function.
+
+For instance, the initial concrete computation $C$ might
+consist in interpreting some function as bytecode;
+noticing that the function is taking time
+(by profiling the time spent in it, or watching some progress counter),
+the system might decide to compile that function to native code,
+(and if that function is still a time sink,
+it might further spend more time optimizing it).
+The system with a new function implementation
+with constitute a concrete computation $K$,
+and the transition from $C$ to $K$ is predicated
+on this transformation not having modified
+the operational semantics of the program
+at the level of abstract syntax tree
+at which the evaluation contract is defined.
+But that doesn't mean a representation of the program at said abstract level
+will be generated (then dropped after it is re-compiled);
+that only means that the logical consistency
+of the underlying representation with
+this conceptual contractual level is maintained at all times.
+Thus, the optimizing runtime monitor,
+considered as an outside program that modifies
+the implementation of the program being run,
+can change the underlying implementation in an incremental, local, way.
+
+
+\subsection{Grounded Migration}
+
+Some people may object to the above diagrams,
+or at least find them distasteful or disconcerting,
+because they display arrows in different categories $C$ and $K$
+at the ``same'' level.
+What more, the latter diagram also mixes at the same level
+not a arrow, morphism or function,
+but an association between nodes of two different categories:
+
+How can that be reconciled with the desire of
+having at the same level entities of the same nature?
+The following diagram explains how:
+
 \thfig{\migrationOptxII}
 
-Migration (Factored out):
+In this diagram, we consider that ``concrete'' computations $C$ and $K$
+are actually both implemented on top of the very same hardware,
+and thus ultimately to the same hardware implementation;
+but we can also identify a higher level of abstraction
+above the hardware yet below both $C$ and $K$,
+and that's what we'll call $H$ --- a common \emph{hypo}-computation.
+We then consider the ``optimizing runtime monitor'' as
+part of the program doing the implementation rather
+than a separate program watching it ``from above''
+--- indeed, it verily \emph{is} an essential part of
+the hypo-computation $H$ \emph{below} both $C$ ad $K$.
+And the way that $H$ implements both $C$ and $K$ is by its state being
+a pair of some concrete state and of some datum specifying
+how to interpret the state back into an abstract state:
+thus $c,\Phi$ implements $a$ (through $c$)
+and $k',\Psi$ implements $a''$ (through $k$).
+$c,\Phi$ and $k',\Psi$ implement states
+in different computations $C$ and $K$ at the intermediate level,
+yet are states of the same concrete computation $H$
+and implement states of the same abstract computation $A$.
+Moreover, the transition from $c'',\Phi$ to $k,\Psi$
+indeed implements the migration $M$ and is at the same level
+as the transitions from $c$ to $c'$ to $c''$ or from $k$ to $k'$.
+Indeed, association by a partial and non-deterministic function
+is of the same nature as the transition function $run$ (or $advance$),
+a process also itself partial and non-deterministic.
+Therefore, those who find the mixing of heterogeneous entities objectionable
+may simply factor out the problematic level and write the simplified diagram:
+
 \thfig{\migrationOptxIII}
 
+
+Actually, once changes of representation are understood
+as transitions among others at the underlying level,
+then there is no reason why it should be a big and catastrophic event
+rather than a small incremental change.
+At the level of $H$, some changes might slightly modify the state,
+whereas other changes might slightly modify the representation.
+
+
+\subsection{Example: Garbage Collection}
+
+A case at hand is incremental garbage collection (GC)\TODOcite{citation needed}:
+consider an abstract computation the state of which includes
+a directed graph of objects pointing at each other;
+consider a slightly more concrete computation where
+each object is labelled with an address in memory, and additional,
+``dead'' objects may exist, unreachable from those in the abstract graph.
+A moving garbage collection is a relabelling the object graph,
+that eliminates unreachable objects by
+marking them with a special ``color'' (e.g. black) to indicate they are dead
+(at which point they don't have any address in memory anymore,
+or it's no longer meaningful),
+as distinguished from ``white'' to indicate they are known to be reachable.
+A relabelling a graph is a typical instance of migration,
+and modelling the correctness criteria of a moving garbage collector
+can thus be expressed as a particular case of migration,
+reusing the same conceptual model (and, hopefully, proof tools).
+
+An \emph{incremental} moving garbage collector
+modifies the representation in a way interleaved
+with computation by the \emph{mutator}
+(i.e. the rest of the program,
+that actually implements the abstract computation).
+One class of moving garbage collection algorithms may break down
+``white'' objects into three distinct colors red, green and blue:
+at the beginning of a garbage collection cycle, all objects are marked red,
+indicating their reachability status is under question ---
+except the roots of the collection, that start green
+(and, if they are fast-changing registers, may remain forever so).
+when the tracing garbage collector reaches an object,
+or the mutator (i.e. the rest of the program) modifies it,
+it is changed to color green and it is added to a green queue;
+the tracing garbage collector visits objects in the green queue,
+ensures that all the objects they point to are either green or blue,
+then turns them blue.
+When the green queue is empty, the cycle is complete:
+all objects that are still red are turned black and their memory is recycled
+since they were provably not reachable;
+then all blue objects are turned red, and a new cycle is started.
+The work of the garbage collector as well as that of the mutator
+are on the same level;
+the mutator advances the abstract computation,
+whereas the garbage collector advances the incremental migration
+that is each cycle.
+
+Ensuring Observability at the abstract level of the object graph
+is a common problem for programming language implementors
+writing garbage collectors:
+whenever an interrupt happens,
+or a debugger tries to inspect the graph,
+or a concurrent process wants to access some shared data,
+or the garbage collector attempts some change how that data is represented,
+it is important that the program should be synchronized to a ``safe point''
+where computation is observable,
+at the garbage collection invariants are preserved.
+GC implementors possess a large collection of tricks,
+including
+memory transactions, locks,
+and ensuring that you can always roll back
+from inside critical sections or forward out of them,
+etc.
+All these tricks can be viewed in terms of Observability,
+and most of them can be reused when implementing Observability
+in a wider context.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \section{Migration Tower}
 

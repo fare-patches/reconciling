@@ -42,7 +42,7 @@ else
 IMAGEN = imagen
 endif
 
-localveryclean:
+cleaner:
 	-@$(RM) $(wildcard \
 		*.pdf *.ps *.html \
 		fig/*.eps fig/*.pdf fig/*.gif fig/*.bak \
