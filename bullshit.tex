@@ -1553,18 +1553,7 @@ and that activities written only with high-level primitives
 need not worry about it and cannot observe any visible side-effect,
 although activities that call low-level primitives might and could.
 
-This generic concept of migration can be modeled with the following diagram:
-\thfig{\migration}
 
-In other words, migration of an abstract computation $A$ consists in
-interrupting the underlying computation $C$
-(corresponding to interpretation functor $\Phi$)
-at current concrete state $c'$,
-synchronizing it to a stable state $c''$, corresponding to some
-meaningful abstract state $a''$,
-and then reimplementing said abstract state $a''$
-into a new computation $K$
-(corresponding to interpretation function $\Psi$).
 
 Of course, sometimes the map $\phi$ or $J$ might
 be very expensive to compute, or even uncomputable.
@@ -1598,25 +1587,6 @@ with this abstract kind of ``migration''\xswap{.}
     \myurl{http://tunes.org/Migration/}.
 }}
 \begin{itemize}
-\item
-  Of course, in the case of distributed system,
-  migration of mobile activities from one host to another,
-  on a same or different architecture.
-\item
-  Tracing garbage collection can be viewed as migrating the heap from
-  an old space full of garbage to a new fresh space
-  (see the section \ref{ssec:GC} on Garbage Collection below)
-\item
-  Database schema update can be seen as migrating data
-  from an old representation to a new extended (or restricted) one.
-\item
-  Dynamic type-directed compilation
-  can be seen as migrating code from some inefficient or invalidated setting
-  to a new setting that allows speedier or type-correct setting\cite{Psyco}.
-\item
-  (Dynamic) code refactoring, change in data representation and
-  upgrade of virtual machine code
-  can likewise be seen as (dynamic) change in implementation.
 \end{itemize}
 
 A common pattern in all these uses of migration is to have
@@ -3800,7 +3770,6 @@ Reality is that which, when you stop believing in it, doesn't go away.
   Résumer clairement ce qui a été établi, et ce qui n'a pas été établi.
 }
 
-\section{Comparison with other works}
 
 \section{Perspectives for Further Research}
 
@@ -3848,3 +3817,7 @@ développement incrémental à long-terme.
 \TODO{Detailed Credits... in Appendix?}
 
 }%NOP
+
+
+3D dimension for managers: exo-computation vs endo-computation?
+Or is it the same as ante vs post ?

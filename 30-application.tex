@@ -142,7 +142,7 @@ all automatically).
 
 Of course, with a some special purpose case of Observability,
 a traditional system could decide on one processor
-as THE reference virtual processor (e.g. IBM 370)
+as ``the'' reference virtual processor (e.g. IBM 370)
 then make sure that whatever real processor emulates it,
 it's always possible to recover the ``abstract'' state of the computation
 at the level of abstraction of a reference processor.
@@ -154,7 +154,7 @@ which architectural features it most uses).
 But then, what was achieved in these traditional virtual machine systems
 is a particular subset of our reflection protocol,
 albeit one limited to a particular low-level processor architecture
-as being THE ``abstract'' computation that the system cares about,
+as being ``the'' ``abstract'' computation that the system cares about,
 with no reflective support for computations at higher (or lower) levels
 of abstraction, at the cost of an expensive mainframe architecture
 (and accompanying software licenses).
@@ -284,13 +284,14 @@ Indeed, association by a partial and non-deterministic function
 is of the same nature as the transition function $run$ (or $advance$),
 a process also itself partial and non-deterministic.
 Therefore, those who find the mixing of heterogeneous entities objectionable
-may simply factor out the problematic level and write the simplified diagram:
+may simply factor out the problematic level
+and write the following simplified diagram
+(but they are missing out on the fun and on useful insight):
 
 \thfig{\migrationOptxIII}
 
-
 Actually, once changes of representation are understood
-as transitions among others at the underlying level,
+as transitions among others at the same underlying level,
 then there is no reason why it should be a big and catastrophic event
 rather than a small incremental change.
 At the level of $H$, some changes might slightly modify the state,
@@ -343,6 +344,15 @@ the mutator advances the abstract computation,
 whereas the garbage collector advances the incremental migration
 that is each cycle.
 
+Of course, note that the address annotations and color annotations
+are largely independent. There are many ways to encode and organize objects
+in memory even given the previous annotations.
+Therefore, there is there again the opportunity for many different
+implementations of what at a higher level of abstraction
+is the ``same'' algorithm.
+And there is the opportunity for migrating from one of these implementations
+to the next --- at runtime.
+
 Ensuring Observability at the abstract level of the object graph
 is a common problem for programming language implementors
 writing garbage collectors:
@@ -361,27 +371,191 @@ from inside critical sections or forward out of them,
 etc.
 All these tricks can be viewed in terms of Observability,
 and most of them can be reused when implementing Observability
-in a wider context.
+in a wider context.\footnote{
+  As an anecdote for how it is not an abuse
+  to identify Garbage Collection as Migration,
+  in a speech at SPLASH 2010 in Reno, hackers from Linden Lab explained how
+  in Second Life, migrating a script from one server
+  to another server (or to a restarted version of the server)
+  is achieved by reifying (recording) the script state
+  (using exception handlers to catch reification events in lexical scope),
+  shipping the reified data and reflecting (performing) it back
+  in the new server.
+  They also explained that the very same technique was how
+  the garbage collection of unused memory happened for said scripts:
+  by reifying and reflecting the script state as you migrate it
+  from a server to another server or the very same.
+}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
-\section{Migration Tower}
-
-Migration Tower:
-\thfig{\migrationTower}
+  A large virtual reality service is known to garbage collect data
+  in user-defined object behavior controllers
+  by migrating these scripted controller from one server to another indeed!
+  \TODOcite{Second Life at OOPSLA 2010}
 
 
 \section{Uses of Migration}
 
+\subsection{Recasting Things as Migration}
 
-When your hammer is Migration, everything looks like Migration:
+Once you have a general enough understanding of what constitutes Migration,
+i.e. a change of implementation strategy at runtime,
+then a whole lot of computing activities commonly occurring in computers
+or discussed in computer science start to look like
+particular cases of Migration:
 
-Process Migration,
-Garbage Collection,
-Zero Copy Routing,
-Dynamic Configuration,
-JIT Compilation,
-etc.
+\begin{itemize}
+\item
+  \emph{Process Migration}:
+  in the case of distributed system, migration of mobile activities
+  from one host to another, on a same or different architecture.
+  The migrated activities can scale from a single process jumping
+  moving between a handheld device and a desktop computer,
+  to an large set of coordinated servers moving between data centers
+  on different continents.
+\item
+  \emph{Garbage Collection}:
+  Tracing garbage collection can be viewed as migrating the heap from
+  an old space full of garbage to a new fresh space.
+  % (see the section \ref{ssec:GC} on Garbage Collection below)
+\item
+  \emph{Zero Copy Routing}:
+  large amounts of data can be routed from one process to the next
+  by changing the conceptual ownership of the data pages
+  without copying any data, maybe even without touching mapping tables;
+  at an abstract level the data may have moved,
+  but the actual implementation can be extremely efficient.
+\item
+  \emph{Dynamic Configuration}:
+  while the program is running, its environment can be change,
+  its inputs and outputs can be reconnected:
+  its ``environment variables'',
+  the (graphical or text) terminal it's connected to,
+  the sound devices it uses,
+  the network connections to various servers,
+  the logging or debugging settings it uses,
+  many user preferences, etc. ---
+  they can all change without the program noticing,
+  having to notice, or even being able to notice,
+  because they are handled wholly by hypo-programs,
+  and a change is just migration from one hypo-program to another.
+\item
+  \emph{JIT Compilation}:
+  a same function can be implemented differently at different times,
+  by a bytecode interpreter,
+  by some quickly generated native code, or
+  by some aggressively optimized native code.
+  That's migration.
+\item
+  \emph{Dynamic type-directed compilation}:
+  a dynamic JIT can select completely different representations
+  for general data types, depending on the actually observed access patterns
+  and the actually observed types of various data elements.
+  This can be seen as migrating code from some inefficient
+  or invalidated setting to a new setting
+  that allows speedier or type-correct setting\TODOcite{Psyco}.
+\item
+  \emph{Database schema upgrade}:
+  the data migrates from an old representation
+  to a new extended (or restricted) one.
+  Also file format upgrade, etc.
+\item
+  \emph{Software version upgrade}:
+  the entire fleet of servers are upgraded to a new version of the software;
+  this can be seen as migration of the service architecture
+  from one implementation to the next
+  --- assuming you have a high-level enough view of the program
+  that allows for large incompatible changes in computational behavior
+  to keep satisfying customer need (and satisfy it better).
+\item
+  \emph{Refactoring}:
+  Similarly, code refactoring, whether statically before it's running,
+  or dynamically while a program is running,
+  and change in data representation and upgrade of virtual machine code
+  can likewise be seen as change in implementation.
+\end{itemize}
+
+
+\subsection{A Fruitful Change in Perspective}
+
+Even when we're considering but existing applications,
+and without imagining any kind of ``migration''
+that has never been implemented before,
+there is are many advantages in view these existing applications
+from the perspective of Migration:
+
+\begin{itemize}
+\item
+  \emph{Correctness}:
+  The Migration perspective provides a semantic framework based on which
+  it becomes possible to ensure correctness by construction,
+  whether formally or informally,
+  despite an exponential number of configuration combinations.
+\item
+  \emph{Dynamism}:
+  The Migration perspective makes it possible \emph{at runtime}
+  to adapt software to relevant changes,
+  without losing any session data,
+  without interrupting fragile interactions or expensive connections,
+  etc.
+\item
+  \emph{Retroactivity}:
+  Migration makes it possible to apply and combine
+  these many different techniques \emph{after the fact}.
+  Traditional systems demand that programmers
+  should specially add support for migration in programs they write,
+  and/or that users should configure configure the execution environment
+  before the program is started,
+  to enable a few specific enumerated kinds of migration.
+  Reflective systems allow migration to be defined and to happen
+  after the program is started, even if the program wasn't specifically written
+  with that kind of migration in mind.
+\item
+  \emph{Composability}:
+  a general framework for migration makes it possible
+  to mix and match and compose several features developed separately,
+  when traditional systems can only migrate according to
+  fixed combinations of features developed together.
+  For instance, a general approach to migration will allow one to move
+  some arbitrary computation from a laptop to a desktop
+  while keeping its video output to the laptop
+  but redirecting the sound output to some loudspeakers on yet another machine;
+  it might also change its garbage collection algorithm
+  to a real-time algorithm to support music generation
+  (which affects memory representation and code generation),
+  all the while the program keeps running.
+  An ad hoc approach to migration might typically allow
+  one of these changes, at most.
+\item
+  \emph{Predictable Savings}:
+  It is entirely predictable that any \emph{successful} software
+  \emph{will} have to be migrated:
+  data centers will become obsolete, overly expensive,
+  go bankrupt, have accidents;
+  data schemas will have to be upgraded eventually
+  to match a reality that changes in predictably unpredictable ways;
+  users will switch from one device to the next,
+  they will want to share with friends on a big screen
+  videos, music or games that they were previously consuming alone
+  on a small screen;
+  etc.
+  Yet most traditional systems (with exceptions like Erlang),
+  by making it extremely hard to retrofit any kind of migration
+  onto computations that weren't specifically designed to be migrated,
+  force enormous future costs on all successful software.
+\end{itemize}
+
+\section{Managing Migration}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\subsection{Migration Tower}
+
+In a reflective system, just like in traditional systems,
+most migration is managed automatically without the user
+
+Migration Tower:
+\thfig{\migrationTower}
+
 
 
 \NOP{
