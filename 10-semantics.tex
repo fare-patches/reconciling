@@ -470,10 +470,12 @@ and restrict their cartesian product
 so that the effect I/O operation done by one of them
 is reflected by simultaneous corresponding I/O operations in other ones.
 In categorical terms, the resulting system is a \emph{pullback},
-i.e. a constrained product some interactions in one computation are identified
-each to a complementary interaction in the other computation.
-The cartesian product is then the particular case where the two computations are independent,
-with no interations in either computation to identify to interactions on the other.
+i.e. a constrained product where some interactions in one computation
+are each identified to a complementary interaction in the other computation.
+The cartesian product is then the particular case
+where the two computations are independent,
+with no interations in either computation
+to identify to interactions on the other.
 
 A concurrent computation is a computation thus achieved
 by modifying or constraining the arrows of a cartesian product.
@@ -1220,7 +1222,7 @@ where we originally called it ``soundness''
 (and called ``safety'' what we now call soundness,
 after Lamport~\cite{LamportSpecify}).
 However, a specific variant of this property was famously discovered
-by the MIT hackers who developed ITS in the 1970s \cite{ITS15},
+by the MIT hackers who developed ITS in the 1960s \cite{ITS15},
 and dubbed ``PCLSRing'' (pee-cee-luser-ing);
 this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
 
@@ -1361,9 +1363,9 @@ It then becomes trivial to extend $\phi$ from $O$
 to the whole subset of elements in $C$ reachable from $O$.
 
 
-\subsubsection{Discussion}
+\subsection{Contrasting Observability with Other Properties}
 
-Note that some previous properties, like soundness and completeness,
+Some previous properties, like soundness and completeness,
 only involved observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
 notwithstanding any relationship between $C$ and $O$;
@@ -1391,13 +1393,10 @@ is done for execution purpose only or mainly.
 
 All in all, Observability is an essential notion for implementations,
 that involves the very essence of what to implement is about.
-It is a very interesting tool to formalize synchronization
-in concurrent or distributed systems
-or even within single-threaded systems designed in modular ways
-(see section \ref{ss:Concurrent Implementations} below).
-It was the main contribution of our 1999 article.
+It was the main contribution of our 1999 article\cite{RideauFNI99}.
 
 
+%% TODO: maybe make this section its own chapter???
 \section{Combining Implementations}
 
 Implementations being the arrows of a Category (see \ref{ss:ComputationsAsCategories}),
@@ -1638,10 +1637,13 @@ On the other hand, the two implementations will usually have been distinguished
 precisely because one will have properties that the other has not:
 For instance, it may be that the ``same'' implementation
 has real-time behavior during normal use as modeled by $C'$ having real-time liveness
-but not in the general case exceptional situations may arise (e.g. packet drop, disconnection, power loss, etc.)
+but not in the general case exceptional situations may arise
+(e.g. packet drop, disconnection, power loss, etc.)
 such that $C$ as a whole does not have that property.
-This particular situation may be used to model Fault Tolerance (see section \ref{ss:Fault Tolerance});
-but many other situations can be described thanks to inclusion of implementations.
+% TODO:
+% This particular situation may be used to model Fault Tolerance
+% (see section \ref{ss:Fault Tolerance});
+% but many other situations can be described thanks to inclusion of implementations.
 
 
 \subsubsection{Selection}
@@ -1686,7 +1688,7 @@ as described below in section \ref{ss:Migration}.
 
 
 \subsubsection{Stopping}
-\label{ss:Stopping}
+\label{sss:Stopping}
 
 Given an implementation $\Inv\Phi$, the implementation $\Inv{\Phi_{stopped}}$
 is defined as $\Phi_{stopped}$ having the same set of observable nodes as $\Phi$,
@@ -1697,12 +1699,19 @@ the stopped implementation $\Inv{\Phi_{stopped}}$.
 Once again, the direction that preserves structure
 is contravariant to the intent-following notation:
 from $C$ to $A$, from $\Phi_{stopped}$ to $\Phi$.
+Note that $\Phi_{stopped}$ has no liveness property at all
+--- and that's the whole point:
+from an evaluation point of view, it's stopped.
 
-A \emph{stoppable implementation} is a selection of
-an implementation and its stopped implementation,
+A \emph{stoppable implementation} is
+a selection (as in \ref{sss:Selection} above)
+of an implementation and its stopped implementation,
 where the co-product is extended with transition arrows
 labelled by two distinct actions ``stop'' and ``resume''
 between homologous nodes.
+These transition arrows are labelled so an external computation
+(scheduler or other metaprogram) can thus
+stop and resume the (concrete) computation.
 There is an obvious functor from implementation to stoppable implementation.
 
 
@@ -1733,22 +1742,150 @@ or any kind of control of an implementation by some kind of runtime metaprogram:
 a scheduler, a debugging monitor, a container (such as a hypervisor), a kernel, etc.
 
 The runtime metaprogram can stop the computation, examine it, resume it,
-maybe make it go back in time and follow different choices;
-it may also contain or use additional transitions,
+determine the strategy according to which to resolve some non-deterministic choices,
+maybe make it go back in time and follow different choices.
+It may also contain or use additional transitions,
 corresponding to the computational content of
-observability, completeness, liveness, etc.
-All of these transformations trivially preserve the computation's semantics.
+observability, completeness, liveness, etc.:
+all of these transformations trivially preserve the computation's semantics.
 However, the metaprogram may not modify the computation,
 otherwise it's not a correct implementation of the computation anymore
---- though it may be a correct implementation of some super-computation.
+--- though it may be a correct implementation of some super-computation,
+if \emph{that} is what it may have been specified to preserve.
 
 As with selection above, the metaprogram can be an external computation or
 can be part of the computation itself:
-an external metaprogram would control its concurrent computations
-via input-output actions triggering the stop, resume, and other extra transitions
-of each the individual computation's stoppable implementation;
-an internal metaprogram would do the same, but the transitions would be internal
+An external metaprogram would control its concurrent computations
+via input or output interactions triggering the stopping and resuming of
+each individual computation's stoppable implementation,
+and other transitions within, between or across implementations.
+An internal metaprogram would do as much, but the transitions would be internal
 without involving externally observable input or output.
 
-% \TODOcite{IntentionalProgramming} %cite Intentional Programming?
+% \TODOcite{IntentionalProgramming ???}
+% TODO: reference future chapter where we will use them a lot.
 
+
+\subsection{Concurrency}
+
+\subsubsection{Observability as a Synchronization Primitive}
+
+In the paper in which we originally proposed
+the current formalization of implementation\cite{RideauFNI99},
+we explained how the computational interpretation of
+the observability property was as a synchronization primitive,
+and how it could be used to model essential phenomena
+in the implementation of concurrent and distributed systems.
+Here is a restatement of this approach.
+
+Consider an abstract concurrent computation $A$
+made of several communicating parallel subcomputations $A_i$.
+In categorical terms, $A$ is a pullback of the product $\Pi_{i \in I} A_i$,
+where various states or interactions have been identified in the way natural for $A$.
+We want a ``modular'' implementation of $A$,
+based on combining separate implementations $\Inv{\Phi_i}$
+of each $A_i$ with a concrete computation $C_i$.
+However, for parallelism to mean anything at all,
+we want to \emph{run} the concrete computations $C_i$ in parallel
+on the given underlying processor architecture ---
+in other words, to use the implementation for running the computation,
+we can't arbitrarily choose which states or interactions
+we can identify between the $C_i$, and which pullback we get,
+we have to use \emph{the} pullback of the $C_i$ where the identifications
+are implicit from the common algebra in which they are written,
+as embodied by the computer architecture on which they are meant to run.
+
+Now, if the threads run independently,
+the odds that any one $C_i$ will be in an observable state
+at a given moment are low, and
+for any non trival number of factor computations,
+the odds that all relevant factor computations $C_i$
+will be in an observable at the same time are vanishingly small.
+This is not a problem as long as
+any interactions that are atomic between the $A_i$
+are also atomic between $C_i$
+for the implicit way that the $C_i$ are run on said underlying architecture;
+then, the product $\Pi_{i \in I} C_i$ implements $A$.
+But what if the interactions between the subcomputations $A_i$
+are not directly expressible as a pullback
+in terms the underlying common architecture in which the $C_i$ are to run?
+
+The solution is that we can run the independent fragments of $C_i$,
+those that don't involve the non-atomic ``high-level'' communication events,
+as separate \bydef{threads},
+and have a special activity, a \bydef{kernel},
+implement the communication events.
+For these high-level communication events to happen,
+all threads involved may have to respect all the suitable high-level invariants
+--- in other words, they must each be in an \emph{observable} state.
+To get the relevant individual threads in observable state,
+the kernel $K$ will be able to \bydef{stop} and \bydef{restart}
+each individual thread (as in \ref{sss:Stopping} above);
+when a thread is stopped, the kernel can \emph{observe} it,
+that is, synchronize it in an observable state;
+and when all relevant threads are in observable state,
+then the kernel can enact the communication,
+in a way that appears atomic to each of these threads.
+
+Thus, in the general case, to implement a (parallel) product of computations,
+we need more than the product of their implementations,
+but a product of their stoppable implementations \emph{and} a communication kernel.
+The set of state of the system will thus be a pullback
+not of $\Pi_{i \in I} C_i$ but of $K × \Pi_{i \in I} (C_i + C_{i,stopped})$.
+
+
+\subsubsection{Observability in Existing Concurrent Systems}
+
+Synchronizing to a safe point is a well-known issue
+faced by concurrent implementations of computing systems,
+whether it's for the sake of
+garbage collection,
+database transactions,
+snapshotting,
+process migration,
+code or data schema upgrade,
+non-local communication,
+precise accounting,
+or any other global operation that depends on
+the high-level invariants of the system being preserved.
+The software implementation of such synchronization to a safe point
+dates back at least to the 1960s with ITS \cite{ITS15}
+and its ``PCLSRing'' \cite{PCLSRing}.
+When running any kind of user-provided code,
+synchronizing to a safe point can also be a matter of security:
+if code meant to run while safety invariants are satisfied
+is actually allowed to run when they are broken,
+it can result in catastrophic behavior.
+See for instance how the recent attack on the ethereum DAO
+cost tens of millions of dollars in damages. \TODOcite{the ethereum DAO bug}
+
+Observability is a formal way to reason about this issue
+and to address it in a systematic and modular fashion.
+
+
+\subsubsection{Multiple Observability Properties}
+
+When only a subset of the components are involved
+in a particular abstract operation,
+only these components must be coherently stopped in an observable state
+for the implementation of the abstract operation to be possible.
+Several operations on disjoint subsets of components
+may even be attempted in parallel.
+Hence, there are as many useful notions of partial observability
+as there relevant sets of components to be synchronized.
+
+What more, when there are several composed layers of implementations,
+or when there is an inclusion or selection of implementations,
+% or embedded implementations, as seen below about optimistic evaluation
+% (see section \ref{ss:Optimistic Evaluation}),
+then even for the same subset of components of the same system,
+there may be many distinct observability properties, all of them relevant.
+
+For each way to observe a same concrete system
+as the implementation of some more abstract system,
+there corresponds a different notion of observability
+that may be used for synchronization
+while implementing that more abstract system.
+For efficiency, the kernel may then be able to use as
+weak an observability property as required by the considered abstract operation,
+but no weaker.

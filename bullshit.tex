@@ -999,108 +999,8 @@ is the same as denotational equivalence of the original terms.
 \subsection{Concurrent Implementations}
 \label{ss:Concurrent Implementations}
 
-In our the paper in which we originally proposed this notion of implementation
-\cite{RideauFNI99}, we explained how the computational interpretation of
-the observability property was as a synchronization primitive,
-and how it could be used to model essential phenomena
-in the implementation of concurrent and distributed systems.
-Here is a restatement of this approach.
-
-\subsubsection{Observability as a Synchronization Primitive}
-
-Consider an abstract concurrent system $A$
-(see section \ref{ss:Concurrent Systems} above)
-based on the cartesian product $\Pi_{i \in I} A_i$
-of the component processes $A_i$.
-We want a ``modular'' implementation of $A$ as a concurrent system,
-based on separate implementations $\Inv{\Phi_i}$
-of each $A_i$ with a concrete system $C_i$.
-We thus consider a concurrent system $C$
-whose components are the implementations $C_i$ under Control
-(see \ref{ss:Control} above) together with a monitor $M$
-that will somehow handle scheduling and I/O.
-Note that the monitor could itself in be considered as a concurrent system,
-though for our current purposes it doesn't matter how it can be decomposed;
-in any case, a concurrent implementation will always need one or several
-``system'' components in addition to those ``user'' components
-that reflect activities from more abstract layers.
-
-The problem that concurrent implementations face
-is with implementing communication and non-local modifications
-that happen at the abstract level for some set of the $A_i$'s.
-Interrupting the corresponding concrete implementations $C_i$'s
-may pause the concrete processes anywhere during their execution,
-hence generally not at an observable point,
-whereas the abstract operations are only defined for observable points,
-and trying to implement them at a wrong point may violate important
-system invariants:
-for instance, assuming bank accounts are implemented
-in software as cells in (persistent) memory,
-without any atomic memory-to-memory value transfer operation;
-then transfer of money, that is atomic at the abstract level,
-will have to be done in several underlying concrete operations;
-reading the state of a memory cell while its bank account is
-in the middle of a transaction may yield false results,
-and result in money magically appearing in the system or disappearing from it.
-Once again, the concrete implementation of an abstract operation
-can only apply when the system when the system is in an observable state.
-Now, if communication or non-local modifications are originated by a process,
-then this process may already be in an observable state;
-but all other processes with which it needs communicate won't.
-
-The solution to this problem is that the monitor must be able to
-synchronize interrupted processes in a stable state.
-That is, between the moment that a process is interrupted
-and the moment where some abstract operation may take place,
-the process must be rolled back or rolled forward to a stable state
-compatible with its past observable behavior.
-This is exactly what the observability property
-(see section \ref{ss:Observability} above) was about!
-Hence, the computational meaning of observability is
-as a synchronization primitive in controlled implementations.
-By requiring the $C_i$ to be observable,
-and having for each $C_i$ a computable proof of observability
-that takes us from a stopped state in $C_i$
-to a future state that is observable through $\Phi_i$,
-we can ensure that abstract operations are always possible,
-and that there be no implementation-induced live-lock in the system.
-All in all, we can build a sound observable implementation
-of a concurrent system out of controllable sound observable implementations
-of its components.
-
-Of course, when only a subset of the components are involved
-in a particular abstract operation,
-only these components must be coherently stopped in an observable state
-so as to begin the implementation of the abstract operation;
-several operations on disjoint subsets may even be attempted in parallel.
-Hence, there are as many useful notions of partial observability
-as there relevant sets of components to be synchronizepd.
-Actually, when there is an inclusion or selection of implementations,
-or embedded implementations, as seen below about optimistic evaluation
-(see section \ref{ss:Optimistic Evaluation}),
-then even for the same system or subset of components,
-there may be several different observability properties.
-To each way to observe a same concrete system
-as the implementation of a more abstract system,
-there corresponds a different notion of observability
-that may be used for synchronization
-while implementing that more abstract system.
-The monitor must then be able to use as weak an observability property
-as allows to implement the considered abstract operation, but no weaker.
-
 \subsubsection{Observability in Existing Systems}
 
-This theoretical model allows us to cast a new point of view
-on existing techniques used for synchronization
-in the implementation of operating systems and languages
-offering user-level concurrency through time-sharing or parallelism.
-Time-sharing systems are thus typically implemented
-with a ``kernel'' that handles synchronization
-between a collection of ``user processes'' and ``system services''
-that together implement the abstract computing system.
-Even in absence of time-sharing, multiprocessors must sometimes synchronize
-for global operations such as consensus or garbage collection
-(see section \ref{ss:GC} below) that require system-level support.
 \begin{itemize}
 \item
 Ever since early timesharing systems \cite{THE},
@@ -1281,6 +1181,8 @@ however, a same system implementation
 	so as to achieve observability in an overall efficient way.
 All techniques but polling suppose compiler support,
 	and even polling is better done by the compiler than by hand.
+
+\TODO{Software Transactional Memory, Hardware Transactional Memory}
 
 \section{Comparison to Existing Approaches}
 
