@@ -315,7 +315,21 @@ as distinguished from ``white'' to indicate they are known to be reachable.
 A relabelling a graph is a typical instance of migration,
 and modelling the correctness criteria of a moving garbage collector
 can thus be expressed as a particular case of migration,
-reusing the same conceptual model (and, hopefully, proof tools).
+reusing the same conceptual model (and, hopefully, proof tools).\footnote{
+  As an anecdote for how it is not an abuse
+  to identify Garbage Collection as Migration,
+  in a speech at SPLASH 2010 in Reno, hackers from Linden Lab explained how
+  in Second Life, migrating a script from one server
+  to another server (or to a restarted version of the server)
+  is achieved by reifying (recording) the script state
+  (using exception handlers to catch reification events in lexical scope),
+  shipping the reified data and reflecting (performing) it back
+  in the new server.
+  They also explained that the very same technique was how
+  the garbage collection of unused memory happened for said scripts:
+  by reifying and reflecting the script state as you migrate it
+  from a server to another server or the very same.
+}
 
 An \emph{incremental} moving garbage collector
 modifies the representation in a way interleaved
@@ -365,32 +379,14 @@ where computation is observable,
 at the garbage collection invariants are preserved.
 GC implementors possess a large collection of tricks,
 including
+read barriers, write barriers,
 memory transactions, locks,
 and ensuring that you can always roll back
 from inside critical sections or forward out of them,
 etc.
 All these tricks can be viewed in terms of Observability,
 and most of them can be reused when implementing Observability
-in a wider context.\footnote{
-  As an anecdote for how it is not an abuse
-  to identify Garbage Collection as Migration,
-  in a speech at SPLASH 2010 in Reno, hackers from Linden Lab explained how
-  in Second Life, migrating a script from one server
-  to another server (or to a restarted version of the server)
-  is achieved by reifying (recording) the script state
-  (using exception handlers to catch reification events in lexical scope),
-  shipping the reified data and reflecting (performing) it back
-  in the new server.
-  They also explained that the very same technique was how
-  the garbage collection of unused memory happened for said scripts:
-  by reifying and reflecting the script state as you migrate it
-  from a server to another server or the very same.
-}
-
-  A large virtual reality service is known to garbage collect data
-  in user-defined object behavior controllers
-  by migrating these scripted controller from one server to another indeed!
-  \TODOcite{Second Life at OOPSLA 2010}
+in a wider context.
 
 
 \section{Uses of Migration}
@@ -401,78 +397,87 @@ Once you have a general enough understanding of what constitutes Migration,
 i.e. a change of implementation strategy at runtime,
 then a whole lot of computing activities commonly occurring in computers
 or discussed in computer science start to look like
-particular cases of Migration:
+particular cases of Migration.
 
-\begin{itemize}
-\item
-  \emph{Process Migration}:
-  in the case of distributed system, migration of mobile activities
-  from one host to another, on a same or different architecture.
-  The migrated activities can scale from a single process jumping
-  moving between a handheld device and a desktop computer,
-  to an large set of coordinated servers moving between data centers
-  on different continents.
-\item
-  \emph{Garbage Collection}:
-  Tracing garbage collection can be viewed as migrating the heap from
-  an old space full of garbage to a new fresh space.
-  % (see the section \ref{ssec:GC} on Garbage Collection below)
-\item
-  \emph{Zero Copy Routing}:
-  large amounts of data can be routed from one process to the next
-  by changing the conceptual ownership of the data pages
-  without copying any data, maybe even without touching mapping tables;
-  at an abstract level the data may have moved,
-  but the actual implementation can be extremely efficient.
-\item
-  \emph{Dynamic Configuration}:
-  while the program is running, its environment can be change,
-  its inputs and outputs can be reconnected:
-  its ``environment variables'',
-  the (graphical or text) terminal it's connected to,
-  the sound devices it uses,
-  the network connections to various servers,
-  the logging or debugging settings it uses,
-  many user preferences, etc. ---
-  they can all change without the program noticing,
-  having to notice, or even being able to notice,
-  because they are handled wholly by hypo-programs,
-  and a change is just migration from one hypo-program to another.
-\item
-  \emph{JIT Compilation}:
-  a same function can be implemented differently at different times,
-  by a bytecode interpreter,
-  by some quickly generated native code, or
-  by some aggressively optimized native code.
-  That's migration.
-\item
-  \emph{Dynamic type-directed compilation}:
-  a dynamic JIT can select completely different representations
-  for general data types, depending on the actually observed access patterns
-  and the actually observed types of various data elements.
-  This can be seen as migrating code from some inefficient
-  or invalidated setting to a new setting
-  that allows speedier or type-correct setting\TODOcite{Psyco}.
-\item
-  \emph{Database schema upgrade}:
-  the data migrates from an old representation
-  to a new extended (or restricted) one.
-  Also file format upgrade, etc.
-\item
-  \emph{Software version upgrade}:
-  the entire fleet of servers are upgraded to a new version of the software;
-  this can be seen as migration of the service architecture
-  from one implementation to the next
-  --- assuming you have a high-level enough view of the program
-  that allows for large incompatible changes in computational behavior
-  to keep satisfying customer need (and satisfy it better).
-\item
-  \emph{Refactoring}:
-  Similarly, code refactoring, whether statically before it's running,
-  or dynamically while a program is running,
-  and change in data representation and upgrade of virtual machine code
-  can likewise be seen as change in implementation.
-\end{itemize}
+\subsubsection{Process Migration}
+
+In the case of distributed system, migration of mobile activities
+from one host to another, on a same or different architecture.
+The migrated activities can scale from a single process jumping
+moving between a handheld device and a desktop computer,
+to an large set of coordinated servers moving between data centers
+on different continents.
+
+\subsubsection{Garbage Collection}
+
+Tracing garbage collection can be viewed as migrating the heap from
+an old space full of garbage to a new fresh space.
+% (see the section \ref{ssec:GC} on Garbage Collection below)
+
+\subsubsection{Zero Copy Routing}
+
+Large amounts of data can be routed from one process to the next
+by changing the conceptual ownership of the data pages
+without copying any data, maybe even without touching mapping tables;
+at an abstract level the data may have moved,
+but the actual implementation can be extremely efficient.
+
+\subsubsection{Dynamic Configuration}
+
+While the program is running, its environment can be change,
+its inputs and outputs can be reconnected:
+its ``environment variables'',
+the (graphical or text) terminal it's connected to,
+the sound devices it uses,
+the network connections to various servers,
+the logging or debugging settings it uses,
+many user preferences, etc. ---
+they can all change without the program noticing,
+having to notice, or even being able to notice,
+because they are handled wholly by hypo-programs,
+and a change is just migration from one hypo-program to another.
+
+\subsubsection{JIT Compilation}
+
+With a Just-In-Time Compiler (JIT),
+a same function can be implemented differently at different times:
+in the beginning, it is implemented using a bytecode interpreter;
+if it keeps getting called, soon the JIT compiler will replace it
+by some quickly generated native code;
+and if the dynamic profiler reveals that a lot of time is spent in the function,
+then that code will in turn be replaced by some aggressively optimized native code.
+That's migration.
+
+\subsubsection{Dynamic type-directed compilation}
+
+A dynamic JIT can select completely different representations
+for general data types, depending on the actually observed access patterns
+and the actually observed types of various data elements.
+This can be seen as migrating code from some inefficient
+or invalidated setting to a new setting
+that allows speedier or type-correct setting\TODOcite{Psyco}.
+
+\subsubsection{Database schema upgrade}
+
+The data migrates from an old representation
+to a new extended (or restricted) one.
+Also file format upgrade, etc.
+
+\subsubsection{Software version upgrade}
+
+The entire fleet of servers are upgraded to a new version of the software;
+this can be seen as migration of the service architecture
+from one implementation to the next
+--- assuming you have a high-level enough view of the program
+that allows for large incompatible changes in computational behavior
+to keep satisfying customer need (and satisfy it better).
+
+\subsubsection{Refactoring}
+
+Similarly, code refactoring, whether statically before it's running,
+or dynamically while a program is running,
+and change in data representation and upgrade of virtual machine code
+can likewise be seen as change in implementation.
 
 
 \subsection{A Fruitful Change in Perspective}
@@ -481,81 +486,139 @@ Even when we're considering but existing applications,
 and without imagining any kind of ``migration''
 that has never been implemented before,
 there is are many advantages in view these existing applications
-from the perspective of Migration:
+from the perspective of Migration.
 
-\begin{itemize}
-\item
-  \emph{Correctness}:
-  The Migration perspective provides a semantic framework based on which
-  it becomes possible to ensure correctness by construction,
-  whether formally or informally,
-  despite an exponential number of configuration combinations.
-\item
-  \emph{Dynamism}:
-  The Migration perspective makes it possible \emph{at runtime}
-  to adapt software to relevant changes,
-  without losing any session data,
-  without interrupting fragile interactions or expensive connections,
-  etc.
-\item
-  \emph{Retroactivity}:
-  Migration makes it possible to apply and combine
-  these many different techniques \emph{after the fact}.
-  Traditional systems demand that programmers
-  should specially add support for migration in programs they write,
-  and/or that users should configure configure the execution environment
-  before the program is started,
-  to enable a few specific enumerated kinds of migration.
-  Reflective systems allow migration to be defined and to happen
-  after the program is started, even if the program wasn't specifically written
-  with that kind of migration in mind.
-\item
-  \emph{Composability}:
-  a general framework for migration makes it possible
-  to mix and match and compose several features developed separately,
-  when traditional systems can only migrate according to
-  fixed combinations of features developed together.
-  For instance, a general approach to migration will allow one to move
-  some arbitrary computation from a laptop to a desktop
-  while keeping its video output to the laptop
-  but redirecting the sound output to some loudspeakers on yet another machine;
-  it might also change its garbage collection algorithm
-  to a real-time algorithm to support music generation
-  (which affects memory representation and code generation),
-  all the while the program keeps running.
-  An ad hoc approach to migration might typically allow
-  one of these changes, at most.
-\item
-  \emph{Predictable Savings}:
-  It is entirely predictable that any \emph{successful} software
-  \emph{will} have to be migrated:
-  data centers will become obsolete, overly expensive,
-  go bankrupt, have accidents;
-  data schemas will have to be upgraded eventually
-  to match a reality that changes in predictably unpredictable ways;
-  users will switch from one device to the next,
-  they will want to share with friends on a big screen
-  videos, music or games that they were previously consuming alone
-  on a small screen;
-  etc.
-  Yet most traditional systems (with exceptions like Erlang),
-  by making it extremely hard to retrofit any kind of migration
-  onto computations that weren't specifically designed to be migrated,
-  force enormous future costs on all successful software.
-\end{itemize}
+\subsubsection{Correctness}
+
+The Migration perspective provides a semantic framework based on which
+it becomes possible to ensure correctness by construction,
+whether formally or informally,
+despite an exponential number of configuration combinations.
+
+\subsubsection{Dynamism}
+
+The Migration perspective makes it possible \emph{at runtime}
+to adapt software to relevant changes,
+without losing any session data,
+without interrupting fragile interactions or expensive connections,
+etc.
+
+\subsubsection{Retroactivity}
+
+Migration makes it possible to apply and combine
+these many different techniques \emph{after the fact}.
+Traditional systems demand that programmers
+should specially add support for migration in programs they write,
+and/or that users should configure configure the execution environment
+before the program is started,
+to enable a few specific enumerated kinds of migration.
+Reflective systems allow migration to be defined and to happen
+after the program is started, even if the program wasn't specifically written
+with that kind of migration in mind.
+
+\subsubsection{Composability}
+
+A general framework for migration makes it possible
+to mix and match and compose several features developed separately,
+when traditional systems can only migrate according to
+fixed combinations of features developed together.
+For instance, a general approach to migration will allow one to move
+some arbitrary computation from a laptop to a desktop
+while keeping its video output to the laptop
+but redirecting the sound output to some loudspeakers on yet another machine;
+it might also change its garbage collection algorithm
+to a real-time algorithm to support music generation
+(which affects memory representation and code generation),
+all the while the program keeps running.
+An ad hoc approach to migration might typically allow
+one of these changes, at most.
+
+\subsubsection{Predictable Savings}
+
+It is entirely predictable that any \emph{successful} software
+\emph{will} have to be migrated:
+data centers will become obsolete, overly expensive,
+go bankrupt, have accidents;
+data schemas will have to be upgraded eventually
+to match a reality that changes in predictably unpredictable ways;
+users will switch from one device to the next,
+they will want to share with friends on a big screen
+videos, music or games that they were previously consuming alone
+on a small screen;
+etc.
+Yet most traditional systems (with exceptions like Erlang),
+by making it extremely hard to retrofit any kind of migration
+onto computations that weren't specifically designed to be migrated,
+force enormous future costs on all successful software.
 
 \section{Managing Migration}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\subsection{Transparent Migration}
 
-\subsection{Migration Tower}
+But in a reflective system, just like in traditional systems,
+most migration is managed automatically without the user having to explicitly control it:
+whether memory is migrated from one garbage-collection color to another,
+or a process is migrated from one server to another,
+or a function is migrated from one implementation to another,
+this is usually transparent to the user.
+Sometimes the migration is directly caused by a user request,
+such as a user deciding to disconnect his phone from his laptop,
+his laptop from his desktop, or his desktop from some server.
+But user requests are only a small fraction of the changes in the environment
+that a system usually takes into account when deciding what to migrate where and when.
 
-In a reflective system, just like in traditional systems,
-most migration is managed automatically without the user
-
-Migration Tower:
+Transparent migration can be illustrated with the following tower diagram:
 \thfig{\migrationTower}
 
+The user specifies an abstract computation $A$,
+whether via some source code $S$ or otherwise via a series of interactions.
+Since the computer cannot directly express $A$,
+the user actually specifies the computer-understandable computation $U$
+that implements $A$ (with a semantic $Gap$), that he cares to interact with.
+The level of abstraction of $U$ is also specified,
+implicitly or explicitly, via the user's interactions.
+
+Along the tower of implementation that implements $A$ onto the hardware $H$ via $U$,
+an intermediate abstraction level $V$ offers some kind of virtual machine.
+In the tower of implementation layers between $V$ and $H$, at some point in time
+are the levels $M$ and $C$
+(the letters stand for middle and concrete;
+in practice there may be any number of implementation layers in there).
+Then some meta-object decides to adapt to some change in the environment,
+and migrate the implementation from $M$ and $C$ to alternate levels $M'$ and $C'$
+(there again in practice, it could be any new number or new implementation layers).
+The user doesn't see any change, because the system has maintained the semantics of $U$:
+the overall implementation $\Phi$ of $U$ with $H$ is unchanged.
+Actually the system even maintained the semantics of $V$ underneath $U$.
+But unbeknownst to him, the implementation was changed beneath his feet.
+
+Migration is transparent to the user.
+
+
+\subsection{Implementation Meta-Objects}
+
+The above paragraphs suggest the existence of entities we called the
+\bydef{implementation meta-objects}:
+computations that control the implementation of other computations:
+the garbage collector, the process scheduler, the JIT compiler, etc.
+
+When considered as \emph{internal} to the computation specified by the user,
+these implementation meta-objects appear as details added in hypo-computations,
+as part of the kernel or monitor that controls the low-level computation
+and selects between implementations of the high-level computation.
+
+When considered as \emph{external} to the computation specified by the user,
+they are recognized as entities that are interesting in their own right,
+that can manage the implementations of other computations.
+
+Then, it appears that some users may specify some computations,
+and that the same or other users can independently specify
+implementation meta-objects or \bydef{strategies}
+that will control the implementation of the former computations.
+
+% THIRD dimension of meta?
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
 \NOP{
