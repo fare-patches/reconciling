@@ -321,8 +321,9 @@ reusing the same conceptual model (and, hopefully, proof tools).\footnote{
   in a speech at SPLASH 2010 in Reno, hackers from Linden Lab explained how
   in Second Life, migrating a script from one server
   to another server (or to a restarted version of the server)
-  is achieved by reifying (recording) the script state
-  (using exception handlers to catch reification events in lexical scope),
+  was achieved by reifying (recording) the script state
+  (using an exception handler to catch and process reification events in each lexical scope),
+  % in a way similar to that proposed by Joe Marshall for compiling MIT Scheme on .NET
   shipping the reified data and reflecting (performing) it back
   in the new server.
   They also explained that the very same technique was how
@@ -609,28 +610,169 @@ and selects between implementations of the high-level computation.
 
 When considered as \emph{external} to the computation specified by the user,
 they are recognized as entities that are interesting in their own right,
-that can manage the implementations of other computations.
+as ante-computations that manage the implementation of the computation
+as a post-computation.
 
 Then, it appears that some users may specify some computations,
 and that the same or other users can independently specify
 implementation meta-objects or \bydef{strategies}
 that will control the implementation of the former computations.
+The constraint that said strategies shall correctly implement
+the semantics of the user-provided computation may or may not be automatically enforced.
 
-% THIRD dimension of meta?
+Most existing systems are not capable of expressing the constraint, much less enforcing it.
+They mostly do not even try, because the cost of developing proven-correct programs
+is considered prohibitive compared to the value at risk in most applications
+should correctness be found lacking.
+But as software applications scale to ever more valuable activities and sizes,
+with ever increased catastrophic risk from failure of their small shared core,
+the fixed cost of proving at least this core correct will soon be overwhelmed
+by the cost of leaving it at risk.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+% Is there a THIRD dimension of meta? Or is it just a combination of previously identified two?
+
+In any case, the notion of managing migration naturally leads to the question of
+an architecture to organize these implementation meta-objects.
+\metarem{This will be the topic of a future chapter.} % XXX
 
 
-\NOP{
 \chapter{Natural Transformations of Implementations}
 
-Automatic Instrumentation,
-Code and Data Coverage,
-Omniscient debugging,
+\section{Automatable Transformations}
+
+\subsection{Code Instrumentation}
+
+Many common tools used by programmers in refining their programs rely on
+some kind of code \bydef{instrumentation},
+whereby additional instructions are systematically inserted by the compiler
+to achieve certain effects, typically to give the user
+more visibility or more control over the execution of a computation:
+tracing, logging, filtering or intercepting some events such as function calls,
+trapping when some situation is detected,
+single-stepping through the execution,
+profiling the performance of various code paths,
+accumulating usage statistics based on which
+to drive future (automated or manual) optimizations,
+computing code coverage of various test suites,
+etc.
+
+Unhappily, each of these tools only ever works at a single level of abstraction,
+usually for one general purpose programming language
+that the tools authors cared to painfully implement the instrumentation for.
+To be general purpose enough as to make the instrumentation effort worthwhile,
+said level of abstraction ends usually up being several layers of abstractions
+below what end-users actually care about.
+For instance, if the computations that one cares about are written in some
+``configuration language'' itself implemented by an interpreter written in C++,
+then all the wonderful profiling tools available for C++ won't help the user
+find out which part of his ``configuration'' is abnormally slow, only
+which parts of the interpreter are most used while running it ---
+which does provide a hint indeed, but a flimsy one,
+compared to the profiler could tell if the program were written directly in C++.
+Conversely, if the phenomenon being studied happens below the level of abstraction
+provided by the instrumentation
+(say, a bug in the compiler, the kernel, or the processor itself),
+then the instrumentation is also much less useful than if it happens
+at the designed level of abstraction, since the tool won't be able to
+express the precise anomaly that is occurring.
+
+In either case, all these instrumentations are tied to one level of abstraction,
+and not very usable if at all to help address software issues at a different level.
+Since most issues are at a different level,
+the return on investment of the existing tools is low,
+and equivalent tools are sorely missed at most levels of abstraction that users care about.
+Some developers may try to force development to happen in a language that is fully supported
+by instrumentation tools, but then may face complexity explosion, robustness issues,
+security issues, etc., as said language is a mismatch to the task at hand in terms of expressiveness.
+
+Now, if you consider implementations as first-class entities,
+it becomes possible to automate, generalize and compose code instrumentation,
+and make it usable at whichever level of abstraction a programmer is interested in.
+The many known techniques that people traditionally implement
+the hard way in a few special cases, that usually can't be combined,
+then become general purpose techniques that are readily available and composable
+at whichever level of abstraction programmers need them.
+Our theory of implementation makes it possible to commoditize
+instrumentation practices that would otherwise remain artisanal.
+
+
+\subsection{Tracing and Logging}
+
+Tracing and logging are instrumentation techniques whereby some ``events'' are recognized,
+either nodes or arrows in the operational semantics, upon which
+the instrumentation adds additional code that displays a summary of the event to the developer,
+or stores it in a log file for further analysis.
+The events are typically a function being called, or a function returning a value to its caller;
+it can also be a variable being modified, some system call or special I/O action taking place, etc.
+
+Tracing is often used while debugging a computation,
+to determine whether the control flows as intended or fails to,
+and if so at which precise point it fails.
+Logging is often used to audit the performance or security of running services,
+or to obtain a baseline to which to compare the evolution of the program and of its test runs.
+
+
+
+
+\subsection{Code and Data Coverage}
+
+\subsection{Omniscient Debugging}
+
+Also known as Time-Travel Debugging.
+
+\subsection{Access Control}
+
+Filtering of system calls -- not just at the level of ``the'' operating system kernel,
+but at the level of whichever application the programmer cares for, with its application ``kernel''.
+User-controllable capability models.
+
+
+\section{Natural Transformations}
+
+% In category theory
+
+\NOP{
 Resource Accounting,
 Parallelization,
 Orthogonal persistence,
 Virtualization,
 etc.
-
 }
+
+\NOP{
+Formalization:
+
+If $F$ and $G$ are functors between the categories $C$ and $D$,
+then a natural transformation $η$ from $F$ to $G$ is
+a family of morphisms that satisfy two requirements.
+The natural transformation must associate to every object $X$ in $C$
+a morphism $ηX : F(X) → G(X)$ between objects of $D$.
+The morphism $ηX$ is called the component of $η$ at $X$.
+Components must be such that for every morphism $f : X → Y$ in $C$ we have:
+$$\eta_Y \circ F(f) = G(f) \circ \eta_X$$
+
+Let $\Inv\Phi$ and $\Inv\Phi$ be implementations of $A$ with $C$,
+then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
+a family of arrows that satisfy two requirements.
+The natural transformation must associate to every abstract node $a$ in $A$
+a morphism $ηa : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
+Or more precisely, since $\Inv\Phi$ is non deterministic,
+for every $c$ such that $\Phi(c) = a$,
+and every $c'$ in $C$ such that $\Psi(c') = a$
+% Or should c' be existentially quantified?
+there is a $η_{a,c,c'} : c → c'$, the component of $η$ at $a,c,c'$.
+Components must be such that for every arrow $g : a → a'$ in $A$ we have:
+$$ηa' ∘ \Inv\Phi(g) = \Inv\Psi(g) ∘ ηa$$
+More precisely if $h : c → c'$ and $\Phi(h) = g$
+there exists $h' : c'' → c'''$ with $\Psi(h') = g$ such that
+$$η_{a',c',c'''} ∘ h = h' ∘ η_{a,c,c''}$$.
+% To go to existential on c', that means $x_η(c) = c'$, $x_η(c') = c'''$
+The component of $η$ at $a,c,c'$ represents the additional effects
+that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
+
+https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
+}
+
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
