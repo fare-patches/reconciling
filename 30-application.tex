@@ -685,6 +685,9 @@ Some developers may try to force development to happen in a language that is ful
 by instrumentation tools, but then may face complexity explosion, robustness issues,
 security issues, etc., as said language is a mismatch to the task at hand in terms of expressiveness.
 
+
+\subsection{Abstracting Instrumentation}
+
 Now, if you consider implementations as first-class entities,
 it becomes possible to automate, generalize and compose code instrumentation,
 and make it usable at whichever level of abstraction a programmer is interested in.
@@ -695,6 +698,60 @@ at whichever level of abstraction programmers need them.
 Our theory of implementation makes it possible to commoditize
 instrumentation practices that would otherwise remain artisanal.
 
+The key is first to understand an instrumentation as a \bydef{Natural Transformation}
+of an implementation into a modified implementation,
+and second to abstract away the specific implementations on which a transformation operates
+and make them parameters of a generalized instrumentation technique.
+Thus, instead of being able to trace or profile function calls in C++,
+you'll be able to trace or profile function call in any language
+at any abstraction level of your development environment
+for which you can describe some piece of the operational semantics
+as calling a function or returning from it.
+
+\subsection{Natural Transformations}
+
+In category theory, if $F$ and $G$ are functors between the categories $C$ and $D$,
+then a natural transformation $η$ from $F$ to $G$ is
+a family of morphisms that satisfy two requirements.
+The natural transformation must associate to every object $X$ in $C$
+a morphism $ηX : F(X) → G(X)$ between objects of $D$.
+The morphism $ηX$ is called the component of $η$ at $X$.
+Components must be such that for every morphism $f : X → Y$ in $C$ we have:
+$$\eta_Y \circ F(f) = G(f) \circ \eta_X$$
+
+The notion has to be generalized a little bit to apply to profunctors:
+Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
+then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
+a family of arrows that satisfy two requirements.
+The natural transformation must associate to every abstract node $a$ in $A$
+a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
+Or more precisely, since $\Inv\Phi$ is non-deterministic,
+for every $c$ such that $\Phi(c) = a$,
+and every $c'$ in $C$ such that $\Psi(c') = a$
+% Or should c' be existentially quantified?
+there is a $η_{a,c,c'} : c → c'$, the component of $η$ at $a,c,c'$.
+Components must be such that for every arrow $g : a → a'$ in $A$ we have:
+$$η_{a'} ∘ \Inv\Phi(g) = \Inv\Psi(g) ∘ η_a$$
+More precisely if $h : c → c'$ and $\Phi(h) = g$
+there exists $h' : c'' → c'''$ with $\Psi(h') = g$ such that
+$$η_{a',c',c'''} ∘ h = h' ∘ η_{a,c,c''}$$.
+% To go to existential on c', that means $x_η(c) = c'$, $x_η(c') = c'''$
+The component of $η$ at $a,c,c'$ represents the additional effects
+that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
+
+Note that remarkably, whereas in all our implementation properties,
+we emphasized how it was the inverse of an implementation that was functorial,
+and followed the interpretation arrows ``up'' from concrete to abstract,
+with these natural transformations,
+we actually follow the implementation arrows ``down'' from abstract to concrete
+then apply a natural transformation between two such downward implementation profunctors.
+
+% https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
+
+
+\section{Common Transformations}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \subsection{Tracing and Logging}
 
@@ -711,8 +768,20 @@ and if so at which precise point it fails.
 Logging is often used to audit the performance or security of running services,
 or to obtain a baseline to which to compare the evolution of the program and of its test runs.
 
+A good interactive development platform will let you enable and disable tracing
+for individual functions.
+% XXXXXXXXXXXXXXXX
+
+Note the relationship to Aspect-Oriented Programming:
+code instrumentation as well as Aspect-Oriented Programming depend
+on having defined ``join-points'' in the operational semantics of the abstract computation.
+Except that AOP is usually used somewhat more statically to define the program that is to run,
+whereas tracing, logging, and other forms of instrumentation are often used dynamically
+to debug or monitor a previously defined program.
+In the end, it is the same set of techniques viewed from a different angle.
 
 
+\subsection{Profiling and Resource Accounting}
 
 \subsection{Code and Data Coverage}
 
@@ -727,52 +796,10 @@ but at the level of whichever application the programmer cares for, with its app
 User-controllable capability models.
 
 
-\section{Natural Transformations}
+\subsection{Access Control}
 
-% In category theory
+\subsection{Parallelization}
 
-\NOP{
-Resource Accounting,
-Parallelization,
-Orthogonal persistence,
-Virtualization,
-etc.
-}
+\subsection{Orthogonal Persistence}
 
-\NOP{
-Formalization:
-
-If $F$ and $G$ are functors between the categories $C$ and $D$,
-then a natural transformation $η$ from $F$ to $G$ is
-a family of morphisms that satisfy two requirements.
-The natural transformation must associate to every object $X$ in $C$
-a morphism $ηX : F(X) → G(X)$ between objects of $D$.
-The morphism $ηX$ is called the component of $η$ at $X$.
-Components must be such that for every morphism $f : X → Y$ in $C$ we have:
-$$\eta_Y \circ F(f) = G(f) \circ \eta_X$$
-
-Let $\Inv\Phi$ and $\Inv\Phi$ be implementations of $A$ with $C$,
-then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
-a family of arrows that satisfy two requirements.
-The natural transformation must associate to every abstract node $a$ in $A$
-a morphism $ηa : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
-Or more precisely, since $\Inv\Phi$ is non deterministic,
-for every $c$ such that $\Phi(c) = a$,
-and every $c'$ in $C$ such that $\Psi(c') = a$
-% Or should c' be existentially quantified?
-there is a $η_{a,c,c'} : c → c'$, the component of $η$ at $a,c,c'$.
-Components must be such that for every arrow $g : a → a'$ in $A$ we have:
-$$ηa' ∘ \Inv\Phi(g) = \Inv\Psi(g) ∘ ηa$$
-More precisely if $h : c → c'$ and $\Phi(h) = g$
-there exists $h' : c'' → c'''$ with $\Psi(h') = g$ such that
-$$η_{a',c',c'''} ∘ h = h' ∘ η_{a,c,c''}$$.
-% To go to existential on c', that means $x_η(c) = c'$, $x_η(c') = c'''$
-The component of $η$ at $a,c,c'$ represents the additional effects
-that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
-
-https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
-}
-
-
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
+\subsection{Virtualization}
