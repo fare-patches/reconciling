@@ -710,14 +710,14 @@ as calling a function or returning from it.
 
 \subsection{Natural Transformations}
 
-In category theory, if $F$ and $G$ are functors between the categories $C$ and $D$,
-then a natural transformation $η$ from $F$ to $G$ is
+In category theory, if $\phi$ and $\psi$ are functors between the categories $A$ and $C$,
+then a natural transformation $η$ from $\phi$ to $\psi$ is
 a family of morphisms that satisfy two requirements.
-The natural transformation must associate to every object $X$ in $C$
-a morphism $ηX : F(X) → G(X)$ between objects of $D$.
-The morphism $ηX$ is called the component of $η$ at $X$.
-Components must be such that for every morphism $f : X → Y$ in $C$ we have:
-$$\eta_Y \circ F(f) = G(f) \circ \eta_X$$
+The natural transformation must associate to every object $a$ in $A$
+a morphism $η_a : \phi(a) → \psi(a)$ between objects of $C$.
+The morphism $η_a$ is called the component of $η$ at $a$.
+Components must be such that for every morphism $f : a → a'$ in $A$ we have:
+$$η_{a'} \circ \phi(f) = \psi(f) \circ η_{a}$$
 
 The notion has to be generalized a little bit to apply to profunctors:
 Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
@@ -727,31 +727,62 @@ The natural transformation must associate to every abstract node $a$ in $A$
 a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
 Or more precisely, since $\Inv\Phi$ is non-deterministic,
 for every $c$ such that $\Phi(c) = a$,
-and every $c'$ in $C$ such that $\Psi(c') = a$
+and every $d$ in $C$ such that $\Psi(d) = a$
 % Or should c' be existentially quantified?
-there is a $η_{a,c,c'} : c → c'$, the component of $η$ at $a,c,c'$.
-Components must be such that for every arrow $g : a → a'$ in $A$ we have:
-$$η_{a'} ∘ \Inv\Phi(g) = \Inv\Psi(g) ∘ η_a$$
-More precisely if $h : c → c'$ and $\Phi(h) = g$
-there exists $h' : c'' → c'''$ with $\Psi(h') = g$ such that
-$$η_{a',c',c'''} ∘ h = h' ∘ η_{a,c,c''}$$.
-% To go to existential on c', that means $x_η(c) = c'$, $x_η(c') = c'''$
-The component of $η$ at $a,c,c'$ represents the additional effects
+there is a $η_{a,c,d} : c → d$, the component of $η$ at $a,c,d$.
+Components must be such that for every arrow $f : a → a'$ in $A$ we have:
+$$η_{a'} ∘ \Inv\Phi(f) = \Inv\Psi(f) ∘ η_a$$
+More precisely if $g : c → c'$ and $\Phi(g) = f$
+there exists $h : d → d'$ with $\Psi(h) = f$ such that
+$$η_{a',c',d'} ∘ g = h ∘ η_{a,c,d}$$
+% To go to existential on d, that means $x_η(c) = d$, $x_η(c') = d'$
+The component of $η$ at $a,c,d$ represents the additional effects
 that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
 
-Note that remarkably, whereas in all our implementation properties,
-we emphasized how it was the inverse of an implementation that was functorial,
-and followed the interpretation arrows ``up'' from concrete to abstract,
-with these natural transformations,
+Note that remarkably, these natural transformations are
+between implementations, not between interpretations:
+indeed in all our implementation properties,
+we previously emphasized how it was the inverse of an implementation that was functorial,
+and as far as specifying correctness goes, we mostly followed the interpretation arrows
+``up'' from concrete to abstract;
+but with these natural transformations,
 we actually follow the implementation arrows ``down'' from abstract to concrete
 then apply a natural transformation between two such downward implementation profunctors.
+Thus in the ``cone'' $a,c,d$ the common origin is the abstract node $a$
+and the two distinct images are the concrete nodes $c$ and $d$ (via distinct implementations).
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
 
+\subsection{Instrumentation vs Aspect Oriented Programming}
+
+Note the relationship between Instrumentation and Aspect-Oriented Programming
+(\ref{Aspect Oriented Programming}):
+the ``events'' that may be traced or logged or otherwise instrumented
+are called ``join-points'' in Aspect-Oriented Programming;
+in both cases they are typically function calls,
+but may be arbitrary points during the evaluation,
+as long as the programmer can somehow recognize and define them as such.
+The programmer can then specify a set of join-points, called a pointcut in AOP parlance,
+at which some code, called an advice,
+will be run before, after, around or instead of the code normally run at the join-point
+(though hopefully preserving the high-level invariants of the code
+as specified by the programmer, whatever they may be).
+
+The difference is that AOP is usually used somewhat more statically
+to define the program that is to run, at which point there is more freedom
+for the advice to override or modify the behavior of the original program
+in ways that do \emph{not} fully preserve its semantics,
+but transform it into something better suited to the programmer's needs.
+By contrast, the kind of tracing, logging, and other forms of instrumentation
+that are used outside of AOP typically are configured in a more dynamic way,
+and do not interfere with the semantics of the non-instrumented program in any substantial way.
+Yet, in the end, it is the same set of techniques,
+just viewed from a different angle and
+applied at a slightly different time by different people
+within slightly different constraints.
+
 
 \section{Common Transformations}
-
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \subsection{Tracing and Logging}
 
@@ -759,8 +790,10 @@ Tracing and logging are instrumentation techniques whereby some ``events'' are r
 either nodes or arrows in the operational semantics, upon which
 the instrumentation adds additional code that displays a summary of the event to the developer,
 or stores it in a log file for further analysis.
-The events are typically a function being called, or a function returning a value to its caller;
-it can also be a variable being modified, some system call or special I/O action taking place, etc.
+An event is typically a function being called with some arguments, or
+the same function returning a value to its caller;
+but an event can also be a variable being modified, some system call being issued or returned from,
+or special I/O action taking place, etc.
 
 Tracing is often used while debugging a computation,
 to determine whether the control flows as intended or fails to,
@@ -768,17 +801,30 @@ and if so at which precise point it fails.
 Logging is often used to audit the performance or security of running services,
 or to obtain a baseline to which to compare the evolution of the program and of its test runs.
 
-A good interactive development platform will let you enable and disable tracing
-for individual functions.
-% XXXXXXXXXXXXXXXX
+Now, a good interactive development platform will let you enable and disable tracing
+for individual functions, maybe even allowing the tracer to inspect the event data
+whenever deciding whether to log it or not, and which details to include or not in the trace.
+All the tracing user has to do is naming some functions;
+then any function call event involving these functions will be traced;
+or will cease to be when the user decides not to trace them anymore.
 
-Note the relationship to Aspect-Oriented Programming:
-code instrumentation as well as Aspect-Oriented Programming depend
-on having defined ``join-points'' in the operational semantics of the abstract computation.
-Except that AOP is usually used somewhat more statically to define the program that is to run,
-whereas tracing, logging, and other forms of instrumentation are often used dynamically
-to debug or monitor a previously defined program.
-In the end, it is the same set of techniques viewed from a different angle.
+In the case of logging, the programmer explicitly defines the events in the source code;
+however the logging infrastructure can typically be configured
+independently from the program and often dynamically;
+it can then decide where to route the log messages, depending its own criteria,
+based on their content and on various annotations provided by the programmer,
+that detailing their degree of seriousness, confidentiality, etc.
+
+Now, whether events are displayed to the user or saved in a file,
+if you consider that tracing and logging are
+sending output to a channel invisible to the computation's abstract semantics,
+then the addition or substraction of this output trivially preserves said abstract semantics.
+Adding the tracing or logging of various functions is a Natural Transformation
+that adds these effects;
+removing the tracing or logging of the same functions is another Natural Transformation,
+a Forgetful Natural Transformation, that removes these effects.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
 \subsection{Profiling and Resource Accounting}
@@ -787,7 +833,7 @@ In the end, it is the same set of techniques viewed from a different angle.
 
 \subsection{Omniscient Debugging}
 
-Also known as Time-Travel Debugging.
+Also known as Time-Travel Debugging or Reverse Debugging.
 
 \subsection{Access Control}
 
