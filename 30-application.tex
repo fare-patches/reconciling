@@ -508,7 +508,7 @@ etc.
 
 Migration makes it possible to apply and combine
 these many different techniques \emph{after the fact}.
-Traditional systems demand that programmers
+Traditional systems demand that developers
 should specially add support for migration in programs they write,
 and/or that users should configure configure the execution environment
 before the program is started,
@@ -642,7 +642,7 @@ an architecture to organize these implementation meta-objects.
 
 \subsection{Code Instrumentation}
 
-Many common tools used by programmers in refining their programs rely on
+Many common tools used by developers in refining their programs rely on
 some kind of code \bydef{instrumentation},
 whereby additional instructions are systematically inserted by the compiler
 to achieve certain effects, typically to give the user
@@ -690,11 +690,11 @@ security issues, etc., as said language is a mismatch to the task at hand in ter
 
 Now, if you consider implementations as first-class entities,
 it becomes possible to automate, generalize and compose code instrumentation,
-and make it usable at whichever level of abstraction a programmer is interested in.
+and make it usable at whichever level of abstraction a developer is interested in.
 The many known techniques that people traditionally implement
 the hard way in a few special cases, that usually can't be combined,
 then become general purpose techniques that are readily available and composable
-at whichever level of abstraction programmers need them.
+at whichever level of abstraction developers need them.
 Our theory of implementation makes it possible to commoditize
 instrumentation practices that would otherwise remain artisanal.
 
@@ -761,18 +761,18 @@ the ``events'' that may be traced or logged or otherwise instrumented
 are called ``join-points'' in Aspect-Oriented Programming;
 in both cases they are typically function calls,
 but may be arbitrary points during the evaluation,
-as long as the programmer can somehow recognize and define them as such.
-The programmer can then specify a set of join-points, called a pointcut in AOP parlance,
+as long as the developer can somehow recognize and define them as such.
+The developer can then specify a set of join-points, called a pointcut in AOP parlance,
 at which some code, called an advice,
 will be run before, after, around or instead of the code normally run at the join-point
 (though hopefully preserving the high-level invariants of the code
-as specified by the programmer, whatever they may be).
+as specified by the developer, whatever they may be).
 
 The difference is that AOP is usually used somewhat more statically
 to define the program that is to run, at which point there is more freedom
 for the advice to override or modify the behavior of the original program
 in ways that do \emph{not} fully preserve its semantics,
-but transform it into something better suited to the programmer's needs.
+but transform it into something better suited to the developer's needs.
 By contrast, the kind of tracing, logging, and other forms of instrumentation
 that are used outside of AOP typically are configured in a more dynamic way,
 and do not interfere with the semantics of the non-instrumented program in any substantial way.
@@ -804,15 +804,15 @@ or to obtain a baseline to which to compare the evolution of the program and of 
 Now, a good interactive development platform will let you enable and disable tracing
 for individual functions, maybe even allowing the tracer to inspect the event data
 whenever deciding whether to log it or not, and which details to include or not in the trace.
-All the tracing user has to do is naming some functions;
+All the interacting developer has to do is name some functions;
 then any function call event involving these functions will be traced;
-or will cease to be when the user decides not to trace them anymore.
+or will cease to be when the developer decides not to trace them anymore.
 
-In the case of logging, the programmer explicitly defines the events in the source code;
+In the case of logging, the developer explicitly defines the events in the source code;
 however the logging infrastructure can typically be configured
 independently from the program and often dynamically;
 it can then decide where to route the log messages, depending its own criteria,
-based on their content and on various annotations provided by the programmer,
+based on their content and on various annotations provided by the developer,
 that detailing their degree of seriousness, confidentiality, etc.
 
 Now, whether events are displayed to the user or saved in a file,
@@ -820,27 +820,89 @@ if you consider that tracing and logging are
 sending output to a channel invisible to the computation's abstract semantics,
 then the addition or substraction of this output trivially preserves said abstract semantics.
 Adding the tracing or logging of various functions is a Natural Transformation
-that adds these effects;
+that adds these systematic effects;
 removing the tracing or logging of the same functions is another Natural Transformation,
-a Forgetful Natural Transformation, that removes these effects.
+a Forgetful Natural Transformation, that removes these effects
+(as if redirecting the invisible channel to the bit bucket).
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\subsection{Single-Stepper}
+
+A single-stepper instruments a computation
+so it will stop before every step,
+and wait for the human operator (or a controlling program)
+to tell it to continue processing.
+Some single-steppers rely on hardware support to do the stepping itself;
+other steppers do it all in software.
+If tracing adds outputs, single-stepping adds inputs:
+between every two consecutive steps of computation there will now be
+a wait on external input.
+
+A single-stepper allows a human to inspect the state of the computation
+and visualize its progress,
+either to learn the proper behavior of a working computation,
+or to understand a debug a buggy computation.
+Single-stepping may also be a preliminary transformation
+that later enables further transformations to e.g.
+record state changes between every consecutive steps,
+keep running until the very first time some condition is met,
+synchronize two slightly out-of-synch copies of a computation, etc.
+
+Of course, there may be infinitely many interesting notions for what ``a step'' is.
+One view may see the evaluation of some function as a single step,
+whereas another view might see it as decomposed into millions of steps.
+
+Given any implementation with a Strong Step Preservation property
+(see \ref{Strong Step Preservation}),
+there is a simple Natural Transformation from the initial implementation
+to one that requests input between every step,
+on a channel that is invisible to the abstract program.
+And given the single-stepping implementation listening to such a channel,
+we can retrieve the original implementation with a forgetful Natural Transformation
+where the invisible channel is bound to an ever-ready channel
+that always requests the continuation of the computation.
+
+
+\subsection{Omniscient Debugging}
+
+Once the computation has been divided in steps,
+it is possible to record at every step the changes in the state of the computation.
+And it becomes possible to keep a relatively compact, indexed representation of all these changes,
+that one can search and query according to various criteria such as:
+When was some variable bound to some unacceptable value, and
+what were the other variables in scope bound to at that time,
+and the intermediate values and continuations from surrounding expressions being computed?
+Through what chain of intermediate transfers was one value transfered
+from one place to another where it shouldn't have landed?
+What if you replay from one point with this change in variable bindings, or that change in code?
+What if you undo or redo smaller parts of the computation until you pinpoint
+what exactly went wrong and where?
+
+Debugging based on such a complete model of all the steps during a computation
+is called \bydef{Omniscient Debugging}, also known as
+\bydef{Time-Travel Debugging} or \bydef{Reverse Debugging}.
+
+There is another natural transformation from an implementation that preserves steps
+to one that can record and index the computation at every step.
+And this transformation can be abstracted given a description of an abstract computation,
+a model of the space of computation state and how to index or query it,
+and a specification of how each step affects the model.
+Then, instead of having Omniscient Debugging just for the low-level virtual machine
+several levels of abstraction below one's application,
+one could achieve it a exactly the level of abstraction that one cares for.
 
 
 \subsection{Profiling and Resource Accounting}
 
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 \subsection{Code and Data Coverage}
-
-\subsection{Omniscient Debugging}
-
-Also known as Time-Travel Debugging or Reverse Debugging.
 
 \subsection{Access Control}
 
 Filtering of system calls -- not just at the level of ``the'' operating system kernel,
-but at the level of whichever application the programmer cares for, with its application ``kernel''.
+but at the level of whichever application the developer cares for, with its application ``kernel''.
 User-controllable capability models.
-
 
 \subsection{Access Control}
 
