@@ -692,9 +692,13 @@ Now, if you consider implementations as first-class entities,
 it becomes possible to automate, generalize and compose code instrumentation,
 and make it usable at whichever level of abstraction a developer is interested in.
 The many known techniques that people traditionally implement
-the hard way in a few special cases, that usually can't be combined,
-then become general purpose techniques that are readily available and composable
-at whichever level of abstraction developers need them.
+the hard way in a few special cases, that usually can't be combined;
+with first-class implementations, these techniques become general purpose;
+they are readily available at whichever level of abstraction developers need them;
+they can be composed, their inputs can be the result of composition,
+and their outputs can partake in compositions, etc.
+One instrumentation technique can be implemented once or twice,
+and become available to any program in any language.
 Our theory of implementation makes it possible to commoditize
 instrumentation practices that would otherwise remain artisanal.
 
@@ -707,6 +711,7 @@ you'll be able to trace or profile function call in any language
 at any abstraction level of your development environment
 for which you can describe some piece of the operational semantics
 as calling a function or returning from it.
+
 
 \subsection{Natural Transformations}
 
@@ -752,6 +757,7 @@ Thus in the ``cone'' $a,c,d$ the common origin is the abstract node $a$
 and the two distinct images are the concrete nodes $c$ and $d$ (via distinct implementations).
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
+
 
 \subsection{Instrumentation vs Aspect Oriented Programming}
 
@@ -892,22 +898,85 @@ several levels of abstraction below one's application,
 one could achieve it a exactly the level of abstraction that one cares for.
 
 
-\subsection{Profiling and Resource Accounting}
+\subsection{Profiling}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+Instead of tracking every single change in the state of the computation,
+it is cheaper and sometimes sufficient to track only a synthetic summary thereof:
+how much memory was used, how much cpu time was spent,
+how many blocks were read from disk, how many packets were sent or received on the network,
+what operating capabilities were used, how well various caches behaved,
+how many errors of each kind were caught, etc.
+When this resource accounting is correlated to which parts of the code or data caused
+the resources to be consumed, it yields \bydef{profiling} information.
+Profiling can be crucial to detect and address performance bugs and security issues,
+to direct the developer's focus to parts of the system with the most urgent issues,
+or to forecast the usage of some resources and provision them accordingly.
+
+There too, the collection of Profiling information,
+being a reduction of the information collected via Omniscient Debugging,
+can be viewed as a natural transformation of implementation
+from one that doesn't collection information to one that does
+--- or once again, back, via a forgetful transformation that drops the collected information.
+This means that you can automatically extract a useful profiling tool
+applicable to an arbitrary DSL for which you possess an implementation
+with a suitably declarative description.
+And there again, the logical specification of the profiling tool,
+that can be made correct by construction,
+can yield an efficient implementation of the tool,
+using a suitably declarative programming language,
+with a compiler capable of deforestation of intermediate representations:
+specify the reduction in terms of the richer Omniscient representation,
+but compute and collect only the much cheaper reduced representation.
+
 
 \subsection{Code and Data Coverage}
 
+When the reduced information that you profile and index is about
+which pieces of code (respectively data) were used
+during a collection of (test or actual) runs,
+what you have is code (respectively data) \bydef{Coverage}.
+Coverage is usually profiled systematically using a single-bit count,
+or indexing for each piece of code (respectively data) covered
+some summary of the context in which it was used;
+but it could also be profiled statistically using approximated frequencies.
+
+Given a code base, coverage allows you to improve your tests,
+to make sure your code is well-tested and will not experience regressions.
+Given a set of tests, Coverage allows you to safely remove dead code (resp. data),
+which can simplify your codebase and enable refactorings formerly blocked
+by the dead code (resp. data).
+Given some actual usage data, coverage allows you to determine
+how you can modify your application to better suit user demand,
+by simplifying away overly complex parts of the code,
+or elaborating overly undevelopped parts.
+
+Constructing coverage tools in a declarative way makes it possible
+for any program in any language to benefit from coverage,
+at whichever level of abstraction developers care about.
+
+
 \subsection{Access Control}
 
-Filtering of system calls -- not just at the level of ``the'' operating system kernel,
-but at the level of whichever application the developer cares for, with its application ``kernel''.
-User-controllable capability models.
+A different kind of instrumentation consists in
+filtering certain subcomputations such as
+system calls, input/output, access to certain variables,
+reduction of certain terms, etc., to ascertain that
+the computation is authorized to run those subcomputations,
+that it possesses proper access rights, credentials or capabilities,
+that it isn't trying to use a forbidden or dangerous combination of parameters, etc.
+In the context of this \bydef{Access Control},
+system calls are not limited to calls into ``the'' operating system kernel,
+but can be an arbitrary interface between a ``user'' space and a ``system'' space,
+as delimited by the developer to distinguish between what is under the control
+of an relatively untrusted user, and what is fully under control of the ``system''.
 
-\subsection{Access Control}
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 
 \subsection{Parallelization}
 
+
 \subsection{Orthogonal Persistence}
+
 
 \subsection{Virtualization}
