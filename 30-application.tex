@@ -970,13 +970,57 @@ but can be an arbitrary interface between a ``user'' space and a ``system'' spac
 as delimited by the developer to distinguish between what is under the control
 of an relatively untrusted user, and what is fully under control of the ``system''.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+As usual, writing one set of access control tools once makes them available
+at all levels of abstraction.
+However, in the case of security, any savings in terms of engineering resources pale before
+the ability of describing and automatically enforcing security properties
+at the suitable level of abstraction for each program:
+having the enforcement focus at the wrong level, or
+having to manually translate the enforcement between two levels of abstraction
+(and what more manually maintaining it as the code evolves)
+pretty much guarantees that the software \emph{will} be subverted.
 
 
-\subsection{Parallelization}
+\subsection{Concurrency Control}
+
+Parallelizing a computation written in an otherwise sequential language
+based on declared or inferred dependencies between subcomputations,
+or serializing a computation written in a concurrent language
+to achieve a deterministic result
+can both be seen as Natural Transformations that preserve
+the more abstract semantics of the computation.
+By specifying computational semantics that are compatible
+with the considered reordering of subcomputations,
+programmers can thus decouple the overall meaning of the computation
+from the evaluation strategy that may be used to compute it,
+depending on the situation.
+
+A software debugger, a hardware FPGA or ASIC,
+a multicore computation by a trusting developer,
+a single-threaded evaluation by an untrusting server,
+a massively distributed computation in a private farm,
+an interactive demonstration in a browser, etc.:
+They each provide a different context in which the very same computation
+can be implemented with very different characteristics
+with respect to concurrency as well as other settings.
+
+There exist many tools to automate concurrency control
+of some or some other specific language,
+often specially crafted for the purpose.
+These tools could be made more general
+with a framework for first-class implementations:
+by making explicit the dependencies in the flow of values being computed,
+and making these dependencies an explicit parameter
+of the control tool,
+the tool is then factored into a general concurrency-handling part
+that can be reused on any computation for which the dependencies are specified,
+which is applicable to a wide variety of programming languages.
 
 
 \subsection{Orthogonal Persistence}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 
 
 \subsection{Virtualization}
