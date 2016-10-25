@@ -1017,10 +1017,49 @@ that can be reused on any computation for which the dependencies are specified,
 which is applicable to a wide variety of programming languages.
 
 
+\subsection{Optimistic Evaluation}
+
+Optimistic Evaluation is natural transformation of implementations,
+whereby speculative fragments of computations are evaluated
+before some information is known as to whether said fragments are valid or not.
+If at some later point it is found that the premise of the fragment was invalidated,
+while the fragment is still running or after it has completed,
+then the intermediate or final results of this fragment are thrown away,
+and any side-effects by this fragment are reverted
+(which in particular means that speculative fragments
+may not issue irreversible side-effects).
+
+Optimistic Evaluation can model many things
+from user interfaces and online games
+(assuming that the behavior local or remote user could be correctly predicted),
+to in-memory or persistent transactions
+(assuming that the current transaction will complete successfully),
+to CPU architecture
+(assuming that branches can be predicted).
+As usual, by framing these phenomena as special cases of a common pattern,
+many strategies can be shared for either
+implementing these techniques or proving their correctness properties.
+
+
 \subsection{Orthogonal Persistence}
+
+Orthogonal persistence can also be seen as an automated natural transformation
+from a transient implementation to a persistent one,
+whereby modifications are journaled and checkpointed;
+for performance purposes, the persistent transactions
+are usually evaluated optimistically (see above)
+assuming that indeed the computer won't crash
+before the evaluation results are persisted.
+There again, some irreversible effects cannot be handled optimistically,
+but must be synchronized to persistent storage
+before the computation may proceed to
+further irreversible effects that depends on the former.
+
+Different variants of this natural transformation correspond to
+different persistence policies.
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
-
 \subsection{Virtualization}
+
