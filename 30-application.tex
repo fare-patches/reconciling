@@ -1045,21 +1045,69 @@ implementing these techniques or proving their correctness properties.
 
 Orthogonal persistence can also be seen as an automated natural transformation
 from a transient implementation to a persistent one,
-whereby modifications are journaled and checkpointed;
-for performance purposes, the persistent transactions
-are usually evaluated optimistically (see above)
+whereby modifications are journaled and checkpointed.
+For performance purposes, the persistent transactions
+are usually evaluated optimistically (see above),
 assuming that indeed the computer won't crash
 before the evaluation results are persisted.
 There again, some irreversible effects cannot be handled optimistically,
 but must be synchronized to persistent storage
 before the computation may proceed to
-further irreversible effects that depends on the former.
+further irreversible effects that depends on the former:
+talking to external systems that do not partake in the same optimism,
+controlling I/O devices, printing, using robotic actuators, etc.
 
 Different variants of this natural transformation correspond to
-different persistence policies.
+as many different persistence policies:
+policies with different granularities on the persistent transactions;
+with different replication strategies;
+with different latency profiles;
+with different safety guarantees;
+with different levels of trust in various vendors, or
+in various pieces of software or hardware;
+with different prices.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+Yet in all cases, an implementation is instrumented so that
+the state of the computation is preserved even in
+the erratic yet predictably common advent of a power loss
+or other kind of system crash.
+Though they ostensibly implement the same abstract computation
+on top of the same concrete computation,
+some liveness properties are guaruanteed for the instrumented implementation
+in the presence of a wider range of side-effects
+than for the non-instrumented implementation.
 
 
 \subsection{Virtualization}
 
+In Virtualization, a universal concrete computation $C$
+used as the substrate for a lot of abstract computations (even ``all'' of them),
+itself has an implementation on top of $C$ (or some variant $C'$),
+allowing many computations to run concurrently,
+and to interact while instrumented in arbitrary ways.
+Moreover, the transformation from a computation $A$ running ``directly'' on $C$
+to a computation running ``virtualized'' $C$
+in the context of some given management software,
+is itself a natural transformation (that is, assuming that $C' = C$ indeed).
+
+Now, while Virtualization in general
+allows for arbitrary kinds of instrumentation,
+specific virtualization techniques may only make
+some kinds of instrumentation easy and/or cheap,
+while most remain hard and/or prohibitively expensive,
+even though other virtualization techniques could enable them.
+First-class computations are a generalization of virtualization,
+so that it may happen at arbitrary levels of abstraction,
+rather than always at the level of zeros and ones of
+an extraordinarily complex yet desperately low level of abstraction
+of modern microprocessors.
+Thus, instrumentation can happen at the level of
+concepts that the user cares about,
+rather than at a lower-level where users have to manually manage
+the correspondance, with a lot of work,
+a lot of additional opportunities for mistakes,
+and a lot of additional opportunities for being misled by an adversary.
+First-class computations therefore make it easier and cheaper to express
+the virtualization architectures that users care about.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
