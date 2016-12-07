@@ -34,7 +34,7 @@ This document is available under the bugroff license.
 
 (require scheme/gui/base
          slideshow/pict
-         unstable/gui/pict)
+         pict/color)
 
 ;;; Definitions
 
