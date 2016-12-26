@@ -3,24 +3,157 @@
 
 \chapter{A Reflective Runtime Architecture}
 
-Assuming that we have a system with the previously-mentioned primitives,
-how may we better factor our software systems?
-
 \section{Runtime Architecture}
 
-Development Platform (Emacs, IDE, ...),
-User Interface Shell,
-Operating System,
-Distributed and Virtualized Application Management.
+\subsection{From Blocks to Buildings}
+
+What kind of system architecture is necessary for all (or most, or a lot of)
+software to have first-class implementations maintained at all times?
+What kind of interactions are made possible and affordable
+by such an architecture that would otherwise be impossible
+or prohibitively expensive?
+
+Just like new building materials (wood, stone, reinforced concrete, etc.)
+or new building techiques (scaffoldings, arches, cantilevers, etc.)
+can usher new eras of architectural styles in buildings,
+new primitives (closures, objects, processes,
+distributed map/reduce services, neural networks, etc.)
+can lead to new ways of organizing software,
+by expanding the realm of the possible,
+and modifying the balance of the affordable.
+
+We will offer suggestions for how the architecture of a computing system
+would be different from what is currently mainstream
+if the system were to maintain at runtime
+fully abstract first-class implementations for all computations,
+at least by default --- and then to take advantage of this capability.
+In the following chapters, we will call the suggested architecture
+a ``reflective architecture''.
+
+
+\subsection{Interactive Systems}
+
+A reflective architecture, one that maintains
+a fully abstract first-class implementation for all computations,
+makes sense if and only if the software can be dynamically
+inspected or modified after it is initially started.
+But that's indeed the case in a wide variety of common situations.
+
+\subsubsection{Development Platforms}
+
+In a Development Platform, such as GNU Emacs,
+or an Integrated Development Environment (IDE), etc.,
+humans interact with a computing system to develop software.
+The software is being modified;
+the developer tries to make sense of unexpected behavior,
+or of unsatisfying performance, and
+to evaluate how some or some other changes affect the parts he's trying to fix,
+while not disturbing the parts he's trying to preserve.
+The developer often has to navigate the execution of the software
+at multiple layers of abstraction,
+until he can pin-point the precise level at which to make a change.
+
+\subsubsection{User Interface Shell}
+
+In a User Interface Shell, whether it is graphical like the macOS Finder,
+or it is a text interface like GNU bash,
+users also control applications and various smaller programs,
+and sometimes even simple scripts that they write.
+Users may configure these programs, sometimes compose them,
+control their execution environment, interrupt their execution,
+monitor the resources they use, etc.
+
+Although the granularity at which users typically employ these shells
+is usually coarser than the granularity at which
+developers use development platforms,
+in the end, a user interface shell is a form of development platform,
+and a development platform is a user interface shell.
+Indeed, \emph{the difference between a user and a programmer is that
+  the programmer knows that there is no difference
+  between using and programming}.
+
+
+\subsubsection{Operating System}
+
+Rather than defining high-level abstractions
+expressed in a high-level language,
+an operating system typically defines its primitives in terms of bits and bytes,
+of ``system calls'' and register and memory modifications
+at the level of CPU instructions,
+or almost equivalently at the level of calls to functions
+in a low-level language like C,
+and in terms of an ``executable file format'' combining the above.
+
+Yet in the end, low-level as its interface might be,
+an operating system is the same as a development platform:
+it also allows its users to develop new software,
+configure it, compose it, start computations, control them, etc.
+--- if not, it would just be called ``firmware'', not ``operating system''.
+
+
+\subsubsection{Distributed and Virtualized Application Management}
+
+Larger distributed computations also require not just middleware
+to effect communications, but executive interfaces to
+start computations, monitor their resource usage,
+control them, stop them, restart them, etc.
+These layers are also interactive systems, though they tend
+to have leaky abstractions such that
+the complexity of all the underlying layers is compounded
+rather than abstracted away.
+
+
+\subsubsection{Reflective Interactive Systems}
+
+Interactive systems can be augmented with runtime reflection
+(as described in previous chapters),
+yielding some primitives missing in existing interactive systems.
+Whereas existing systems can destroy an existing computation
+(\Qt{SIGTERM} and \Qt{SIGKILL} in Unix),
+sometimes stop and restart it (\Qt{SIGSTOP} and \Qt{SIGCONT} in Unix),
+a system with runtime reflection can also take a running program, and:
+(a) stop it and recover its state at a higher level of abstraction,
+or (b) migrate it to a different implementation while it's running.
+
+The minimal API for that is that the system maintains
+for every running computation not just the state of the computation
+in its current concrete implementation,
+but also a set of abstract interpretations from this implementation
+to higher-level views of the computation;
+and each of these abstract interpretations comes equipped
+with the optional access points corresponding to
+the properties of the interpretation
+(e.g. totality, completeness, liveness, observability, etc.).
+
+These abilities and their applications have been described in previous chapters;
+the following chapters will explain how they may affect software architecture.
 
 
 \section{Every Program has a Semantic Tower}
 
-Semantics on top + Turtles all the way to the bottom.
-Top specified by User, bottom controlled by System.
-For the PLs your build, those you use.
-Static or dynamic control.
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
+\subsection{Semantics on top, Turtles all the way to the bottom}
+
+Semantics on top + Turtles all the way to the bottom.
+
+\subsection{Who controls what}
+
+Top specified by User, bottom controlled by System.
+Multiple Users: not everyone can change what's either above or beneath.
+Relevant access rights and/or capabilities
+for who may modify which running computations in what way.
+
+\subsection{Towers of towers}
+
+For the PLs your build, those you use.
+
+\subsection{Static or dynamic control}
+
+compile-time vs runtime, etc.
+
+
+\NOP{
 
 \section{Every Tower has its Controller}
 
@@ -60,6 +193,8 @@ See extensible effects, etc.
 
 Dynamically reconfigurable.
 
+
+\chapter{Architectural Benefits}
 
 \section{Performance: Dynamic Global Optimization}
 
@@ -125,3 +260,4 @@ Bound at Runtime vs Fixed at Compile-/Load- time.
 Different scopes and capabilities.
 
 Different control flow.
+}

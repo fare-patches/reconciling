@@ -1110,4 +1110,42 @@ and a lot of additional opportunities for being misled by an adversary.
 First-class computations therefore make it easier and cheaper to express
 the virtualization architectures that users care about.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\section{Optimization}
+
+Many optimization passes can be viewed as natural transformations of implementations:
+take an implementation $\Inv\Phi$ of an abstract computation $A$
+with a concrete computation $C$,
+and identify a ``better'' implementation $\Inv\Psi$, that minimizes some metric,
+applies some normalization strategy, some local rewrites,
+some change in representation, etc.
+The order of evaluations is locally modified, but
+the sequence of abstract state at observable safe points is preserved
+(or graph of possible paths through those states).
+
+This realization can help specify and prove the correctness of compiler passes.
+But by treating these passes as first-class entities that users can manipulate,
+rather than hiding them behind an opaque compiler, it becomes possible to
+let programmers or meta-programmers simplify or enhance existing programs,
+to develop efficient domain specific languages or programming language extensions,
+or to guide a compiler towards the more efficient evaluation of specific computations
+in a way that remains correct by construction.
+
+
+\section{Further Transformations}
+
+\subsection{Higher-Order Transforms}
+
+Now that we have identified a universal concept of
+natural transformation of implementation,
+it becomes possible to envision libraries of typed functions
+that may apply to arbitrary such natural transformations,
+or that may uniformly generate such natural transformations.
+The usual categorical toolkit may apply to help develop them and work with them.
+
+\subsection{An Open Topic}
+
+This chapter has only skimmed over how the notions of first-class computation
+and first-class implementation can help bring about a coherent new paradigm,
+that provides a unifying framework to think past and future techniques.
+

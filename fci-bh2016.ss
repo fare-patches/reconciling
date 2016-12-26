@@ -1,7 +1,10 @@
 #lang at-exp slideshow
 (require slideshow
          slideshow/code
-         slideshow/code-pict)
+         slideshow/code-pict
+         scheme/gui/base
+         slideshow/pict
+         pict/color)
 
 #|
 First-class Implementations - presentation at BostonHaskell, 2018-05-18
@@ -31,10 +34,6 @@ This document is available under the bugroff license.
 |#
 
 (set-margin! 0)
-
-(require scheme/gui/base
-         slideshow/pict
-         pict/color)
 
 ;;; Definitions
 
