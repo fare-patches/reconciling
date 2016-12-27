@@ -43,7 +43,7 @@ But that's indeed the case in a wide variety of common situations.
 
 In a Development Platform, such as GNU Emacs,
 or an Integrated Development Environment (IDE), etc.,
-humans interact with a computing system to develop software.
+sentients interact with a computing system to develop software.
 The software is being modified;
 the developer tries to make sense of unexpected behavior,
 or of unsatisfying performance, and
@@ -129,22 +129,136 @@ These abilities and their applications have been described in previous chapters;
 the following chapters will explain how they may affect software architecture.
 
 
-\section{Every Program has a Semantic Tower}
-
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\section{Every Computation has a Semantic Tower}
 
 \subsection{Semantics on top, Turtles all the way to the bottom}
 
-Semantics on top + Turtles all the way to the bottom.
+A (traditional) irreflective interactive system will only keep track
+of computations at a single canonical low level of abstraction,
+that of its ``real'' or ``virtual'' machine
+(though no machine is more real nor more virtual than another).
+A reflective interactive system instead will keep track of each computation
+simultaneously at all potentially interesting abstraction levels
+in a ``semantic tower''.
+And we saw in previous chapters that this tower need not be a linear order,
+but can itself be an arbitrary category.
+
+When the current abstraction level of a running or stopped computation
+is changed from one level to another, the system
+picks an efficient transformation that avoids going
+through unnecessary or slow intermediate representations.
+Conceptually, the system could iterate through elementary transformations
+from one level to the next along many layers of abstractions;
+but it is faster and safer to symbolically compose the transformations,
+``deforest'' intermediate results, and apply the ``optimized'' composition.
+Similarly, the set of available transformations
+could conceptually be seen as a set of functions, and
+the new set of available transformations after applying one
+could be obtained by eagerly by composing the previous functions
+with the ``reverse'' of the one just applied;
+but that would also be terribly inefficient, and
+it is better to just keep track of where in the category of abstraction levels
+the computation is currently being considered,
+and to not eagerly compute any transformation,
+but instead compute those that are needed when they are needed
+(and maybe keep a cache of those that are often used).
+
+The semantics tower associated to each computation
+may have many distinguished levels beside the one ``currently running''.
+At the top of the semantic tower, the sentient user specified the semantics
+that they want;
+this is the desired computation, that the system is supposed to implement;
+any discrepancy from that specification is a damning bug for the system.
+At the bottom of the semantic tower, there is whatever is currently running;
+but it is not a permanent bottom, because the system may always
+dynamically virtualize the current machine
+and implement some instrumentation beneath or migrate the computation.
+Thus, {\em whereas there is a fixed semantics on top of the semantic tower,
+it's turtles all the way down with no fixed bottom.}
+
+One may further argue that, granted enough access rights,
+the sentient user may arbitrarily change the specification,
+and thus that there is no fixed semantics on top,
+besides maybe the trivial semantic limit
+(the unit category with one point and its single identity arrow).
+But that's not under the automated system's control;
+an obedient servant, it has to conform
+to whatever the sentient user has specified so far.
+
 
 \subsection{Who controls what}
 
-Top specified by User, bottom controlled by System.
-Multiple Users: not everyone can change what's either above or beneath.
-Relevant access rights and/or capabilities
-for who may modify which running computations in what way.
+In between the user's bidding and its ultimate low-level executors,
+there may be any number of intermediate layers of management.
+Each layer is limited in its power to
+implementing what the higher management layers require;
+and each layer may be invalidated by any of the upper layers,
+and required to do something different,
+or replaced with different workers altogether.
+There is thus a hierarchy of management,
+where each actor has limited capabilities
+in a hierarchy of access rights.
+The top of the hierarchy is specified by the User;
+the bottom is controlled by the System;
+in between there can be a continuum of agents closer to the User
+or further from Him.
+
+For instance, a simple management layer for cloud computations
+may monitor the resource usage of a long-runnning computation
+and the prices of resources as available from various cloud providers;
+based on that dynamic information, it may
+stop, migrate and restart the computation
+depending on the current state of the market.
+The user may provide some parameters that control the spending strategy;
+or may even specifically override parts of the code that the system would
+otherwise provide as a default strategy.
+Even simple workers may themselves include some JIT controlled by a monitor;
+and there again, the user, or some intermediate optimization layer,
+could conceivably provide explicit implementation hints to the workers.
+In the end, each management layer must strictly implement
+what the upper layers specify (up to what the user specified),
+but there can be a lot of leeway and fluidity in how the responsibilities
+are laid out below what the user specifies.
+
+Now, when multiple users are involved in a computation,
+they may each have specific access rights regarding which parts they control,
+and which they don't.
+Conceivably, multiple users could dynamically negotiate contracts such that
+each controls a ``slice'' of the semantic tower,
+with no access rights to change what's either above or beneath his slice.
+
+For instance, when delegating execution of some programs to the cloud,
+the contract between the user and his cloud provider will typically limit
+what control the user has on the implementation
+as well as what control the implementer has on the specified computation.
+The user may specify some implementation strategies,
+but is not allowed to go below whatever low-level machines
+the implementer provides;
+thus the user should not be able to use low-level tricks
+to circumvent any barriers the implementer sets between users
+or uses to ascertain the integrity of his systems.
+The implementer in turn may not be allowed to leak
+any of the secrets of the user
+(his implementation must be ``fully abstract'' within observable parameters),
+and if he himself leases resources from a lower-level provider,
+may have to not go below the abstractions provided by that provider,
+yet hold that provider accountable for respecting the full abstraction.
+And of course, whenever the user at some level specifies a strategy
+together with a computation,
+then the actual specification by which the system below must abide
+is not the initial strategyless computation
+but the computation as-implemented-by-the-specified-strategy.
+
+The semantic tower in general is therefore not just
+a pure stateless mechanism that ``transparently'' implements semantics
+without adding any information;
+to the contrary, it can be a rich dynamic stateful ecosystem,
+where the interactions between actors can be ruled by elaborate contracts.
+
 
 \subsection{Towers of towers}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 For the PLs your build, those you use.
 
