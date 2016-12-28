@@ -103,7 +103,7 @@ the complexity of all the underlying layers is compounded
 rather than abstracted away.
 
 
-\subsubsection{Reflective Interactive Systems}
+\subsection{Reflective Interactive Systems}
 
 Interactive systems can be augmented with runtime reflection
 (as described in previous chapters),
@@ -118,11 +118,11 @@ or (b) migrate it to a different implementation while it's running.
 The minimal API for that is that the system maintains
 for every running computation not just the state of the computation
 in its current concrete implementation,
-but also a set of abstract interpretations from this implementation
-to higher-level views of the computation;
-and each of these abstract interpretations comes equipped
-with the optional access points corresponding to
-the properties of the interpretation
+but also a structure of more abstract interpretations of this computation,
+or more concrete implementations.
+And each level transition in this structure is
+an interpretation or implementation (depending on the direction it's taken)
+that annotated with its own properties and the computational content thereof
 (e.g. totality, completeness, liveness, observability, etc.).
 
 These abilities and their applications have been described in previous chapters;
@@ -131,66 +131,137 @@ the following chapters will explain how they may affect software architecture.
 
 \section{Every Computation has a Semantic Tower}
 
-\subsection{Semantics on top, Turtles all the way to the bottom}
+\subsection{First-Class Semantic Tower}
 
 A (traditional) irreflective interactive system will only keep track
 of computations at a single canonical low level of abstraction,
 that of its ``real'' or ``virtual'' machine
 (though no machine is more real nor more virtual than another).
-A reflective interactive system instead will keep track of each computation
-simultaneously at all potentially interesting abstraction levels
-in a ``semantic tower''.
-And we saw in previous chapters that this tower need not be a linear order,
-but can itself be an arbitrary category.
+Inasmuch as there is a ``semantic tower'' implicit in every computation,
+all of it is destroyed at compile-time, and only the ground floor remains.
 
-When the current abstraction level of a running or stopped computation
-is changed from one level to another, the system
-picks an efficient transformation that avoids going
-through unnecessary or slow intermediate representations.
-Conceptually, the system could iterate through elementary transformations
-from one level to the next along many layers of abstractions;
-but it is faster and safer to symbolically compose the transformations,
-``deforest'' intermediate results, and apply the ``optimized'' composition.
-Similarly, the set of available transformations
-could conceptually be seen as a set of functions, and
-the new set of available transformations after applying one
-could be obtained by eagerly by composing the previous functions
-with the ``reverse'' of the one just applied;
-but that would also be terribly inefficient, and
-it is better to just keep track of where in the category of abstraction levels
-the computation is currently being considered,
-and to not eagerly compute any transformation,
-but instead compute those that are needed when they are needed
-(and maybe keep a cache of those that are often used).
+A reflective interactive system will instead keep track of each computation
+simultaneously at all potentially interesting abstraction levels
+in its semantic tower.
+We saw in previous chapters that this tower
+need not be a linear order and need not be finite
+(much less so with cardinality countable with one's fingers);
+rather, this tower can itself be an arbitrary category, possibly infinite.
+
+Now, the user or the system may at any time change
+the current abstraction level of a running or stopped computation
+from one level of the semantic tower to another.
+When that happens, the system picks an efficient transformation
+from the old level to the new level,
+that avoids going through unnecessary or slow intermediate representations.
+The computation is now considered at the new level, and
+a new set of potential transformations is available,
+to reach the other levels in the semantic tower, nodes of its category.
+
+Conceptually, the system could represent the semantic tower
+as a labelled set of transformations from the current level to the other ones.
+When a transition to a new level happens, the new of available transformations
+could thus be computed by composing each element
+of the previous set of transformations with
+the inverseof the transformation just applied.
+A naive implementation of this strategy would of course be
+terribly inefficient in time, and grow linearly in space
+as more transitions occur;
+if the composition is computed eagerly, there is also
+a linear growth in the size of the semantic tower.
+
+A better model is to have a first-class representation of a semantic level
+(i.e. of a node in the category constituted by the semantic tower).
+Then, a transition consists more simply of applying the proper transformation,
+which can be computed by composing elementary transition functions,
+then tracking the new semantic level.
+Its complexity remains constant in time and space.
+Moreover, if done lazily and symbolically,
+this composition of elementary functions
+can also be ``optimized'' by ``deforesting'' intermediate results.
+
+
+\subsection{The World on top, and Turtles all the way to the bottom}
 
 The semantics tower associated to each computation
-may have many distinguished levels beside the one ``currently running''.
-At the top of the semantic tower, the sentient user specified the semantics
-that they want;
-this is the desired computation, that the system is supposed to implement;
-any discrepancy from that specification is a damning bug for the system.
-At the bottom of the semantic tower, there is whatever is currently running;
-but it is not a permanent bottom, because the system may always
-dynamically virtualize the current machine
-and implement some instrumentation beneath or migrate the computation.
-Thus, {\em whereas there is a fixed semantics on top of the semantic tower,
-it's turtles all the way down with no fixed bottom.}
+may have many distinguished levels, beside the one ``currently running''.
 
-One may further argue that, granted enough access rights,
-the sentient user may arbitrarily change the specification,
-and thus that there is no fixed semantics on top,
-besides maybe the trivial semantic limit
-(the unit category with one point and its single identity arrow).
-But that's not under the automated system's control;
+At the top of the semantic tower,
+the sentient user specifies the computation they desire.
+This computation embodies the world as as they will experience it.
+The system is supposed to implement this specified semantics;
 an obedient servant, it has to conform
 to whatever the sentient user has specified so far.
+Any discrepancy from that specification is a damning bug for the system.
+
+At the bottom of the semantic tower, there is whatever is currently running.
+This is the only level that traditional irreflective systems keep track of.
+But in a reflective system, this is not a permanent bottom,
+because the system may always dynamically virtualize the current machine,
+and add an implement layer beneath,
+whether for the purpose of instrumentation or performance
+or migration to a different machine.
+
+Effectively, the system is then lifting the entire semantic tower up
+one level (or many levels) and adding new stories underneath,
+while it's running, without the user-visible world being observably affected.
+Thus, {\em whereas there is a fixed world on top of the semantic tower,
+it's turtles all the way down with no fixed bottom.}
 
 
-\subsection{Who controls what}
+\subsection{Specifying Implementation Strategies}
+
+Often, the user, or the implementer for him,
+is interested not just in the user-visible world,
+but in a specific implementation of this user-visible world.
+He then specifies not the conjunction of this user-visible world
+and of an implementation strategy to apply to it.
+
+Together, this abstract computation and implementation strategy
+constitute a distinct, more specific, more concrete computation;
+one where already two related levels are distinguished:
+on the one hand the ``concrete'' computation,
+obtained by applying the implementation strategy to the high-level computation,
+and that constitutes the specification
+as far as the lower levels of the system are concerned;
+and on the other hand, the ``abstract'' computation,
+that constitutes the world as visible to the end-user,
+and that may be at any time recovered to effect
+a change in implementation strategy,
+at the bequest of the user or of the implementer he delegates to.
+
+When the user changes their opinion, or something changes in the environment,
+the user, or one of his proxies, can
+refine or otherwise modify the implementation strategy.
+Alternatively, they may decide that they trust the system
+or not be interested in implementation anymore,
+because the system's default strategy now proved it works well,
+and the user doesn't care in the details anymore.
+Then, the user may drop the implementation strategy, or vastly simplify it,
+and thus move the specification back from a lower-level specification
+to a higher-level specification.
+
+If we squint our eyes, we can even see all the interactions of the user
+as changes in the computation he is interested in:
+his access rights define the top of the semantic tower of his computation,
+where one amongst all possible algorithms relate the resources and
+I/O devices that he has access to;
+but the initial implementation strategy is
+the trivial unit category with one point and its identity arrow,
+without any side-effect.
+Every change in the effective computation requested from the system
+can be seen as a change in the implementation strategy
+for that top computation.
+
+
+\subsection{Intermediate Management}
 
 In between the user's bidding and its ultimate low-level executors,
-there may be any number of intermediate layers of management.
-Each layer is limited in its power to
+there may be any number of intermediate layers of management,
+each specifying an implementation strategy
+for the computation it is specified to implement.
+
+Each layer is thus limited in its power to
 implementing what the higher management layers require;
 and each layer may be invalidated by any of the upper layers,
 and required to do something different,
@@ -219,6 +290,12 @@ In the end, each management layer must strictly implement
 what the upper layers specify (up to what the user specified),
 but there can be a lot of leeway and fluidity in how the responsibilities
 are laid out below what the user specifies.
+
+
+\subsection{Who controls what}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 
 Now, when multiple users are involved in a computation,
 they may each have specific access rights regarding which parts they control,
@@ -256,9 +333,10 @@ to the contrary, it can be a rich dynamic stateful ecosystem,
 where the interactions between actors can be ruled by elaborate contracts.
 
 
-\subsection{Towers of towers}
+\subsection{Ubiquitous Reflection}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+Provide reflection in the PLs you build,
+demand it in the PLs you use.
 
 For the PLs your build, those you use.
 
