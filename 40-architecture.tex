@@ -277,54 +277,66 @@ or further from Him.
 For instance, a simple management layer for cloud computations
 may monitor the resource usage of a long-runnning computation
 and the prices of resources as available from various cloud providers;
-based on that dynamic information, it may
-stop, migrate and restart the computation
-depending on the current state of the market.
+based on current state of the market,
+it may stop, migrate and restart the computation.
 The user may provide some parameters that control the spending strategy;
-or may even specifically override parts of the code that the system would
-otherwise provide as a default strategy.
-Even simple workers may themselves include some JIT controlled by a monitor;
-and there again, the user, or some intermediate optimization layer,
-could conceivably provide explicit implementation hints to the workers.
+or may even override specific parts of the code that the system would
+otherwise use as a default strategy.
+
+In another common instance, computation workers may include some JIT
+(Just-In-Time compiler) controlled by a monitor,
+that decides which parts of the code to compile or to aggressively optimize,
+and which parts of the code to just interpret naively.
+There again, the user, or some intermediate optimization layer,
+could conceivably provide explicit implementation hints to the workers' JIT,
+e.g. based on data accumulated from profiling typical runs.
 In the end, each management layer must strictly implement
 what the upper layers specify (up to what the user specified),
 but there can be a lot of leeway and fluidity in how the responsibilities
 are laid out below what the user specifies.
 
 
-\subsection{Who controls what}
+\subsection{Dividing control}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
-
-Now, when multiple users are involved in a computation,
+When multiple parties are involved in a computation,
 they may each have specific access rights regarding which parts they control,
 and which they don't.
-Conceivably, multiple users could dynamically negotiate contracts such that
-each controls a ``slice'' of the semantic tower,
-with no access rights to change what's either above or beneath his slice.
+This truism is valid when parties control disjoint components
+at a given level of abstraction (vertical stripes of our diagrams);
+but it is also valid when parties control disjoint ``slices''
+of the semantic tower (horizontal stripes of our diagrams);
+or even the intersection of components and slices (rectangles of our diagrams).
+
+In such a setting, parties handling directly superposed layers
+would be bound by a contract such that
+(1) the party responsible for the high-level slice of the computation
+has no access to low-level aspects of the computation
+through which one could potentially subvert the system, whereas
+(2) the party responsible for the low-level computation must strictly abide
+by the high-level specification of the computation and is not authorized
+to leak secrets to third parties.
+In other words, the higher-level and lower level slices
+must be related by a {\em full abstraction}.
 
 For instance, when delegating execution of some programs to the cloud,
 the contract between the user and his cloud provider will typically limit
-what control the user has on the implementation
-as well as what control the implementer has on the specified computation.
+what control the user has on the implementation by locking the programs
+in a virtualization layer that isolates him from the hardware, and
+maybe subjects him to eviction based on counter-bids in a fluctuating market.
+Meanwhile the provider is required to implement virtual machines that
+completely and correctly implement the promise computation model, and
+performs within guaranteed levels of service
+(speed and latency distribution, etc.).
 The user may specify some implementation strategies,
-but is not allowed to go below whatever low-level machines
-the implementer provides;
-thus the user should not be able to use low-level tricks
-to circumvent any barriers the implementer sets between users
+but is not allowed to go below whatever interfaces the implementer provides;
+the user may not use low-level tricks to circumvent any barriers
+the implementer sets between users
 or uses to ascertain the integrity of his systems.
 The implementer in turn may not be allowed to leak
 any of the secrets of the user
-(his implementation must be ``fully abstract'' within observable parameters),
-and if he himself leases resources from a lower-level provider,
-may have to not go below the abstractions provided by that provider,
-yet hold that provider accountable for respecting the full abstraction.
-And of course, whenever the user at some level specifies a strategy
-together with a computation,
-then the actual specification by which the system below must abide
-is not the initial strategyless computation
-but the computation as-implemented-by-the-specified-strategy.
+(his implementation must be ``fully abstract'' within observable parameters).
+If the implementer in turn leases resources from a yet lower-level provider,
+then a similar contract will bind them where he now has the role of user.
 
 The semantic tower in general is therefore not just
 a pure stateless mechanism that ``transparently'' implements semantics
@@ -334,6 +346,32 @@ where the interactions between actors can be ruled by elaborate contracts.
 
 
 \subsection{Ubiquitous Reflection}
+
+In a reflective interactive system,
+each and every implementation layer of the semantic tower of every computation
+must expose a reflective interface, constituted by the computational content
+of suitable variants of completeness, liveness, observability, etc.
+Thus, every programming language, every virtual machine,
+every translation layer, every macro-expansion pass,
+must enable developers who use it to prove these properties,
+or at least to express the computational content of these proofs.
+
+For sequential computations, this means that languages must provide
+some primitives to declare safe points or check points, at each of which
+some function may be defined that can recover the higher-level state.
+For concurrent computations, this means that languages must provide
+atomic operations or transactions, at the ends of which
+some function may be defined that can recover the higher-level state.
+A naive implementation of these safe points and atomic operations
+can be quite expensive, and so can an overly eager implementation
+of abstract state recovery functions. Therefore good languages must provide
+good declarative ways to express them, that allow for efficient implementation.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+But reflective primitives are not just required of the languages and tools
+that a developer uses;
+it is also required of the applications that h writes.
 
 Provide reflection in the PLs you build,
 demand it in the PLs you use.
