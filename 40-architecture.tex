@@ -209,7 +209,7 @@ Thus, {\em whereas there is a fixed world on top of the semantic tower,
 it's turtles all the way down with no fixed bottom.}
 
 
-\subsection{Specifying Implementation Strategies}
+\subsection{Static and Dynamic Implementation Control}
 
 Often, the user, or the implementer for him,
 is interested not just in the user-visible world,
@@ -230,9 +230,15 @@ and that may be at any time recovered to effect
 a change in implementation strategy,
 at the bequest of the user or of the implementer he delegates to.
 
-When the user changes their opinion, or something changes in the environment,
-the user, or one of his proxies, can
-refine or otherwise modify the implementation strategy.
+This implementation control by specifying an implementation strategy
+can be static or dynamic:
+It can be static, by specifying the strategy at compile-time,
+at which point the strategy is wired into
+the object code that runs on the low-level machine.
+Or it can be dynamic,
+as the user changes their opinion, or something changes in the environment,
+and the user, or one of his proxies,
+refines or otherwise modifies the implementation strategy.
 Alternatively, they may decide that they trust the system
 or not be interested in implementation anymore,
 because the system's default strategy now proved it works well,
@@ -367,37 +373,89 @@ can be quite expensive, and so can an overly eager implementation
 of abstract state recovery functions. Therefore good languages must provide
 good declarative ways to express them, that allow for efficient implementation.
 
+Now reflective primitives are not just required of the languages and tools
+that developers use;
+it is also required of the languages and applications that they write.
+And indeed, every application can be seen as a domain-specific language
+in which user interactions specify appropriate system responses;
+and every language, whether general-purpose of domain-specific,
+may be used a computation back-end for higher-level computations.
+
+When a language fails to provide suitable reflective interfaces,
+maintaining reflective functionality becomes more expensive,
+though not impossible.
+
+First, as long as some the computation runs on top of
+a suitably virtualized CPU at the bottom,
+it is always possible to record, replay, checkpoint, persist,
+analyze, instrument or otherwise manipulate the computation
+as a first-class entity.
+The problem is that the cost of retrieving the high-level semantics
+from the low-level execution state, while finite,
+is tantamount to that of reimplementing the entire computation stack,
+including every application and programming language involved.
+This cost is compounded when the source code is not available,
+or of very bad quality, or itself a complex entanglement of many layers
+of leaky abstractions. In the end, it may simply not be worth it ---
+though often, simple instrumentations can rely on said bad quality code
+being naive in its implementation strategy, so that structure can be retrieved
+by injecting high-level changes and automatically comparing how that affects
+runs of the code.
+
+Second, when some abstraction level lacking support for reflection
+is targetted for the concrete computation of a semantic tower
+(or of a slice of a semantic tower), it is always possible to implement
+the reflective primitives the hard way on top of the irreflective substrate:
+generated code can include at regular safe-points checks for an escape flag,
+which if set causes causes the program to jump out to the monitor, providing
+it a function or other descriptor that will reify the abstract state;
+if the state must be recursively reconstructed at every frame of the call tree,
+special return values can be recognized, or special exceptions can be caught,
+that will recursively trigger the reification and escape;
+if some of the computation state is implicit in the programming language,
+generated code may maintain an explicit shadow for the implicit state,
+allowing it to be reconstructed;
+at worst, the low-level computation may be used to interpret a virtual machine
+with well-defined semantics and explicit state, that may then be made
+the actual target for higher-level computations.
+
+These are all well-known techniques, routinely used to achieve
+special purpose reflective results:
+garbage collection, migration, redundancy, white-box testing, and
+any of those techniques mentioned in previous chapters.
+We propose that the very same implementation techniques may instead be used
+to achieve general purpose reflection.
+
+
+\section{Every Tower has its Controller}
+
+\subsection{Controller Meta-programs}
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-But reflective primitives are not just required of the languages and tools
-that a developer uses;
-it is also required of the applications that h writes.
-
-Provide reflection in the PLs you build,
-demand it in the PLs you use.
-
-For the PLs your build, those you use.
-
-\subsection{Static or dynamic control}
-
-compile-time vs runtime, etc.
+Shared or not.
 
 
 \NOP{
 
-\section{Every Tower has its Controller}
+\subsection{Virtualization: controlling effects}
 
-Runtime Meta-program, Shared (or not).
+Connect I/O. Disconnect it and reconnect it.
 
-Virtualization: control effects, connect I/O.
 
-Reflective Tower of Meta-programs.
+\subsection{Reflective Tower of Meta-programs}
+
 Controlling with ptrace or with a virtual machine monitor.
 
-Another dimension to diagrams! Turtles?
+
+\subsection{Another dimension to diagrams!}
+
 There again, users specify the 'top' of that dimension.
 
-\section{Implicit I/O}
+
+\section{Implicit Effects}
+
+\subsection{Free Monad}
 
 \begin{agda}
   Input : tag ⇢ indata
@@ -412,16 +470,24 @@ Arbitrary from the point of view of the program.
 
 Gets ``interesting'' with dependent types!
 
+
+\subsection{Implicit Communication}
+
 Security: Can leak information through side channel attack.
 We call that Logging.
 
 Weird protocols could be used to do input and output.
 Or then again, not so weird protocols, if you want.
 
-Virtualization of effects at language level.
-See extensible effects, etc.
 
-Dynamically reconfigurable.
+\subsection{Extensible Effects}
+
+Virtualization of effects at language level.
+
+
+\subsection{Dynamically reconfigurable}
+
+Unplug, replug. While the program is running.
 
 
 \chapter{Architectural Benefits}
@@ -490,4 +556,6 @@ Bound at Runtime vs Fixed at Compile-/Load- time.
 Different scopes and capabilities.
 
 Different control flow.
+
 }
+
