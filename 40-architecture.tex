@@ -381,6 +381,9 @@ in which user interactions specify appropriate system responses;
 and every language, whether general-purpose of domain-specific,
 may be used a computation back-end for higher-level computations.
 
+
+\subsection{Bootstrapping Reflection}
+
 When a language fails to provide suitable reflective interfaces,
 maintaining reflective functionality becomes more expensive,
 though not impossible.
@@ -431,26 +434,38 @@ to achieve general purpose reflection.
 
 \subsection{Controller Meta-programs}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+To control a semantic tower of a computation,
+the user (or his proxy programs) interacts with
+some kind of meta-program that controls this semantic tower --- a Controller.
+Every computation therefore has a controller.
+Controllers of distinct computations may or may not share state
+or other communicate with each other;
+they may be arbitrarily combined and composed as computations of their own.
 
-Shared or not.
+Since controllers are themselves computations,
+they themselves each have a controller, etc.
+Thus the system maintains for every computation another tower,
+of controllers.
+This potentially adds another dimension to all our computation diagrams.
+There again, users specify the 'top' of that dimension,
+and can always lift the tower up and add new layers at the bottom.
 
-
-\NOP{
 
 \subsection{Virtualization: controlling effects}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 Connect I/O. Disconnect it and reconnect it.
 
 
+\NOP{
+
+
+
 \subsection{Reflective Tower of Meta-programs}
 
-Controlling with ptrace or with a virtual machine monitor.
+Controlling with \Qt{ptrace} or with a virtual machine monitor.
 
-
-\subsection{Another dimension to diagrams!}
-
-There again, users specify the 'top' of that dimension.
 
 
 \section{Implicit Effects}
@@ -558,4 +573,3 @@ Different scopes and capabilities.
 Different control flow.
 
 }
-
