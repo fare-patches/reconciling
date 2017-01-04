@@ -648,9 +648,9 @@
   (ar :type :pf :from 1 :to 0 :label "\\Psi_1")
   (ar :type :pf :from 2 :to 0 :label "\\Psi_2")
   (ar :type :pf :from 3 :to 0 :label "\\Psi_3")
-  (ar :type :pf :from 4 :to 1 :label "\\Phi_1")
-  (ar :type :pf :from 4 :to 2 :label "\\Phi_2")
-  (ar :type :pf :from 4 :to 3 :label "\\Phi_3"))
+  (ar :type :pfc :from 4 :to 1 :label "\\Phi_1")
+  (ar :type :pfc :from 4 :to 2 :label "\\Phi_2")
+  (ar :type :pfc :from 4 :to 3 :label "\\Phi_3"))
  (aop-2
   (node 0 :label "j" :x 2 :y 0)
   (node 1 :label "a_1" :x 0 :y 1.5)

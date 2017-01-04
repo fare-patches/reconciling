@@ -9,7 +9,8 @@
 
 \subsection{Intent}
 
-We provide a general framework to represent arbitrary computations as categories,
+We provide a general framework to represent
+arbitrary computations as categories,
 and implementations as functors between categories.
 
 By ``computation'', we mean the process of running
@@ -174,13 +175,15 @@ Here are some familiar paradigms and how they map into our presentation.
 \subsection{Labelled transition systems}
 
 Our categories directly include labelled state-transition systems.\TODOcite{}
-We identify a system as a category where the nodes are the states of the system,
+We identify a labelled transition system as a category
+where the nodes are the states of the system,
 and the arrows are the labelled transitions from one state to another.
 The labels may represent observable side-effects that happen
 when running the state-transition system.
 
 Then, our categorical notion of Implementation can be identified with
-the familiar notion of \emph{simulation} between labelled state-transition systems.
+the familiar notion of \emph{simulation}
+between labelled state-transition systems.
 
 In our categorical setting, labels can be expressed as
 a \bydef{labelling} functor from the category $S$ to a monoid $L$ of labels.
@@ -753,16 +756,20 @@ for an implementation to have.
 
 Some of these properties are pretty obvious and well-known:
 \bydef{completeness} and its many variants are properties that tell
-how closely you can go from the abstract computation to the concrete computation;
+how closely you can go from the abstract computation
+to the concrete computation;
 \bydef{liveness} and its many variants are properties that tell
-how progress in the concrete computation guarantees progress in the abstract computation.
+how progress in the concrete computation guarantees progress
+in the abstract computation.
 \bydef{co-liveness} and its many variants are properties that tell
-how termination in the concrete computation guarantees termination in the abstract computation.
+how termination in the concrete computation guarantees termination
+in the abstract computation.
 We will use them as benchmarks to illustrate how our formalism
 can help reason about these common concerns that implementers face.
 
 However, another of these properties, \bydef{observability},
-tells how you can go from the concrete computation back to the abstract computation.
+tells how you can go from the concrete computation
+back to the abstract computation.
 We believe is vastly underrated --- and pinpointing its importance
 might be the single major contribution of this thesis.
 Observability generalizes the notion of \emph{safe point},
@@ -814,7 +821,8 @@ then you can the \emph{same} something in the concrete computation''.
 All these properties are composable (except noted otherwise):
 if two implementations have it and can be composed,
 then the product of their composition has the same property too,
-because from the abstract \emph{something} we can get the \emph{same} something in
+because from the abstract \emph{something}
+we can get the \emph{same} something in
 through the first implementation in the intermediate computation,
 then the \emph{same} something
 through the first implementation in the concrete computation.
@@ -823,7 +831,8 @@ These property is important to show that
 an implementation captures all of an aspect that one cares about;
 or, when composing many implementations, this property can help
 ensure that blame for failing to capture all of that aspect
-must lie in a particular implementation step that fails to possess this property.
+must lie in a particular implementation step
+that fails to possess this property.
 
 In particular, it is not possible to have a total implementation
 of an infinite computation with a finite computation
@@ -832,10 +841,11 @@ Therefore, the best that can be done usually is
 either to restrict oneself to finite computations
 (and e.g. prove bounds on memory and time required),
 or to prove totality at every step but one in a tower of implementations:
-that crucial step will represent a potentially infinite graph into finite memory
-by assigning memory addresses to graph nodes;
+that crucial step will represent a potentially infinite graph
+into finite memory by assigning memory addresses to graph nodes;
 it is not total and may fail with a memory overflow error;
-but all implementations above are total from one infinite computation to another,
+but all implementations above are total
+from one infinite computation to another,
 and all implementations below are total from on finite computation to another.
 Totality failures have been contained, if not eliminated.
 
@@ -847,15 +857,22 @@ as defined by the following diagram:
 
 Informally, if you currently start from a concrete computation state $c$
 that is observable and has meaning $a$, and if you consider a transition
-from $a$ to $a'$ in the abstract computation $A$ (with whatever side-effects allowed in $A$),
+from $a$ to $a'$ in the abstract computation $A$
+(with whatever side-effects allowed in $A$),
 then there is a state $c'$ that is observable and has meaning $a'$,
 and a transition from $c$ to $c'$ in the concrete computation $C$
-(the side-effects of which map into the side-effects of the previous abstract transition).
+(the side-effects of which map into the side-effects
+of the previous abstract transition).
 
-Completeness is useful when you want to manually control how and how much a computation advances,
+Completeness is useful when you want to manually control
+how and how much a computation advances,
 and what choices it takes along the way (if evaluation isn't deterministic).
 This is important when the computation is controled by some outside system,
 such as an interactive debugger, a recording of some past run, a search heuristic, etc.
+
+When the computation is a labelled state transition system,
+completeness means that the implementation is a simulation
+(not the interpretation).
 
 
 \subsubsection{Totality}
@@ -1454,8 +1471,8 @@ and only write the simpler:
 
 Now, most of the properties and conjunction of properties we previously discussed
 are \bydef{composable}:
-if $\Inv\Phi$ is a implementation of $A$ with $B$ that has all properties in a conjunction, and
-$\Inv\Psi$ is a implementation of $B$ with $C$ that has the same properties,
+if $\Inv\Phi$ is a implementation of $A$ with $M$ that has all properties in a conjunction, and
+$\Inv\Psi$ is a implementation of $M$ with $C$ that has the same properties,
 then $\Inv\Phi\circ\Inv\Psi$ is an implementation of $A$ with $C$ that also has those properties.
 Therefore, Computations, equipped with additional features like advancing or length, where appropriate,
 also constitute a (somewhat different) Category,
@@ -1619,9 +1636,11 @@ $\Inv{\Phi'}$ is an implementation of $A'$ with $C'$, then
 $A'$ is included in $A$, $C'$ is included in $C$,
 and $\Phi'$ is included in $\Phi$.
 
-The restricted scope of $C'$ as compared to $C$ can be used to model many things:
+The restricted scope of $C'$ as compared to $C$
+can be used to model many things:
 the respect of some kind of local invariant or scope;
-use in normal (or correct) situations as opposed to exceptional (or erroneous) situations, or vice versa;
+use in normal (or correct) situations as opposed to exceptional (or erroneous)
+situations, or vice versa;
 some context that doesn't change often during execution;
 the temporary, expected, desired, or necessary satisfaction of some constraint; etc.
 $C$ may contain additional nodes and arrows as compared to $C'$:
@@ -1631,7 +1650,19 @@ the context may eventually change;
 the constraint may be broken; etc.
 The computation $C$ may thus be much larger than $C'$.
 
-Many of the desirable properties listed in the previous section need only be proven
+A particular use of inclusion is to allow ``administrative'' rewrites
+between equivalent nodes, that do not usually happen during normal execution,
+but may be forced from an outside controller
+(see \ref{s:Every Tower has its Controller})
+e.g. to achieve completeness.
+Thus for instance, in a non-deterministic program,
+the implementation left to run without intervention would follow
+some heuristic for choosing the execution path, and that would be $C'$,
+but it actually also allows some external agents
+to override this heuristic or force different choice.
+
+Many of the desirable properties listed in the previous section
+need only be proven
 for either one of $\Inv\Phi$ or $\Inv{\Phi'}$ (depending on the property)
 and be easily deduced for the other.
 On the other hand, the two implementations will usually have been distinguished

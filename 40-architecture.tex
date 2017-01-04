@@ -431,16 +431,20 @@ to achieve general purpose reflection.
 
 
 \section{Every Tower has its Controller}
+\label{s:Every Tower has its Controller}
 
 \subsection{Controller Meta-programs}
 
 To control a semantic tower of a computation,
-the user (or his proxy programs) interacts with
-some kind of meta-program that controls this semantic tower --- a Controller.
+the user and his proxy agents interact with a \bydef{Controller}:
+a meta-program that controls this semantic tower.
 Every computation therefore has a controller.
 Controllers of distinct computations may or may not share state
-or other communicate with each other;
-they may be arbitrarily combined and composed as computations of their own.
+or otherwise communicate with each other:
+they are arbitrary computations of their own, that can be developed
+in an arbitrary programming language,
+in which additional primitives were made available
+to interact with the base program.
 
 Since controllers are themselves computations,
 they themselves each have a controller, etc.
@@ -451,21 +455,32 @@ There again, users specify the 'top' of that dimension,
 and can always lift the tower up and add new layers at the bottom.
 
 
-\subsection{Virtualization: controlling effects}
+\subsection{Controlling Effects}
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-Connect I/O. Disconnect it and reconnect it.
+A controller can control the internal evaluation strategy of a computation,
+that we previously discussed;
+but it can also control the external side-effects of the computation:
+when a computation emits sound or records it,
+when it interactively displays information to the user,
+when it exchanges network packets, etc.,
+the controller can arbitrarily filter, transform, analyze, synthetize,
+create, destroy, replace these I/O events.
+It can connect, disconnect and reconnect the computation's inputs and outputs.
+All while the computation is running.
 
+% Thus,
 
-\NOP{
-
+A computation may ``just'' specify that some information is displayed,
+and the controller will arrange for a window to be popped up,
+a message to be read on a synthetic voice,
+a braille terminal to be updated, etc., as appropriate.
 
 
 \subsection{Reflective Tower of Meta-programs}
 
 Controlling with \Qt{ptrace} or with a virtual machine monitor.
-
 
 
 \section{Implicit Effects}
@@ -572,4 +587,3 @@ Different scopes and capabilities.
 
 Different control flow.
 
-}

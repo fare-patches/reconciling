@@ -1038,7 +1038,7 @@ It can be formalized as follows:
     (c' : Concrete.Node) {f : c Concrete.⇒ c'} →
     ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
     ∃₂ (λ (a'' : Abstract.Node) {h : a Abstract.⇒ a''} →
-    ∃ (λ (not-advancing g)
+    ∃ (λ (not-advancing g) →
     (g Concrete.∘ f) interpret.⤇ h)))
 \end{agda}
 
@@ -1147,7 +1147,7 @@ First we can lift the abstract perform and record from the concrete ones:
   &Abstract.&record.∙ s = &interpret.∙ (&Concrete.&record.∙ s)
 
   &Abstract.&record.⇒ : State → (State ⇢ State) ⇢ &Abstract.Arrow
-  &Abstract.&perform.⇒ s a =
+  &Abstract.&record.⇒ s a =
     &interpret.⇒ (&observe.⇒ (&Concrete.&perform s a))
 \end{agda}
 
@@ -1627,9 +1627,9 @@ say $\Psi_1$, $\Psi_2$, $\Psi_3$,
 linking each aspect to an aspect-less computation $J$
 that specifies the join-points
 (each $\Psi_n$ forgets the specifics of aspect $A_n$).
-Finally, some forgetful functors, say $\Phi_1$, $\Phi_2$, $\Phi_3$,
-map a more concrete language $C$ to each of these aspects
-(each $\Psi_n$ forgets the specifics of all aspects \emph{except} $A_n$).
+We are looking for some forgetful functors, say $\Phi_1$, $\Phi_2$, $\Phi_3$,
+that will map a more concrete language $C$ to each of these aspects
+(each $\Phi_n$ forgets the specifics of all aspects \emph{except} $A_n$).
 The diagram is as follows:
 
 \thfig{\aopxI}
@@ -1748,7 +1748,9 @@ that abstraction needs not be a linear order,
 but can be of any partial order.
 Thus the semantic tower needs not be linear,
 but can have any shape.
-Consiider the following, arbitrary, diagram:
+Consider the following diagram ---
+without bestowing too much importance to its arbitrary particulars,
+meant solely to illustrate cases of non-linearity:
 
 \thfig{\semanticTowerxII}
 
