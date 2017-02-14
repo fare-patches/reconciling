@@ -37,7 +37,8 @@ instead of the terms more commonly used by category theorists,
 We still call ``functor'' an application from one category to another
 that preserves the composition of arrows.
 
-We require no advanced knowledge of category theory.
+We require no prior knowledge of category theory,
+and remain elementary throughout.
 
 
 \subsection{Computations as Categories}
@@ -45,7 +46,8 @@ We require no advanced knowledge of category theory.
 
 When viewing computations as categories,
 nodes express the internal state of the system;
-arrows between two nodes express computation paths that lead from one state to the other.
+arrows between two nodes express computation paths
+that lead from one state to the other.
 Side-effects and other interactions with the external world (if any)
 are encoded in these arrows,
 and distinct arrows will represent distinct interactions,
@@ -53,7 +55,8 @@ whereas indistinguishable interactions will be represented by identical arrows.
 
 At the level of abstraction offered by typical computer hardware,
 computations constitute a category where
-a node is a record of the state of each CPU register, memory bank, or peripheral;
+a node is a record of the state of each
+CPU register, memory bank, or peripheral;
 arrows are transitions between states, with I/O.
 More abstract systems could be described in terms of a virtual machine
 with a data heap, a control stack, and program code;
@@ -262,8 +265,8 @@ the node-set and there is no need to distinguish I/O effects using arrows.
 \subsection{Denotational Semantics}
 \label{Denotational Semantics}
 
-In our approach, denotational semantics\TODOcite{} are categories where
-denotations are points with no arrows between distinct points:
+In our approach, denotational semantics\TODOcite{} are discrete categories,
+i.e. categories where there are no arrows beside identity arrows:
 computations are directly represented by the resulting denotation,
 with no intermediate values.
 
@@ -606,7 +609,7 @@ We similarly extend the notion of being observable to arrows of $C$.
 $O$ being a full subcategory of $C$, an arrow is observable if and only if
 its domain and co-domain (starting and ending nodes) are both observable.
 When a an observable arrow in $C$ can be decomposed as the product of two arrows,
-then the point where those two arrows meet is called
+then the node where those two arrows meet is called
 an \bydef{intermediate} computation state,
 like $c'$ in the diagram below:
 
@@ -773,7 +776,7 @@ back to the abstract computation.
 We believe is vastly underrated --- and pinpointing its importance
 might be the single major contribution of this thesis.
 Observability generalizes the notion of \emph{safe point},
-as a point from which an abstract meaning can be recovered
+as a node from which an abstract meaning can be recovered
 from a concrete computation.
 All who develop of concurrent implementations of programming languages
 have to deal with one or multiple such notions.
@@ -893,7 +896,7 @@ to a few well-specified cases.
 You could consider a variant of totality that works on any arrow,
 and given $a$ and $a'$ finds both $c$ and $c'$.
 But then, $c$ could never be guaranteed to be what you want,
-and $c'$ could never be guaranteed to be a useful point from which to continue computation
+and $c'$ could never be guaranteed to be a useful node from which to continue computation
 --- unless you are willing to depend on further properties to provide such guarantees.
 But at that point, you are better off requiring from the implementation
 both totality and fullness (see Strong Completeness below).
@@ -1158,7 +1161,7 @@ It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that ``starts computing from there''.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
 from $c$ to $c''$, that is advancing in $C$, that is observable, and
-the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some point $a''$.
+the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some node $a''$.
 In informal terms, any concrete transition is relevant as part of
 the implementation of a larger observable abstract transition.
 

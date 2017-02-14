@@ -135,12 +135,16 @@ the following chapters will explain how they may affect software architecture.
 
 A (traditional) irreflective interactive system will only keep track
 of computations at a single canonical low level of abstraction,
-that of its ``real'' or ``virtual'' machine
-(though no machine is more real nor more virtual than another).
+that of its ``real'' or ``virtual'' machine.
 Inasmuch as there is a ``semantic tower'' implicit in every computation,
 all of it is destroyed at compile-time, and only the ground floor remains.
 
-A reflective interactive system will instead keep track of each computation
+A reflective interactive system considers that no level of abstraction
+is either more real or more virtual than any other:
+they can all be considered as being actually run,
+and they can all be virtualized without notice.
+What matters is that a reflective interactive system
+will keep track of each computation
 simultaneously at all potentially interesting abstraction levels
 in its semantic tower.
 We saw in previous chapters that this tower
@@ -194,19 +198,24 @@ an obedient servant, it has to conform
 to whatever the sentient user has specified so far.
 Any discrepancy from that specification is a damning bug for the system.
 
-At the bottom of the semantic tower, there is whatever is currently running.
+At the bottom of the semantic tower,
+is whatever computation is currently running.
 This is the only level that traditional irreflective systems keep track of.
 But in a reflective system, this is not a permanent bottom,
 because the system may always dynamically virtualize the current machine,
 and add an implement layer beneath,
 whether for the purpose of instrumentation or performance
 or migration to a different machine.
-
-Effectively, the system is then lifting the entire semantic tower up
-one level (or many levels) and adding new stories underneath,
+When this happens, the system is then lifting the entire semantic tower up
+one level (or several levels) and adding new stories underneath,
 while it's running, without the user-visible world being observably affected.
-Thus, {\em whereas there is a fixed world on top of the semantic tower,
-it's turtles all the way down with no fixed bottom.}
+Thus, {\em there is a fixed world on top of the semantic tower,
+but below it's turtles all the way down with no fixed bottom.}
+
+Between this top and this bottom, and optionally also above this top,
+stands the ``current tower'' of abstraction levels
+into which the current bottom computation
+can be interpreted without the need to migrate.
 
 
 \subsection{Static and Dynamic Implementation Control}
@@ -435,6 +444,44 @@ to achieve general purpose reflection.
 
 \subsection{Controller Meta-programs}
 
+It is usually desirable for migration
+to happen automatically as directed by an external program,
+rather than to be manually triggered by the user,
+or to follow a hardwired heuristic.
+Indeed, most users, and most programs, could not care less about
+most of the details that are dealt with using migration,
+whether managing cache lines, representing JIT code or data,
+tracking availability of cloud resources, etc.
+Moreover, a heuristic hardwired in the computation
+would make that computation both more complex and more rigid than necessary,
+making it simultaneous hard to reason about the program
+and hard to adapt it to the precise needs of the users.
+For all these reasons, a reflective architecture includes the notion that
+every computation has a \bydef{Controller}:
+a metaprogram will follow signals are relevant and
+dynamically control the computation's semantic tower,
+to incrementally or totally migrate its bottommost computation
+while keeping its topmost computation fixed
+(or rather, making progress while its semantics remains constant).
+
+Actually, the bottommost computation of a semantic tower is itself
+the topmost computation of another tower
+(with that tower becoming trivial when the topmost computation hits the
+``bare metal'').
+Thus there is a tower of controllers, that follows a tower of
+distinguished current implementations;
+and the controllers are themselves pretty arbitrary computations,
+with their own towers, etc.
+All these @q{slices} of a computation may or may not be handled
+by the same party;
+the end-user, application writer, compiler vendor,
+cloud provider, hardware designer, and many more,
+are each responsible for their slice of computation,
+constrained to implement the upper level with the lower one.
+
+
+
+
 To control a semantic tower of a computation,
 the user and his proxy agents interact with a \bydef{Controller}:
 a meta-program that controls this semantic tower.
@@ -458,6 +505,7 @@ and can always lift the tower up and add new layers at the bottom.
 \subsection{Controlling Effects}
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 
 A controller can control the internal evaluation strategy of a computation,
 that we previously discussed;
@@ -587,3 +635,111 @@ Different scopes and capabilities.
 
 Different control flow.
 
+
+Factoring a computation not just
+@q{horizontally} in @q{vertical} modules of functionality,
+but also @q{vertically} in @q{horizontal} implementation slices,
+is, we believe, a powerful paradigm for organizing software.
+It promises simpler software, with less development effort, more code reuse,
+easier proofs of correctness, better defined access rights,
+and more performance.
+
+For instance, a computation generating video and sound can be well
+separated from the software that plays it to the user.
+This separation also enables I/O redirection
+without the application even having to know about it:
+the application can keep generating video and sound,
+oblivious to where they are output;
+the user can seamlessly redirect the output from one device
+to the input of another,
+or broadcast it to an adjustable set of devices,
+while the computation is running.
+From the point of view of the application,
+I/O effects are system calls into an outside program, the controller,
+that handles all requests, drastically simplifying the application
+(in categorical terms, effects are a free monad).
+
+There is obviously a cost in maintaining a semantic tower
+and a controller for every computation;
+but there is also a performance benefit,
+directly related to the semantic simplification:
+implementations can directly bang bits to the proper devices
+or otherwise directly communicate with each other or inline calls,
+and there needs be no extra copying, marshalling, context-switching,
+or sources of slowness and high latency.
+Indeed, data routing, access control, code and data versioning and upgrade,
+etc., can now be resolved at a combination of compile-time and link-time,
+that can happen dynamically when the implementation is migrated,
+taking all dynamic data (including access rights, available formats, etc.)
+into account.
+Low-level code can be generated
+after protocol negotiation and environmental bindings,
+rather being generated before and then have to go
+through indirections or conditional dispatch at every access.
+In many cases, a lot of work can be eschewed that is not needed
+in the current configuration: for instance, video need not even be fully
+decoded or frames generated for a window that is not exposed,
+or music played when the sound is muted;
+yet the moment that the controller migrates the computation back to
+being visible or audible, these will be generated again ---
+without the application programmer having to explicitly take
+these cases into consideration.
+
+Beyond performance, robustness also benefits from
+the reflective factoring of computations into slices:
+applications can contain much less code,
+and their correctness and security properties are potentially
+much easier to tighten, enforce and verify, compared to traditional systems.
+Controllers that handle, e.g., video output,
+may remain relatively big and hard to ensure the robustness of ---
+but they can still be smaller and easier to ascertain
+when broken into independent controllers than
+combined as libraries into a big program
+with a combinatorial explosion of potential interactions.
+Also there need not be the performance penalty of a runtime interpreter
+running as a server in a separate process.
+
+
+\chapter{Social Architecture}
+
+The main benefit we envision for a reflective architecture is in
+how it enables a different social organization of users and developers,
+around more modular software.
+
+Without reflection, a developer writes an ``application'' that provides
+the entire semantic tower from the user-visible top
+to the ``bottom'' provided by the operating system.
+Virtualizing that bottom and doing something with it, while possible,
+takes advanced system administration skills.
+Not having resources to manage (much less develop and debug)
+the combinatorial explosion of potential implementation effects
+that users may desire, application developers can but offer
+sensible defaults for the majority of their users, and
+limited configuration for slightly more advanced users.
+
+With reflection, there is no more fixed bottom for software.
+All software by construction runs virtualized, just not at the CPU level,
+but instead at the level of whatever language it is written in,
+under control of its controller.
+Developers do not have to care about persistence and other
+``non-functional requirements'' (so-called),
+and users do not have to be frustrated because their requirements
+are not served by applications.
+Orthogonal persistence, infinite undo, time-travel, search, and all kinds
+of other services that can be implemented once as natural transformations
+are made available ``for free'' to all programs,
+under the control of the user,
+with an infinite variety of parameters (and sensible defaults),
+while developers do not have to care about any of the above.
+
+We anticipate that with a reflective architecture, developers will have
+to write less code, of better quality and wider applicability,
+while users get to enjoy more functionality better adapted to their needs.
+Software will not be organized as ``applications'' but as ``components'',
+that interact with each other more like Emacs packages or browser plugins,
+except with more principled ways of keeping software modular.
+
+
+Each aspect is cared for by a few experts worldwide,
+and forcing others to deal with it is a recipe for
+both time waste and bad quality code.
