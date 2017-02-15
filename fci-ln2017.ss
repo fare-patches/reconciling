@@ -1,0 +1,821 @@
+#lang at-exp slideshow
+(require slideshow
+         slideshow/code
+         slideshow/code-pict
+         slideshow/text
+         scheme/gui/base
+         slideshow/pict
+         pict/color)
+
+#|
+First-class Implementations - presentation at LispNYC, 2017-02-16
+
+For development, try:
+  slideshow --comment-on-slide fci-ln2017.ss
+
+NB: Quit with Alt-Q
+
+On demo day, try:
+  slideshow --preview --comment --monitor 1 fci-ln2017.ss
+
+Output slides for this document may be found at:
+  http://fare.tunes.org/files/cs/fci-ln2017.pdf
+
+This document is based on a chapter of my aborted PhD thesis:
+http://fare.tunes.org/files/tmp/phd/thesis.pdf
+
+This document is available under the bugroff license.
+  http://www.oocities.org/soho/cafe/5947/bugroff.html
+|#
+
+(set-margin! 0)
+
+;;; Definitions
+
+(define (color-named name) (send the-color-database find-color name))
+(define *blue* (color-named "blue"))
+(define *red* (color-named "red"))
+(define ~ @t{     })
+(define (title-style x) (text x (cons 'bold 'default) 34))
+(define (url x) (colorize (tt x) *blue*))
+(define (L . x) x)
+(define (xlide #:title (title "") . body)
+  (apply slide #:title (title-style title) body))
+
+(define (integer->roman-numeral n)
+  ;; TODO: use the real thing instead of this demo
+  (case n
+    [(1) "I"]
+    [(2) "II"]
+    [(3) "III"]
+    [(4) "IV"]
+    [(5) "V"]
+    [(6) "VI"]
+    [(7) "VII"]
+    [(8) "VIII"]
+    [(9) "IX"]
+    [(10) "X"]
+    [else (error "Can't convert ~a" n)]))
+
+(define (LaTeX-name x)
+  "LaTeX name for a symbol"
+  (call-with-output-string
+   (λ (out)
+     (call-with-input-string
+      (symbol->string x)
+      (λ (in)
+	(letrec
+	    ((loop
+	      (λ (upcase-next?)
+		(let ((c (peek-char in)))
+		  (cond
+		   ((eof-object? c))
+		   ((char-alphabetic? c)
+		    (read-char in)
+		    (display ((if upcase-next? char-upcase char-downcase) c) out)
+		    (loop #f))
+		   ((char-numeric? c)
+		    (display #\x out)
+		    (display (integer->roman-numeral
+			      (string->number
+			       (bytes->string/latin-1
+				(first
+				 (regexp-match #rx"^[0-9]+" in)))))
+			     out)
+		    (loop #f))
+		   (else
+		    (read-char in)
+		    (loop #t)))))))
+	  (loop #f)))))))
+
+(define-syntax (fig stx)
+  (syntax-case stx ()
+    [(_ id)
+     #`(figure '#,(syntax->datum #'id))]
+    [(_ id args...)
+     #`(figure '#,(syntax->datum #'id) args...)]))
+
+(define (figure name . args)
+  (let ((b (bitmap (string-append "build/fig-" (LaTeX-name name) ".png"))))
+    (scale b (* 0.333333333333333 (if (empty? args) 1 (first args))))))
+
+
+;;; Slides ;;;
+
+(xlide
+ #:title "Reflection with First-Class Implementations"
+ ;; TODO: make runtime both bold AND italic.
+ @bt{Turtling down Runtime Meta-levels}
+ @bt{and PCLSRing up}
+ ~ ~
+ (para #:align 'center @t{François-René Rideau,} @it{TUNES Project})
+ ~ ~
+ @t{Lisp NYC, 2017-02-16}
+ @url{http://fare.tunes.org/files/cs/fci-ln2017.pdf}
+ ~
+ @para{@it{Presented at BostonHaskell (2016), submitted to SNAPL 2017}}
+ (comment "\
+Hi, I am François-René Rideau, and today I'm here to tell you about
+
+First-class Implementations.
+"))
+
+(xlide
+ #:title "This Talk"
+ @para[#:align 'center]{Salvaged from my aborted 1999 PhD thesis:}
+ (para #:align 'center @it{The Semantics of Reflective Systems})
+ ~
+ @para{At ENS, Cousot taught Abstract Interpretation}
+ @para{All I was interested in was the opposite direction:}
+ @para[#:align 'center]{Concrete Implementation})
+
+(xlide
+ #:title "The Take Home Points"
+ @para{Formalizing Implementations: Categories!} @;Implementation is co-(Abstract Interpretation)}
+ @para{Observability: Neglected key concept --- safe points}
+ ~
+ @para{First-Class Implementations via Protocol Extraction} @; First-class: the opposite of magic}
+ @para{Explore the Semantic Tower --- at runtime!} @;First-class safe points (= PCLSRing!)}
+ ~
+ @para{Principled Reflection: Migration}
+ @para{Natural Transformations generalize Instrumentation}
+ ~
+ @para{Reflective Architecture: 3D Towers}
+ @para{Social Implications: Platforms, not Applications})
+
+(xlide
+ #:title "Plan"
+ @para{Formalizing Implementations}
+ ~
+ ~
+ @para{First-Class Implementations}
+ ~
+ ~
+ @para{Principled Reflection}
+ ~
+ ~
+ @para{Reflective Architecture}
+ ~)
+
+(xlide
+ (title-style "I. Formalizing Implementations")
+ (comment "\
+First, let's formalize what it means to be an implementation.
+
+And for a good starting point, let's pick something familiar, Abstract Interpretation.
+"))
+
+(xlide
+ #:title "Implementations, informally"
+ @para{To implement Common Lisp on a PC...}
+ @para{Goal: to relate two computations}
+ ~
+ 'next
+ @para{... via LLVM, using Linux}
+ @para{Hold together @it{Towers} of computations}
+ ~
+ @para{Can we @it{reason} about implementations?}
+ @para{Basic correctness, other useful properties})
+
+(xlide
+ #:title "Formalization Challenges"
+ @para{@it{First,} must formalize computations}
+ @para{Few are adequately formalized}
+ @para{When they are, with incompatible formalisms}
+ ~
+ ;;'next
+ @para{How do you unify these formalisms?}
+ @para{What suitable relation between two computations?}
+ @para{What composable properties for these relations?})
+
+(xlide
+ #:title "Category Theory"
+ @para{A category: nodes, arrows, structure}
+ @para{arrows "(homo)morphisms" relate nodes "objects"}
+ @para{Structure: equality, identity, composition --- @it{ad lib}.}
+ ~
+ ;;'next
+ @para{Functor: relate two categories, preserving structure}
+ @para{Higher: (categories + functors) as (nodes + arrows)}
+ @para{Natural Transformations: functors between functors})
+
+(xlide
+ #:title "Why Category Theory?"
+ @para{Simple core}
+ @para{Unlimited abstraction}
+ @para{Universal: graphs, preorders, labeled transitions...}
+ ~
+ @para{Structure preservation: theorems "for free"}
+ @para{Types, Curry-Howard Isomorphism}
+ @para{Better foundation than Set Theory})
+
+(xlide
+ #:title "Computation as Operational Semantics"
+ @para{Nodes: states of the computation}
+ @para{Arrows: transitions between states}
+ ~
+ @fig[operational-semantics]
+ ~
+ @para{Figure conventions:}
+ @para{Computation time goes left to right}
+ @para{Label above, (sub)category below})
+
+(xlide
+ #:title "Abstract Interpretation"
+ @fig[implementation-1]
+ (comment "\
+Abstract Interpretation is basically a functor \
+from a concrete computing system C to an abstract computing system A. \
+Functor basically means that it preserves the structure of computation. \
+For the sake of abstract interpretation, this structure is usually described \
+in terms of denotational semantics.
+
+In practice, C is a computing system for humans to program in; \
+it can express arbitrary computations. \
+A is an \"abstraction\" of it, mapping each program to a \"type\" \
+that summarizes some of its properties. \
+Indeed, any abstract interpretation is isomorphic to a static type system, \
+though not necessarily with a type system you'd use to annotate programs by hand. \
+The abstract interpretation is necessarily forgetful, losing information \
+and blurring some distinctions considered irrelevant or too hard to compute \
+so that it may be computable in finite time and yield useful analyses \
+based on which to analyse and transform a program.
+
+Notice I the arrow is dashed. \
+That's because I haven't specified yet exactly what it means \
+and it might not be an actual homomorphism in the category being considered. \
+For instance, if you consider a type analysis of \
+a programming language with a dynamic semantics defined without types, \
+the analysis might be functorial on the _subset_ of well-typed programs, \
+but not when you consider the larger set of programs including those that have static type errors. \
+In other words, it's a _partial function_.
+
+Concrete Implementation is something completely different.
+ "))
+
+(xlide
+ #:title "Concrete Implementation"
+ @fig[implementation-1]
+ (comment "\
+It's actually the very same diagram. \
+But looking at it in a very different way, with very different applications.
+
+Here, the _abstract_ system is usually the computing system for humans to program in; \
+the concrete system is a lower-level system such as a virtual machine, \
+or whatever the CPU architecture and operating system provide.
+
+A concrete implementation is also written as an arrow from C to A, and not the other way around, \
+because it is still the direction that is deterministic and functorial: \
+for every abstract computation state a, there may be many potential corresponding \
+concrete computation states c; \
+but for every concrete computation state c, \
+there is (at most) one abstraction computation state a that corresponds to it.
+
+And there again, it's a dashed line, because this functor is also a _partial function_, \
+defined only on a subset of the states in C. \
+Not all states of the concrete machine make sense in terms of the abstract machine.
+"))
+
+(xlide
+ #:title "Concrete Implementation vs Abstract Interpretation"
+ @para{Dynamic (Runtime) vs Static (Compile-time)}
+ @para{Operational Semantics vs Denotational Semantics}
+ ~
+ @para{Downward (concrete) vs Upward (abstract)}
+ @para{Co-functorial vs Functorial}
+ @para{Noisy vs lossy}
+ @para{Non-deterministic vs deterministic}
+ (comment "\
+There are two main differences between \
+Concrete Implementation vs Abstract Interpretation, \
+each with many aspects.
+
+First, Concrete Implementation is interested in capturing \
+the complete dynamic semantics of the programming language at runtime, \
+not just an approximate static semantics. \
+For that, we will focus on the Operational Semantics of programs, \
+including such runtime data as control stacks and data heaps, \
+maybe even addresses and pointer values; \
+we won't be satisfied with type approximations or Denotational Semantics.
+
+Second, even though these arrows obey the same rules as for Abstract Interpretation, \
+we're typically exploring them downward, the direction opposite to where the arrow is pointing, \
+to where it's functorial, to where \
+it's deterministic, simple, simplifying things and losing information. \
+Instead, we're going to add a lot of noisy information that matters to implementations \
+but not to abstract semantics.
+"))
+
+(xlide
+ #:title "Categories"
+ @fig[functor-in-category]
+ @fig[ar-ka]
+ 'next
+ @fig[ar-ki]
+ @fig[ar-kp]
+ (comment "
+ points and arrows.
+
+ under: category it's in
+ over: name of the function,
+   or abstraction thereof (observable effect)
+"))
+
+(xlide
+ #:title "Partial Functions (1)"
+ @fig[implementation-1]
+ (comment "
+"))
+
+(xlide
+ #:title "Partial Functions (2)"
+ @fig[implementation-2]
+ (comment "
+"))
+
+(xlide
+ #:title "Partial Functions (3)"
+ @fig[implementation-3]
+ (comment "
+"))
+
+(xlide
+ #:title "Deduction"
+ @fig[implementation-4]
+ ~
+ ~
+ (comment "
+"))
+
+(xlide
+ #:title "Observable State"
+ @fig[observable-state-1]
+ 'next
+ ~
+ @it{o = c}
+ (comment "
+"))
+
+
+(xlide
+ #:title "Operational Semantics"
+ @fig[operational-semantics]
+ (comment "
+ points and arrows.
+
+ x, y, z: states
+ S: category or subset thereof
+ S_e: subset of category with some effects
+ f: an effect (or an abstract interpretation thereof)})
+"))
+
+(xlide
+ #:title "Soundness"
+ @fig[soundness]
+ (comment "
+"))
+
+(xlide
+ #:title "Totality"
+ @fig[totality]
+ (comment "
+"))
+
+(xlide
+ #:title "Completeness"
+ @fig[completeness]
+ (comment "
+"))
+
+(xlide
+ #:title "Advance Preservation"
+ @fig[advance-preservation]
+ (comment "
+"))
+
+(xlide
+ #:title "Liveness"
+ @fig[liveness]
+ (comment "
+"))
+
+(xlide
+ #:title "Strong Liveness"
+ @fig[strong-liveness]
+ (comment "
+"))
+
+(xlide
+ #:title "Composability"
+ @fig[implementation-composition]
+ (comment "
+"))
+
+(xlide
+ #:title "Composability"
+ @fig[decomposing]
+ (comment "
+Haskell: deforestation of nano-pass compiler implementations!
+"))
+
+(xlide
+ #:title "Composability"
+ @fig[composing-up]
+ (comment "
+"))
+
+(xlide
+ #:title "Observability (aka PCLSRing)"
+ @fig[observability]
+ (comment "
+"))
+
+(xlide
+ #:title "Observability (aka PCLSRing)"
+ @fig[observability-2]
+ (comment "
+"))
+
+
+(xlide
+ (title-style "II. First-class Implementations")
+ (comment "\
+Now that we have identified what we mean by 'Implementation', \
+and the need for some of its properties to be exposed to programmers, \
+let's propose a simple protocol based on this notion and its properties.
+"))
+
+(xlide
+ #:title "Protocol: Categories"
+ ;; ⇢ s ⤑ s ⇢ s ⟿ s ⇝ s ⇾ s ⟶ s → s ⇒ s ⟹ s ⇨ s ➡ s ⮕ s 🡒 s ⇛ s ⇀ s
+ @code[
+ class Cat s where
+ \  type Arr s :: *
+ \  dom :: (Arr s) ⟶ s
+ \  cod :: (Arr s) ⟶ s
+ \  composeArr :: (Arr s) ⟶ (Arr s) ⟶ (Arr s)
+ \  applyArr :: (Arr s) ⟶ s ⤏ s]
+ ~
+ @para[#:align 'left]{Usual functions: @tt{⟶}}
+ @para[#:align 'left]{Effectful functions: @tt{⤏}}
+ @comment{partial non-deterministic functions, a.k.a relations, but with a functional notation})
+
+(xlide
+ #:title "Protocol: Operational Semantics"
+ @code[
+class (Cat s) ⇒ OpSem s where
+\  run :: s ⤏ Arr s
+\  done :: s ⟶ Bool]
+ 'next
+ @code[
+\  eval :: s ⤏ Arr s
+\  advance :: s ⤏ Arr s \  \  \ \ ])
+
+(xlide
+ #:title "Protocol: Implementation"
+ @code[
+    class Impl a c where
+    \ \ interpret :: c ⤏ a
+    \ \ mapInterpret :: (Arr c) ⤏ (Arr a)]
+ ~
+ @para{So far, a functor from @tt{c} to @tt{a}})
+
+(xlide
+ #:title "Protocol: Totality"
+ @fig[totality]
+ ~
+ @code[implement :: a ⤏ c])
+
+(xlide
+ #:title "Protocol: Completeness"
+ @fig[completeness]
+ ~
+ @code[step :: c ⟶ (Arr a) ⤏ (Arr c)]
+ (comment "
+"))
+
+(xlide
+ #:title "Protocol: Liveness"
+ @fig[liveness]
+ ~
+ @code[advanceInterpretation :: c ⤏ Arr c]
+ (comment "
+"))
+
+(xlide
+ #:title "Protocol: Observability (PCLSRing)"
+ @fig[observability]
+ ~
+ @code[safePoint :: c ⤏ Arr c]
+ (comment "
+In some cases, could return c.
+"))
+
+(xlide
+ #:title "Compilation (1)"
+ @fig[compilation-1]
+ ~
+ ~
+ @code[implement :: (Impl a c) ⇒ a ⤏ c]
+ (comment "
+"))
+
+(xlide
+ #:title "Compilation (2)"
+ @fig[compilation-2]
+ ~
+ @code[
+interpret :: (Impl a s) ⇒ s ⤏ a
+implement :: (Impl a c) ⇒ a ⤏ c]
+ (comment "
+"))
+
+(xlide
+ #:title "Compilation (3)"
+ @fig[compilation-3]
+ @code[
+u :: OpSem -- specify up to what rewrites
+interpret :: (Impl u s) ⇒ s ⤏ u
+implement :: (Impl u c) ⇒ u ⤏ c]
+ (comment "
+"))
+
+(xlide
+ #:title "Static Type Systems"
+ @fig[abstract-interpretation]
+ ~
+ @para{Subject reduction: @it{T} contains no exomorphisms}
+ (comment "
+"))
+
+
+(xlide
+ (title-style "III. Principled Reflection")
+ (comment "\
+What do the previous primitives enable us to easily do that was otherwise difficult?
+"))
+
+(xlide
+ #:title "Migration"
+ @fig[migration]
+ (comment "
+"))
+
+(xlide
+ #:title "When your hammer is Migration..."
+ @para{Process Migration}
+ @para{Garbage Collection}
+ @para{Zero Copy Routing}
+ @para{Dynamic Configuration}
+ @para{JIT Compilation}
+ @para{etc.}
+ (comment "
+"))
+
+(xlide
+ #:title "Migration (Optimized)"
+ @fig[migration-opt]
+ (comment "
+"))
+
+(xlide
+ #:title "Migration (Implemented)"
+ @fig[migration-opt-2]
+ (comment "
+"))
+
+(xlide
+ #:title "Migration (Factored out)"
+ @fig[migration-opt-3]
+ (comment "
+"))
+
+(xlide
+ #:title "Migration Tower"
+ @fig[migration-tower]
+ (comment "
+"))
+
+(xlide
+ #:title "Semantic Tower"
+ @fig[semantic-tower]
+ (comment "
+"))
+
+(xlide
+ #:title "Optimistic Evaluation"
+ @fig[optimistic-evaluation]
+ (comment "
+"))
+
+(xlide
+ #:title "Aspect-Oriented Programming (1)"
+ @fig[aop-1]
+ ~
+ ~
+ (comment "
+"))
+
+(xlide
+ #:title "Aspect-Oriented Programming (2)"
+ @fig[aop-2]
+ 'next
+ ~
+ @para{Constraint Logic Meta-programming!}
+ (comment "
+"))
+
+(xlide
+ #:title "Natural Transformations of Implementations"
+ 'next
+ @para{Automatic Instrumentation}
+ @para{Code and Data Coverage}
+ @para{Omniscient debugging}
+ @para{Resource Accounting}
+ @para{Parallelization}
+ @para{Orthogonal persistence}
+ @para{Virtualization}
+ @para{etc.}
+ (comment "
+"))
+
+(xlide
+ (title-style "IV. Reflective Architecture")
+ (comment "\
+Assuming that we have a system with the previously-mentioned primitives, \
+how may we better factor our software systems?
+"))
+
+(xlide
+ #:title "Runtime Architecture"
+ 'next
+ @para{Development Platform (Emacs, IDE, ...)}
+ ~
+ @para{User Interface Shell}
+ ~
+ @para{Operating System}
+ ~
+ @para{Distributed and Virtualized Application Management})
+
+(xlide
+ #:title "Every Program has a Semantic Tower"
+ @para{Semantics on top + Turtles all the way to the bottom}
+ ~
+ @para{Top specified by User, bottom controlled by System}
+ ~
+ @para{For the PLs your build, those you use}
+ ~
+ @para{Static or dynamic control})
+
+(xlide
+ #:title "Every Tower has its Controller"
+ @para{Runtime Meta-program, Shared (or not)}
+ ~
+ @para{Virtualization: control effects, connect I/O}
+ ~
+ @para{Reflective Tower of Meta-programs}
+ (comment "Controlling with ptrace / with a virtual machine monitor")
+ ~
+ @para{Another dimension to diagrams! Turtles?}
+ (comment "There again, users specify the 'top' of that dimension"))
+
+(xlide
+ #:title "Implicit I/O"
+ @code[Input :: tag -> IO indata
+       Output :: tag -> outdata -> IO ()]
+ ~
+ @para{Handled by controller}
+ (comment "
+Arbitrary from the point of view of the program.
+
+Gets 'Interesting' with dependent types!")
+ (comment "
+Security: Can leak information through side channel attack. \
+We call that Logging.
+
+Weird protocols could be used to do input and output. \
+Or then again, not so weird protocols, if you want.
+")
+ ~
+ @para{Virtualization of effects at language level}
+ (comment "
+See extensible effects, etc.")
+ ~
+ @para{Dynamically reconfigurable})
+
+
+(xlide
+ #:title "Performance: Dynamic Global Optimization"
+ @para{When configuration changes, migrate}
+ ~
+ @para{Optimize the current configuration}
+ ~
+ @para{Minimize encoding, Zero copy}
+ ~
+ @para{Skip unobserved computations}
+ (comment "\
+   Turn eager into lazy: Haskellers should love.
+
+   Reminds me of this story of a man who uploads himself into a computer, then \
+   disconnects the simulation from the rest of the world..."))
+
+(xlide
+ #:title "Simplicity: Separate program and metaprogram"
+ @para{Example: File selector, UI, etc.}
+ ~
+ @para{Evolve, Distribute, Share, Configure separately}
+ ~
+ @para{Separate Capabilities, Semantics}
+ ~
+ @para{Robustness, Security: Smaller Attack Surface})
+
+(xlide
+ #:title "Not Just a Library"
+ (comment "
+The semantics of a library is imported as part of that of the program. \
+Not so with the semantics of a metaprogram, that remains resolutely separate. \
+A program can run with very different metaprograms, \
+but only with nearly identical libraries. \
+Note that if you adjust the program specification to include lower layers of implementation, \
+then what was a metaprogram that only intercepts some I/O while respecting scope \
+becomes a library; but implementation metaprograms in general can do more than that.
+
+A metaprogram can be modified at runtime, whereas the semantics of a library is fixed \
+at compile-time (for static libraries) or load-time (for dynamic libraries).
+
+A metaprogram can see all about the program, \
+but an implementation metaprogram can change nothing about it, \
+only refine, and control I/O. \
+A library can only see what is in its scope, and arguments provided, \
+but can otherwise do pretty much anything with them.
+
+A library follows the control flow of the caller. \
+An implementation metaprogram can change the control flow of the caller \
+— within semantic constraints; \
+and it can instrument instructions that don't explicitly call it \
+— e.g. log every binding or modification to every variable, for Omniscient Debugging.
+")
+ @para{Semantic separation vs inclusion}
+ ~
+ @para{Bound at Runtime vs Fixed at Compile-/Load- time}
+ ~
+ @para{Different scopes and capabilities}
+ ~
+ @para{Different control flow})
+
+(xlide
+ #:title "Related Works and Opportunities"
+ @para{Formal Methods for proving program correctness}
+ ~
+ @para{Open Implementation, AOP...}
+ ~
+ @para{Many hacks for GC, Migration, Persistence...}
+ ~
+ @para{Virtualization, distribution...})
+
+(xlide
+ #:title "Common Theme"
+ @para{Programming in the Large, not in the Small}
+ ~
+ @para{Software Architecture that Scales}
+ ~
+ @para{Semantics matter}
+ ~
+ @para{Dimensions of Modularity beyond the usual})
+
+(xlide
+ #:title "The Take Home Points (redux)"
+ @para{Implementation is co-(Abstract Interpretation)}
+ @para{Safe points are a key concept}
+ ~
+ @para{First-class: the opposite of magic}
+ @para{First-class safe points (= PCLSRing!)}
+ ~
+ @para{Applications: Migration, Optimistic Evaluation, etc.}
+ @para{Composing implementations for fun and profit}
+ ~
+ @para{Runtime meta-programming brings new modularity})
+
+(xlide
+ #:title "Challenge"
+ @para{Put First-class Implementations in your platform}
+ ~
+ @para{Platform: PL, IDE, OS, Shell, Distributed System}
+ ~
+ @para{Factor your software into meta-levels}
+ ~
+ @para{Enjoy simplification, robustness, security})
+
+(xlide
+ #:title "The Meta-Story"
+ @para{My contribution is mostly not technical.}
+ @para{It is more ambitious:}
+ 'next
+ ~
+ @para{A change of point of view about computing}
+ ~
+ 'next
+ @para[#:align 'center]{Thank you!}
+ ~
+ @para{My blog: @it{Houyhnhnm Computing}}
+ @url{http://ngnghm.github.io/})

@@ -7,7 +7,7 @@
          pict/color)
 
 #|
-First-class Implementations - presentation at BostonHaskell, 2018-05-18
+First-class Implementations - presentation at BostonHaskell, 2016-05-18
 
 TODO:
 * get help on displaying figures (while preserving the same scale?)

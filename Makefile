@@ -172,8 +172,16 @@ WC:	html
 build.dir:
 	mkdir -p build
 
-fci:
+fci16:
 	slideshow --start $${p:-1} fci-bh2016.ss # --comment-on-slide
 
 fci-bh2016.pdf:	fci-bh2016.ss
 	slideshow --pdf -o $@ $<
+
+fci17:
+	slideshow --start $${p:-1} fci-ln2017.ss # --comment-on-slide
+
+fci-ln2017.pdf:	fci-ln2017.ss
+	slideshow --pdf -o $@ $<
+
+fci: fci17
