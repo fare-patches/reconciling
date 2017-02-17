@@ -166,12 +166,43 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
 "))
 
 (xlide
+ (title-style "I.1 A Universal Framework")
+ (comment "\
+"))
+
+(xlide
+ #:title "Implementations, informally")
+
+(xlide
+ #:title "To implement a Lisp program on a PC..."
+ @fig[simple-tower-1])
+
+(xlide
+ #:title "First, define (Common) Lisp..."
+ @fig[simple-tower-2])
+
+(xlide
+ #:title "Lisp is hard, reduce it to some IR..."
+ @fig[simple-tower-3])
+
+(xlide
+ #:title "What do you mean, x86?"
+ @fig[simple-tower-4])
+
+(xlide
+ #:title "There is no bottom!"
+ @fig[simple-tower-5])
+
+(xlide
+ #:title "Always finer divisions"
+ @fig[simple-tower-5])
+
+(xlide
  #:title "Implementations, informally"
- @para{To implement Common Lisp on a PC...}
+ @para{To implement a program on a computer...}
  @para{Goal: to relate two computations}
  ~
- 'next
- @para{... via LLVM, using Linux}
+ @para{... via SBCL 1.3.14, using Linux}
  @para{Hold together @it{Towers} of computations}
  ~
  @para{Can we @it{reason} about implementations?}
@@ -210,7 +241,22 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  @para{Better foundation than Set Theory})
 
 (xlide
- #:title "Computation as Operational Semantics"
+ #:title "Categories"
+ @fig[functor-in-category]
+ @fig[ar-ka]
+ 'next
+ @fig[ar-ki]
+ @fig[ar-kp]
+ (comment "
+ points and arrows.
+
+ under: category it's in
+ over: name of the function,
+   or abstraction thereof (observable effect)
+"))
+
+(xlide
+ #:title "Computation as Categories"
  @para{Nodes: states of the computation}
  @para{Arrows: transitions between states}
  ~
@@ -218,10 +264,28 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  ~
  @para{Figure conventions:}
  @para{Computation time goes left to right}
- @para{Label above, (sub)category below})
+ @para{Label above, (sub)category below}
+ (comment "
+ points and arrows.
+
+ x, y, z: states
+ S: category or subset thereof
+ S_e: subset of category with some effects
+ f: an effect (or an abstract interpretation thereof)})
+"))
 
 (xlide
- #:title "Abstract Interpretation"
+ #:title "Unify Existing Semantic Models"
+ @para{Operational Semantics}
+ @para{Labeled Transition Systems}
+ @para{Term Rewriting}
+ @para{Modal Logic}
+ @para{Partial Order}
+ @para{...}
+ @para{even Denotational Semantics})
+
+(xlide
+ #:title "(Abstract) Interpretation"
  @fig[implementation-1]
  (comment "\
 Abstract Interpretation is basically a functor \
@@ -254,7 +318,7 @@ Concrete Implementation is something completely different.
  "))
 
 (xlide
- #:title "Concrete Implementation"
+ #:title "(Concrete) Implementation"
  @fig[implementation-1]
  (comment "\
 It's actually the very same diagram. \
@@ -307,30 +371,36 @@ but not to abstract semantics.
 "))
 
 (xlide
- #:title "Categories"
- @fig[functor-in-category]
- @fig[ar-ka]
- 'next
- @fig[ar-ki]
- @fig[ar-kp]
- (comment "
- points and arrows.
-
- under: category it's in
- over: name of the function,
-   or abstraction thereof (observable effect)
-"))
-
-(xlide
  #:title "Partial Functions (1)"
  @fig[implementation-1]
  (comment "
+most computation states and transitions
+are intermediate states with no direct meaning
+in the abstract computation
+
+the proverbial non-atomic transfer of resources between two owners;
+
+only @emph{observable} concrete states can be interpreted
+as having an abstract @emph{meaning}.
+
+Partiality allows discrete computations to be implemented with
+continuous computations, infinite ones with finite ones,
+the non-deterministic with the deterministic, etc., and vice-versa.
 "))
 
 (xlide
  #:title "Partial Functions (2)"
  @fig[implementation-2]
  (comment "
+In general the nodes of a computation encode dynamic execution state such as
+registers, bindings, mutable store, call stacks,
+messages sent and received, etc.
+An implementation is injective;
+it must distinguish the states it implements, and cannot lose that information,
+though it can add implementation details and drop alternatives not taken.
+Conversely, interpretations may lose information,
+introduce approximations, or add alternatives --- and indeed include
+static analysis, type systems and abstract interpretation, that do.
 "))
 
 (xlide
@@ -356,17 +426,9 @@ but not to abstract semantics.
  (comment "
 "))
 
-
 (xlide
- #:title "Operational Semantics"
- @fig[operational-semantics]
- (comment "
- points and arrows.
-
- x, y, z: states
- S: category or subset thereof
- S_e: subset of category with some effects
- f: an effect (or an abstract interpretation thereof)})
+ (title-style "I.2 Properties of Implementations")
+ (comment "\
 "))
 
 (xlide
@@ -425,6 +487,12 @@ Haskell: deforestation of nano-pass compiler implementations!
 "))
 
 (xlide
+ #:title "Composability"
+ @fig[composing-down]
+ (comment "
+"))
+
+(xlide
  #:title "Observability (aka PCLSRing)"
  @fig[observability]
  (comment "
@@ -444,6 +512,9 @@ Now that we have identified what we mean by 'Implementation', \
 and the need for some of its properties to be exposed to programmers, \
 let's propose a simple protocol based on this notion and its properties.
 "))
+
+(xlide
+ (title-style "II.1 Protocol Extraction"))
 
 (xlide
  #:title "Protocol: Categories"

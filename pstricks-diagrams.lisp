@@ -54,13 +54,16 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 (defparameter =label-style= "\\black\\scriptstyle ")
 (defparameter =colorname= "conclusioncolor")
 (defparameter =color= `#(the ,=colorname=))
-(defparameter =colorparams=
-  `((linecolor . ,=colorname=) (fillcolor . ,=colorname=)))
+(defun colorparams (colorname)
+  `((linecolor . ,colorname) (fillcolor . ,colorname)))
 (defparameter =color-rgb=
   ;; '(.5 .9 1) ;; turquoise: too light
   ;; '(1 .4 .2)) ;; red: bad for the color blind
   '(0 .5 1)) ;; blue: good for the color blind
 (defparameter =bold= "\\mathbf")
+(defparameter =almost-white-name= "almostwhitecolor")
+(defparameter =almost-white-rgb= '(.99 .99 .99))
+(defparameter =almost-white= `#(the ,=almost-white-name=))
 
 (defparameter =unit-val= 1.33d0)
 (defparameter =unit-unit= "cm")
@@ -558,9 +561,13 @@ $" *out*)
   (LaTeX-out-many
    `("%BEGIN IMAGE",ueol
      ,(apply #'make-rgbcolor =colorname= =color-rgb=)
+     ,(apply #'make-rgbcolor =almost-white-name= =almost-white-rgb=)
      newcommand ,=color=
-       (psset,(make-parameters =colorparams=),ueol
+       (psset,(make-parameters (colorparams =colorname=)),ueol
         color(,=colorname=)),ueol
+     newcommand ,=almost-white=
+       (psset,(make-parameters (colorparams =almost-white-name=)),ueol
+        color(,=almost-white-name=)),ueol
      psset,(make-parameters *global-ps-parameters*),ueol
      chardef mybackslash "=\"5C",ueol
      "%END IMAGE",ueol,ueol)))
