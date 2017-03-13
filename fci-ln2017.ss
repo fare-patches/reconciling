@@ -215,7 +215,7 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  @para{When they are, with incompatible formalisms}
  ~
  ;;'next
- @para{How do you unify these formalisms?}
+ @para{How can we unify these formalisms?}
  @para{What suitable relation between two computations?}
  @para{What composable properties for these relations?})
 
@@ -504,6 +504,12 @@ Haskell: deforestation of nano-pass compiler implementations!
  (comment "
 "))
 
+(xlide
+ #:title "Observability + Completeness"
+ @fig[observability-3]
+ (comment "
+"))
+
 
 (xlide
  (title-style "II. First-class Implementations")
@@ -517,30 +523,56 @@ let's propose a simple protocol based on this notion and its properties.
  (title-style "II.1 Protocol Extraction"))
 
 (xlide
- #:title "Protocol: Categories"
+ #:title "Protocol: Categories (in Agda)"
+ ;; ⇢ s ⤑ s ⇢ s ⟿ s ⇝ s ⇾ s ⟶ s → s ⇒ s ⟹ s ⇨ s ➡ s ⮕ s 🡒 s ⇛ s ⇀ s
+ @code[
+record Category … : Set … where …
+\ \ field
+\ \ \ \ Obj : Set o
+\ \ \ \ _⇒_ : Rel Obj a
+\ \ \ \ id  : ∀ {A} → (A ⇒ A)
+\ \ \ \ _∘_ : ∀ {A B C} → (B ⇒ C) → (A ⇒ B) → (A ⇒ C)
+\ \ …
+]
+ @para[#:align 'left]{Showing fields with computational content}
+ @para[#:align 'left]{Many more fields for logical specification})
+
+(xlide
+ #:title "Protocol: Categories (in Haskell)"
  ;; ⇢ s ⤑ s ⇢ s ⟿ s ⇝ s ⇾ s ⟶ s → s ⇒ s ⟹ s ⇨ s ➡ s ⮕ s 🡒 s ⇛ s ⇀ s
  @code[
  class Cat s where
  \  type Arr s :: *
  \  dom :: (Arr s) ⟶ s
  \  cod :: (Arr s) ⟶ s
- \  composeArr :: (Arr s) ⟶ (Arr s) ⟶ (Arr s)
- \  applyArr :: (Arr s) ⟶ s ⤏ s]
- ~
- @para[#:align 'left]{Usual functions: @tt{⟶}}
- @para[#:align 'left]{Effectful functions: @tt{⤏}}
- @comment{partial non-deterministic functions, a.k.a relations, but with a functional notation})
+ \  idArr :: s ⟶ (Arr s)
+ \  composeArr :: (Arr s) ⟶ (Arr s) ⟶ (Arr s)]
+ ~ ~ ~)
 
 (xlide
  #:title "Protocol: Operational Semantics"
  @code[
 class (Cat s) ⇒ OpSem s where
 \  run :: s ⤏ Arr s
+\  done :: s ⟶ Bool
+
+\ ]
+ ~
+ @para[#:align 'left]{Usual functions: @tt{⟶}}
+ @para[#:align 'left]{Effectful functions: @tt{⤏} (non-det)}
+ @comment{partial non-deterministic functions, a.k.a relations, but with a functional notation})
+
+(xlide
+ #:title "Protocol: Operational Semantics"
+ @code[
+class (Cat s) ⇒ OpSem s where
+\  applyArr :: (Arr s) ⟶ s ⤏ s
+\  run :: s ⤏ Arr s
 \  done :: s ⟶ Bool]
- 'next
  @code[
 \  eval :: s ⤏ Arr s
-\  advance :: s ⤏ Arr s \  \  \ \ ])
+\  advance :: s ⤏ Arr s \  \  \ \ ]
+ ~ ~)
 
 (xlide
  #:title "Protocol: Implementation"
@@ -549,7 +581,7 @@ class (Cat s) ⇒ OpSem s where
     \ \ interpret :: c ⤏ a
     \ \ mapInterpret :: (Arr c) ⤏ (Arr a)]
  ~
- @para{So far, a functor from @tt{c} to @tt{a}})
+ @para{So far, a (partial) functor from @tt{c} to @tt{a}})
 
 (xlide
  #:title "Protocol: Totality"
@@ -581,6 +613,15 @@ class (Cat s) ⇒ OpSem s where
  (comment "
 In some cases, could return c.
 "))
+
+(xlide
+ #:title "Reified vs Reflected Protocols"
+ (comment "XXXXXXX
+...
+"))
+
+(xlide
+ (title-style "II.2 The Semantic Tower"))
 
 (xlide
  #:title "Compilation (1)"
