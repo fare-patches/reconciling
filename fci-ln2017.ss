@@ -8,7 +8,7 @@
          pict/color)
 
 #|
-First-class Implementations - presentation at LispNYC, 2017-02-16
+First-class Implementations - presentation at LispNYC, 2017-03-21
 
 For development, try:
   slideshow --comment-on-slide fci-ln2017.ss
@@ -110,10 +110,10 @@ This document is available under the bugroff license.
  ~ ~
  (para #:align 'center @t{François-René Rideau,} @it{TUNES Project})
  ~ ~
- @t{Lisp NYC, 2017-02-16}
+ @t{Lisp NYC, 2017-03-21}
  @url{http://fare.tunes.org/files/cs/fci-ln2017.pdf}
  ~
- @para{@it{Presented at BostonHaskell (2016), submitted to SNAPL 2017}}
+ @para{@it{Presented at BostonHaskell (2016), rejected at SNAPL 2017}}
  (comment "\
 Hi, I am François-René Rideau, and today I'm here to tell you about
 
@@ -128,6 +128,12 @@ First-class Implementations.
  @para{At ENS, Cousot taught Abstract Interpretation}
  @para{All I was interested in was the opposite direction:}
  @para[#:align 'center]{Concrete Implementation})
+
+(xlide
+ #:title "The Basic Intuition"
+ @para[#:align 'center]{"Good programmers can zoom in and out of levels of abstraction understanding that none possibly contradicts the other ones."}
+ ~
+ @para{What if you could navigate those levels @it{at runtime}?})
 
 (xlide
  #:title "The Take Home Points"
@@ -276,9 +282,10 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
 
 (xlide
  #:title "Unify Existing Semantic Models"
- @para{Operational Semantics}
+ @para{Operational Semantics (Small Step)}
+ @para{Operational Semantics (Big Step)}
  @para{Labeled Transition Systems}
- @para{Term Rewriting}
+ @para{Term Rewriting, Rewrite Logic}
  @para{Modal Logic}
  @para{Partial Order}
  @para{...}
@@ -566,7 +573,6 @@ class (Cat s) ⇒ OpSem s where
  #:title "Protocol: Operational Semantics"
  @code[
 class (Cat s) ⇒ OpSem s where
-\  applyArr :: (Arr s) ⟶ s ⤏ s
 \  run :: s ⤏ Arr s
 \  done :: s ⟶ Bool]
  @code[
@@ -579,9 +585,10 @@ class (Cat s) ⇒ OpSem s where
  @code[
     class Impl a c where
     \ \ interpret :: c ⤏ a
-    \ \ mapInterpret :: (Arr c) ⤏ (Arr a)]
+    \ \ interpretArr :: (Arr c) ⤏ (Arr a)]
  ~
- @para{So far, a (partial) functor from @tt{c} to @tt{a}})
+ @para{So far, a (partial) functor from @tt{c} to @tt{a}}
+ @para{Arr = pirate sound = functorial map})
 
 (xlide
  #:title "Protocol: Totality"
@@ -593,7 +600,7 @@ class (Cat s) ⇒ OpSem s where
  #:title "Protocol: Completeness"
  @fig[completeness]
  ~
- @code[step :: c ⟶ (Arr a) ⤏ (Arr c)]
+ @code[implementArr :: c ⟶ (Arr a) ⤏ (Arr c)]
  (comment "
 "))
 
@@ -610,15 +617,64 @@ class (Cat s) ⇒ OpSem s where
  @fig[observability]
  ~
  @code[safePoint :: c ⤏ Arr c]
+ @code[pedanticSafePoint :: Arr c ⤏ Arr c]
  (comment "
 In some cases, could return c.
 "))
 
 (xlide
- #:title "Reified vs Reflected Protocols"
+ #:title "Reified vs Reflected Evaluation"
+ @para{Reified:}
+ @code[\  eval :: s ⤏ Arr s]
+ @para{  Only effect is non-determinism}
+ ~
+ ~
+ @para{Reflected:}
+ @code[\  eval! :: s ⤏ s \  \ ]
+ @para{  Arbitrary side-effects}
  (comment "XXXXXXX
 ...
 "))
+
+(xlide
+ #:title "Reflection vs Reification Protocols"
+ @para{Reflection:}
+ @code[\  perform :: s ⤏ state
+\  performArr :: (Arr s) ⟶ state ⤏ state \  \  \  ]
+ ~
+ @para{Reification:}
+ @code[\  record :: state ⤏ s
+\  recordArr :: state ⟶ (state ⤏ state) ⟶ Arr s]
+ (comment "XXXXXXX
+...
+"))
+
+(xlide
+ #:title "Lifting Reflection and Reification Protocols"
+ @para{If you can @tt{implement} @tt{a} with @tt{c}:}
+ @code[
+a.perform an =
+\  c.perform (implement an)
+a.performArr aa state =
+\  c.performArr (implementArr (c.record state) aa) state
+\ 
+a.record state =
+\  interpret (c.record state)
+a.recordArr state change =
+\  interpretArr (observe (c.record state change))])
+
+(xlide
+ #:title "Lifting Evaluation Protocols"
+ @para{If the implementation is live, observable:}
+ @code[
+a.run an =
+\  interpretArr (observe (c.run (implement an)))
+a.advance an =
+\  interpretArr (advanceInterpretation (implement an))]
+ (comment "XXXXXXX
+...
+"))
+
 
 (xlide
  (title-style "II.2 The Semantic Tower"))
@@ -660,12 +716,55 @@ implement :: (Impl u c) ⇒ u ⤏ c]
  (comment "
 "))
 
+(xlide
+ #:title "Aspect-Oriented Programming (1)"
+ @fig[aop-1]
+ ~
+ ~
+ (comment "
+"))
+
+(xlide
+ #:title "Aspect-Oriented Programming (2)"
+ @fig[aop-2]
+ 'next
+ ~
+ @para{Constraint Logic Meta-programming!}
+ (comment "
+"))
+
+(xlide
+ #:title "Semantic Tower"
+ @fig[semantic-tower]
+ (comment "
+"))
+
+(xlide
+ #:title "The Tower is not Linear"
+ @fig[semantic-tower-2 .75]
+ (comment "
+"))
+
+(xlide
+ #:title "Refactoring"
+ @fig[refactoring]
+ (comment "
+"))
+
+(xlide
+ #:title "Developing"
+ @fig[developing]
+ (comment "
+"))
 
 (xlide
  (title-style "III. Principled Reflection")
  (comment "\
 What do the previous primitives enable us to easily do that was otherwise difficult?
 "))
+
+(xlide
+ (title-style "III.1 Migration"))
 
 (xlide
  #:title "Migration"
@@ -703,51 +802,66 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 "))
 
 (xlide
+ #:title "Fruitful change in Perspective"
+ @para{Correctness}
+ @para{Dynamism}
+ @para{Retroactivity}
+ @para{Composability}
+ @para{Predictable Savings}
+ (comment "
+"))
+
+(xlide
  #:title "Migration Tower"
  @fig[migration-tower]
  (comment "
 "))
 
 (xlide
- #:title "Semantic Tower"
- @fig[semantic-tower]
+ #:title "Migration Control"
+ @para{Internal: automatic change in representation}
+ ~
+ @para{External: parameters under user control}
+ ~
+ @para{One man's internal is another man's external…}
+ ~
+ @para{Need an Architecture for migration control}
  (comment "
 "))
 
+#|
 (xlide
  #:title "Optimistic Evaluation"
  @fig[optimistic-evaluation]
  (comment "
 "))
+|#
 
 (xlide
- #:title "Aspect-Oriented Programming (1)"
- @fig[aop-1]
- ~
- ~
- (comment "
-"))
+ (title-style "III.2 Natural Transformations of Implementations"))
 
 (xlide
- #:title "Aspect-Oriented Programming (2)"
- @fig[aop-2]
- 'next
- ~
- @para{Constraint Logic Meta-programming!}
- (comment "
-"))
-
-(xlide
- #:title "Natural Transformations of Implementations"
- 'next
- @para{Automatic Instrumentation}
- @para{Code and Data Coverage}
- @para{Omniscient debugging}
- @para{Resource Accounting}
- @para{Parallelization}
+ #:title "Instrumentation"
+ @para{Tracing, Logging, Stepping, Profiling}
+ @para{Omniscient debugging, Code and Data Coverage}
+ @para{Resource Accounting, Access Control}
+ @para{Parallelization, Optimistic Evaluation}
  @para{Orthogonal persistence}
  @para{Virtualization}
- @para{etc.}
+ @para{Optimizations}
+ (comment "
+"))
+
+(xlide
+ #:title "Natural Transformation"
+ @para{Twist: @it{dual} of nat. transf. on @it{dual} of (partial) funct.}
+ ~
+ @para{Automatic Instrumentation}
+ @para{Universal transformations}
+ @para{Composable transformations}
+ @para{Amenable to formal reasoning}
+ ~
+ @para{Open problem, but promiseful approach}
  (comment "
 "))
 
@@ -759,8 +873,10 @@ how may we better factor our software systems?
 "))
 
 (xlide
+ (title-style "IV.1 Runtime Architecture"))
+
+(xlide
  #:title "Runtime Architecture"
- 'next
  @para{Development Platform (Emacs, IDE, ...)}
  ~
  @para{User Interface Shell}
@@ -815,6 +931,8 @@ See extensible effects, etc.")
  ~
  @para{Dynamically reconfigurable})
 
+(xlide
+ (title-style "IV.2 Architectural Benefits"))
 
 (xlide
  #:title "Performance: Dynamic Global Optimization"
@@ -876,6 +994,23 @@ and it can instrument instructions that don't explicitly call it \
  @para{Different control flow})
 
 (xlide
+ #:title "Different Social Architecture"
+ @para{New dimension of modularity}
+ ~
+ @para{Deliver not grounded applications but components}
+ ~
+ @para{No more fixed bottom, fine-grained virtualization}
+ ~
+ @para{Orthogonally address ``Non-functional requirements''}
+ ~
+ @para{Pay aspect specialists for components}
+ ~
+ @para{More like Emacs libraries and browser plugins})
+
+(xlide
+ (title-style "Conclusion"))
+
+(xlide
  #:title "Related Works and Opportunities"
  @para{Formal Methods for proving program correctness}
  ~
@@ -897,16 +1032,17 @@ and it can instrument instructions that don't explicitly call it \
 
 (xlide
  #:title "The Take Home Points (redux)"
- @para{Implementation is co-(Abstract Interpretation)}
- @para{Safe points are a key concept}
+ @para{Formalizing Implementations: Categories!} @;Implementation is co-(Abstract Interpretation)}
+ @para{Observability: Neglected key concept --- safe points}
  ~
- @para{First-class: the opposite of magic}
- @para{First-class safe points (= PCLSRing!)}
+ @para{First-Class Implementations via Protocol Extraction} @; First-class: the opposite of magic}
+ @para{Explore the Semantic Tower --- at runtime!} @;First-class safe points (= PCLSRing!)}
  ~
- @para{Applications: Migration, Optimistic Evaluation, etc.}
- @para{Composing implementations for fun and profit}
+ @para{Principled Reflection: Migration}
+ @para{Natural Transformations generalize Instrumentation}
  ~
- @para{Runtime meta-programming brings new modularity})
+ @para{Reflective Architecture: 3D Towers}
+ @para{Social Implications: Platforms, not Applications})
 
 (xlide
  #:title "Challenge"
