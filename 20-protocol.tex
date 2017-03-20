@@ -1155,16 +1155,16 @@ Then we can lift the \Qt{\&run} and sibling functions:
 
 \begin{agda}
 &Abstract.&run : &Abstract.Node ⇢ &Abstract.Arrow
-  &Abstract.&run s =
-    &interpret.⇒ (&observe.⇒ (&Concrete.&perform s))
+  &Abstract.&run a =
+    &interpret.⇒ (&observe.⇒ (&Concrete.&run (&represent.∙ a)))
 
   &Abstract.&step : &Abstract.Node ⇢ &Abstract.Arrow
-  &Abstract.&step s =
-    &interpret.⇒ (&advance-abstract-computation-one-step-in-bounded-time s)
+  &Abstract.&step a =
+    &interpret.⇒ (&advance-abstract-computation-one-step-in-bounded-time (&represent.∙ a))
 
   &Abstract.&advance : &Abstract.Node ⇢ &Abstract.Arrow
-  &Abstract.&advance s =
-    &interpret.⇒ (&observe.⇒ (&advance-abstract-computation s))
+  &Abstract.&advance a =
+    &interpret.⇒ (&observe.⇒ (&advance-abstract-computation (&represent.∙ a)))
 
   &Abstract.&eval : &Abstract.Node ⇢ &Abstract.Arrow
   &Abstract.&eval s =
@@ -1565,6 +1565,8 @@ arbitrarily elaborate static flow analysis of the program behavior.
 
 \subsection{Aspect Oriented Programming}
 \label{Aspect Oriented Programming}
+
+% TODO: see Tabareau at FOAL 2011, which relates AOP and 2-categories
 
 An interesting case of multiple programming
 with multiple abstraction levels is {\AOP} \cite{AOP1997},

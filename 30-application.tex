@@ -703,7 +703,7 @@ Our theory of implementation makes it possible to commoditize
 instrumentation practices that would otherwise remain artisanal.
 
 The key is first to understand an instrumentation as a \bydef{Natural Transformation}
-of an implementation into a modified implementation,
+of an implementation into a modified implementation (with a twist explained below),
 and second to abstract away the specific implementations on which a transformation operates
 and make them parameters of a generalized instrumentation technique.
 Thus, instead of being able to trace or profile function calls in C++,
@@ -724,7 +724,9 @@ The morphism $η_a$ is called the component of $η$ at $a$.
 Components must be such that for every morphism $f : a → a'$ in $A$ we have:
 $$η_{a'} \circ \phi(f) = \psi(f) \circ η_{a}$$
 
-The notion has to be generalized a little bit to apply to profunctors:
+The notion has to be generalized a little bit to apply to implementations,
+that are inverse of partial functors
+(that in category theory can be viewed as spans or as profunctors).
 Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
 then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
 a family of arrows that satisfy two requirements.
@@ -732,29 +734,77 @@ The natural transformation must associate to every abstract node $a$ in $A$
 a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
 Or more precisely, since $\Inv\Phi$ is non-deterministic,
 for every $c$ such that $\Phi(c) = a$,
-and every $d$ in $C$ such that $\Psi(d) = a$
-% Or should c' be existentially quantified?
-there is a $η_{a,c,d} : c → d$, the component of $η$ at $a,c,d$.
-Components must be such that for every arrow $f : a → a'$ in $A$ we have:
-$$η_{a'} ∘ \Inv\Phi(f) = \Inv\Psi(f) ∘ η_a$$
-More precisely if $g : c → c'$ and $\Phi(g) = f$
-there exists $h : d → d'$ with $\Psi(h) = f$ such that
-$$η_{a',c',d'} ∘ g = h ∘ η_{a,c,d}$$
-% To go to existential on d, that means $x_η(c) = d$, $x_η(c') = d'$
-The component of $η$ at $a,c,d$ represents the additional effects
-that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
+there exists $d$ in $C$ such that $\Psi(d) = a$ (we write $d = η_{a,c}(c)$), and
+there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
+  Note how the quantifier for $d$ is existential and not universal.
+  Indeed, if $\Phi$ adds some state constraining arrows such that
+  the state of the domain must be prefix to the state of the codomain
+  (i.e. there is a functor from $C$ to that state category),
+  amd if $\Psi$ similarly adds another state that may or may not be orthogonal to that of $\Phi$,
+  then $η$ clearly cannot map arbitrary pairs $c, c'$ to arbitrary pairs $d, d'$:
+  $c'$ can only be reached from $c$ if it has compatible $\Phi$-state,
+  $d'$ can only be reached from $d$ if it has compatible $\Psi$-state,
+  $d$ only makes sense from $c$ if their $\Phi$- and $\Psi$- states are compatible,
+  and $d'$ only makes sense from $c'$ if their $\Phi$- and $\Psi$- states are compatible.
 
-Note that remarkably, these natural transformations are
-between implementations, not between interpretations:
+  Also note how this existential quantifier means that $\Psi$ is defined wherever $\Phi$ is defined,
+  and that underlying it is a function.
+  We could weaken that by defining ``partial natural transformations'', or
+  ``natural pro-transformations'', where the transformation is a partial functor or a profunctor,
+  instead of a functor.
+}
+\NOP{
+  Looking at partial functors as Profunctor.
+  Natural transformation from $\Phi: A → (C^{op} → Set)$ to $\Psi: A → (C^{op} → Set)$ ?
+  A morphism $η_a : \phi(a) → \psi(a)$ between objects of $C^{op} → Set$.
+  The morphism $η_a$ is called the component of $η$ at $a$.
+  Components must be such that for every morphism $f : a → a'$ in $A$ we have:
+  $$η_{a'} \circ \phi(f) = \psi(f) \circ η_{a}$$
+
+  An object in $C^{op} → Set$ to each object $c$ in $C$ associates a Set (a truth value),
+  (i.e. is that $c$ an implementation of $a$?), in other words,
+  it's a initial cut of $C$ as defined by a decreasing predicate,
+  such that if $c$ is in (is mapped to a non-empty set),
+  then any $c'$ that has an arrow to $c$ in $C$ is also in.
+  A morphism in $C^{op} → Set$ from an initial cut $x$ to another $y$ means that $y$ includes $x$
+  (hence the op, so that indeed the variance is correct).
+}
+Components must be such that for every arrow $f : a → a'$ in $A$, we have:
+$$η_{a'} ∘ \Inv\Phi(f) ⊆ \Inv\Psi(f) ∘ η_a$$
+More precisely if $g : c → c'$ and $\Phi(g) = f$
+there exists $h : d → d'$ with $\Psi(h) = f$, such that
+$d = η_{a,c}(c)$), $d' = η_{a',c'}(c')$, and $η_{a',c'} ∘ g = h ∘ η_{a,c}$.
+The transformation is surjective if the converse condition holds, that
+if $h : d → d'$ and $\Psi(h) = f$
+there exists $g : c → c'$ with $\Phi(g) = f$, such that
+$d = η_{a,c}(c)$), $d' = η_{a',c'}(c')$, and $η_{a',c'} ∘ g = h ∘ η_{a,c}$.
+
+The component of $η$ at $a,c$ represents the removing
+the effects that $\Inv\Phi$ has that $\Inv\Psi$ doesn't have,
+and adding the effects that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
+However, in the case of total deterministic natural transformations
+(the classic notion from category theory),
+any adding of effect must be trivial (cannot add information),
+whereas removal of effects can be significant (can, uniformly, lose information).
+Thus we find that once again, the instrumentations that we are interested in
+go against the functorial flow, and are actually the \emph{dual} of natural transformations.
+
+Also note that remarkably, these dual of natural transformations are
+between implementations, with are dual of interpretation (partial) functors:
 indeed in all our implementation properties,
 we previously emphasized how it was the inverse of an implementation that was functorial,
 and as far as specifying correctness goes, we mostly followed the interpretation arrows
 ``up'' from concrete to abstract;
 but with these natural transformations,
 we actually follow the implementation arrows ``down'' from abstract to concrete
-then apply a natural transformation between two such downward implementation profunctors.
+then apply the inverse of a natural transformation
+between two such downward implementation profunctors.
 Thus in the ``cone'' $a,c,d$ the common origin is the abstract node $a$
 and the two distinct images are the concrete nodes $c$ and $d$ (via distinct implementations).
+The instrumentation is the inverse of the natural transformation,
+because it is ``natural'' (in a category theory sense)
+to lose the information from the instrumentation and retrieve the uninstrumented program;
+but it is not (usually) natural to add that information.
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
 
