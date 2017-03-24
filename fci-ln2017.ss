@@ -122,18 +122,26 @@ First-class Implementations.
 
 (xlide
  #:title "This Talk"
+ @para[#:align 'center]{A vision, with sound theory, but unimplemented.}
+ @para[#:align 'center]{A research program for me — and I hope for you.}
+ ~
  @para[#:align 'center]{Salvaged from my aborted 1999 PhD thesis:}
  (para #:align 'center @it{The Semantics of Reflective Systems})
+ @para[#:align 'center]{and beyond that, my TUNES project}
  ~
- @para{At ENS, Cousot taught Abstract Interpretation}
+ @para{At ENS, P. Cousot taught Abstract Interpretation}
  @para{All I was interested in was the opposite direction:}
  @para[#:align 'center]{Concrete Implementation})
 
 (xlide
  #:title "The Basic Intuition"
- @para[#:align 'center]{"Good programmers can zoom in and out of levels of abstraction understanding that none possibly contradicts the other ones."}
+ @para[#:align 'center]{"Good programmers can zoom in and out}
+ @para[#:align 'center]{of levels of abstraction, understanding that}
+ @para[#:align 'center]{none possibly contradicts the other ones."}
  ~
- @para{What if you could navigate those levels @it{at runtime}?})
+ @para{What if you could navigate those levels @it{at runtime}?}
+ @para{... so you don't have to be a genius who can do it all in your head before compile-time...}
+ @para{... what else could you do with this super-power?})
 
 (xlide
  #:title "The Take Home Points"
@@ -208,7 +216,7 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  @para{To implement a program on a computer...}
  @para{Goal: to relate two computations}
  ~
- @para{... via SBCL 1.3.14, using Linux}
+ @para{... via SBCL 1.3.15, using Linux}
  @para{Hold together @it{Towers} of computations}
  ~
  @para{Can we @it{reason} about implementations?}
@@ -226,9 +234,21 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  @para{What composable properties for these relations?})
 
 (xlide
+ #:title "Unify Existing Semantic Models"
+ @para{Operational Semantics (Small Step)}
+ @para{Operational Semantics (Big Step)}
+ @para{Labeled Transition Systems}
+ @para{Term Rewriting, Rewrite Logic}
+ @para{Modal Logic}
+ @para{Partial Order}
+ @para{Abstract State Machines}
+ @para{...}
+ @para{even Denotational Semantics (2 ways)})
+
+(xlide
  #:title "Category Theory"
  @para{A category: nodes, arrows, structure}
- @para{arrows "(homo)morphisms" relate nodes "objects"}
+ @para{Mathheads: node=object arrow=(homo)morphism}
  @para{Structure: equality, identity, composition --- @it{ad lib}.}
  ~
  ;;'next
@@ -264,7 +284,7 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
 (xlide
  #:title "Computation as Categories"
  @para{Nodes: states of the computation}
- @para{Arrows: transitions between states}
+ @para{Arrows: transitions between states, traces}
  ~
  @fig[operational-semantics]
  ~
@@ -278,18 +298,9 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  S: category or subset thereof
  S_e: subset of category with some effects
  f: an effect (or an abstract interpretation thereof)})
-"))
 
-(xlide
- #:title "Unify Existing Semantic Models"
- @para{Operational Semantics (Small Step)}
- @para{Operational Semantics (Big Step)}
- @para{Labeled Transition Systems}
- @para{Term Rewriting, Rewrite Logic}
- @para{Modal Logic}
- @para{Partial Order}
- @para{...}
- @para{even Denotational Semantics})
+ phase space, trajectory
+"))
 
 (xlide
  #:title "(Abstract) Interpretation"
@@ -502,18 +513,21 @@ Haskell: deforestation of nano-pass compiler implementations!
 (xlide
  #:title "Observability (aka PCLSRing)"
  @fig[observability]
+ ~
  (comment "
 "))
 
 (xlide
  #:title "Observability (aka PCLSRing)"
  @fig[observability-2]
+ @para[#:align 'center]{... not composable!}
  (comment "
 "))
 
 (xlide
  #:title "Observability + Completeness"
  @fig[observability-3]
+ @para[#:align 'center]{Composable!}
  (comment "
 "))
 
@@ -637,14 +651,16 @@ In some cases, could return c.
 "))
 
 (xlide
- #:title "Reflection vs Reification Protocols"
+ #:title "Runnable vs Observable Protocols"
  @para{Reflection:}
- @code[\  perform :: s ⤏ state
-\  performArr :: (Arr s) ⟶ state ⤏ state \  \  \  ]
+ @code[\  perform :: s ⤏ m
+\  performArr :: (Arr s) ⟶ m ⤏ m \  \  \  ]
+ @para{first-class semantics runnable as machine state}
  ~
  @para{Reification:}
- @code[\  record :: state ⤏ s
-\  recordArr :: state ⟶ (state ⤏ state) ⟶ Arr s]
+ @code[\  record :: m ⤏ s
+       \  recordArr :: m ⟶ (m ⤏ m) ⟶ Arr s]
+ @para{machine state observable as first-class semantics}
  (comment "XXXXXXX
 ...
 "))
@@ -659,16 +675,16 @@ a.performArr aa state =
 \  c.performArr (implementArr (c.record state) aa) state
 \ 
 a.record state =
-\  interpret (c.record state)
+\  interpret (c.record m)
 a.recordArr state change =
-\  interpretArr (observe (c.record state change))])
+\  interpretArr (safePoint (c.record state change))])
 
 (xlide
  #:title "Lifting Evaluation Protocols"
  @para{If the implementation is live, observable:}
  @code[
 a.run an =
-\  interpretArr (observe (c.run (implement an)))
+\  interpretArr (safePoint (c.run (implement an)))
 a.advance an =
 \  interpretArr (advanceInterpretation (implement an))]
  (comment "XXXXXXX
@@ -754,7 +770,7 @@ implement :: (Impl u c) ⇒ u ⤏ c]
 (xlide
  #:title "Developing"
  @fig[developing]
- (comment "
+ (comment "R vs D ???? XXXX
 "))
 
 (xlide
@@ -784,6 +800,18 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 "))
 
 (xlide
+ #:title "Requirement: Full Abstraction"
+ @para{Computations have a clear opaque bottom:}
+ @para{1- It's perfectly clear what the bottom is}
+ @para{2- The bottom is totally opaque}
+ ~
+ @para{Indeed, what's below can change at runtime!}
+ @para{Alternatively, include what's "below"}
+ @para{The language or system must explicitly support that}
+ (comment "
+"))
+
+(xlide
  #:title "Migration (Optimized)"
  @fig[migration-opt]
  (comment "
@@ -807,7 +835,7 @@ What do the previous primitives enable us to easily do that was otherwise diffic
  @para{Dynamism}
  @para{Retroactivity}
  @para{Composability}
- @para{Predictable Savings}
+ @para{Predictable Cost-Reduction}
  (comment "
 "))
 
@@ -843,7 +871,8 @@ What do the previous primitives enable us to easily do that was otherwise diffic
 (xlide
  #:title "Instrumentation"
  @para{Tracing, Logging, Stepping, Profiling}
- @para{Omniscient debugging, Code and Data Coverage}
+ @para{Omniscient debugging, Comparative Debugging}
+ @para{Code and Data Coverage}
  @para{Resource Accounting, Access Control}
  @para{Parallelization, Optimistic Evaluation}
  @para{Orthogonal persistence}
@@ -863,6 +892,9 @@ What do the previous primitives enable us to easily do that was otherwise diffic
  ~
  @para{Open problem, but promiseful approach}
  (comment "
+Example: system with one node and infinite loop
+The trace counts the number of times we went through the loop,
+and distinguishes nodes by count; but they all map to the same node.
 "))
 
 (xlide
@@ -957,7 +989,10 @@ See extensible effects, etc.")
  ~
  @para{Separate Capabilities, Semantics}
  ~
- @para{Robustness, Security: Smaller Attack Surface})
+ @para{Robustness, Security: Smaller Attack Surface}
+ (comment "
+stream rather than filename, etc... choose your abstraction!
+"))
 
 (xlide
  #:title "Not Just a Library"
@@ -997,7 +1032,7 @@ and it can instrument instructions that don't explicitly call it \
  #:title "Different Social Architecture"
  @para{New dimension of modularity}
  ~
- @para{Deliver not grounded applications but components}
+ @para{Deliver components, not applications}
  ~
  @para{No more fixed bottom, fine-grained virtualization}
  ~
@@ -1052,7 +1087,7 @@ and it can instrument instructions that don't explicitly call it \
  ~
  @para{Factor your software into meta-levels}
  ~
- @para{Enjoy simplification, robustness, security})
+ @para[#:align 'center]{Enjoy simplification, robustness, security})
 
 (xlide
  #:title "The Meta-Story"
@@ -1067,3 +1102,4 @@ and it can instrument instructions that don't explicitly call it \
  ~
  @para{My blog: @it{Houyhnhnm Computing}}
  @url{http://ngnghm.github.io/})
+
