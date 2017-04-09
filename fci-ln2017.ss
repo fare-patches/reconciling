@@ -135,7 +135,7 @@ First-class Implementations.
 
 (xlide
  #:title "The Basic Intuition"
- @para[#:align 'center]{"Good programmers can zoom in and out}
+ @para[#:align 'center]{"Good programmers can mentally zoom in and out}
  @para[#:align 'center]{of levels of abstraction, understanding that}
  @para[#:align 'center]{none possibly contradicts the other ones."}
  ~
@@ -200,16 +200,20 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  @fig[simple-tower-3])
 
 (xlide
- #:title "What do you mean, x86?"
+ #:title "myprog is hard, reduce it to some DSL..."
  @fig[simple-tower-4])
 
 (xlide
- #:title "There is no bottom!"
+ #:title "What do you mean, x86?"
  @fig[simple-tower-5])
 
 (xlide
+ #:title "There is no bottom!"
+ @fig[simple-tower-6])
+
+(xlide
  #:title "Always finer divisions"
- @fig[simple-tower-5])
+ @fig[simple-tower-6])
 
 (xlide
  #:title "Implementations, informally"
