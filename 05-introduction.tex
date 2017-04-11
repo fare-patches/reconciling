@@ -54,6 +54,90 @@ I gave a talk at BostonHaskell on May 18, 2016 on this topic: \\
   Please skip ahead to the next chapter if and when this chapter is lacking.
 }}
 
+\section{Basic Intuitions}
+
+\subsection{Mental Abilities}
+
+It is said that
+good programmers can mentally zoom in and out of levels of abstraction.
+As they do, they understand that none of these levels possibly contradicts the others,
+since they are different but coherent views on a same computation.
+Thus, they can imagine the behavior of their systems at the level of abstraction
+that befits the issue at hand, be it a user-visible application feature,
+the way it is implemented in a domain-specific language (DSL),
+or some behavior in a general purpose programming language, a compiler pass,
+a virtual machine, the processor in user-mode or in system-mode, etc.
+
+It is also said that
+the most interesting mathematical theorems establish a correspondance between
+two different structures.
+With these theorems, mathematicians can then consider those structures
+as distinct points of view on a same underlying object;
+then, at least in theory, they can freely switch from one point of view to the other.
+Thus, they can pick whichever point of view makes a theorem easiest to prove,
+and use it in whichever point of view it most useful.
+
+These two complementary abilities are very important when designing or maintaining computing systems:
+with them programmers may at any time choose the most appropriate way to think about the system
+to keep the issue at hand tractable.
+
+\subsection{Runtime Abilities}
+
+Now, what if those abilities, instead of being required from programmers
+before they may even think about programs,
+where instead provided and supported by their programming environments?
+Then, programmers would be able to interactively handle and debug
+programs that are much more complex than they could master mentally.
+But the ability to change the point of view on a program at runtime
+would have wider consequence;
+it would open new territories for software architecture.
+
+With this ``superpower'', programmers could migrate programs
+from one underlying software and hardware stack to another,
+while it is running, with all its dynamic state.
+They could then automatically enable and disable
+various kinds of code instrumentation, based on various conditions;
+thus they could change how they monitor programs at runtime,
+or enable and disable time-travel debugging on a running program
+when specific triggers are tripped.
+
+What more, each program needs a controller metaprogram to manage when it is migrated.
+This controller can also serve to virtualize declarative I/O.
+Programs can then be factored in ways that split functionality between program and metaprogram,
+rather than between program and library;
+the important distinction there is that when using a library a program includes all its semantics,
+whereas when relying on a metaprogram, their semantics remain well separated,
+making for simpler reasoning and safer more secure programs.
+
+\subsection{Reconciling Semantics and Reflection}
+
+The above runtime abilities are the promise of this thesis.
+The approach to achieve them is to reconcile two subfields of Computer Science
+often considered antithetical: Semantics and Reflection.
+Indeed, a general belief is that when you use Reflection, anything goes:
+all language invariants can be subverted, any reasoning is voided,
+and study of semantics is vain;
+therefore, for the semantics of a language to be well-defined,
+it must avoid any reflective features.
+Conversely, those who use reflection feel that semantics can only limit them,
+when they seek to break out of limits to what they can express;
+therefore, their efforts at exploring semantics usually stop at explaining
+how their systems are or could be implemented.
+
+Yet, this thesis proposes a general model for reflection that is resolutely rooted in semantics.
+The first part is dedicated purely to the semantics of implementations.
+The second part builds on the first to extract a runtime protocol that allows for reflection.
+The third part explores what semantically meaningful operations
+are enabled or facilitated by this protocol.
+The fourth part describes a reflective architecture to take advantage of the protocol.
+
+But beyond what this thesis proposes, the hope is
+to reconcile the two subfields of semantics and reflection:
+they need not be alien to each other;
+and they must cease to be,
+for both are required in large enough systems.
+
+
 \section{Reflection}
 
 \subsection{What it is}
@@ -382,8 +466,7 @@ in at least following ways:
   Our formalism is not aimed at describing a single system
   that would happen to be reflective;
   instead, it describes a universal framework that applies to all systems;
-  most systems described are not ``reflective'' as such
-  (unlike the meta-system).
+  most systems described are not ``reflective'' as such.
 \item
   Reflection emerges as fixed points are sought.
   Such fixed points naturally emerge when building general meta-systems
