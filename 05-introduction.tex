@@ -294,6 +294,7 @@ that are essential to distinguish for the purposes of this thesis:
     whereas \emph{hypo-} and \emph{hyper-} seem to be up for grabs.
 }
 \end{itemize}
+% Third dimension for manager (back) and managed (fore) ?
 
 These are two independent dimensions:
 one can go ``meta'' by going ``ante'' and not ``hypo'', or the other way around.
@@ -403,15 +404,16 @@ but will refine it as follows when distinguishing our two dimensions of ``meta''
   The function and by extension the object $p$ resulting from it
   will be called ``performance''.
 
-\item We will use the verb \bydef{record} to denote the function
+\item We will use the verb \bydef{simulate} to denote the function
   from an posterior entity $p$ in a \emph{post}-system
-  to an anterior entity $r$ in an \emph{ante}-system that allows to play it later.
+  to an anterior entity $r$ in an \emph{ante}-system that allows to play it
+  (or fake playing it) at a different time.
   The function and by extension the object $r$ resulting from it
-  will be called a ``recording''.
+  will be called a ``simulation''.
 \end{itemize}
 
 The word ``reflect'' depending on context can mean ``interpret'' or ``perform''.
-The word ``reify'' depending on context can mean ``implement'' or ``record''.
+The word ``reify'' depending on context can mean ``implement'' or ``simulate''.
 
 Note that ``Reflecting'', whether ``interpreting'' or ``performing'',
 is well-defined, straightforward, possible and easy in any computing system:
@@ -419,7 +421,7 @@ by writing a simple interpreter, one can always translate
 a data structure into another data structure or into actual effects;
 that's the very basis of any programming ---
 though system support is required to do it really efficiently.
-``Reifying'' on the hand, whether ``implementing'' or ``recording'',
+``Reifying'' on the hand, whether ``implementing'' or ``simulating'',
 cannot generally be done without support from the system
 --- short of expensively rewriting the \emph{entire} system
 on top of the existing one to add the feature,

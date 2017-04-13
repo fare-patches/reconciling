@@ -10,8 +10,8 @@
 The main innovation of our protocol for using first-class implementations
 was runtime evaluative reflection,
 the non-trivial part of which is
-the \Qt{record} functions (both on nodes and on arrows).
-Now what good is a record of a concrete computation state for?
+the \Qt{simulate} functions (both on nodes and on arrows).
+Now what good is a simulation of a concrete computation state for?
 Most obviously, interpreting it up into an abstract computation state.
 And what good is an abstract computation state for?
 Most obviously, implementing it down into a concrete computation state.
@@ -24,7 +24,7 @@ at which point a very useful application is achieved:
 
 Migration is the change of a program's underlying implementation
 \emph{while it's running}.
-In systems lacking either runtime evaluative reflection (\Qt{record})
+In systems lacking either runtime evaluative reflection (\Qt{simulate})
 or compile-time abstractive reflection (\Qt{observe}),
 migration is considered an impressive stunt:
 a metaphor often used is that it is akin to
@@ -321,7 +321,7 @@ reusing the same conceptual model (and, hopefully, proof tools).\footnote{
   in a speech at SPLASH 2010 in Reno, hackers from Linden Lab explained how
   in Second Life, migrating a script from one server
   to another server (or to a restarted version of the server)
-  was achieved by reifying (recording) the script state
+  was achieved by reifying (simulating) the script state
   (using an exception handler to catch and process reification events in each lexical scope),
   % in a way similar to that proposed by Joe Marshall for compiling MIT Scheme on .NET
   shipping the reified data and reflecting (performing) it back
@@ -900,7 +900,7 @@ either to learn the proper behavior of a working computation,
 or to understand a debug a buggy computation.
 Single-stepping may also be a preliminary transformation
 that later enables further transformations to e.g.
-record state changes between every consecutive steps,
+simulate state changes between every consecutive steps,
 keep running until the very first time some condition is met,
 synchronize two slightly out-of-synch copies of a computation, etc.
 

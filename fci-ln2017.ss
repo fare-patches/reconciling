@@ -145,31 +145,30 @@ First-class Implementations.
 
 (xlide
  #:title "The Take Home Points"
- @para{Formalizing Implementations: Categories!} @;Implementation is co-(Abstract Interpretation)}
- @para{Observability: Neglected key concept --- safe points}
+ @;Implementation is co-(Abstract Interpretation)}
+ @para{@para{Formalizing Implementations: Categories!}
+ @para{Observability: Neglected key concept --- safe points}}
  ~
- @para{First-Class Implementations via Protocol Extraction} @; First-class: the opposite of magic}
- @para{Explore the Semantic Tower --- at runtime!} @;First-class safe points (= PCLSRing!)}
+ @; First-class: the opposite of magic}
+ @; First-class safe points (= PCLSRing!)}
+ @para{@para{First-Class Implementations via Protocol Extraction}
+ @para{Explore the Semantic Tower --- at runtime!}}
  ~
- @para{Principled Reflection: Migration}
- @para{Natural Transformations generalize Instrumentation}
+ @para{@para{Principled Reflection: Migration}
+ @para{Natural Transformations generalize Instrumentation}}
  ~
- @para{Reflective Architecture: 3D Towers}
- @para{Social Implications: Platforms, not Applications})
+ @para{@para{Reflective Architecture: 3D Towers}
+ @para{Social Implications: Platforms, not Applications}})
 
 (xlide
  #:title "Plan"
- @para{Formalizing Implementations}
+ @para[@para{Formalizing Implementations} ~]
  ~
+ @para[@para{First-Class Implementations} ~]
  ~
- @para{First-Class Implementations}
+ @para[@para{Principled Reflection} ~]
  ~
- ~
- @para{Principled Reflection}
- ~
- ~
- @para{Reflective Architecture}
- ~)
+ @para[@para{Reflective Architecture} ~])
 
 (xlide
  (title-style "I. Formalizing Implementations")
@@ -635,7 +634,7 @@ class (Cat s) ⇒ OpSem s where
  @fig[observability]
  ~
  @code[safePoint :: c ⤏ Arr c]
- @code[pedanticSafePoint :: Arr c ⤏ Arr c]
+ @code[safeArrow :: Arr c ⤏ Arr c]
  (comment "
 In some cases, could return c.
 "))
@@ -662,8 +661,8 @@ In some cases, could return c.
  @para{first-class semantics runnable as machine state}
  ~
  @para{Reification:}
- @code[\  record :: m ⤏ s
-       \  recordArr :: m ⟶ (m ⤏ m) ⟶ Arr s]
+ @code[\  simulate :: m ⤏ s
+       \  simulateArr :: m ⟶ (m ⤏ m) ⟶ Arr s]
  @para{machine state observable as first-class semantics}
  (comment "XXXXXXX
 ...
@@ -676,21 +675,27 @@ In some cases, could return c.
 a.perform an =
 \  c.perform (implement an)
 a.performArr aa state =
-\  c.performArr (implementArr (c.record state) aa) state
+\  c.performArr
+\  \  (implementArr (c.simulate state) aa)
+\  \  state
 \ 
-a.record state =
-\  interpret (c.record m)
-a.recordArr state change =
-\  interpretArr (safePoint (c.record state change))])
+a.simulate state =
+\  interpret (c.simulate m)
+a.simulateArr state change =
+\  interpretArr
+\  \  (safeArrow
+\  \  \  (c.simulateArr state change))])
 
 (xlide
  #:title "Lifting Evaluation Protocols"
  @para{If the implementation is live, observable:}
  @code[
 a.run an =
-\  interpretArr (safePoint (c.run (implement an)))
+\  interpretArr
+\  \  (safePoint (c.run (implement an)))
 a.advance an =
-\  interpretArr (advanceInterpretation (implement an))]
+\  interpretArr
+\  \  (advanceInterpretation (implement an))]
  (comment "XXXXXXX
 ...
 "))
@@ -1071,17 +1076,20 @@ and it can instrument instructions that don't explicitly call it \
 
 (xlide
  #:title "The Take Home Points (redux)"
- @para{Formalizing Implementations: Categories!} @;Implementation is co-(Abstract Interpretation)}
- @para{Observability: Neglected key concept --- safe points}
+ @;Implementation is co-(Abstract Interpretation)}
+ @para{@para{Formalizing Implementations: Categories!}
+ @para{Observability: Neglected key concept --- safe points}}
  ~
- @para{First-Class Implementations via Protocol Extraction} @; First-class: the opposite of magic}
- @para{Explore the Semantic Tower --- at runtime!} @;First-class safe points (= PCLSRing!)}
+ @; First-class: the opposite of magic}
+ @; First-class safe points (= PCLSRing!)}
+ @para{@para{First-Class Implementations via Protocol Extraction}
+ @para{Explore the Semantic Tower --- at runtime!}}
  ~
- @para{Principled Reflection: Migration}
- @para{Natural Transformations generalize Instrumentation}
+ @para{@para{Principled Reflection: Migration}
+ @para{Natural Transformations generalize Instrumentation}}
  ~
- @para{Reflective Architecture: 3D Towers}
- @para{Social Implications: Platforms, not Applications})
+ @para{@para{Reflective Architecture: 3D Towers}
+ @para{Social Implications: Platforms, not Applications}})
 
 (xlide
  #:title "Challenge"

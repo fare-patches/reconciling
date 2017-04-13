@@ -773,7 +773,7 @@ can help reason about these common concerns that implementers face.
 However, another of these properties, \bydef{observability},
 tells how you can go from the concrete computation
 back to the abstract computation.
-We believe is vastly underrated --- and pinpointing its importance
+We believe it is vastly underrated --- and pinpointing its importance
 might be the single major contribution of this thesis.
 Observability generalizes the notion of \emph{safe point},
 as a node from which an abstract meaning can be recovered
@@ -1128,7 +1128,8 @@ co-liveness says that concrete computations are relevant when they stop advancin
 \subsubsection{Co-Liveness}
 
 We'll call \bydef{Co-Liveness} the property according to which
-if a concrete evaluation terminates, then it is observable and its meaning also terminates.
+if a concrete evaluation terminates, then it is observable,
+and its meaning also terminates in the abstract computation.
 
 Here, terminates means that there are no advancing arrows starting from where the evaluation stops.
 A concrete evaluation here is any concrete arrow starting from an observable node.
@@ -1156,7 +1157,8 @@ It corresponds to the following diagram:
 
 The diagram supposes that the abstract computation state $a$ isn't terminal,
 i.e. that advancing the abstract computation is possible from $a$,
-as posited by the otherwise unused arrow from from $a$ to $a'''$, being in $A^+$.
+as posited by the otherwise unused arrow from from $a$ to $a'''$,
+being in the advancing subset $A^+$.
 It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that ``starts computing from there''.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
@@ -1165,8 +1167,10 @@ the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some node $a''$.
 In informal terms, any concrete transition is relevant as part of
 the implementation of a larger observable abstract transition.
 
-Relevance implies co-liveness, \emph{assuming that $C^0$ preserves observability}:
-consider the premises of the contraposition of co-liveness.
+Relevance implies co-liveness, \emph{assuming that $C^0$ preserves observation and termination},
+i.e. that if $c$ is observable (respectively terminates) and there is an arrow from $c$ to $c'$
+in the non-advancing subset $C^0$ of $C$, then $c'$ is also observable (respectively terminates).
+Indeed, consider the premises of the contraposition of co-liveness.
 If there is an advancing abstract arrow from $a$ to $a'''$,
 and if $c$ to $c'$ is advancing, then we use relevance to deduce $c''$ and $a''$;
 either the arrow $g$ from $c'$ to $c''$ is advancing, and QED,
@@ -1275,8 +1279,11 @@ and has low enough latency is included.
 Indeed, a typical way to implement Observability
 is for an interrupted computation to be resumed and allowed to run
 and otherwise make some progress until it reaches the next ``safe point''.
+For all these reasons, we will call $C^s$ the subset of ``safe arrows'',
+by contrast with the regular subset $C^0$ of non-advancing arrows
+for some regular notion of ``advancing''.
 Therefore, when using Observability in other contexts,
-the deduced arrow must be considered as being an arbitrary arrow in $C$,
+the deduced arrow must be considered as being an arbitrary arrow in $C^s$,
 rather than an arrow in $C^0$ with respect to advancing in that context.
 
 In other words, the concrete computation
@@ -1293,14 +1300,15 @@ Observability is a composable property:
 given an observable implementations $\Inv\Phi$ of $P$ with $A$
 and $\Inv\Psi$ of $A$ with $C$,
 with notions of advancing such that
-$\Psi$ induces implementation of $A^0$ with $C^0$
+$\Psi$ induces an implementation of $A^s$ with $C^s$
 that is complete (see \ref{ss:completeness}),
 then we can compose the observability as follows,
 then use completeness to deduce a $c'''$ that fulfills the requirements:
 \thfig{\observabilityxII}
 
 Note however that most programming languages do not provide a standard interface
-to declare safe points and let users provide observability for the languages
+to declare safe points and safe arrows,
+and let users provide observability for the languages
 (whether domain-specific or general purpose)
 that they define on top of their existing platform.
 Thus, even though modern programming language implementations
@@ -1367,8 +1375,8 @@ in a way that does not reflect a specific state in the abstract computation.
 
 More formally, we associate to each reachable state $c$ in $C$
 the subset of abstract states in $A$ that may be observed
-in future executions in $C^0$ starting from $c$,
-or equivalence classes up to reduction in $A^0$.
+in future executions in $C^s$ starting from $c$,
+or equivalence classes up to reduction in $A^s$.
 We will call this set the set of interpretations of $c$,
 and we will call its elements interpretations of $c$.
 Observability states that for any $c$ that is reachable from $O$,

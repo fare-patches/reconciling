@@ -253,11 +253,28 @@ the continuation of a scheme program (and also its store if it's stateful),
 the S, E, C, D registers of a SECD machine, etc.
 It may also encode the frozen state of a separate operating system process being debugged,
 or otherwise attached e.g. with the Unix \Qt{ptrace(2)} system call.
+
 An arrow is then a first-class frozen representation of
 a change that may happen, that takes one from one state to another.
 For instance, it would record that some registers and memory addresses
 were modified from one value to another,
 and that some I/O operations happened.
+You could deduce the arrow from a complete trace of every change
+that happened between those two states,
+by summarizing those changes that matter to the computation at hand.
+
+In an analogy to physics, one can see a node as a point in phase space
+that summarizes (what can be observed of) the state of the system.
+It is a tiny point in a huge space,
+that grows exponentially with the informational content in each node.
+An arrow is then a path between two points along a trajectory of allowed system evolution;
+or rather, it is an equivalence class of such paths that are indistinguishable to the observer.
+Observation can equate many nodes, and its uncertainty can introduce non-determinism;
+or the non-determinism can equivalently be considered as part of the system.
+If there was observable input of matter, energy or information from outside the system
+or output of same to outside the system, then it will be recorded as part of the arrow;
+similarly if there were turns around a topological singularity
+or whatever other observable physical phenomenon.
 
 What distinguishes a computation from a random category, though,
 is that somehow these categories are
@@ -425,7 +442,7 @@ for instance, to take into account time and other resources.
 \subsection{Evaluative Reflection}
 \label{Evaluative Reflection}
 
-\subsubsection{Realization vs Simulation}
+\subsubsection{Performing vs Simulating}
 
 In the above protocol to ``run'' a computation,
 we kept manipulating and returning first-class nodes and arrows,
@@ -437,7 +454,7 @@ But if the computation involves having actual effects on the world,
 such as sending messages to machines and people outside the system,
 printing documents, controlling a robot,
 effecting monetary transactions, or launching nuclear missiles,
-the clearly there is a difference between simulating a computation
+then clearly there is a difference between simulating a computation
 based on a first-class representation and actually running the computation
 on the actual computer system it's supposed to run on.
 
@@ -451,7 +468,7 @@ what we called \emph{Evaluative Reflection}
 in section \ref{Nomenclature of Reflective Functions}.
 Whatever program manipulates a first-class computation
 is an \emph{ante}-computation,
-and these first-class computation \bydef{record} computations
+and these first-class computation \bydef{simulate} computations
 that an actual computer will presumably \bydef{perform} later,
 with actual side-effects, as a \emph{post}-computation.
 
@@ -526,9 +543,9 @@ Extracting the computational contents, we have the simpler:
   &perform.⇒ : Arrow → (State ⇢ State)
 \end{agda}
 
-\subsubsection{Recording Computations}
+\subsubsection{Simulating Computations}
 
-Now, the inverse function \Qt{record}
+Now, the inverse function \Qt{simulate}
 isn't implicit in the formalization of computation.
 Most implementations of a computational system don't provide it.
 Indeed, it's usually impossible to express this function
@@ -539,39 +556,52 @@ that your code may indirectly depend upon.
 It is functorial, and the signature of its components are:
 
 \begin{agda}
-  record.∙ : State → Node
-  record.⇒ : State → (State ⇢ State) ⇢ ∃₂ (λ {A B} → A ⇒ B)
+  simulate.∙ : State → Node
+  simulate.⇒ : State → (State ⇢ State) ⇢ ∃₂ (λ {A B} → A ⇒ B)
 \end{agda}
 
 The extracted computational contents are:
 
 \begin{agda}
-  &record.∙ : State → Node
-  &record.⇒ : State → (State ⇢ State) ⇢ Arrow
+  &simulate.∙ : State → Node
+  &simulate.⇒ : State → (State ⇢ State) ⇢ Arrow
 \end{agda}
 
-In other words, the node-wise component of \Qt{record}
+In other words, the node-wise component of \Qt{simulate}
 takes the state of a stopped process
-and freezes it as a first-class object that records that state
-in sufficient detail to replay it in the future,
+and freezes it as a first-class object that simulates that state
+in sufficient detail to perform it in the future,
 or otherwise reason about it.
 And the arrow-wise component explicitly takes an initial state
 as well as a function to transform that state with side-effects,
 and returns a record of the internal changes and external side-effects
-that running this function had on the state.
+that running this function would have on the state,
+without actually performing those effects.
 
-Note however, how \Qt{record.⇒} in general itself may have side-effects:
-to ensure that it could be a total function using \Qt{→},
-it would have to somehow take as input a proof that
-the effectful function from \Qt{State} to \Qt{State} always terminates.
-Then comes the question of whether as you record the effects actually happen
-or whether you merely simulate them in a pure way somehow.
-For this protocol, we'll suppose the effects actually happen,
-and the recording as such does not suppress or simulate them;
-any suppression or simulation will have to happen
-as part of a separate meta-level process.
-We will call \Qt{instrument} a variant of \Qt{record}
-that suppresses or simulates side-effects.
+Note however, how \Qt{simulate.⇒} in general itself may have side-effects:
+the computation being simulated itself may have side-effects,
+and when simulating them without performing them,
+\Qt{simulate.⇒} has to build a model of what these effects will be or can be;
+this model may be a precise or approximate formal model,
+may consult an oracle of what inputs will be and outputs will do,
+may do one or multiple runs with random inputs,
+may fail or stop for further instructions
+if some unmodelled, unauthorized or otherwise watched effect happens.
+Thus \Qt{simulate.⇒} is an effectful function from \Qt{State} to \Qt{State},
+though its effects are \emph{not} those of the input arrow,
+but those of simulating it without actually performing it.
+
+It is sometimes useful to actually perform the effects
+and merely record which they were;
+in those case, a specialized version \Qt{record} of \Qt{simulate} may be used,
+that relies on a trivial oracle to actually perform the effects
+(as long as recognized and authorized)
+instead of trying to predict what they will be and do.
+As compared to just performing the computation and returning the final state,
+\Qt{record}, just like \Qt{simulate} in general, also returns
+a record of all the effects that happened
+on the way from the initial state to the final state.
+
 
 \subsubsection{Implemented Computations}
 \label{Implemented Computations}
@@ -602,7 +632,7 @@ then the language is \emph{actually implemented}.
 \subsubsection{Reflected Protocol}
 
 Let us suppose that the node-wise components
-of \Qt{perform} and \Qt{record} are simple and cheap,
+of \Qt{perform} and \Qt{simulate} are simple and cheap,
 and that instantiating \Qt{Node} or \Qt{Node} into a \Qt{State}
 or extracting an \Qt{Node} or \Qt{Node} back from a \Qt{State} is trivial.
 This is especially the case in a monadic or linear setting,
@@ -1132,7 +1162,8 @@ the Concrete computation's evaluative reflection protocol
 into an evaluative reflection protocol for the Abstract computation.
 For simplicity, we will only show how to lift the extracted versions.
 
-First we can lift the abstract perform and record from the concrete ones:
+First we can lift the abstract perform and simulate functions
+from the concrete ones:
 
 \begin{agda}
   &Abstract.&perform.∙ : &Abstract.Node → State
@@ -1143,11 +1174,11 @@ First we can lift the abstract perform and record from the concrete ones:
     let c = (&represent.∙ s) in
       &Concrete.&perform.⇒ (&represent.⇒ c s) c
 
-  &Abstract.&record.∙ : State → &Abstract.Node
-  &Abstract.&record.∙ s = &interpret.∙ (&Concrete.&record.∙ s)
+  &Abstract.&simulate.∙ : State → &Abstract.Node
+  &Abstract.&simulate.∙ s = &interpret.∙ (&Concrete.&simulate.∙ s)
 
-  &Abstract.&record.⇒ : State → (State ⇢ State) ⇢ &Abstract.Arrow
-  &Abstract.&record.⇒ s a =
+  &Abstract.&simulate.⇒ : State → (State ⇢ State) ⇢ &Abstract.Arrow
+  &Abstract.&simulate.⇒ s a =
     &interpret.⇒ (&observe.⇒ (&Concrete.&perform s a))
 \end{agda}
 
@@ -1177,7 +1208,7 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
 
 \begin{agda}
   !observe : State ⇢ State
-    !observe = &Concrete.&perform.⇒ (&observe (&Concrete.&record.∙ s)) s
+    !observe = &Concrete.&perform.⇒ (&observe (&Concrete.&simulate.∙ s)) s
 
   &Abstract.!run : State ⇢ State
   &Abstract.!run s = !observe (&Concrete.!run s)
@@ -1185,13 +1216,13 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
   &Abstract.!step : State ⇢ State
   &Abstract.!step s =
     &Concrete.&perform
-      (&step-abstract-computation-in-bounded-time (&Concrete.&record.∙ s)) s
+      (&step-abstract-computation-in-bounded-time (&Concrete.&simulate.∙ s)) s
 
   &Abstract.!advance : State ⇢ State
   &Abstract.!advance s = (&advance-abstract-computation
     !observe
       (&Concrete.&perform
-        (&advance-abstract-computation (&Concrete.&record.∙ s)) s)
+        (&advance-abstract-computation (&Concrete.&simulate.∙ s)) s)
 
   &Abstract.!eval : State ⇢ State
   &Abstract.!eval s = &Concrete.!eval s
@@ -1199,7 +1230,7 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
 
 Note that the above definitions equality are meant as a specification,
 but not as a naive computational recipe:
-it can be computationally expensive to record the entire computation state
+it can be computationally expensive to simulate the entire computation state
 only to perform back a small change to it;
 but if the reification is done lazily,
 if meta-level computation is inlined,
@@ -1733,10 +1764,10 @@ then it becomes possible for programmers to decide \emph{at runtime}
 what level of abstraction they are interested in.
 
 This means that when they are debugging a difficult issue,
-they can record and replay the interaction,
+they can simulate and re-perform the interaction,
 zoom in and out at will, locate the issue and focus on it
 until they pinpoint the bug at the level of detail that best explains it.
-If they have enough recordings of what good looks like,
+If they have enough simulation records of what good looks like,
 they could even train programs to do
 most of the detection work automatically.
 
