@@ -30,7 +30,6 @@ at least by default --- and then to take advantage of this capability.
 In the following chapters, we will call the suggested architecture
 a ``reflective architecture''.
 
-
 \subsection{Interactive Systems}
 
 A reflective architecture, one that maintains
@@ -545,7 +544,6 @@ Handled by controller
 Free Monad. Extensible effects.
 
 Arbitrary from the point of view of the program.
-
 Gets ``interesting'' with dependent types!
 
 
@@ -553,7 +551,6 @@ Gets ``interesting'' with dependent types!
 
 Security: Can leak information through side channel attack.
 We call that Logging.
-
 Weird protocols could be used to do input and output.
 Or then again, not so weird protocols, if you want.
 
@@ -561,11 +558,143 @@ Or then again, not so weird protocols, if you want.
 \subsection{Extensible Effects}
 
 Virtualization of effects at language level.
-
+See extensible effects, etc.
 
 \subsection{Dynamically reconfigurable}
 
 Unplug, replug. While the program is running.
+
+
+\section{Full Abstraction}
+
+\subsection{Requirement for Migration}
+
+For migration to be possible and meaningful,
+computations must all have a clear opaque bottom:
+(1) it must be perfectly clear what the bottom is; and
+(2) the bottom must be totally opaque, such programs above cannot see below.
+This requirement is known technically as \emph{Full Abstraction}\TODOcite{}.
+
+The reason for the requirement of a full abstraction is that
+in presence of migration, what's ``below'' can change at runtime;
+therefore any indirect way that it may be detected (e.g. timing)
+is unreliable and temporary:
+querying at different times may yield different results,
+or, if done in the middle of a migration, may yield incoherent results.
+Depending on those results to remain constant throughout the computation
+for results to be correct means that either migration is prohibited
+or the computation will yield incorrect results. Hence the requirement.
+
+\subsection{Leaky Abstractions}
+
+Now, the opposite of a full abstraction is a \emph{leaky abstraction}.
+Most abstraction layers provided in most programming languages and APIs
+are leaky from all sides:
+indeed it takes a lot extra effort to make abstractions water-tight.
+
+Some languages such as Haskell or ML
+use strong static typing with parametric polymorphism
+to make it possible to express full abstraction over some classes or modules,
+wherein clients of those classes or modules cannot observe the implementation
+of the class or module (short of using some special reflection API).\TODOcite{}
+Other languages, such as Racket, offer chaperons and proxies\TODOcite{}
+or equivalent reflective primitives on top of which language abstractions
+can be defined that are opaque to clients at runtime.
+Languages like Common Lisp offer primitives to redefine classes at runtime,
+or change the classes of existing objects.\TODOcite{}
+Yet other languages, such as Erlang, enable and encourage a style where
+messages are exchanged between mutually isolated processes and
+some of these processes can be wholly replaced at runtime
+without other processes being affected.\TODOcite{}
+In all those cases, implementation could (at least in theory)
+be changed under a running program without the program noticing
+(as long as all indirect runtime data is modified covariantly).
+However, these abstraction mechanisms are limited
+in terms of what they allow to abstract,
+and most languages do not even offer these mechanisms.
+
+A general mechanism for full abstraction is domain-specific languages (DSLs),
+usually through an interpreter, more seldom through a compiler.
+However the barrier to entry to implementing these DSLs is high,
+whereas the resources available to develop and maintain these implementations are limited.
+Therefore, for economic reasons, these implementations
+are often of relatively bad quality:
+they provide little tooling if at all;
+their abstractions are usually involuntarily leaky,
+and of course they do not allow for migration.
+
+Better languages, usually those of the Lisp family, have macros,
+which allow for the incremental and composable definition of compilers.
+These macros make for much more robust abstractions,
+but usually limit these abstractions to incremental extensions of the base language;
+and even these abstractions often leak semantic details in subtle ways
+that preclude migration at runtime if programmers use primitives below the abstraction,
+which these languages cannot detect or prevent.
+Racket, a distant descendent of Lisp, has the most advanced support
+for defining and supporting domain-specific languages;
+not only does it provide macros, it also has a notion of first-class languages,
+such that old constructs can be prohibited as well as new constructs are provided;
+this mechanism does allow for full abstraction, unlike macros alone.
+
+
+\subsection{Full Abstraction as Security}
+
+Every violation of some abstraction \emph{is} a security risk
+and every security risk \emph{is} violation of some abstraction:
+A security risk is when a bad actor may get a program to behave in a way
+that it shouldn't be allowed to do.
+This subversion of the program's intent is the same as a violation
+of the abstraction that the program is supposed to provide ---
+if it had been well formalized and correctly implemented.
+
+Therefore, if and when an adverse attempt at subverting the abstraction is detected,
+security flags shall be raised;
+The police shall be involved ASAP and the perpetrators arrested and prosecuted.
+An exception of course is when the perpetrators are part of a legitimate penetration testing team.
+In particular, customers of hosting services shall reserve the right to test that
+the abstractions they were provided with are not leaky (or have professionals test it for them).
+
+Recognizing that any program that interacts with users or other systems
+uses a language be it implicitly,
+and that this language must provide a full abstraction or be a security risk,
+is the basis for Language-Theoretic Security\TODOcite{}:
+this research domain encourages identifying what language each interaction uses,
+and making sure that these language is appropriately restricted,
+that parsers and printers are strict enough that inputs and outputs are sanitized,
+that evaluators do not have backdoors, hidden side-effects,
+buffer overruns, cross-site scripting, unauthorized accesses
+or unwittingly Turing-complete computations, etc.
+
+
+\subsection{Going Down for Greater Good}
+
+There are sometimes legitimate reasons to break the abstraction,
+query the underlying system,
+and use its primitives or otherwise pick different code paths
+depending on what abstractions lie below
+the one that the program is supposed to be able to migrate away from:
+Implementation-specific optimizations can make a big difference
+in performance, latency, electric consumption,
+and noticeably affect the value or the price of the computation.
+And when the underlying abstractions are themselves leaky or buggy,
+it might be necessary to detect that this is the case
+so as to provide a better tighter abstraction
+that can actually be migrated from.
+
+However, when this is the case, the right way to do it is
+to keep the top computation as abstract as possible,
+and express it in a DSL that abstracts away (hides)
+all these optimizations, bugs and leaks.
+Then, that DSL can itself have multiple implementations
+depending on the underlying computing basis,
+and these implementations indeed can and should
+take advantage of available optimization opportunities
+while bridging over underlying leaks and bugs.
+Thus, the top computation can be implemented using a hypocomputation
+that uses a particular implementation of the DSL that uses knowledge of what's ``below'',
+yet it can always be migrated to a different implementation of that DSL,
+because that DSL itself provides a full abstraction,
+even though it may be implemented on top of computing bases that don't.
 
 
 \chapter{Architectural Benefits}
@@ -579,9 +708,7 @@ Optimize the current configuration.
 Minimize encoding, Zero copy.
 
 Skip unobserved computations.
-
 Turn eager into lazy: Haskellers should love.
-
 Reminds me of this story of a man who uploads himself into a computer,
 then disconnects the simulation from the rest of the world...
 (Greg Egan, ``Permutation City'')
@@ -589,6 +716,7 @@ then disconnects the simulation from the rest of the world...
 \section{Simplicity: Separate program and metaprogram}
 
 Example: File selector, UI, etc.
+Stream rather than filename, etc... choose your abstraction!
 
 Evolve, Distribute, Share, Configure separately.
 

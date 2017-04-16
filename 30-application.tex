@@ -534,7 +534,7 @@ all the while the program keeps running.
 An ad hoc approach to migration might typically allow
 one of these changes, at most.
 
-\subsubsection{Predictable Savings}
+\subsubsection{Predictable Cost-Reduction}
 
 It is entirely predictable that any \emph{successful} software
 \emph{will} have to be migrated:
@@ -547,10 +547,10 @@ they will want to share with friends on a big screen
 videos, music or games that they were previously consuming alone
 on a small screen;
 etc.
-Yet most traditional systems (with exceptions like Erlang),
-by making it extremely hard to retrofit any kind of migration
+Yet most traditional systems (with exceptions like Erlang)
+make it extremely hard to retrofit any kind of migration
 onto computations that weren't specifically designed to be migrated,
-force enormous future costs on all successful software.
+and thus force enormous future costs on all successful software.
 
 \section{Managing Migration}
 
@@ -805,6 +805,12 @@ The instrumentation is the inverse of the natural transformation,
 because it is ``natural'' (in a category theory sense)
 to lose the information from the instrumentation and retrieve the uninstrumented program;
 but it is not (usually) natural to add that information.
+
+A trivial example would be to consider a system with one node and an infinite loop,
+and an instrumentation that counts the number of times the system went through the loop.
+If the count is part of the concrete state, then
+the instrumented system distinguishes nodes by count;
+yet they all map to the same abstract node.
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
 

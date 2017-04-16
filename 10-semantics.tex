@@ -166,6 +166,25 @@ that makes the obvious diagram commute. \TODO{(Draw this diagram)}
 For such purposes, we can identify a category without action category
 to a category whose action category is itself in a trivial way.
 
+\subsection{Russell-Whitehead, not Curry-Howard}
+
+Note that our interpretation of computations as categories
+is the distinct from the Curry-Howard Correspondance, and possibly the opposite.
+
+In the recently very popular and successful Curry-Howard Correspondance\TODOcite{},
+a node in a category is a type of computational objects
+or equivalently the logical proposition stating that the type is not empty;
+and an arrow is a total function from one type to another or equivalently
+an implication proof of one proposition given the other.
+
+In our approach, a node in a category is a state of a computation,
+or equivalently the proposition stating that some computation can reach a valid state;
+and an arrow is a trace that proves that one state can lead to the other.
+Since Bertrand Russell's and Alfred North Whitehead's \booktitle{Principia Mathematica}\TODOcite{}
+can be seen as using this approach to equating a proof
+to a trace of a non-deterministic computation,
+we will call this the Russell-Whitehead correspondance.
+
 
 \section{Existing Formalisms as Categories}
 
@@ -203,6 +222,13 @@ Term Rewriting Systems or Rewriting Logic\TODOcite{},
 Hidden Algebra\TODOcite{}, % Goguen et al.
 Abstract State Machines\TODOcite{},
 and small-step operational semantics.
+
+Our notion of Implementation generalizes the notions of Simulation and Refinement
+sometimes used with some of the above formalisms.
+These notions often come with additional requirements compared to mere implementations,
+that can be expressed and studied as additional properties
+that may be required from implementations
+See next chapter.% XXX
 
 
 \subsection{Operational semantics}
@@ -265,12 +291,22 @@ the node-set and there is no need to distinguish I/O effects using arrows.
 \subsection{Denotational Semantics}
 \label{Denotational Semantics}
 
-In our approach, denotational semantics\TODOcite{} are discrete categories,
+In our approach, there are two ways to model denotational semantics\TODOcite{}.
+
+One way, the definitional way, is to consider it as
+a reduction to a known domain of computations:
+objects in the source language are mapped to denotations
+that are computations in a known domain, and
+this mapping defines the meaning of the source language as denoting computations.
+
+The other way, the analytical way,
+is to consider denotational semantics as are discrete categories,
 i.e. categories where there are no arrows beside identity arrows:
-computations are directly represented by the resulting denotation,
+computations are then directly represented by the resulting denotation,
 with no intermediate values.
 
-Actually, some denotational semantics for non-deterministic computations
+Actually, some analytical denotational semantics
+for non-deterministic computations (or models of computations based on partial knowledge)
 might have arrows representing reductions of some computations
 into other computations that may only return
 some subset of the original computation's values;
@@ -279,7 +315,7 @@ In some cases, the opposite preorders could be used,
 with arrows from smaller sets of values to larger sets of values,
 denoting subsumption of some type analysis.
 
-As categories, denotational semantics are thus more abstract
+As categories, analytical denotational semantics are thus more abstract
 than operational semantics that may implement them
 where computations involve intermediate states between initial and final values.
 
@@ -290,7 +326,7 @@ where computations involve intermediate states between initial and final values.
 Our notion of Implementation is related
 to Abstract Interpretation \cite{CouCou77}.
 An Abstract Interpretation is also a partial functor
-between two categories, themselves typically using denotational semantics.
+between two categories, themselves typically using analytical denotational semantics.
 For instance, given a category of computations and a category of types,
 an abstract interpretation could associate to each computation their type;
 some computations would not be well-typed, and
