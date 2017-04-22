@@ -253,11 +253,11 @@ This use was made famous by Douglas Hofstadter's works
 and by computer scientists who deal with such situations all the time.
 
 
-\subsection{Two Dimensions of Meta-Computations}
-\label{Two Dimensions of Meta-Computations}
+\subsection{Three Dimensions of Meta-Computation}
+\label{Three Dimensions of Meta-Computation}
 
 As pertains to computations, however,
-the prefix \emph{meta} has come to mean two very different things,
+the prefix \emph{meta} has come to mean three very different things,
 that most programmers tend to confuse, yet
 that are essential to distinguish for the purposes of this thesis:
 
@@ -268,7 +268,7 @@ that are essential to distinguish for the purposes of this thesis:
   The important way that the metaprogram is ``meta'' is that
   it runs \emph{before} the other ones
   (at least, before those it generates),
-  in a sequence (or, more generally, hierarchy) of staged evaluations.
+  in a sequence (or, more generally, a hierarchy) of staged evaluations.
   This is ironic, since in greek, meta means \emph{after}, which is the opposite of before.
   To describe this phenomenon, I propose that
   the (latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
@@ -293,6 +293,29 @@ that are essential to distinguish for the purposes of this thesis:
     and there is also an existing use of ana- and cata- in category theory, that is unrelated,
     whereas \emph{hypo-} and \emph{hyper-} seem to be up for grabs.
 }
+\item
+  A third dimension that we'll explore later in this thesis is that of
+  a programs that are controlled vs programs that are being controlled,
+  which can happens at a mix of compile-time and runtime.
+  A controller is a metaprogram that provides a dynamic context for the hypoprogram;
+  it may dynamically intercept, capture and redirect the program's I/O
+  or adjust its evaluation strategy.
+  Example controllers include debuggers, virtualization managers, user-level filesystems, etc.,
+  though they tend to be less dynamic than could be.
+  Whereas the hypoprogram is a refinement of its hyperprogram
+  and its state represents the state of the hyperprogram,
+  the controller is a context for the controlled program,
+  that represents what is outside the program, that interacts with it.
+  To describe this phenomenon, I propose that
+  the (english) prefixes \emph{fore} (front) and \emph{back} (back) be used.
+  If the fore-program is what occupies the front stage that users want to interact with,
+  the back-program is all the supporting work that happens in the back stage
+  that most users do not usually want to have to deal with.
+  \NOP{
+    Or should it be OUTER and INNER, as in a context?
+    Or is FORE the composition of OUTER and HYPO?
+    Or is FORE the dynamic version of OUTER, where OUTER is static?
+  }
 \end{itemize}
 % Third dimension for manager (back) and managed (fore) ?
 

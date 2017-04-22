@@ -496,30 +496,33 @@ Since controllers are themselves computations,
 they themselves each have a controller, etc.
 Thus the system maintains for every computation another tower,
 of controllers.
-This potentially adds another dimension to all our computation diagrams.
-There again, users specify the 'top' of that dimension,
-and can always lift the tower up and add new layers at the bottom.
+This potentially adds another dimension to all our computation diagrams,
+say front and back, with fore-computations and back-computations.
+There again, users specify the ``front'' of that dimension,
+and can always push the tower forward and add new layers in the back.
 
 
 \subsection{Controlling Effects}
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-
-A controller can control the internal evaluation strategy of a computation,
-that we previously discussed;
-but it can also control the external side-effects of the computation:
+A controller can control the internal evaluation strategy of a computation;
+that we previously discussed.
+But a controller can also control the external side-effects of the computation:
 when a computation emits sound or records it,
 when it interactively displays information to the user,
-when it exchanges network packets, etc.,
-the controller can arbitrarily filter, transform, analyze, synthetize,
+when it exchanges network packets, etc.
+The controller can arbitrarily filter, transform, analyze, synthetize,
 create, destroy, replace these I/O events.
 It can connect, disconnect and reconnect the computation's inputs and outputs.
-All while the computation is running.
+All while the computation is running,
+and without the computation itself being able to know that any of this is happening:
+to the fore-computation, these are all interactions with the ``outside world'';
+the controlling back-computation can arbitrarily define what this outside world is,
+as long as it never interferes with the fore-computation's ``inside world'' is
+in ways contrary to the fore-computation's specified meaning.
 
-% Thus,
-
-A computation may ``just'' specify that some information is displayed,
+Thus, a computation may ``just'' specify that some information is displayed,
 and the controller will arrange for a window to be popped up,
 a message to be read on a synthetic voice,
 a braille terminal to be updated, etc., as appropriate.
