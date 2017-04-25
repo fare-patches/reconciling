@@ -449,62 +449,136 @@ rather than to be manually triggered by the user,
 or to follow a hardwired heuristic.
 Indeed, most users, and most programs, could not care less about
 most of the details that are dealt with using migration,
-whether managing cache lines, representing JIT code or data,
-tracking availability of cloud resources, etc.
+whether they are about cache lines,
+Just-In-Time (JIT) representation of code or data,
+availability of cloud resources, etc.
 Moreover, a heuristic hardwired in the computation
 would make that computation both more complex and more rigid than necessary,
 making it simultaneous hard to reason about the program
-and hard to adapt it to the precise needs of the users.
+and hard to adapt it later to the precise needs of the users.
+
 For all these reasons, a reflective architecture includes the notion that
 every computation has a \bydef{Controller}:
-a metaprogram will follow signals are relevant and
-dynamically control the computation's semantic tower,
-to incrementally or totally migrate its bottommost computation
-while keeping its topmost computation fixed
-(or rather, making progress while its semantics remains constant).
-
-Actually, the bottommost computation of a semantic tower is itself
-the topmost computation of another tower
-(with that tower becoming trivial when the topmost computation hits the
-``bare metal'').
-Thus there is a tower of controllers, that follows a tower of
-distinguished current implementations;
-and the controllers are themselves pretty arbitrary computations,
-with their own towers, etc.
-All these @q{slices} of a computation may or may not be handled
-by the same party;
-the end-user, application writer, compiler vendor,
-cloud provider, hardware designer, and many more,
-are each responsible for their slice of computation,
-constrained to implement the upper level with the lower one.
-
-
-
-
-To control a semantic tower of a computation,
-the user and his proxy agents interact with a \bydef{Controller}:
 a meta-program that controls this semantic tower.
-Every computation therefore has a controller.
-Controllers of distinct computations may or may not share state
-or otherwise communicate with each other:
-they are arbitrary computations of their own, that can be developed
-in an arbitrary programming language,
-in which additional primitives were made available
-to interact with the base program.
+The controller will follow relevant signals and
+dynamically control when to incrementally or totally migrate the computation
+from its current implementation to another one.
+As it does, the topmost computation is fixed ---
+or rather, its state keeps making progress while its semantics remain constant.
+
+The Unix equivalent of a controller would be a process that controls another
+using the \Qt{ptrace} system call,\TODOcite{}
+such as a debugger, or a virtual machine monitor (like \Qt{qemu} \TODOcite{}), etc.
+
+
+\subsection{A new dimension of metaprogramming}
+
+Controllers are arbitrary computations of their own.
+A controller can be developed in an arbitrary programming language,
+in which distinguished input/output primitives are available
+to interact with the controlled program.
 
 Since controllers are themselves computations,
-they themselves each have a controller, etc.
-Thus the system maintains for every computation another tower,
-of controllers.
-This potentially adds another dimension to all our computation diagrams,
-say front and back, with fore-computations and back-computations.
+they themselves each have a controller,
+that is itself a computation that has its own controller, and so on.
+Thus the system maintains for every computation
+not a tower but another sequence of controller,
+controller of controller, controller of controller of controller, etc.,
+all the way back to the operating system kernel.
+
+This adds another dimension to all our computation diagrams,
+different from the left-and-right of computational progress,
+and from the up-and-down of abstraction and implementation.
+We'll represent this third dimension as front and back,
+with fore-computations being controlled by back-computations.
+
 There again, users specify the ``front'' of that dimension,
-and can always push the tower forward and add new layers in the back.
+whereas the ``back'' is ultimately handled by the system.
+Users can always explicitly control a larger ``depth'' of control in ``front'',
+and add new layers in the back to handle additional aspects of control.
+
+\subsection{Shared controllers}
+
+A controller can be a stateful computation, and
+controllers of distinct computations may or may not share state
+or otherwise communicate with each other.
+
+Most notably, the multiple computations of a same semantic tower
+can be handled by the same controller or by distinct controllers.
+Indeed, the bottommost computation of a semantic tower is itself
+the topmost computation of another tower
+(with that tower becoming trivial when the topmost computation hits the
+``bare metal'');
+there is thus a tower of controllers,
+that corresponds to the a tower of distinguished current implementations:
+each ``slice'' of the computation has its controller.
+
+An essential reason why several computations may share the same controller
+is that a finite computer can't implement an infinite explosion
+of ever-branching controllers of controllers;
+for practical bootstrapping purposes as well as for the sake of formal well-groundedness,
+the system must ultimately have a finite number of computations
+controlled by a finite number of controllers.
+On the other hand, an essential reason why controllers must sometimes be distinct from each other
+is that they are processes controlled by distinct sets of people:
+one company may provide an application by relying on
+a development and deployment system provided by another company that in turns rely on
+the provider of ``cloud'' services who uses chips from
+a hardware vendor with their own basic virtualization and management layer, backdoored by
+some three-letter government agency who rootkits everyone's hardware;
+each layer would have its own controller, distinct from the others,
+that has its own level of abstraction, its own state,
+its own responsibilities, its own release cycle,
+and cannot possibly be the same as the other controllers.
+
+
+\subsection{Dynamic Invalidation of Controllers}
+
+When migrating the implementation it controls,
+a controller has to preserve the topmost computation;
+but it may arbitrarily abandon any of the computations below,
+to replace them with different ones ---
+at least, until it hits the hardware, the cloud virtual machine,
+or whatever low-level platform the user is paying,
+for which the offering is limited, and
+necessarily changes slowly compared to software.
+
+Now, when a controller changes the bottommost computation of its implementation,
+all the computation slices below become invalid,
+and so are their own controllers invalidated;
+new computation slices are created instead, and with them
+either a new controller or an existing one.
+Alternatively, the controller may reuse the same bottommost computation
+while completely changing the implementation of the topmost computation;
+when reusing the bottom computation, its controller might be reused or recycled,
+its state preserved or reset; or a new controller my be created,
+or some different preexisting controller may be attached.
+
+The set of active controllers thus varies dynamically,
+with the lifetimes of front and down controllers depending on
+migration decisions by back controllers and up controllers.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+\subsection{Controlling Evaluation Strategy}
+
+Rewind / Replay / Fast-forward
+
+Trying different branches of a search.
+Arbitrarily changing parameters left unspecified.
+
+Choosing the evaluation strategy for a rewrite system
+(e.g. eager vs lazy vs optimal evaluation of lambda-calculus)
+or a logic programming language.
+(Assuming the strategy was not specified already
+by the programming language, in which case the controller cannot change it,
+at least not as observable between two safe points).
+
+Different lambda-calculus evaluation strategy.
+
 
 
 \subsection{Controlling Effects}
-
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 A controller can control the internal evaluation strategy of a computation;
 that we previously discussed.
@@ -527,10 +601,6 @@ and the controller will arrange for a window to be popped up,
 a message to be read on a synthetic voice,
 a braille terminal to be updated, etc., as appropriate.
 
-
-\subsection{Reflective Tower of Meta-programs}
-
-Controlling with \Qt{ptrace} or with a virtual machine monitor.
 
 
 \section{Implicit Effects}
