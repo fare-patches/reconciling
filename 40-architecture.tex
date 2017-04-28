@@ -310,7 +310,7 @@ but there can be a lot of leeway and fluidity in how the responsibilities
 are laid out below what the user specifies.
 
 
-\subsection{Dividing control}
+\subsection{Dividing Control}
 
 When multiple parties are involved in a computation,
 they may each have specific access rights regarding which parts they control,
@@ -558,31 +558,64 @@ The set of active controllers thus varies dynamically,
 with the lifetimes of front and down controllers depending on
 migration decisions by back controllers and up controllers.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 \subsection{Controlling Evaluation Strategy}
 
-Rewind / Replay / Fast-forward
+Among the things that a controller can do
+is controlling the evaluation strategy.
+Any non-determinism or underspecification present in the abstract computation
+can be determined and specified by the controller
+when it picks the computation's implementation ---
+and then re-determined and re-specified differently
+when it migrates to a different implementation.
 
-Trying different branches of a search.
-Arbitrarily changing parameters left unspecified.
+For instance, if the abstract computation is expressed in terms of the lambda-calculus
+without a reduction strategy being specified,
+then the controller could pick any reduction strategies,
+including but not limited to applicative (eager), normal (lazy) or optimal.
+Likewise, if the abstract computation is a solution search in some recursively defined space
+without a search strategy being specified,
+then the controller could pick a depth first along some order,
+or breadth first search based on some estimated likelihood,
+or a mini-max algorithm with alpha-beta pruning,
+or some heuristic search based on analysis by a neural network,
+or any combination of the above, and more.
 
-Choosing the evaluation strategy for a rewrite system
-(e.g. eager vs lazy vs optimal evaluation of lambda-calculus)
-or a logic programming language.
-(Assuming the strategy was not specified already
-by the programming language, in which case the controller cannot change it,
-at least not as observable between two safe points).
+The ability to decouple the computation and its evaluation strategy
+makes it possible to declare a computation that can be composed with other computations
+and used in many contexts such that the strategy only needs be specified
+for when the final overall computation is determined,
+at which point a more adapted strategy can be found
+than would be possible if each subcomputation had to pick an evaluation strategy
+as it was read and immediately compiled from source code into machine code.
+Late binding of strategy thus keeps code more declarative, more modular,
+and potentially more efficient.
 
-Different lambda-calculus evaluation strategy.
+One way that a controller can affect evaluation is to never commit to any progress
+until the user ends the computation, and instead to always allow the user
+to rewind the state of the computation back in time,
+from where it can be replayed or fast-forwarded.
+Adding time travel can thus be done automatically for all computations,
+including but not limited to deterministic video animations and audio performances,
+as long as no costly external side-effects are involved in replaying
+(e.g. sending payments, dropping bombs, reusing one-time-pads, etc.).
 
-
+When thus exploring the evaluation semantics of
+an underspecified, non-deterministic or probabilistic computation,
+the controller may of course change between many evaluation strategies
+and modify any parameters those strategies use,
+so that different outcomes may be observed as many branches of the evaluation are explored.
+Yet more advanced controllers (e.g. for probabilistic programming)
+may synthetize results from many such evaluations.
+A controller might also use various metrics to measure the progress of a heuristic strategy
+or detect lack thereof, to automatically tune some parameters
+or decide to switch to a different strategy.
 
 \subsection{Controlling Effects}
 
-A controller can control the internal evaluation strategy of a computation;
-that we previously discussed.
-But a controller can also control the external side-effects of the computation:
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+In addition to the internal evaluation strategy of a computation,
+a controller can also control the external side-effects of the computation:
 when a computation emits sound or records it,
 when it interactively displays information to the user,
 when it exchanges network packets, etc.
@@ -604,6 +637,8 @@ a braille terminal to be updated, etc., as appropriate.
 
 
 \section{Implicit Effects}
+
+See Ngnghm chapter 8.
 
 \subsection{Free Monad}
 
