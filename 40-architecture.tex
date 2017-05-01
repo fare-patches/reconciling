@@ -55,7 +55,7 @@ until he can pin-point the precise level at which to make a change.
 \subsubsection{User Interface Shell}
 
 In a User Interface Shell, whether it is graphical like the macOS Finder,
-or it is a text interface like GNU bash,
+or it is a ``console'' text interface like ZSH,
 users also control applications and various smaller programs,
 and sometimes even simple scripts that they write.
 Users may configure these programs, sometimes compose them,
@@ -610,20 +610,23 @@ A controller might also use various metrics to measure the progress of a heurist
 or detect lack thereof, to automatically tune some parameters
 or decide to switch to a different strategy.
 
+At the opposite end of the spectrum, many evaluation strategies may guarantee timely termination,
+or otherwise provide heavily restricted evaluation strategies,
+to provide additional security when evaluating code that is non fully trusted.
+
+
 \subsection{Controlling Effects}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 In addition to the internal evaluation strategy of a computation,
-a controller can also control the external side-effects of the computation:
-when a computation emits sound or records it,
-when it interactively displays information to the user,
-when it exchanges network packets, etc.
-The controller can arbitrarily filter, transform, analyze, synthetize,
-create, destroy, replace these I/O events.
-It can connect, disconnect and reconnect the computation's inputs and outputs.
-All while the computation is running,
-and without the computation itself being able to know that any of this is happening:
+a controller can also control the external side-effects of the computation.
+Effects controlled include effects as a computation emits sound or records it,
+as it interactively displays information to the user,
+as it exchanges network packets, etc.
+Control on these effects include the ability to
+filter, transform, analyze, synthetize, create, destroy, replace these effects.
+The controller can also connect, disconnect and reconnect the computation's inputs and outputs.
+All this control happens while the computation is running,
+and without the computation itself being able to know that any of it is happening:
 to the fore-computation, these are all interactions with the ``outside world'';
 the controlling back-computation can arbitrarily define what this outside world is,
 as long as it never interferes with the fore-computation's ``inside world'' is
@@ -633,10 +636,87 @@ Thus, a computation may ``just'' specify that some information is displayed,
 and the controller will arrange for a window to be popped up,
 a message to be read on a synthetic voice,
 a braille terminal to be updated, etc., as appropriate.
+The computation itself has no control over this display:
+most computations wholly lack the capability to talk
+to any display, network, filesystem or I/O device whatsoever;
+they do not possess the relevant capabilities or access rights, and
+their code does not contain the relevant libraries or key data.
+What computations do is declare their output to their controller,
+that will be transmitted to relevant displays (if any)
+by its controller and the display controller (when applicable).
+Controllers are thus very much like operating system kernels,
+or virtual machine emulators (e.g. QEMU or MAME),
+in that they control all the ``real'' inputs and outputs of the controlled computation,
+whereas said controlled computation merely declares them
+and hopes for the controller to do its job.
 
+\subsection{Removing Complexity}
+
+Moving functionality from programs to controllers
+enables a tremendous simplification of most programs;
+this makes it easier and cheaper to write, debug and document them,
+but also to reason about them and to ascertain their security properties.
+Programs do not have to deal with graphical interfaces,
+do not have to be linked against huge libraries that are hard to audit,
+do not have to have unrestricted access rights to storage and I/O subsystems
+just to interact with the user.
+
+Now, the astute reader may remark that while programs have been simplified,
+that the complexity was moved to these new entities, controllers.
+Is it then a net gain?
+The answer is yes, for the following reasons:
+First, a lot of the controller code base can be shared between most programs,
+which means a better pooling of resource to secure a smaller attack surface.
+Second, that shared controller code base can itself be divided
+into many smaller modules, each of them a computation with limited capabilities,
+which makes them easier to work with than parts of a large monolithic computation.
+Third, the part of control code that is not shared can be reduced
+to plumbing that routes data from one computation to another;
+while it requires some access rights not available to random computations,
+this routing code can most usually be kept very simple,
+and doesn't need unrestricted access rights either.
+
+The ``dangerous'' unrestricted code can thus be pushed back
+to the controller's controller, etc.,
+back to the general purpose user or developer shell shared by all computations.
+Such a shell is a necessary component of any system whether it is reflective or not,
+so the attack surface isn't increased;
+it is actually decreased down to its very minimal size,
+whereby new access rights need only ever be granted
+but with explicit user input and verification.
+For production code, this ``shell'' can also enforce additional security measures
+such as managerial oversight, review by several experts,
+verification by an entire QA infrastructure,
+alerts if new rights are used or anything special happens,
+precise logging of all inputs and their origins, sufficient to reconstitute the computation, etc.
+
+\NOP{ XXXXX Move to some other section? XXXXX }
+
+All in all, for a system of equivalent functionality,
+no architecture can (by hypothesis) simplify any evaluation path in the system,
+since the equivalent functionality means data and control must flow
+from inputs (and state) to outputs (and state)
+through equivalent decision and transformation trees.
+But a better architecture can still enable overall simplification (compared to other architectures)
+by allowing sharing and reuse of code along new dimensions,
+by making easier for developers not to introduce incidental complexity
+not introducing any of its own.
+Less visibly yet perhaps more importantly,
+a better architecture can help make each component of the system easier to develop
+by reducing the cognitive load required to think about each component;
+minimizing the number of interactions possible at any moment,
+and thus the size of the space that programmers have to understand
+when editing any component or assembly of components.
+Thus, a better architecture cannot possibly enable more local simplifications than another one,
+but it can enable better global simplifications
+when you consider the entire programming toolchain
+rather than simply the state of the target software at a given time.
+I argue that a reflective architecure is better indeed than its irreflective counterpart.
 
 
 \section{Implicit Effects}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 See Ngnghm chapter 8.
 
