@@ -17,6 +17,11 @@ NB: Quit with Alt-Q
 
 On demo day, try:
   slideshow --preview --comment --monitor 1 fci-ln2017.ss
+On stumpwm, you can go to Frame 1 (fnext, C-t o),
+pull the presentation window (pull, C-t C-6 or such),
+then go back to Frame 0 (C-t o),
+pull the preview (C-t C-5 or such) and comment (C-t C-7 or such),
+and use split view (C-t s, which can later be cancelled with C-t Q).
 
 Output slides for this document may be found at:
   http://fare.tunes.org/files/cs/fci-ln2017.pdf

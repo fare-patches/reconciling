@@ -514,9 +514,9 @@ that corresponds to the a tower of distinguished current implementations:
 each ``slice'' of the computation has its controller.
 
 An essential reason why several computations may share the same controller
-is that a finite computer can't implement an infinite explosion
-of ever-branching controllers of controllers;
-for practical bootstrapping purposes as well as for the sake of formal well-groundedness,
+is that a finite computer cannot implement an infinite explosion
+of ever-branching controllers of controllers.
+For practical bootstrapping purposes as well as for the sake of formal well-groundedness,
 the system must ultimately have a finite number of computations
 controlled by a finite number of controllers.
 On the other hand, an essential reason why controllers must sometimes be distinct from each other
@@ -525,11 +525,11 @@ one company may provide an application by relying on
 a development and deployment system provided by another company that in turns rely on
 the provider of ``cloud'' services who uses chips from
 a hardware vendor with their own basic virtualization and management layer, backdoored by
-some three-letter government agency who rootkits everyone's hardware;
+their own government's three-letter agency who rootkits everyone's hardware;
 each layer would have its own controller, distinct from the others,
 that has its own level of abstraction, its own state,
 its own responsibilities, its own release cycle,
-and cannot possibly be the same as the other controllers.
+none of which can possibly be the same as those of the other controllers.
 
 
 \subsection{Dynamic Invalidation of Controllers}
@@ -560,8 +560,7 @@ migration decisions by back controllers and up controllers.
 
 \subsection{Controlling Evaluation Strategy}
 
-Among the things that a controller can do
-is controlling the evaluation strategy.
+Among the things that a controller can control is the evaluation strategy.
 Any non-determinism or underspecification present in the abstract computation
 can be determined and specified by the controller
 when it picks the computation's implementation ---
@@ -572,7 +571,7 @@ For instance, if the abstract computation is expressed in terms of the lambda-ca
 without a reduction strategy being specified,
 then the controller could pick any reduction strategies,
 including but not limited to applicative (eager), normal (lazy) or optimal.
-Likewise, if the abstract computation is a solution search in some recursively defined space
+Likewise, if the abstract computation is a search in some recursively defined space
 without a search strategy being specified,
 then the controller could pick a depth first along some order,
 or breadth first search based on some estimated likelihood,
@@ -580,17 +579,17 @@ or a mini-max algorithm with alpha-beta pruning,
 or some heuristic search based on analysis by a neural network,
 or any combination of the above, and more.
 
-The ability to decouple the computation and its evaluation strategy
+The ability to decouple the computation from its evaluation strategy
 makes it possible to declare a computation that can be composed with other computations
 and used in many contexts such that the strategy only needs be specified
-for when the final overall computation is determined,
+when the final overall computation is determined,
 at which point a more adapted strategy can be found
 than would be possible if each subcomputation had to pick an evaluation strategy
 as it was read and immediately compiled from source code into machine code.
 Late binding of strategy thus keeps code more declarative, more modular,
 and potentially more efficient.
 
-One way that a controller can affect evaluation is to never commit to any progress
+One particular way that a controller can affect evaluation is to never commit to any progress
 until the user ends the computation, and instead to always allow the user
 to rewind the state of the computation back in time,
 from where it can be replayed or fast-forwarded.
@@ -602,17 +601,19 @@ as long as no costly external side-effects are involved in replaying
 When thus exploring the evaluation semantics of
 an underspecified, non-deterministic or probabilistic computation,
 the controller may of course change between many evaluation strategies
-and modify any parameters those strategies use,
-so that different outcomes may be observed as many branches of the evaluation are explored.
+and modify any parameters those strategies use (including any pseudo-number generator seed),
+so that different outcomes may be observed
+in each of many explored branches of the evaluation.
 Yet more advanced controllers (e.g. for probabilistic programming)
 may synthetize results from many such evaluations.
 A controller might also use various metrics to measure the progress of a heuristic strategy
 or detect lack thereof, to automatically tune some parameters
 or decide to switch to a different strategy.
 
-At the opposite end of the spectrum, many evaluation strategies may guarantee timely termination,
-or otherwise provide heavily restricted evaluation strategies,
-to provide additional security when evaluating code that is non fully trusted.
+At the opposite end of the spectrum, evaluation strategies can be devised
+to guarantee timely termination, ensure better memory locality,
+minimize use of some resources, avoid leak of information,
+or otherwise provide additional security when evaluating code that is not fully trusted.
 
 
 \subsection{Controlling Effects}
@@ -655,18 +656,25 @@ and hopes for the controller to do its job.
 Moving functionality from programs to controllers
 enables a tremendous simplification of most programs;
 this makes it easier and cheaper to write, debug and document them,
-but also to reason about them and to ascertain their security properties.
+but also to reason about them and to ascertain their correctness or security properties.
 Programs do not have to deal with graphical interfaces,
 do not have to be linked against huge libraries that are hard to audit,
-do not have to have unrestricted access rights to storage and I/O subsystems
-just to interact with the user.
+do not have to have unrestricted access rights to storage and I/O subsystems,
+do not have to possess access keys to cloud providers,
+just to interact with the user or safely persist data.
 
 Now, the astute reader may remark that while programs have been simplified,
 that the complexity was moved to these new entities, controllers.
 Is it then a net gain?
-The answer is yes, for the following reasons:
+Or was the complexity merely swept under the rug, to come back later with a vengeance?
+Of course it is always possible to misuse the controller mechanism
+to introduce gratuitous complexity.
+The question is whether it is \emph{possible} for developers
+to use the mechanism for good.
+And the answer is that yes, it is possible, for the following reasons.
+
 First, a lot of the controller code base can be shared between most programs,
-which means a better pooling of resource to secure a smaller attack surface.
+which means a better pooling of resources to secure a smaller attack surface.
 Second, that shared controller code base can itself be divided
 into many smaller modules, each of them a computation with limited capabilities,
 which makes them easier to work with than parts of a large monolithic computation.
@@ -680,8 +688,7 @@ The ``dangerous'' unrestricted code can thus be pushed back
 to the controller's controller, etc.,
 back to the general purpose user or developer shell shared by all computations.
 Such a shell is a necessary component of any system whether it is reflective or not,
-so the attack surface isn't increased;
-it is actually decreased down to its very minimal size,
+so the attack surface has been reduced to the its very minimal size,
 whereby new access rights need only ever be granted
 but with explicit user input and verification.
 For production code, this ``shell'' can also enforce additional security measures
@@ -699,8 +706,7 @@ from inputs (and state) to outputs (and state)
 through equivalent decision and transformation trees.
 But a better architecture can still enable overall simplification (compared to other architectures)
 by allowing sharing and reuse of code along new dimensions,
-by making easier for developers not to introduce incidental complexity
-not introducing any of its own.
+by making easier for developers not to introduce incidental complexity.
 Less visibly yet perhaps more importantly,
 a better architecture can help make each component of the system easier to develop
 by reducing the cognitive load required to think about each component;
@@ -711,16 +717,389 @@ Thus, a better architecture cannot possibly enable more local simplifications th
 but it can enable better global simplifications
 when you consider the entire programming toolchain
 rather than simply the state of the target software at a given time.
-I argue that a reflective architecure is better indeed than its irreflective counterpart.
+I argue that a reflective architecture is better indeed than its irreflective counterpart.
 
 
 \section{Implicit Effects}
 
+\subsection{Communication: Implicit vs Explicit}
+
+A Reflective Architecture can enable communication at a higher level of abstraction
+by keeping most of it \bydef{implicit}.
+This requires some explanation as to what I mean by implicit and explicit.
+
+In the case of explicit communication, a process specifically names another process,
+whether an existing one or a new one to be started;
+it then opens a communication channel with that other process, and proceeds to exchange data.
+Explicit communication does exactly what the programmers want
+(or at least say, since there is no DWIM);
+thus programmers control how much complexity they will afford;
+but it requires tight coupling between the programs (and thus programmers)
+on all sides of the communication,
+and is difficult to extend or adapt to suit the dynamic needs of the end-user.
+
+Conversely, communication with other processes can be implicit:
+something outside some process grabs data from it,
+and makes it available to some other process.
+This is the case with copy-pasting, or
+with piping the standard output of one process into the standard input of another.
+Implicit communication is controlled by the users of a computation
+rather than by the programmers who write it, and is therefore adapted to their needs.
+It sometimes require complex support from the computations that partake in it
+(or, we’ll argue, their controller);
+but programmers don’t have to worry about computations on the other side,
+as long as they abide by some general protocol (and keep up with its updates).
+
+Note that implicit vs explicit is a continuum rather than a clear cut distinction:
+every communication is partly explicit,
+because it necessarily involves
+grabbing data that was somehow published by the first process,
+the publishing of which wasn’t optimized away; and
+every communication is partly implicit,
+because it always relies on something in its context to effect that communication,
+in the controller, ``at the meta-level''
+(as known from famous paradoxes, no consistent formal system is perfectly self-contained).
+Another name for this dimension of software design is declarative vs procedural programming:
+In the declarative approach, programmers describe what is being computed,
+without specifying how it is going to be computed or how it will be further processed,
+which will be determined by strategies at the meta level.
+In the procedural approach, programmers describe the steps of the computation
+without specifying what is going to be computed, and
+all the operational semantics remains at the base level.
+
+A Reflective architecture recognizes the importance of
+both aspects of communication, implicit and explicit.
+Traditional irreflective architectures tend to have
+very limited support for implicit communication,
+because they lack a general approach (i.e. a meta-level protocol)
+to handling declarative programs in general and implicit communication in particular.
+Thus, support for implicit communication requires ad hoc protocols
+that are quite complex to develop, even harder to standardize,
+yet ultimately extremely limited in expressive power for the end-user.
+
+
+\subsection{Implicit Communication: Copy-Paste}
+
+The kind of implicit communication
+most visible to end-users in traditional systems
+is copy-paste:
+applications interact with a graphical interface,
+and may allow the user to either copy or cut part of a document being displayed;
+the clipping is then stored in a global clipboard (with space for a single clip).
+Another application interacting with the graphical interface may then
+allow the user to paste the clipping currently in the clipboard into its own document.
+The two programs may know nothing of each other;
+as long as they properly partake in the protocol,
+they will have communicated with each other as per the desires of the end-user.
+Copy-pasting alone provides user-controllable implicit communication between most applications,
+and is an essential feature in traditional computer systems.
+
+Now, on traditional computer systems, copy-paste requires every participating application
+to specially implement large chunks of graphical interface support.
+Every application then becomes somewhat bloated, having to include large graphical libraries;
+in modern systems these libraries can to a point be shared between applications,
+though ``version hell'' may actually limit the amount of actual sharing.
+Applications also have to properly initialize these libraries, follow their protocols,
+abide by the strictures of their event loop, etc.
+They have to be able to negotiate with the clipboard server
+the kinds of entities they can copy and paste,
+and/or convert between what the server supports and what they can directly handle.
+This architecture where all features are implemented at the same level of abstraction
+contributes significantly to the complexity of applications;
+applications are therefore hard to reason about, brittle and insecure.
+The overall graphical environment will in turn inherit the unreliability
+of the applications that partake in it.
+And despite all this complexity, often some application will fail to support
+copying for some of the information it displays (e.g. an error message);
+the feature is then sorely missed as the user needs to copy said information by hand,
+or falls back to some low-level means of information capture
+such as screen copy (assuming the information fits in one screen),
+or memory dump (for more advanced developers, assuming suitable access rights).
+
+An interesting exception to the rule of the above paragraph
+is the case of ``console'' applications:
+these applications display simple text to
+a ``terminal emulator'' straight out of the 1970s,
+at which point all the output can be copied for further pasting.
+The terminal emulator thus serves as the back-computation responsible
+for presentation of the application output, and handling copy-paste.
+This comes with many limitations:
+Only plain text is supported, not ``rich text'', not images.
+Lines longer than the terminal size may or may not be clipped;
+or may have an end-of-line marker or escape character inserted;
+layout artefacts may be included (such as spaces to end-of-line,
+or graphic characters that draw boxes in which text is displayed).
+Selecting more than a screenful may be an issue,
+though you can sometimes work around it by scrolling the terminal,
+by resizing it, or by switching to tiny fonts.
+Standard output and error output may be confusingly mixed,
+and interspersed with output from background programs.
+Connecting and disconnecting from terminals is possible,
+but only if the program is started inside of the \Qt{screen} or \Qt{tmux} utility,
+at which point the program cannot use
+any of the extensions provided by the underlying terminal.
+Still, the principle of a back-computation to handle display already exists
+in some traditional computer systems;
+its protocol is just limited, unreliable, baroque and antiquated.
+
+A reflective architecture generalizes the idea that presenting data to the end-user
+is the job of a back-computation separate from the computation that displays the data;
+this back-computation, the controller, is part of a common extensible platform,
+rather than of the self-contained ``application'' that underlies each activity.
+The display manager will thus manage a shared clipboard;
+this clipboard may contain more than just one clip;
+it may contain an arbitrarily long list of clips (like the Emacs \Qt{kill-ring}).
+Also, clips are annotated with source domain information, so that
+the user shall not unintentionally paste sensitive data into untrusted activities,
+and may not paste data of an unexpected kind that would cause errors or security issues.
+The platform manages interactive confirmations, rejection notifications, and content filters,
+that are activated when users copy or paste data.
+
+In these aspects as in all others,
+the platform can be extended by modules and customized by end-users.
+Other back-computations beside the display manager can reuse the same infrastructure:
+they can use their own criteria to select data from a program's output;
+they can use the selected data for arbitrary computations,
+and store the results into arbitrary variables or data structures, not just a common clipboard;
+they may consult the history of the selected data, or watch the data continuously as it changes,
+instead of merely extracting its current value.
+The fore-computation doesn't have to do anything about it,
+except properly organize its data
+so that the external back-computations may reliably search it.
+
+
+\subsection{Implicit Communication: Unix Pipes}
+
+As another instance of implicit communication in traditional systems,
+one of the great successful inventions of Unix
+was the ability to combine programs through \emph{pipes}:
+regular ``console'' applications possess a mode of operation where
+they take input from an implicit ``standard input''
+and yield output into an implicit ``standard output'',
+with even a separate ``error output'' to issue error messages and warnings,
+and additional ``inherited'' handles to system-managed entities.
+A process usually does not know and does not care
+where the input comes from and where the output is going to:
+it may be connected to a communication stream with another process, to a terminal, or to a file;
+the \emph{parent process} setup the connections before the program started to run.
+
+The Unix parent process here plays a bit of the role of a controller,
+but this role is very limited and only influences the initial program configuration.
+The \Qt{ptrace} utility makes it possible to control another process at runtime after it is started,
+but it is very unwieldy, non-portable, and inefficient,
+which may explain why it remains uncommon outside its intended use as a debugging tool.
+Still, even within this limitation, Unix pipes revolutionized the way software was written,
+by allowing independent, isolated programs to be composed,
+and the resulting compositions to be orchestrated into scripts
+written in some high-level programming language.
+
+A reflective architecture very much acknowledges the power of composing programs;
+but they are not so restricted as with Unix pipes.
+Back-computations enable composition of programs of arbitrary types,
+with arbitrary numbers of inputs and outputs
+all of them properly typed according to some high-level object schema,
+rather than always low-level sequences of bytes.
+(Note that low-level sequences of bytes do constitute an acceptable type;
+they are just rarely used in practice except in a few low-level programs.)
+These typed inputs and outputs all provide natural communication points
+that can be used to compose programs together.
+
+Unlike the typical parent processes of traditional systems,
+the back-computations of a reflective architecture
+can control more than the initial configuration of applications.
+They can at all time control the entire behavior of the fore-computation being evaluated.
+In particular, side-effects as well as inputs and outputs
+are typed and can be injected or captured.
+Virtualization is a routine operation available to all users,
+not just an expensive privileged operation reserved to system administrators.
+
+
+\subsection{Explicit Communication}
+
+There are many obstacles to explicit communication in traditional systems.
+
+A first obstacle, is the low-level nature
+of the data that is exchanged with their communication protocols,
+which constitutes a uniform obstacle to all communications
+by making them complex, error-prone, and insecure.
+But these protocols are not low-level only with respect to the data;
+they are also low-level with respect to communication channels.
+Traditional programming languages do not support reflection,
+and communication channels are selected by passing around \emph{handles},
+low-level first-class objects (typically small integers);
+this makes it harder to define and enforce invariants
+as to how channels may or may not be used within a given process:
+any function having a handle can do anything with it,
+and handles are often easy to forge;
+thus you can't reason about security locally.
+
+A programming language supporting reflection,
+while it may express the same low-level protocols as above,
+would tend to (fully) abstract over them and instead expose higher-level protocols,
+where the channel discipline as well as the data discipline
+are expressed as part of the types of the functions that exchange data.
+Communication channel names become
+regular identifiers of the programming language;
+the usual type-checking and verification techniques apply
+to enforce protocol invariants not limited to data format;
+and the language may let programmers use dynamic binding to control these identifiers.
+
+A second obstacle specific to explicit communication is that
+to be a legitimate target to such communication,
+a program must specifically implement
+a server that listens on a known port,
+or that registers on a common ``data bus'';
+where this becomes really hard is that to process the connections,
+the server must either possess some asynchronous event loop,
+or deal with hard concurrency issues.
+Unhappily, mainstream programming languages
+have no linguistic support for decentralized event loops,
+and make concurrency really hard
+because side-effects in threads can all too easily mess things up.
+Libraries that implement a centralized event loop are
+\emph{ipso facto} incompatible with each other;
+those that rely on concurrency and a locking discipline are still hard to mix and match,
+and to avoid deadlocks they require an improbable global consensus
+on lock order when used by multiple other libraries.
+
+The more advanced ``functional programming'' languages
+(including Erlang, Racket, Haskell, OCaml, etc.)
+support decentralized event loops
+(the crucial feature being proper tail calls, % XXX http://fare.livejournal.com/142410.html
+and for even more advanced support, first-class delimited continuations),
+and make it easier by supporting well-typed concurrency abstractions
+on top of a functional programming core, which is a big improvement.
+But a language that further supports reflection would make it possible
+to move these servers completely
+to a separate back-computation that controls the computation you interact with;
+thus the fore-computation can be written as a simple program,
+with a very simple semantics, easy to reason about,
+without any pollution by the server and its complex and possibly incompatible semantics;
+yet it is possible to tell it to invoke exported functions
+or otherwise run transactions on its state,
+by talking to its controller back-computation.
+
+A third obstacle specific to explicit communication in traditional computer systems
+is the difficulty of locating and \emph{naming}
+one of those target processes available to communicate with.
+Indeed, inasmuch as communication is explicit,
+it requires some way to \emph{name} the party you want to communicate with:
+a named process (in e.g. Erlang),
+a numbered port or a named pipe or socket on the current machine (in e.g. Unix),
+a remote port on a named machine (using TCP/IP), etc.
+Implicit communication only needs to distinguish between local ports:
+``standard input'', ``standard output'', ``file descriptor number 9'',
+``the graphical display manager'' (including its copy-paste manager), etc.,
+without having to know what or whom is connected to it on the other side.
+Reading (or writing to) a file is intermediate between the explicit and implicit:
+you know the name of the file, but not the identity of who wrote the file (or will read it).
+Naming a port can also be considered more implicit and less explicit than naming a process.
+
+Now, traditional systems do not have orthogonal object persistence;
+therefore all their connections and all their names are transient entities
+that must be reestablished constantly.
+Traditional systems also have no notion of dynamic environment;
+there is a static environment, set at the start of a process,
+but it doesn't adapt to dynamic changes.
+To track dynamic changes, programs can query servers,
+but then the behavior is either completely unconstrained or highly non-local.
+You can try to automate this communication,
+but every program has to handle a vast array of error cases.
+In any case, local reasoning about dynamic properties is nearly impossible.
+
+A reflective architecture enables orthogonal object persistence:
+controllers will transparently save a computation's progress to permanent storage,
+and make it possible to use a stable name to access a remote service
+wherein any underlying connection is established or reestablished when needed.
+Controllers can also use dynamic binding as a language feature
+to control the behavior of programs or groups of programs in a structured way.
+How does a reflective architecture deal with transience, reconnection
+and unreliability at lower levels of the system?
+It abstracts the issues away by introducing a clear distinction
+between fore-computation and back-computation:
+the fore-computation is written in an algebra that can assume these problems are solved,
+with persistent naming and dynamic reconnection both implicitly achieved;
+the back-computation takes care of these issues.
+Local reasoning on small simple programs (whether at the fore or in the back)
+keeps the overall complexity of the system in check while ensuring robustness.
+
+
+\subsection{Explicit Communication: Locally Constant Servers}
+
+At the extreme end, opposite to implicit communication,
+the communication is so explicit that
+the system knows exactly what's on the other side of a communication portal.
+The inter-process communication can then be reduced to a static function call,
+and the listening function on the other side can often itself be inlined.
+And in a reflective architecture, this may indeed happen, automatically.
+
+Indeed, when it doesn't change very frequently, whatever is on the other side
+of any communication channel can be considered locally constant;
+then, whichever back-computation handles connecting the communicating parties,
+whether a linker or JIT, can optimize all communication into function calls,
+and function calls into more specific instructions;
+it can then wholly eliminate unnecessary marshalling and unmarshalling, and
+reduce all higher-order functions and indirections to efficient loops,
+until a change in the connection or in the code invalidates these optimizations.
+
+Of course, sometimes the optimization that makes sense goes the other way,
+transforming function calls into communication with another process:
+a process on a CPU might delegate computations to a GPU;
+an embedded device when power is at premium, including a mobile phone,
+might rather query a server than run an expensive computation itself, etc.
+Thus local CPU cycles can be saved whenever
+cheaper, faster and/or more energy-efficient resources are available.
+And there again, a more declarative approach allows back-computations
+to automatically pick a better strategy adapted to the dynamic program context.
+
+In the end, factoring the code in terms of fore-computation and back-computation
+is an essential tool for division of programming labor:
+The fore-computation developer can focus on expressing pertinent aspects
+of the computation semantics;
+he can write smaller programs that are
+simpler, easier to reason about, easier to compose;
+they can be written in a domain-specific language, or, equivalently,
+in a recognizable subset of his general-purpose language
+with well-defined patterns of function calls.
+The back-computation developer can focus on implementation strategies and optimizations;
+he has a relatively simple, well-defined framework to prove their correctness,
+whether formally or informally;
+and he can focus on the patterns he is interested in,
+while leveraging the common platform for all other evaluation patterns,
+instead of having to reinvent the wheel.
+Thus, whether the source code for some part of an application is modular or monolithic
+is wholly independent of whether the implementation will be modular or monolithic at runtime.
+The former is a matter of division of labor and specialization of tasks
+between programmers at coding-time;
+the latter is a matter of division of labor and specialization of tasks
+between hardware components at runtime.
+
+At every level, each programmer can and must use explicit names each implicitly bound to a value,
+to abstract any process, function or object that belongs to another programmer.
+By hypothesis, the programmer never knows for sure what the name will be bound to ---
+though often that other programmer may well be the same programmer
+in a different role at a different time.
+Yet the overall system in time can always see all the bindings and
+statically or dynamically reduce them,
+efficiently combining all parts of a programs into one.
+Names allow to express fixed intent in an ontology where the extent will change
+(the extent being the value of a variable, or the text of a function, etc.);
+they are superfluous from the perspective of a static computer system,
+because for a computer system any name beside memory addresses and offsets
+is but a costly indirection that is better done away with;
+names are important precisely because programming is part of a dynamic computing system,
+where the activities of programmers require abstraction and communication
+across programmers, across time, across projects, etc.
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-See Ngnghm chapter 8.
 
 \subsection{Free Monad}
+
+Security: Can leak information through side channel attack.
+We call that Logging.
+Weird protocols could be used to do input and output.
+Or then again, not so weird protocols, if you want.
 
 \begin{agda}
   Input : tag ⇢ indata
@@ -733,14 +1112,6 @@ Free Monad. Extensible effects.
 
 Arbitrary from the point of view of the program.
 Gets ``interesting'' with dependent types!
-
-
-\subsection{Implicit Communication}
-
-Security: Can leak information through side channel attack.
-We call that Logging.
-Weird protocols could be used to do input and output.
-Or then again, not so weird protocols, if you want.
 
 
 \subsection{Extensible Effects}
@@ -883,6 +1254,70 @@ that uses a particular implementation of the DSL that uses knowledge of what's `
 yet it can always be migrated to a different implementation of that DSL,
 because that DSL itself provides a full abstraction,
 even though it may be implemented on top of computing bases that don't.
+
+%% XXXXXXX
+
+\subsection{Activity Sandboxing}
+
+In a reflective architecture, proper sandboxing ensures that
+activities may only share or access data
+according to the rules they have declared and that the system owner agreed to.
+In particular, applications that are not meant to communicate with anyone but the user
+(e.g. regular web pages) will not be able to to communicate with anyone but the user.
+Proper sandboxing also means that users need not be afraid of getting
+viruses, malware or data leaks via an activity.
+
+Systems with a reflective architecture always
+run all code in fully abstract sandboxes,
+as controlled by a user-controlled meta-program.
+There is no supported way for code to distinguish
+between ``normal'' and ``virtualized'' machines.
+All machines are ``virtualized'', that what's ``normal'' in a reflective architecture.
+If the system owner refuses to grant an application
+access rights to some or all requested resources,
+the activity has no direct way to determine that
+the access was denied;
+instead, whenever it will access the resource,
+it will be suspended, or get blank data, or fake data from a randomized honeypot,
+or a notification of a timeout delay, or whatever its back-computation is configured to provide;
+the system owner ultimately controls all configuration.
+If the application is well-behaved, many unauthorized accesses may be optimized away;
+but even if it's not, it has no reliable way of telling whether it's running "for real",
+i.e. whether it's connected to some actual resource
+or to some cheap emulation thereof.
+
+Allowing code to make the difference would be a huge security failure;
+and any time a monitor in a production system
+recognizes the attempt by a process to probe its environment
+or otherwise break the abstraction, a serious security violation is flagged;
+upon detection, the process and all its associated processes are suspended,
+up to the next suitably secure meta-level;
+also the incident is logged, an investigation is triggered,
+and the responsible software vendor is questioned.
+— Unless of course, the people responsible for the break in attempt
+are the system's owners themselves, or penetration testers they have hired
+to assess and improve their security, which is a recommended practice
+among anyone hosting computations controlling any important actual resources.
+
+Note that proper sandboxing at heart has
+nothing whatsoever % /blog/2015/11/28/chapter-6-kernel-is-as-kernel-does/
+to do with having ``kernel'' support for ``containers''
+or hardware-accelerated ``virtual machines'';
+rather it is all about providing \emph{full abstraction},
+i.e. abstractions that don't leak.
+For instance, a user-interface should make it impossible to break the abstraction
+without intentionally going to the meta-level.
+You shouldn't be able to accidentally copy and paste
+potentially sensitive information from one sandbox to the next;
+instead, copy and pasting from one sandbox to another
+should require extra confirmation \emph{before} any information is transferred;
+the prompt is managed by a common meta-level below the sandboxes,
+and provides the user with context about which are the sandboxes
+and what is the considered content;
+that the user may thus usefully confirm based on useful information
+— or he may mark this context or a larger context as authorized
+for copying and pasting without further confirmations.
+
 
 
 \chapter{Architectural Benefits}
