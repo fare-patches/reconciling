@@ -497,6 +497,7 @@ whereas the ``back'' is ultimately handled by the system.
 Users can always explicitly control a larger ``depth'' of control in ``front'',
 and add new layers in the back to handle additional aspects of control.
 
+
 \subsection{Shared controllers}
 
 A controller can be a stateful computation, and
@@ -645,11 +646,19 @@ their code does not contain the relevant libraries or key data.
 What computations do is declare their output to their controller,
 that will be transmitted to relevant displays (if any)
 by its controller and the display controller (when applicable).
+
 Controllers are thus very much like operating system kernels,
 or virtual machine emulators (e.g. QEMU or MAME),
 in that they control all the ``real'' inputs and outputs of the controlled computation,
 whereas said controlled computation merely declares them
 and hopes for the controller to do its job.
+However, whereas operating system kernels and virtual machine emulators
+work at the very low level of abstraction of a CPU or virtual machine,
+a controller works at the level of abstraction of the programming language being abstracted;
+it can therefore intercept and implement atomic operations much higher-level
+than its lower-level cousins could without costly pattern recognition and speculative strategies
+to dynamically reverse-engineer the translation from high-level language to low-level primitives.
+
 
 \subsection{Removing Complexity}
 
@@ -1031,7 +1040,10 @@ the communication is so explicit that
 the system knows exactly what's on the other side of a communication portal.
 The inter-process communication can then be reduced to a static function call,
 and the listening function on the other side can often itself be inlined.
-And in a reflective architecture, this may indeed happen, automatically.
+And in a reflective architecture, this may indeed happen, automatically:
+the runtime division into functions, as optimized for execution speed,
+need not at all match the source-level division into functions,
+as optimized for meaningful separation of responsibilities.
 
 Indeed, when it doesn't change very frequently, whatever is on the other side
 of any communication channel can be considered locally constant;
@@ -1091,37 +1103,160 @@ names are important precisely because programming is part of a dynamic computing
 where the activities of programmers require abstraction and communication
 across programmers, across time, across projects, etc.
 
+
+\subsection{Declarative I/O}
+
+From a programming language point of view,
+input/output (I/O) primitives can be seen as a set of functions \Qt{iop}$_k$
+that each take as parameter some output data type \Qt{out}$_k$,
+then, with some side-effects (which we represent as a dashed arrow,
+but could be expressed as a monad or a profunctor),
+returns a value of the input data type \Qt{in}$_k$:
+
+\texttt{
+  iop$_k$ : out$_k$ ⇢ in$_k$
+}
+
+Of course, in case of pure input, the output type is the unit type,
+whereas in case of pure output, the input type is the unit type.
+Using either dynamic types or dependent types,
+the index $k$ could be a parameter inside the language,
+rather than a parameter in the meta-language.
+there would then be a function \Qt{iop}
+that takes the index $k$ (if the set of indices is larger than a singleton)
+and a value of type \Qt{out}$_k$,
+and after side-effects returns a value of type \Qt{in}$_k$.
+Using type classes or otherwise subclassing,
+a single function \Qt{iop} could similarly take a generic class \Qt{out}
+that has many subclasses \Qt{out}$_k$,
+and return a value of generic class \Qt{in}
+that has many subclasses \Qt{in}$_k$,
+though without dependent types,
+the correlation between the two, if non-trivial, might then be lost.
+
+Whichever way it is encoded,
+the data $r$ of $k$ (if needed) and of a value of type \Qt{out}$_k$ (if needed)
+is an I/O request.
+The data $e$ of $d$ and the corresponding return value of type \Qt{in}$_k$ (if needed)
+is an I/O event.
+The controller intercepts the requests and must (synchronously) reply to each
+with a value of the input data type before computation may continue.
+
+In a closed deterministic context, if the controller provides it,
+the return value can be deduced from the history of requests,
+and the interaction can be reduced to a value in the free monad of I/O requests
+(i.e. two arrows between given states are equal iff they correspond
+to the same history of I/O requests).
+But in general the controller does not have to provide such a closed deterministic context.
+The context it provides can be open in that it depends on communication
+within a wider context as provided by the controller's controller:
+communicating with other services on the same computer, or on other machines;
+input/output with analog devices outside the world of digital computations;
+ultimately, interaction with humans and the human world.
+The controller can compute the input value with a simulated computation of I/O
+that may not be deterministic.
+It can also have that value depend on the state of the computation,
+or on the history of the computation, or on multiple evaluation histories of the computation.
+
+The controller doesn't even have to continue the computation.
+Indeed sometimes it can't, because there was some kind of I/O error,
+or because there is no useful and valid value of the proper type to return in the given context.
+And sometimes, it won't, because
+the computation isn't authorized to acquire resources required,
+or lacks the access rights to enact this particular action.
+What the controller may do in these case is modify the evaluation strategy of the computation
+so it doesn't have to continue.
+For instance, the controller could stop the computation;
+or it could abort the current code transaction due;
+or it could automatically restart said transaction, and try a few times before it gives up,
+possibly with randomized exponential backoff between attempts.
+The controller could also schedule a different branch of a non-deterministic evaluation.
+
+
+\subsection{Security Considerations}
+
+From a security point of view, note though that a controller can only express and enact
+access restrictions within the universe of abstractions it sees.
+It is always possible that there be what security experts would call \emph{side channels}
+that are not part of the formal universe of the controller,
+but part of a wider universe:
+a typical example is power consumption as observable in the surrounding physical analog world
+in which digital devices are implemented, that often allows
+an attacker with physical access to a running device to extract cryptographic keys from it;
+with local code access, an attacker might also use timers or cache miss counters
+to observe other programs or leak information.
+On the other hand, such invisible side-effects
+are quite useful indeed and a security asset rather than risk:
+for instance, logging, tracing and debugging can help detect and debug issues.
+In the end, controllers are tools, and
+whether controllers are used for good or evil,
+whether they are used skillfully or incompetently,
+depends on he who wields them.
+
+One way to see things for people familiar with programming language implementations,
+is that a controller can do anything an interpreter can do,
+except this interpreter is restricted to only evaluating a given program the computation,
+within a context that binds the high-level side-effects that it must or must not have.
+Note that the controller is itself a computation that is constrained by the access rights
+and computation obligations that it may or may not possess
+besides those associated to the computation it controls.
+For instance, the controller might have access to a logging service not seen by the fore-computation,
+but not to the files used by the fore-computation
+(except inasmuch as it may access them as part of implementing the fore-computation).
+Or the controller might have full access to some filesystem,
+and may be implementing the semantics of file access for the fore-computation.
+
+How much access a controller does or doesn't have,
+what effects remain implicit and what effects become explicit,
+depend on \emph{its} own controller.
+Moreover, the effects explicitly allowed and excluded
+when specifying a computation and its successive back-computations
+may or may not suffice to ascertain security properties desired of the computation.
+
+But let it be clear though that lies behind or below a computation
+is out of the control of said computation, and that a computation cannot be blamed
+(or praised)
+when some security issue lies in this control context or execution context
+(or when no such issue exists):
+by definition this context lies outside the computation,
+that has no control on it
+(besides declaring some of them wholly invalid).
+Some completely secure bugfree program can be deployed
+in a flawed context that makes it completely insecure;
+or a malware can be deployed in a sandbox or honeypot
+that makes it safe to execute and study.
+Therefore the security properties of a program are not the security properties
+of the program in context, and vice versa,
+though the two may be related via the properties of the context.
+A secure service deployment requires not just the computation
+but all its back-computations and hypo-computations to be secure,
+which involves what is usually considered ``operations''
+as well as what is usually considered ``development''.
+
+\subsection{Dynamically reconfiguration}
+
+Every implicit communication becomes explicit communication in \emph{some} back-computation,
+its handler, though it may remain implicit in any given back-computation that doesn't handle it.
+The back-computation that handles a given kind of implicit communication
+can specify how that communication is implemented.
+This implementation can be stateful in ways that the implicit communication isn't:
+for instance, whereas the fore-computation may have a constant implicit communication channel,
+the back-computation may back it have a variable explicit communication channel;
+the implicit communication channel could be ``the current audio-video output'',
+and the explicit communicaion channel that backs it can be at one time the user's cell phone,
+at another time his laptop or the conference room's large display,
+or a ``tee'' that outputs to both the conference room's display and part of the laptop's display
+(the other part having notes and a preview of what comes next).
+The back-computation may change from one to the other while the computation is running,
+without the computation having to notice or being able to notice.
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
+These capabilities already exist to a point in non-reflective systems;
+but they are only available at fixed levels of abstraction,
+and most applications must either share the same implicit low-level setting,
+or explicitly handle all communications the hard way.
 
-\subsection{Free Monad}
-
-Security: Can leak information through side channel attack.
-We call that Logging.
-Weird protocols could be used to do input and output.
-Or then again, not so weird protocols, if you want.
-
-\begin{agda}
-  Input : tag ⇢ indata
-  Output : tag → outdata ⇢ unit
-\end{agda}
-
-Handled by controller
-
-Free Monad. Extensible effects.
-
-Arbitrary from the point of view of the program.
-Gets ``interesting'' with dependent types!
-
-
-\subsection{Extensible Effects}
-
-Virtualization of effects at language level.
-See extensible effects, etc.
-
-\subsection{Dynamically reconfigurable}
-
-Unplug, replug. While the program is running.
 
 
 \section{Full Abstraction}
