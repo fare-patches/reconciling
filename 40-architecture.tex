@@ -1243,20 +1243,23 @@ This implementation can be stateful in ways that the implicit communication isn'
 for instance, whereas the fore-computation may have a constant implicit communication channel,
 the back-computation may back it have a variable explicit communication channel;
 the implicit communication channel could be ``the current audio-video output'',
-and the explicit communicaion channel that backs it can be at one time the user's cell phone,
+and the explicit communication channel that backs it can be at one time the user's cell phone,
 at another time his laptop or the conference room's large display,
 or a ``tee'' that outputs to both the conference room's display and part of the laptop's display
 (the other part having notes and a preview of what comes next).
 The back-computation may change from one to the other while the computation is running,
 without the computation having to notice or being able to notice.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 These capabilities already exist to a point in non-reflective systems;
-but they are only available at fixed levels of abstraction,
-and most applications must either share the same implicit low-level setting,
+but they are only available at fixed levels of abstraction, usually relatively low-level,
+and most applications must either share the same implicit low-level configuration,
 or explicitly handle all communications the hard way.
-
+A reflective system makes it possible to affordably modify
+the configuration of individual computations or groups of computations
+at the level of abstraction that matters to them,
+at the level of abstraction that matters for these computations,
+and without having to share the entire configuration with all other computations,
+by changing their back-computation that handles this aspect of their configuration.
 
 
 \section{Full Abstraction}
@@ -1279,36 +1282,70 @@ Depending on those results to remain constant throughout the computation
 for results to be correct means that either migration is prohibited
 or the computation will yield incorrect results. Hence the requirement.
 
-\subsection{Leaky Abstractions}
 
-Now, the opposite of a full abstraction is a \emph{leaky abstraction}.
-Most abstraction layers provided in most programming languages and APIs
-are leaky from all sides:
-indeed it takes a lot extra effort to make abstractions water-tight.
+\subsection{Full Abstraction Mechanisms}
 
 Some languages such as Haskell or ML
 use strong static typing with parametric polymorphism
 to make it possible to express full abstraction over some classes or modules,
 wherein clients of those classes or modules cannot observe the implementation
 of the class or module (short of using some special reflection API).\TODOcite{}
-Other languages, such as Racket, offer chaperons and proxies\TODOcite{}
-or equivalent reflective primitives on top of which language abstractions
-can be defined that are opaque to clients at runtime.
+The \emph{parametricity} of type-abstraction ensures full abstraction
+of the definition of a Haskell type class or ML module over the underlying implementation
+of its parameters.
+On the other hand, an instance of a Haskell type class or ML module will statically bind
+the parameter at compile-time and it cannot be changed at runtime.
+
+Racket offers chaperones and impersonators\TODOcite{} % https://www.scholars.northwestern.edu/en/publications/chaperones-and-impersonators-run-time-support-for-reasonable-inte-2
+as reflective primitives on top of which language abstractions
+can be defined the details of which are opaque to clients at runtime.
+Assuming the implementation indeed dynamically prevents users of these objects
+from accessing their internal state, and that
+the implementation indeed fulfills the high-level contract for the objects
+without exposing any backdoor, then indeed these primitives enabled the developer
+to write full abstractions.
+
+Computability Logic\TODOcite{} is a general purpose formalism based on Game Semantics,
+that generalizes at the same time classical logic, linear logic, and constructive logic.
+It distinguishes several kinds of quantifiers that other formalisms don't,
+including a notion of \emph{blind} quantifiers wherein the strategies under the quantifier
+are not allowed change their behavior based on the value (or type) bound by the quantifier
+(say matching the value of the bound variable using a \Qt{case} or \Qt{typecase}),
+whereas such discriminations is allowed by a regular quantifier.
+Blind quantifiers therefore correspond to full abstraction,
+whereas regular quantifiers correspond to regular abstraction.
+
+
+\subsection{Leaky Abstractions}
+
+The opposite of a full abstraction is a \emph{leaky abstraction}.
+Most abstraction layers provided in most programming languages and APIs
+are leaky from all sides, and it takes little effort
+to peer into the innards of the ``abstraction''.
+
 Languages like Common Lisp offer primitives to redefine classes at runtime,
-or change the classes of existing objects.\TODOcite{}
+change the classes of existing objects,
+or simply re-bind functions associated to a symbol.\TODOcite{}
 Yet other languages, such as Erlang, enable and encourage a style where
 messages are exchanged between mutually isolated processes and
 some of these processes can be wholly replaced at runtime
 without other processes being affected.\TODOcite{}
-In all those cases, implementation could (at least in theory)
+Correct programs that access functionality through the indirection of provided constructs
+can indeed benefit from the implementation behind those constructs being migrated at runtime.
+However, these languages \emph{require} the users of these constructs
+to be fully abstract with respect to their implementation,
+but they offer no mechanism to \emph{enforce} this full abstraction,
+which remains the responsibility of both developers who builds them and use them.
+
+Now, in any language, the underlying implementation could (at least in theory)
 be changed under a running program without the program noticing
 (as long as all indirect runtime data is modified covariantly).
-However, these abstraction mechanisms are limited
-in terms of what they allow to abstract,
-and most languages do not even offer these mechanisms.
+However, most languages do not offer abstraction mechanisms
+to embody (much less formalize, much less enforce) the contract specifying
+what properties must be preserved by each side of the computation.
 
-A general mechanism for full abstraction is domain-specific languages (DSLs),
-usually through an interpreter, more seldom through a compiler.
+A general mechanism to achieve full abstraction is to write domain-specific languages (DSLs),
+usually through an interpreter, or (usually with more efforts) through a compiler.
 However the barrier to entry to implementing these DSLs is high,
 whereas the resources available to develop and maintain these implementations are limited.
 Therefore, for economic reasons, these implementations
@@ -1328,7 +1365,8 @@ Racket, a distant descendent of Lisp, has the most advanced support
 for defining and supporting domain-specific languages;
 not only does it provide macros, it also has a notion of first-class languages,
 such that old constructs can be prohibited as well as new constructs are provided;
-this mechanism does allow for full abstraction, unlike macros alone.
+this mechanism does allow for full abstraction, unlike macros alone,
+but (at least at this time) not for migration at runtime.
 
 
 \subsection{Full Abstraction as Security}
@@ -1338,12 +1376,12 @@ and every security risk \emph{is} violation of some abstraction:
 A security risk is when a bad actor may get a program to behave in a way
 that it shouldn't be allowed to do.
 This subversion of the program's intent is the same as a violation
-of the abstraction that the program is supposed to provide ---
-if it had been well formalized and correctly implemented.
+of the abstraction that the program was supposed to provide ---
+had it been well formalized and correctly implemented.
 
 Therefore, if and when an adverse attempt at subverting the abstraction is detected,
 security flags shall be raised;
-The police shall be involved ASAP and the perpetrators arrested and prosecuted.
+the police shall be involved ASAP and the perpetrators arrested and prosecuted.
 An exception of course is when the perpetrators are part of a legitimate penetration testing team.
 In particular, customers of hosting services shall reserve the right to test that
 the abstractions they were provided with are not leaky (or have professionals test it for them).
@@ -1355,34 +1393,38 @@ is the basis for Language-Theoretic Security\TODOcite{}:
 this research domain encourages identifying what language each interaction uses,
 and making sure that these language is appropriately restricted,
 that parsers and printers are strict enough that inputs and outputs are sanitized,
+that said parsers and printers are not mixed with application code
+in a way that makes it all too easy for abstraction leaks to happen,
 that evaluators do not have backdoors, hidden side-effects,
 buffer overruns, cross-site scripting, unauthorized accesses
 or unwittingly Turing-complete computations, etc.
 
 
-\subsection{Going Down for Greater Good}
+\subsection{Breaking Abstractions for Greater Good}
 
-There are sometimes legitimate reasons to break the abstraction,
-query the underlying system,
-and use its primitives or otherwise pick different code paths
-depending on what abstractions lie below
-the one that the program is supposed to be able to migrate away from:
-Implementation-specific optimizations can make a big difference
-in performance, latency, electric consumption,
-and noticeably affect the value or the price of the computation.
-And when the underlying abstractions are themselves leaky or buggy,
+There are legitimate reasons to break an abstraction barrier,
+to query the underlying system, and to use its primitives.
+Sometimes the primitives provided are semantically incomplete
+and do not suffice to express the desired program with all required guarantees.
+Sometimes they do not offer satisfactory performance
+in terms of speed, latency, energy consumption, resource usage.
+Sometimes the performance gains from a lower-level approach
+make a meaningful economic difference.
+Sometimes the developer wants to include libraries written in a lower-level language,
+or to use instrumentation available at a lower level of abstraction.
+Sometimes, the underlying abstractions are themselves leaky or buggy,
 it might be necessary to detect that this is the case
-so as to provide a better tighter abstraction
-that can actually be migrated from.
+so as to provide a better tighter abstraction.
+There might be more reasons.
 
-However, when this is the case, the right way to do it is
+Now, the right way to break the abstraction barrier is
 to keep the top computation as abstract as possible,
 and express it in a DSL that abstracts away (hides)
-all these optimizations, bugs and leaks.
+all these features, optimizations, bugs and leaks.
 Then, that DSL can itself have multiple implementations
 depending on the underlying computing basis,
 and these implementations indeed can and should
-take advantage of available optimization opportunities
+take advantage of available features and optimization opportunities
 while bridging over underlying leaks and bugs.
 Thus, the top computation can be implemented using a hypocomputation
 that uses a particular implementation of the DSL that uses knowledge of what's ``below'',
@@ -1390,7 +1432,20 @@ yet it can always be migrated to a different implementation of that DSL,
 because that DSL itself provides a full abstraction,
 even though it may be implemented on top of computing bases that don't.
 
-%% XXXXXXX
+Importantly, even though the emotional motivation was for the developer to break an abstraction,
+the result in the system is a more robust abstraction.
+What happens is that a computation formerly defined in terms of an abstract system $A$,
+was redefined in terms of a different abstract system $B$ extended or modified with a suitable DSL;
+and that DSL is itself explicitly defined in terms of a more concrete system $C$,
+though in so doing it may reuse most of an implementation of $A$ with $C$.
+The notional ``breaking of the abstraction'' corresponds to
+extending the ``vertical'' scope of the specified computation from $A$ down to $C$:
+the new computation is specified in greater details than the previous one,
+in terms of a lower level virtual machine;
+migration to different low-level virtual machines remains possible
+thanks to the formalization of that alternate abstract system $B$,
+that can have implementations not just with $C$ but also with other low-level machines $D$, $E$...
+
 
 \subsection{Activity Sandboxing}
 
@@ -1400,7 +1455,10 @@ according to the rules they have declared and that the system owner agreed to.
 In particular, applications that are not meant to communicate with anyone but the user
 (e.g. regular web pages) will not be able to to communicate with anyone but the user.
 Proper sandboxing also means that users need not be afraid of getting
-viruses, malware or data leaks via an activity.
+viruses, malware or data leaks via an activity
+(though he should still avoid running code suspected of being malicious,
+just because there may be inadvertent bugs or wanton backdoors
+in the software platform he is using).
 
 Systems with a reflective architecture always
 run all code in fully abstract sandboxes,
@@ -1429,7 +1487,7 @@ upon detection, the process and all its associated processes are suspended,
 up to the next suitably secure meta-level;
 also the incident is logged, an investigation is triggered,
 and the responsible software vendor is questioned.
-— Unless of course, the people responsible for the break in attempt
+--- Unless of course, the people responsible for the break in attempt
 are the system's owners themselves, or penetration testers they have hired
 to assess and improve their security, which is a recommended practice
 among anyone hosting computations controlling any important actual resources.
@@ -1450,12 +1508,13 @@ the prompt is managed by a common meta-level below the sandboxes,
 and provides the user with context about which are the sandboxes
 and what is the considered content;
 that the user may thus usefully confirm based on useful information
-— or he may mark this context or a larger context as authorized
+--- or he may mark this context or a larger context as authorized
 for copying and pasting without further confirmations.
 
 
-
 \chapter{Architectural Benefits}
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 \section{Performance: Dynamic Global Optimization}
 
