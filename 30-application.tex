@@ -633,7 +633,7 @@ by the cost of leaving it at risk.
 
 In any case, the notion of managing migration naturally leads to the question of
 an architecture to organize these implementation meta-objects.
-\metarem{This will be the topic of a future chapter.} % XXX
+See part \ref{part:Architecture}, \emph{Architectural Implications of First-Class Implementations}.
 
 
 \chapter{Natural Transformations of Implementations}
@@ -788,6 +788,8 @@ any adding of effect must be trivial (cannot add information),
 whereas removal of effects can be significant (can, uniformly, lose information).
 Thus we find that once again, the instrumentations that we are interested in
 go against the functorial flow, and are actually the \emph{dual} of natural transformations.
+Said otherwise, a code instrumentation usually isn't a natural transformation,
+but the forgetful functor that erases a code instrumentation is.
 
 Also note that remarkably, these dual of natural transformations are
 between implementations, with are dual of interpretation (partial) functors:

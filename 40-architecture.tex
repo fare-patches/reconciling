@@ -706,7 +706,7 @@ verification by an entire QA infrastructure,
 alerts if new rights are used or anything special happens,
 precise logging of all inputs and their origins, sufficient to reconstitute the computation, etc.
 
-\NOP{ XXXXX Move to some other section? XXXXX }
+\NOP{ XXXXX Move to some other section, e.g. in chapter 9? XXXXX }
 
 All in all, for a system of equivalent functionality,
 no architecture can (by hypothesis) simplify any evaluation path in the system,
@@ -1514,9 +1514,182 @@ for copying and pasting without further confirmations.
 
 \chapter{Architectural Benefits}
 
+\section{Performance Improvements}
+
+\subsection{Migration-Time Optimization Opportunities}
+
+The benefits from a reflective architecture are many.
+However, the easiest to sell is probably performance,
+since it speaks directly to the bottom-line of users
+of large computations or of small computers.
+Indeed, a reflective architecture allows for a wide class of runtime optimizations
+that are not available in non-reflective systems:
+a reflective architecture introduces the notion of migration-time,
+distinct from either compile-time and runtime, yet interspersed with runtime,
+that corresponds to migration events.
+With this migration-time come a lot of optimization opportunities.
+From the point of view of software implementation techniques,
+these migration-time optimizations
+can be seen as a generalization of the now well-established JIT compilation\TODOcite{}.
+
+When migration happens, a lot may be known about the state of the computation,
+that is not known at compile-time and therefore cannot be used for static compile-time optimization:
+
+\begin{itemize}
+  \item
+    The configuration data for the current computation,
+    including parameter values, logging level, etc.
+  \item
+    The dynamic state of the current computation,
+    including size and usage statistics of various entities,
+    specialized knowledge about currently active data and control structures,
+    symmetries of the problem at hand,
+    etc.
+  \item
+    The evaluation context of the current computation, including
+    the exact variant of underlying hardware being used,
+    the exact resources available,
+    the exact versions of each library used,
+    the exact addresses of each function and variable linked,
+    the exact types or control flow graph used in the overall computation, etc.
+  \item
+    The context of other computations that the current computation is interacting with,
+    including all the above for each of these computations,
+    whereas they are hidden behind abstractions at compile-time.
+\end{itemize}
+
+The information available at migration-time has
+both a wider scope and more precise knowledge than is available at compile-time,
+and thus enables optimizations that are inaccessible at compile-time:
+First, what is typically considered as ``global'' information at compile-time
+can only encompass the current computation and be blind to any specific context,
+whereas what is considered as ``global'' information at migration-time
+can span all the active computations on the computer system.
+And second, compile-time only has access to statically known information in all possible contexts,
+whereas migration-time has access to dynamically known information in the current context.
+Migration-time still has less information to use than available at runtime,
+since e.g. variable values can be modified more often than a migration happens.
+
+
+\subsection{Migration-Time Optimization Constraints}
+
+The migration-time optimizer may use all the information discussed above;
+however, as restriction, all its optimizations must be \emph{reversible}
+with respect to the declared computation semantics.
+In other words, it must always be possible to observe
+the state of the current hypo-computation being executed
+as implementing the hyper-computation specified by the user
+(or a computation at any level of abstraction in-between),
+and from there to migrate to a different implementation.
+As usual, the specified abstract system may be defined up to some set of acceptable rewrites,
+and optimizations may cause the concrete computation to be observed as
+any of the acceptable rewritten variants of the computation.
+
+Thus, local invariants of the current implementation cannot be assumed
+to be global invariants, since they can be invalidated by the next migration;
+(unless of course they are global invariants indeed, but then
+the compile-time optimizer will probably have exploited them already
+before the migration-time optimizer gets a chance to do anything with it).
+This restriction is quite constraining indeed:
+by hypothesis, some irreversible optimizations will have to be eschewed
+that could have been applied if no observability were needed
+because the low-level implementation were known to never change.
+On the other hand, it only takes a safepoint once every so many iterations of a tight loop
+to achieve observability, so the constraint isn't a significant runtime burden
+in the kind of code where performance really matters.
+What the constraint does, mostly, is to forbid ``puns'' that lose information
+by identifying entities that are distinct at the high-level but
+could have been merged at the low-level if observability weren't needed.
+
+Thus for instance,
+if at migration-time it is found that some variable \Qt{a} is always equal to 2
+in the context of the new implementation,
+then any use of variable \Qt{a} can be replaced by a use of the constant 2,
+and the information that this is a constant can ripple through the computation
+as constant folding propagates it through the program.
+Thus, if the computation includes a function of the form \Qt{x ↦ x + a}
+then the function can be compiled as if it were \Qt{x ↦ x + 2}.
+Yet some event might cause migration to yet another implementation where \Qt{a} may not be 2 anymore,
+at which point this function's implementation would be migrated
+as if it were still of the form \Qt{x ↦ x + a},
+as distinguished from a function of the form \Qt{x ↦ x + 2} obtained by other means.
+If the language allows for function comparison,
+comparing the two functions must therefore keep returning a signifier of known falsity,
+even though the current implementation of the two functions is identical.
+
+By contrast functions specified as \Qt{x ↦ x + 2} and \Qt{x ↦ 2 + x}
+and maybe even \Qt{x ↦ 1 + x + 1}
+might very well be the very same function under commonly specified sets of acceptable rewrites,
+at which point the compile-time optimizer would make them equal,
+and observing them might return the same object
+--- and the migration-time optimizer wouldn't have anything more to do there.
+Now, note that merging these functions might lead to
+changing the error message generated by an overflow event (if applicable);
+therefore the declared semantics that allows such rewrites corresponds to the notion
+that (at least some) errors are fatal and the message they produce is irrelevant in the abstract
+--- even though of course the implementation will do its best to make them relevant in the concrete.
+
+In practice, this constraint against losing information may matter most
+in cases where some bindings are declared as observable and cannot be dropped
+nor replaced by a more directly actionable summary.
+To allow optimizing them away, the specification of the operational semantics
+of the higher-level programming language would then have to somehow declare
+lexical bindings as not directly observable,
+or otherwise explicitly allow optimizations that drop information about them.
+
+\subsection{Migration-Time Optimization Strategies}
+
+When implementing an abstract program P using some virtual machine V,
+the compiler from P to V cannot go below the abstractions provided by V.
+Compile-time optimizations can only rely on details visible by V;
+they cannot go lower-level,
+they cannot peer inside bindings established by blind quantifiers,
+and more generally cannot break the full abstraction for V.
+
+However, the migration-time optimizer deals with
+implementing V using a lower-level concrete computation C;
+it is effectively a compile-time optimizer for implementing V using C.
+And that implementation may very well break down the abstractions of V into those of C;
+it can see inside the internals of entities provided by V,
+and peer at the values bound by what to V are blind quantifiers.
+The migration-time optimizer will be able to use all the contextual information available
+and discussed above to efficiently implement the computation.
+
+Thus, not only can locally constant variables be replaced by their values,
+but constant propagation applies to these values, and
+partial evaluation may apply based on these values and other information.
+However, to preserve observability,
+the simplifications cannot involve use of these variables past the next safepoint.
+Some safepoints can be removed to enable optimization across them,
+but observability to some further safepoint must be preserved in doing so:
+for instance, a safepoint after so many iterations of a tight loop is enough,
+and inside the tight loop there needs be no safepoint.
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-\section{Performance: Dynamic Global Optimization}
+In a reflective architecture, any change in the configuration of a back-computation
+can be modeled as a dynamic migration, at which time
+the code can be appropriately optimized while preserving the running state.
+Hence, whether a computation interacts with another computation,
+talks to a hardware device or a network interface,
+the communication can be inlined at migration-time,
+so that the amount of context switching and copying is minimized at runtime;
+if the configuration changes and the computation now interacts with a different computation,
+talks to a different local or remote device, etc.,
+then a new migration-time happens that will re-optimize the code paths for the new setting.
+Parameters that are constant within the current configuration can be inlined
+and their locally constant value propagated to enable further optimization,
+including resolving configuration-dependent case-switching at configuration-time
+rather than at every function call at runtime.
+Real-time music software will talk directly to the sound card;
+graphical interfaces will paint the video buffer in a way specialized
+to the color depth, the window coordinates, the selected font sizes;
+and all type and bounds safety can be enforced at a combination of
+compile-time, configuration-time and runtime checking, so the abstractions don't leak.
+
+Similarly higher-order functions can be specialized into loops
+based on provided argument functions even if these functions come
+from different processes with different owners and different lifetimes.
 
 When configuration changes, migrate.
 
@@ -1529,6 +1702,28 @@ Turn eager into lazy: Haskellers should love.
 Reminds me of this story of a man who uploads himself into a computer,
 then disconnects the simulation from the rest of the world...
 (Greg Egan, ``Permutation City'')
+
+\section{Features: Separate program and metaprogram}
+
+Disconnection and reconnection, session persistence and multiplexing
+(including between heterogenous kinds of terminals),
+local or remote access, \emph{à la} \Qt{screen} or \Qt{tmux}, VNC or RDP, etc.,
+can be obtained ``for free'', at the level of abstraction
+
+For instance, a user interacting with a computation would automatically
+enjoy the best interface available,
+whether from a text terminal, a graphical interface, mobile device, etc.,
+depending on what hardware (or emulation thereof) he is currently using.
+Where this vastly improves upon traditional systems is that
+all computations can benefit from a high-level interface at their level of abstraction,
+and that disconnecting and reconnecting an interface, multiplexing between multiple interfaces, etc.,
+is made available automatically by the system:
+instead of having just \Qt{screen} or \Qt{tmux} providing persistent connection and multiplexing
+for virtual text terminals,
+or \Qt{vnc} and such providing persistent reconnection for graphical interfaces
+and window managers providing multiplexing,
+these services 
+
 
 \section{Simplicity: Separate program and metaprogram}
 
