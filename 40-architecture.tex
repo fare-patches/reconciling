@@ -1266,11 +1266,14 @@ by changing their back-computation that handles this aspect of their configurati
 
 \subsection{Requirement for Migration}
 
+%% \cite{abadi1999protection}
+%% \cite{Longley96logicalfull}
+
 For migration to be possible and meaningful,
 computations must all have a clear opaque bottom:
 (1) it must be perfectly clear what the bottom is; and
 (2) the bottom must be totally opaque, such programs above cannot see below.
-This requirement is known technically as \emph{Full Abstraction}\TODOcite{}.
+This requirement is known semi-formally as \emph{Full Abstraction} \cite{abadi1999protection}.
 
 The reason for the requirement of a full abstraction is that
 in presence of migration, what's ``below'' can change at runtime;
@@ -1305,7 +1308,7 @@ the implementation indeed fulfills the high-level contract for the objects
 without exposing any backdoor, then indeed these primitives enabled the developer
 to write full abstractions.
 
-Computability Logic\TODOcite{} is a general purpose formalism based on Game Semantics,
+Computability Logic\cite{JAPARIDZE20031} is a general purpose formalism based on Game Semantics,
 that generalizes at the same time classical logic, linear logic, and constructive logic.
 It distinguishes several kinds of quantifiers that other formalisms don't,
 including a notion of \emph{blind} quantifiers wherein the strategies under the quantifier
@@ -1370,6 +1373,9 @@ but (at least at this time) not for migration at runtime.
 
 
 \subsection{Full Abstraction as Security}
+
+%%% \cite{abadi1999protection}
+%%% \cite{Longley96logicalfull}
 
 Every violation of some abstraction \emph{is} a security risk
 and every security risk \emph{is} violation of some abstraction:
@@ -1656,54 +1662,149 @@ The migration-time optimizer will be able to use all the contextual information 
 and discussed above to efficiently implement the computation.
 
 Thus, not only can locally constant variables be replaced by their values,
-but constant propagation applies to these values, and
-partial evaluation may apply based on these values and other information.
+but constant propagation and partial evaluation may lead to
+further local simplifications in the resulting hypo-computation.
 However, to preserve observability,
-the simplifications cannot involve use of these variables past the next safepoint.
-Some safepoints can be removed to enable optimization across them,
-but observability to some further safepoint must be preserved in doing so:
-for instance, a safepoint after so many iterations of a tight loop is enough,
-and inside the tight loop there needs be no safepoint.
+these simplifications must not involve use of these variables past the next safepoint.
+Now, removing extraneous safepoints is a valid strategy to enable optimization across them;
+however, in doing so, observability to some further safepoint must be preserved:
+for instance, it is permissible to eliminate all the safepoints within a tight loop,
+after unrolling the loop a few times for small enough loops, but
+there need be a safepoint after only so many iterations of the loop,
+so it remains possible to observe the computation in a reasonable amount of time.
+
+Now, in a reflective architecture, configuration is often handled by back-computations:
+the back-computations control which computation are connected
+to which other computations or to which I/O devices,
+which window of which display is in use,
+what is the volume of the sound or the layout of the keyboard,
+which configuration options are enabled in which instance of each program,
+etc.
+The user (or some automated program) may then modify the configuration:
+e.g. he move, hide or resize a window,
+connect the audio output to a different device,
+change the volume, selects a different keyboard input method,
+pick a different color scheme,
+tweak persistence parameters,
+modify the data processing pipeline,
+etc.
+Whenever some configuration change invalidates some generated code,
+the back-computation stops the fore-computation in an observable state,
+then the old code is replaced or even updated in place
+(if all code users are migrated at the same time)
+with newly generated or modified code,
+all the while preserving the running state of the computation.
+Since code worthy of being compiled is run frequently,
+whereas the human-controlled events that cause configuration changes are infrequent,
+it is often a big win to generate code specialized to the current configuration.
+Thus, pixels will be blitted directly to the correct video memory location
+with the correct color depth and cpu optimizations using the specified color palette;
+bits will be banged directly to the correct device without extra buffering and copying;
+the correct settings will be used and assumed all around;
+proper synchronization or suitable optimism will be involved in committing transactions;
+processes will (usually) communicate directly
+without involving unnecessary marshalling, context switching, copying and unmarshalling;
+the resulting combinations of higher-order functions are specialized into tight loops,
+based on provided argument functions even if these functions come
+from different processes with different owners and different lifetimes,
+etc.
+
+Note that there are often good reasons \emph{not} to let computations directly
+communicate with others or access devices,
+notably relating to software capabilities and hardware capabilities.
+As of software capabilities,
+this device or process may have strict trust requirements that do not allow
+that particular user to generate code against it from that code base using that compiler,
+and conversely.
+while it might be possible to find an acceptable combination that allows for direct access,
+that combination might be slower than just keeping things in separate processes
+communicating via a trusted middleman
+(that nevertheless need not be a runtime ``kernel''
+since it needs not be the same unique master process
+for all pairs of communicating processes and devices).
+As of hardware capabilities,
+depending on the number of physical computing units available,
+on the geometry of the data interconnects,
+it may make sense to generate code for a software pipeline of programs
+in such a way that it maximizes usage of the hardware pipeline;
+merging all code for a pipeline into a big loop
+rather than a series of smaller loops might be bad for cache locality
+as well as usage of available processing resources;
+while communication between processes does incur communication costs in
+marshalling, bit-banging and unmarshalling data,
+this cost is sometimes less than the benefits of better hardware usage
+(then again sometimes not).
+
+There again, deferring these decisions to back-computations allows for
+implementation strategies that take into account resources actually available
+to the computation's owner at the time of the computation request
+and as the computation keeps running in a changing environment.
+A static implementation could not adapt to a variable execution context
+from user to user, machine to machine, day to day, hour to hour, minute by minute.
+Note that this is what the Borg scheduler or Kubernetes scheduler do
+at the level of granularity of virtual computers
+within a distributed system\cite{Burns:2016:BOK:2930840.2890784},.
+We argue that the same principle can be generalized and automatized
+at a finer level of granularity.
+
+
+\subsection{Up to Infinitely Faster}
+
+The greatest performance savings happen
+when non-trivial aspects of a computation can be wholly optimized away.
+
+For instance, any kind of explicit interprocess communication requires
+checking, unparsing, context switching, copying, parsing and checking again.
+When the processes belong to the same user and are part of the same trust domain,
+there isn't any reason to go through all these costly steps;
+they can be wholly optimized away.
+
+When in some user interface a window is hidden from view and
+no process is watching its contents, then these contents need not be computed at all;
+all that needs be computed is a record of a recipe to display the window
+should its contents be shown again.
+Thus, for instance, when watching a video clip, if the user decides to hide the window
+or turn off the screen, all the CPU-intensive activity of decoding and scaling the video
+can be eschewed, leaving only the sound to be decoded;
+all the video player has to do is keep track of where in the video to resume decoding and display
+should the user decide to turn the screen back on.
+On an embedded or wearable device that is being used as a music player,
+this can not only save a lot of battery life for the device,
+but also spare the user some serious burns.
+
+In an extreme case, a computation that has been permanently disconnected
+from any positively-desired output or side-effect can be wholly garbage collected.
+  In his computational-philosophical novel ``Permutation City'',
+  Greg Egan speculates about what it means
+  for an artificial life simulation to thus permanently disconnect from the outside world
+  while preserving (or indeed increasing) the richness of its internal state.
+  Has this simulation ceased to exist, or does it continue to grow and prosper forever,
+  having been implemented in the most perfect way possible?
+We do not have to answer the philosophical question.
+It suffices to note that in a reflective system it is indeed possible to automate
+the fact that such simulations are run \emph{infinitely faster} than in traditional systems.
+
+Most cases are less extreme, yet it is not unusual that when combining computations
+and display the results for the user, some of the final and intermediate results are not used,
+whereas some of the intermediate computations partly cancel each other.
+In all these cases, the contextual late compilation of code can achieve greater simplifications
+than possible with either ahead-of-time compilation or runtime interpretation.
+Of course, simplifying code away requires that the compiler should be able
+to detect that some code is indeed unused.
+This is much more easily done when said code is written in a
+pure lazy functional language like Haskell\TODOcite{};
+but it is possible even in messier programming languages,
+as long as the programs remain short or that the side-effects are somehow contained;
+and separating code into fore-computation and back-computation,
+hyper-computation and hypo-computation, etc.,
+is precisely a way to keep the relevant software components short
+and to control their side-effects.
+
+
+\section{Features: Separate program and metaprogram}
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-In a reflective architecture, any change in the configuration of a back-computation
-can be modeled as a dynamic migration, at which time
-the code can be appropriately optimized while preserving the running state.
-Hence, whether a computation interacts with another computation,
-talks to a hardware device or a network interface,
-the communication can be inlined at migration-time,
-so that the amount of context switching and copying is minimized at runtime;
-if the configuration changes and the computation now interacts with a different computation,
-talks to a different local or remote device, etc.,
-then a new migration-time happens that will re-optimize the code paths for the new setting.
-Parameters that are constant within the current configuration can be inlined
-and their locally constant value propagated to enable further optimization,
-including resolving configuration-dependent case-switching at configuration-time
-rather than at every function call at runtime.
-Real-time music software will talk directly to the sound card;
-graphical interfaces will paint the video buffer in a way specialized
-to the color depth, the window coordinates, the selected font sizes;
-and all type and bounds safety can be enforced at a combination of
-compile-time, configuration-time and runtime checking, so the abstractions don't leak.
-
-Similarly higher-order functions can be specialized into loops
-based on provided argument functions even if these functions come
-from different processes with different owners and different lifetimes.
-
-When configuration changes, migrate.
-
-Optimize the current configuration.
-
-Minimize encoding, Zero copy.
-
-Skip unobserved computations.
-Turn eager into lazy: Haskellers should love.
-Reminds me of this story of a man who uploads himself into a computer,
-then disconnects the simulation from the rest of the world...
-(Greg Egan, ``Permutation City'')
-
-\section{Features: Separate program and metaprogram}
 
 Disconnection and reconnection, session persistence and multiplexing
 (including between heterogenous kinds of terminals),

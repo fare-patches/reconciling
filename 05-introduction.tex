@@ -269,7 +269,8 @@ that are essential to distinguish for the purposes of this thesis:
   it runs \emph{before} the other ones
   (at least, before those it generates),
   in a sequence (or, more generally, a hierarchy) of staged evaluations.
-  This is ironic, since in greek, meta means \emph{after}, which is the opposite of before.
+  This is ironic, since in greek, meta means \emph{after},
+  which is the opposite of before (which would be the greek prefix ``proto'').
   To describe this phenomenon, I propose that
   the (latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
 \item
@@ -296,8 +297,9 @@ that are essential to distinguish for the purposes of this thesis:
 \item
   A third dimension that we'll explore later in this thesis is that of
   a programs that are controlled vs programs that are being controlled,
-  which can happens at a mix of compile-time and runtime.
-  A controller is a metaprogram that provides a dynamic context for the hypoprogram;
+  which happens at runtime.
+  A controller is a metaprogram that provides a dynamic context for
+  a program's implementation as a hypoprogram;
   it may dynamically intercept, capture and redirect the program's I/O
   or adjust its evaluation strategy.
   Example controllers include debuggers, virtualization managers, user-level filesystems, etc.,
@@ -320,18 +322,21 @@ that are essential to distinguish for the purposes of this thesis:
     It is not fully clear to me at this point which would be the best terminology.
   }
 \end{itemize}
-% Third dimension for manager (back) and managed (fore) ?
 
-These are two independent dimensions:
-one can go ``meta'' by going ``ante'' and not ``hypo'', or the other way around.
+
+These are three independent dimensions:
+one can go ``meta'' by going ``ante'' and not ``hypo'' nor ``back'', or any other way around.
 One may go both ``ante'' and ``hypo''.
 Or one make combine several steps of ``ante'' and ``post''
-with a different number of steps of ``hypo'' and ``hyper'',
-and build two dimensional circuits along both axes.
+with a different number of steps of ``hypo'' and ``hyper''
+and of ``back'' and ``fore'',
+and build three dimensional circuits along all three axes.
 We will be careful to specify precisely what we mean when we speak of ``metaprograms''.
 
-We could call the ante vs post axis ``evaluative'', ``temporal'', ``dynamic'' or ``horizontal'',
-and the hypo vs hyper axis ``abstractive'', ``semantical'', ``static'', or ``vertical''.
+%% See also https://english.stackexchange.com/questions/56472/x-y-z-horizontal-vertical-and
+We could call the ante vs post axis ``evaluative'', ``temporal'', or ``horizontal'',
+the hypo vs hyper axis ``abstractive'', ``semantical'', or ``vertical'',
+and the back vs fore axis ``control'', ``contextual'', or ``depth''.
 Indeed the first axis, ante vs post, is about
 control stages of evaluation in time,
 as computation dynamically takes place,
@@ -359,7 +364,7 @@ a higher-level language, usually a Domain-Specific Language (DSL)
 or a syntactic extension to an existing language,
 is offered to users to express their concerns as a \emph{hyper}-program
 at a suitably high level of abstraction;
-simultaneously, an \emph{ante}-program describes how this \emph{hyper}-program
+simultaneously, an \emph{ante}-program defines how this \emph{hyper}-program
 is to be translated into a \emph{hypo}-program in the lower-level language.
 The resulting \emph{post}-program is what will actually be run by the end-users.
 
