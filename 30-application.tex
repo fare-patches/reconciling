@@ -638,6 +638,8 @@ See part \ref{part:Architecture}, \emph{Architectural Implications of First-Clas
 
 \chapter{Natural Transformations of Implementations}
 
+% XXX Is it related to Conor McBride's 2010 paper on Ornaments?
+
 \section{Automatable Transformations}
 
 \subsection{Code Instrumentation}
@@ -1079,6 +1081,7 @@ which is applicable to a wide variety of programming languages.
 
 
 \subsection{Optimistic Evaluation}
+\label{OptimisticEvaluation}
 
 Optimistic Evaluation is natural transformation of implementations,
 whereby speculative fragments of computations are evaluated
@@ -1100,43 +1103,6 @@ to CPU architecture
 As usual, by framing these phenomena as special cases of a common pattern,
 many strategies can be shared for either
 implementing these techniques or proving their correctness properties.
-
-
-\subsection{Orthogonal Persistence}
-
-Orthogonal persistence can also be seen as an automated natural transformation
-from a transient implementation to a persistent one,
-whereby modifications are journaled and checkpointed.
-For performance purposes, the persistent transactions
-are usually evaluated optimistically (see above),
-assuming that indeed the computer won't crash
-before the evaluation results are persisted.
-There again, some irreversible effects cannot be handled optimistically,
-but must be synchronized to persistent storage
-before the computation may proceed to
-further irreversible effects that depends on the former:
-talking to external systems that do not partake in the same optimism,
-controlling I/O devices, printing, using robotic actuators, etc.
-
-Different variants of this natural transformation correspond to
-as many different persistence policies:
-policies with different granularities on the persistent transactions;
-with different replication strategies;
-with different latency profiles;
-with different safety guarantees;
-with different levels of trust in various vendors, or
-in various pieces of software or hardware;
-with different prices.
-
-Yet in all cases, an implementation is instrumented so that
-the state of the computation is preserved even in
-the erratic yet predictably common advent of a power loss
-or other kind of system crash.
-Though they ostensibly implement the same abstract computation
-on top of the same concrete computation,
-some liveness properties are guaruanteed for the instrumented implementation
-in the presence of a wider range of side-effects
-than for the non-instrumented implementation.
 
 
 \subsection{Virtualization}
@@ -1172,7 +1138,334 @@ First-class computations therefore make it easier and cheaper to express
 the virtualization architectures that users care about.
 
 
-\section{Optimization}
+\section{Orthogonal Persistence}
+\label{OrthogonalPersistence}
+
+Orthogonal Persistence can be better supported
+by a family of transformations opposite natural transformations.
+This largely unknown, misunderstood and undervalued concept
+requires a section of its own;
+only at the end of it can we explain why
+transformations of first-class implementations
+can make Orthogonal Persistence more relevant.
+
+\subsection{Orthogonality between Persistence and Semantics}
+
+Persistence is the property of a computing system in which
+all data objects (including code) persist until they are no more needed by the users ---
+neither before, which would make the system fail,
+nor after, which would waste (eventually all) the system's limited resources.
+Persistence is meaningful in the context of adverse events that are more or less likely to happen:
+system shutdown, power loss, hardware failure, theft, tampering by vandals, etc.
+
+Orthogonality means that two aspects are independent from each other ---
+in this case, the persistence of data, and the evaluation semantics of the code.
+In other words, users and programmers who manipulate some data should not usually have
+to worry about the persistence of some data,
+they should only have to care about its structure and meaning,
+while the system will implicitly ensure the persistence of all data objects for them.
+Orthogonal persistence is when users don't need to specify anything
+for all data objects to persist\cite{Dearle:2009:OPR:1883713.1883714}. %% \TODOcite{}
+Users and programmers might have to explicitly specify or alternate settings for persistence
+(or, sometimes, non-persistence), where performance, robustness or confidentiality matters.
+By default, though, all data is persisted without any user or programmer intervention.
+
+\subsection{Two Stories about Orthogonal Persistence}
+
+Here are two short stories to illustrate the idea.
+When my mother first used a computer,
+she spent the whole night entering in a database (dBase II)
+the references of books in her library.
+When she got too tired, she shut the computer down and went to sleep.
+The next day, she turned her computer back on, and the data had disappeared!
+She didn't "know" she had to explicitly "save" the data
+before to quit the application.
+Well, \emph{persistence} means that the data
+would have been still there despite the quite expected computer shutdown.
+\emph{Orthogonal} persistence means that she wouldn't have had to care about it.
+
+At about the same time,
+I had a wonderful battery-backed programmable pocket calculator (an HP28C),
+that never lost its data during normal operation;
+actually it would lose its whole patiently typed programs when the battery die,
+or if using the \Qt{SYSEVAL} escape to write buggy programs in assembly;
+and there were no means to backup data to tape or to disk
+to restore data after it was lost.
+So that my calculator's memory was orthogonally persistent
+against high-level software bugs, regular power-off events and scheduled battery replacement,
+but not against complete battery loss or low-level software bugs
+--- and so it was ultimately unsatisfying.
+
+\subsection{Orthogonal Persistence as a Natural Expectation}
+
+Orthogonal persistence is quite a natural expectation, because
+this is exactly what people need when manipulating objects,
+as what counts to serious people is not (just) the fun they have during a computer session,
+but the work they accumulate during successive sessions.
+Untrained people, like my mother was, expect data to be persistent,
+and hope to have to care as little as possible about keeping it persistent.
+Indeed, they are not generally qualified to deal
+with technical aspects of this persistence when they aren't orthogonal;
+and progress, in computer systems like elsewhere, is in not having to care.
+
+If you're not convinced in orthogonal persistence being a natural expectation,
+imagine that there would be two kinds of papers, one that would persist,
+the other that would self-destroy after it's no more on the top of your desk;
+you could use the latter for short-lived drafts, but
+you'd use the former for anything that has any worth;
+and even when you're not writing things that ought to last,
+you might be using the persistent paper, just because
+it might unexpectedly turn up as more valuable than initially expected,
+and you don't want to waste your precious mind resources
+at assessing the real shortlivedness of your information, nor at making a copy:
+your time is much more precious than the paper.
+So the only time you use short-lived paper would be
+in specific, scheduled events, as part of streamlined business use
+(for instance, when exchanging passwords or processing secret self-destruct messages,
+or when computing intermediate results destined to be thrown away).
+
+The same should eventually happen with computers:
+only as part of developing optimized applications
+would people ever care about using memory that isn't orthogonally persistent.
+
+\subsection{Traditional Manual Persistence}
+
+Most traditional computing systems do \emph{not} support orthogonal persistence at all;
+instead, users must manually manage persistence of their data.
+
+Typically, most state will only persist as long as an application is ``open'';
+but to ``close'' the application is a regular, frequent, event:
+the user is expected to do it eventually, and may easily do it by mistake;
+an automatic system upgrade, necessary for security purposes, may force it to happen;
+all too frequently, the application may crash, or the graphical interface;
+an out-of-memory event triggered in one application (e.g. a web browser)
+may cause other applications to die, or some essential system service;
+or even without any process crashing, memory or other resources may
+leak until the system will thrash like mad and crawl to a halt,
+and the user will restart it.
+
+Thus, most state fails to persist at a scale directly visible to the user,
+who is supposed to explicitly manage the persistence:
+``save'' state into files, move these files around,
+make local copies, transfer them to other machines, etc.
+Making remote backups is an important responsibility of the user, often ignored at the user's peril,
+despite the foreseeable high probability of the machine experiencing at least one of
+a catastrophic software failure, a hardware break down, a theft, or a takeover by hackers,
+over the few years of its lifespan.
+
+Traditional database servers do offer persistence services for structured data;
+but this persistence can only be seen as ``orthogonal'' for the ``stored procedures''
+written in each of their builtin language.
+However, these programming languages that are generally
+too limited, too awkward or too expensive
+to use for writing complete general-purpose applications.
+
+Yet manual persistence is usually expensive, error-prone and insecure:
+an old 1978 IBM report once evaluated the overhead
+of explicitly marshalling and unmarshalling data structures
+to save and restore or send and receive them to waste 30\% of total program code,
+not taking into account checking, converting, or recovering data.
+It is unclear that the situation has substantively improved since;
+meanwhile, parser and unparser issues account for
+a large number of security advisories.\TODOcite{momot2016seven}
+What more, users must still constantly worry about saving their data,
+then retrieving their data, or safely sharing it between their many devices.
+
+Modern applications tend to hide the necessity of explicit saving from end-users
+in the simple case of configuration changes, and to offer
+``recovery'' options for documents not explicitly saved when the application previously died.
+However, they fail to relieve the user from having to handle any but
+very simplest cases of persistence;
+and they do it at great cost for developers,
+who keep using the same underlying programming model of manual persistence.
+
+
+\subsection{The Cost of Orthogonal Persistence}
+
+Many systems have successfully implemented Orthogonal Persistence
+since as far back as the late 1970s\cite{Eumel93, Dearle:2009:OPR:1883713.1883714}.
+Yet the feature never made it to mainstream operating systems and programming languages.
+It is interesting to speculate on the reasons they failed to reach wider use.
+
+One argued obstacle to the adoption of Orthogonal Persistence is performance,
+or, more broadly speaking, costs.
+But the problem is not that Orthogonal Persistence as such costs a lot to implement:
+the price of automating persistence can be quite small, and
+arguably smaller than the price of dealing with persistence manually.
+However, Orthogonal Persistence does make low-level errors extremely undesirable:
+memory corruption, type mismatches, bad indexes, resource leaks, fork-bombs, security breaches, etc.,
+will persist and permanently corrupt the system state.
+It is achieving safety against these low-level errors
+that indeed has a large negative impact on the cost and performance of computations,
+compared with running wild with unsafe languages like C or C++
+and letting programs crash without corrupting any essential persistent state.
+
+For many decades, the cost of safety made it not competitive compared to recklessness,
+at least for mainstream software.
+The market demanded compilers for low-level languages yielding faster code,
+mainly C and C++, even at the expense of catastrophic loss of safety and correctness
+in the inevitable presence of bugs.
+Consequently Orthogonal Persistence was not competitive compared to manual persistence.
+And for those decades, operating systems and development environments
+have therefore evolved in a way that is hostile to adding Orthogonal Persistence
+and makes adopting it costly out of path dependence.
+Yet, nowadays (late 2010s), most of the price of safety is already being paid by most software:
+most software use ``scripting'' languages, typesafe languages, or languages otherwise ``hosted''
+on a typesafe virtual machine (JVM or CLR).
+And even when these technologies do not currently eliminate low-level failures,
+they already pay the most of the price for this elimination.
+The time may thus have come to reevaluate Orthogonal Persistence
+as a feature to include into operating systems and development environments.
+
+\subsection{Development Ecosystem for Orthogonal Persistence}
+
+Orthogonal Persistence requires developers to use a safe language,
+but that's not all.
+It also requires that this safe language's implementation
+should cooperate with the persistence engine.
+And it also requires that the libraries, the colloquialisms,
+the coding patterns, etc.,
+should play well with Orthogonal Persistence rather than against it.
+For instance, there can be no more expectation
+that restarting an application or rebooting a computer
+will be a panacea that cures all software ailments.
+The entire programming culture is affected by
+what managers might qualify as a ``non functional'' feature,
+i.e. one that doesn't directly affect any program's user-visible interactions.
+
+Each existing orthogonally persistent system thus comes or came
+with its own implementation of its own programming language,
+with its own libraries and programs and environment.
+Even those that were based on a variant of an existing language (such as Java or C++),
+had with their own modified implementation,
+a modified set of libraries and data structures
+to account for a modified coding style,
+new concepts to address new concerns (such as transactions, schema upgrade, versioning, etc.),
+and new restrictions as to what is culturally acceptable to do in an application.
+
+This means that these systems intrinsically cannot reuse
+existing programming language ecosystems as is.
+Which in a way is kind of the point: orthogonal persistence is a whole-system property
+that is indeed supposed to deeply change the way people write software,
+\emph{for the better} (claim its proponents).
+Ultimately, systems with orthogonal persistence compete
+with entire other \emph{systems},
+including operating system, programming language and development platform at the same time.
+
+\subsection{Historical Failure for Orthogonal Persistence}
+
+Now this essential incompatibility and rivality with other systems
+means that Orthogonal Persistence could not ``simply'' reuse existing software infrastructure.
+Implementers of orthogonal persistence, interested primarily in that topic,
+could implement the persistent aspect of the system very well;
+but, not being as well versed in the other aspects of programming system,
+they could not rival with other programming languages with respect
+to having a good and modern set of features, a quality implementation, a wide range of libraries,
+static analyzers, dynamic debuggers, refactoring tools, interactive editors,
+optimizing and parallelizing backends, etc.
+
+To remain relevant, the Orthogonal Persistence community should have tried hard
+to work alongside prominent members of the Programming Language community,
+so they could keep up with progress in that community, and not be left far behind
+along those aspects that they necessarily did not have the resources to all address.
+For reasons that would require historical investigation, this collaboration did not happen.
+Maybe the Orthogonal Persistence community failed to recognize that they desperately needed
+to work with otherwise healthy programming language communities to become and remain relevant.
+Maybe they recognized this necessity but failed to convince these communities
+that they had something worthwhile to offer.
+
+Maybe they failed to focus enough on usability aspects whereby
+orthogonally persistent systems should be easily deployable
+to entry-level programmers non-technical users.
+Maybe they required too many system administration skills from new users,
+raising the barrier to adoption.
+Maybe they failed to provide good data exchange capabilities,
+local and remote backup capabilities.
+Maybe they were lacking in means of safe interoperation with other non-persistent systems.
+Maybe they did not make it easy for a single system to handle programs
+that have a wide range of different persistence and performance profiles,
+easily configurable by the user.
+
+Stepping back, the essential failure of Orthogonal Persistence can be traced
+to the fact that it had to compete with entire systems,
+without having the resources to be relevant on other aspects,
+and without the means to embrace or import existing technology as is.
+In other words, the adoption of Orthogonal Persistence as a feature
+wasn't \emph{incremental}, thus making transition too costly.
+
+
+\subsection{Orthogonal Persistence via Implementation Transformation}
+
+All the above discussion about Orthogonal Persistence was but context
+to this thesis's claim that First-Class Implementations
+can make Orthogonal Persistence relevant again,
+by making it incremental, and user-configurable,
+rather than the matter of adopting an entire system
+that uniformly provides of Orthogonal Persistence for every user.
+
+Indeed, Orthogonal persistence can be achieved as
+a code instrumentation transforming a transient implementation to a persistent one,
+whereby modifications are journaled and checkpointed.
+And that code instrumentation is a the opposite of a natural transformation,
+for which all the previously developed theory applies.
+
+For performance purposes, the persistent transactions
+are usually evaluated optimistically (see above section \ref{OptimisticEvaluation}),
+assuming that indeed the computer won't crash
+before the evaluation results are persisted.
+This is another co-natural transformation.
+Of course, some irreversible effects cannot be handled optimistically,
+but must be synchronized to persistent storage
+before the computation may proceed to
+further irreversible effects that depends on the former:
+talking to external systems that do not partake in the same optimism,
+controlling I/O devices, printing, using robotic actuators, etc.
+
+Different variants of these transformations correspond to
+as many different persistence policies:
+policies with different granularities on the persistent transactions;
+with different replication strategies;
+with different latency profiles;
+with different safety guarantees;
+with different domains of optimism;
+with different levels of trust in various vendors, or
+in various pieces of software or hardware;
+with different costs, and prices.
+
+Yet in all cases, an implementation is instrumented so that
+the state of the computation is preserved even in
+the erratic yet predictably common advent of a power loss
+or other kind of system crash.
+Though they ostensibly implement the same abstract computation
+on top of the same concrete computation,
+the differently instrumented (or non-instrumented) implementations
+possess different liveness properties
+in the presence of a wider domain of errors.
+
+Thanks to runtime migration between carefully developed such implementations,
+users can therefore achieve precisely the liveness properties they care about,
+at the price they are ready to pay,
+without being limited to the choices provided (if any)
+by those who provide a fixed semantic tower below them,
+whether system administrators, application developers,
+library or infrastructure providers, operating system vendors, etc.
+End-Users can choose their persistence policy independently
+from implementers of abstraction layers below,
+and providers of these abstraction layers
+do not have to care for the details of persistence anymore,
+except to follow the observability protocol of first-class implementations.
+
+As a hurdle of adoption, there remains of course the question of whether
+this observability protocol can be promoted in an incremental way.
+But on the one hand that is another debate, and on the other hand,
+first-class implementations potentially provide a much higher value
+than Orthogonal Persistence alone, since it enables
+not just Orthogonal Persistence, but also a whole lot of other features.
+
+
+\section{Further Transformations}
+
+\subsection{Optimization}
 
 Many optimization passes can be viewed as natural transformations of implementations:
 take an implementation $\Inv\Phi$ of an abstract computation $A$
@@ -1193,16 +1486,15 @@ or to guide a compiler towards the more efficient evaluation of specific computa
 in a way that remains correct by construction.
 
 
-\section{Further Transformations}
-
 \subsection{Higher-Order Transforms}
 
 Now that we have identified a universal concept of
-natural transformation of implementation,
+natural transformation of implementation and their opposite code instrumentations,
 it becomes possible to envision libraries of typed functions
-that may apply to arbitrary such natural transformations,
-or that may uniformly generate such natural transformations.
-The usual categorical toolkit may apply to help develop them and work with them.
+that may apply to arbitrary such code instrumentations,
+or that may uniformly generate such code instrumentations.
+The usual categorical toolkit may apply to help develop them, work with them,
+compose them, build higher transformations between transformations, etc.
 
 \subsection{An Open Topic}
 
