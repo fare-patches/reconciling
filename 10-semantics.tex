@@ -169,21 +169,23 @@ to a category whose action category is itself in a trivial way.
 \subsection{Russell-Whitehead, not Curry-Howard}
 
 Note that our interpretation of computations as categories
-is the distinct from the Curry-Howard Correspondance, and possibly the opposite.
+is the distinct from the Curry-Howard correspondence, and possibly the opposite.
 
-In the recently very popular and successful Curry-Howard Correspondance\TODOcite{},
+In the recently very popular and successful Curry-Howard correspondence\TODOcite{},
 a node in a category is a type of computational objects
 or equivalently the logical proposition stating that the type is not empty;
 and an arrow is a total function from one type to another or equivalently
 an implication proof of one proposition given the other.
+This is a very powerful paradigm with a lot of applications.
 
-In our approach, a node in a category is a state of a computation,
+Our approach, however, relies on a different paradigm,
+whereby a node in a category is a state of a computation,
 or equivalently the proposition stating that some computation can reach a valid state;
 and an arrow is a trace that proves that one state can lead to the other.
 Since Bertrand Russell's and Alfred North Whitehead's \booktitle{Principia Mathematica}\TODOcite{}
 can be seen as using this approach to equating a proof
 to a trace of a non-deterministic computation,
-we will call this the Russell-Whitehead correspondance.
+we will call this the Russell-Whitehead correspondence.
 
 
 \section{Existing Formalisms as Categories}
@@ -228,7 +230,7 @@ sometimes used with some of the above formalisms.
 These notions often come with additional requirements compared to mere implementations,
 that can be expressed and studied as additional properties
 that may be required from implementations
-See next chapter.% XXX
+See next chapter (\ref{ch:implementations}).
 
 
 \subsection{Operational semantics}
@@ -577,8 +579,8 @@ that are respectively input and output of some compiler pass or series of passes
 Each implementation can thus represent either
 the entire semantic tower rooting the execution
 of some high-level program onto a low-level machine,
-or a thin layer that focuses on one implementation detail,
-or any small or large interval of floors in that tower.
+or a thin layer that focuses on the details of one implementation,
+or any small or large ``slice'' between two levels in that tower.
 
 Note however that these computations are not compile-time only entities:
 they include runtime state such as a control stack, a set of bindings,

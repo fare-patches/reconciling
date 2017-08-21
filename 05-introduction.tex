@@ -56,58 +56,123 @@ I gave a talk at BostonHaskell on May 18, 2016 on this topic: \\
 
 \section{Basic Intuitions}
 
-\subsection{Mental Abilities}
+\subsection{Semantic Towers}
+
+A piece of modern software can be mindboggingly complex,
+made of tens of millions or hundreds of lines of code,
+more than any one developer can hold in his mind,
+much less understand.
+However, one powerful way that software is kept simple enough
+for developers to be able to handle at all, a small piece at a time,
+is to decompose it into \bydef{semantic towers}, %% \TODOcite{} ???
+wherein each layer is the implementation of
+some more abstract computation using some more concrete computation.
+
+Hence, a typical program implements
+a user-visible application (a more abstract computation)
+on top of a programming language (a more concrete computation).
+The compiler for that programming language implements that language
+(now seen as the more abstract computation)
+in terms of a virtual machine
+(a yet more concrete computation).
+Then a lower layer (interpreter, JIT compiler, or compiler backend pass)
+expresses this virtual machine (in turn seen as an abstract computation)
+in terms of a somewhat portable view of the hardware as provided by the operating system
+(here seen as a concrete computation).
+The operating system provides this portable view of the hardware (then seen as an abstraction)
+by mapping it to the semantics of the actual hardware, CPU, chipset and many attached devices.
+This actual hardware may include microcode and firmware that realize the documented CPU semantics
+in term of the underlying digital circuits.
+These digital circuits are implemented as transistors in terms of analog electrical circuits.
+The analog electrical circuits are implemented in terms of quantum mechanics.
+This quantum mechanics might be implemented by God in terms of his own digital physics computer
+à la Ed Fredkin\TODOcite{}, though that would be out of reach of mere humans.
+Many more abstraction levels may exist above, below, or in the middle,
+that were omitted in the list above,
+yet may be added when observing the semantic tower from a wider point of view
+or with a finer resolution of details.
+
+This view of software allows developers to only have to focus on one layer at a time,
+using a programming language adapted to said layer of semantics.
+Within each tower, they can further divide their computations in terms of smaller entities,
+whether they are functions and variables,
+instructions and memory addresses,
+gates and signals,
+or fields and particles.
+
+
+\subsection{Mentally Navigating the Towers}
 
 It is said that
-good programmers can mentally zoom in and out of levels of abstraction.
+good developers can mentally zoom in and out of these levels of abstraction.
 As they do, they understand that none of these levels possibly contradicts the others,
-since they are different but coherent views on a same computation.
+since they are distinct but coherent views on a same overall computation.
 Thus, they can imagine the behavior of their systems at the level of abstraction
-that befits the issue at hand, be it a user-visible application feature,
+that befits the issue at hand, be it a user-visible application feature (or bug),
 the way it is implemented in a domain-specific language (DSL),
 or some behavior in a general purpose programming language, a compiler pass,
 a virtual machine, the processor in user-mode or in system-mode, etc.
 
 It is also said that
-the most interesting mathematical theorems establish a correspondance between
+the most interesting mathematical theorems establish a correspondence between
 two different structures.
 With these theorems, mathematicians can then consider those structures
 as distinct points of view on a same underlying object;
 then, at least in theory, they can freely switch from one point of view to the other.
-Thus, they can pick whichever point of view makes a theorem easiest to prove,
-and use it in whichever point of view it most useful.
+Hence, they can pick whichever point of view makes a theorem easiest to prove,
+and use that result in whichever point of view it most useful.
 
 These two complementary abilities are very important when designing or maintaining computing systems:
-with them programmers may at any time choose the most appropriate way to think about the system
-to keep the issue at hand tractable.
+with them developers may at any time choose
+the most appropriate way to think about the system to keep the issue at hand tractable,
+yet the most efficient way to write it to keep its development and/or execution costs affordable.
 
-\subsection{Runtime Abilities}
+However, these abilities so far remain purely mental,
+mostly unaided by software automation and disconnected from the interactive development loop.
+Developers have to cultivate them in their head (sometimes assisted by pen and paper),
+and the thinking has to all happen way
+before runtime, before compile-time, even before code-writing time.
+Yes, an iterated process can be used whereby the code-writing time for the next version of some code
+is after the runtime of the previous version;
+but often developers still have to deal mentally with a lot of abstraction levels
+at which he receives scant feedback from such runtimes.
+Developers to develop models of the software in their brain,
+that (pending any significant improvement to the capacities of the human brain)
+remain limited to a increasingly small portion of the software written
+as software gets more sophisticated.
 
-Now, what if those abilities, instead of being required from programmers
+
+\subsection{Navigating the Towers at Runtime}
+
+Now, what if those abilities, instead of being required from developers
 before they may even think about programs,
 where instead provided and supported by their programming environments?
-Then, programmers would be able to interactively handle and debug
+Then, developers would be able to interactively handle and debug
 programs that are much more complex than they could master mentally.
-But the ability to change the point of view on a program at runtime
+Moreover, the ability to change the point of view on a program at runtime
 would have wider consequence;
 it would open new territories for software architecture.
 
-With this ``superpower'', programmers could migrate programs
+Indeed with this ``superpower'', developers could migrate computations
 from one underlying software and hardware stack to another,
 while it is running, with all its dynamic state.
 They could then automatically enable and disable
-various kinds of code instrumentation, based on various conditions;
-thus they could change how they monitor programs at runtime,
-or enable and disable time-travel debugging on a running program
+various kinds of code instrumentations, based on various varying conditions:
+They could change how they monitor computations at runtime,
+or enable and disable time-travel debugging on a running computation
 when specific triggers are tripped.
+They could dynamically tune the parameters controlling
+how their data persists or is replicated
+(latency, throughput, number of copies, overall cost, encryption keys,
+optimism vs transaction guarantees, etc.)
 
-What more, each program needs a controller metaprogram to manage when it is migrated.
+What more, each computation needs a controller meta-computation to manage when it is migrated.
 This controller can also serve to virtualize declarative I/O.
 Programs can then be factored in ways that split functionality between program and metaprogram,
 rather than between program and library;
 the important distinction there is that when using a library a program includes all its semantics,
 whereas when relying on a metaprogram, their semantics remain well separated,
-making for simpler reasoning and safer more secure programs.
+making for simpler reasoning and safer, more secure programs.
 
 \subsection{Reconciling Semantics and Reflection}
 
@@ -561,6 +626,7 @@ It may be considered as a reenactment in a more formal setting
 of the reflective towers from the 1980s.
 
 \metarem{
-  We have currently completed part I, and are working on part II.
+  We have currently completed part I to III, modulo minor changes,
+  and are working on part IV.
   See the BostonHaskell video for a presentation of the rest of our approach.
 }

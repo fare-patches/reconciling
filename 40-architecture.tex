@@ -1,3 +1,5 @@
+%% XXXXXX Puppeteers all the way back
+
 \part{Architectural Implications of First-Class Implementations}
 \label{part:Architecture}
 
@@ -1263,6 +1265,7 @@ by changing their back-computation that handles this aspect of their configurati
 
 
 \section{Full Abstraction}
+\label{FullAbstraction}
 
 \subsection{Requirement for Migration}
 
@@ -1803,16 +1806,33 @@ and to control their side-effects.
 
 \section{New Features}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
-see chapter on Migration and Instrumentation.
-
-see section \ref{OrthogonalPersistence} on Orthogonal persistence.
-
+Less trivial to assess than performance, but still pretty obvious to observe,
+the benefits of First-Class Implementations include many software features
+that now become cheap and universal
+when they were previously expensive and reserved for specific uses,
+or sometimes even prohibitively expensive or impossible without heroic efforts.
+Chapter \ref{Migration} on Migration and
+chapter \ref{Transformations} on Natural Transformations of Implementations,
+and to a lesser point chapter \ref{ProgrammingWithFCI}
+on Programming with First-Class Implementations,
+give many details on such features.
+While migrating processes from one machine to another while it's running
+is the most spectacular immediately understandable application of First-Class Implementations,
+one feature that they enable
+that will probably more deeply change the way people write software is
+Orthogonal Persistence, as discussed in section \ref{OrthogonalPersistence}.
+Please see these chapters or the table of contents
+These chapters will not be repeated here.
 
 
 \section{Robustness: Separate program and metaprogram}
 
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+One benefit of First-Class Implementations that
+non-practitioners do not usually observe
+(except when it breaks down badly or causes costs to balloon),
+and that even most practitioners often have trouble predicting, is Robustness.
 
 Disconnection and reconnection, session persistence and multiplexing
 (including between heterogenous kinds of terminals),
@@ -1831,10 +1851,31 @@ instead of having just \Qt{screen} or \Qt{tmux} providing persistent connection 
 for virtual text terminals,
 or \Qt{vnc} and such providing persistent reconnection for graphical interfaces
 and window managers providing multiplexing,
-these services 
-
+these services...
 
 \section{Simplicity: Separate program and metaprogram}
+
+A benefit of First-Class Implementations that most people will have trouble observing,
+is Simplicity.
+Just like Robustness, to which it is related,
+it is not directly observable by end-users, and even software practitioners
+may disagree about what it is. And yet it matters tremendously in many ways.
+
+First, each departure from being as simple as possible, i.e.
+each piece of extrinsic complexity beyond intrinsic complexity,
+introduces as many new opportunities for things to go wrong and new failure modes,
+beyond what is strictly necessary.
+When this additional complexity is present in many connected components
+that interact with each other, it can exponentially increase the difficulty
+of getting everything right, and increase the cost of maintaining the system afloat,
+or the cost of dealing with the system's breakdowns
+--- either way, making the system less robust.
+
+Second, complexity means that humans and the systems they build
+have to learn more, to manage more, to take more into account;
+this cognitive load
+XXXXX
+
 
 Example: File selector, UI, etc.
 Stream rather than filename, etc... choose your abstraction!

@@ -2,6 +2,7 @@
 \label{part:First-Class}
 
 \chapter{Migration}
+\label{Migration}
 
 \section{Achieving Migration}
 
@@ -637,6 +638,7 @@ See part \ref{part:Architecture}, \emph{Architectural Implications of First-Clas
 
 
 \chapter{Natural Transformations of Implementations}
+\label{Transformations}
 
 % XXX Is it related to Conor McBride's 2010 paper on Ornaments?
 
@@ -1131,7 +1133,7 @@ of modern microprocessors.
 Thus, instrumentation can happen at the level of
 concepts that the user cares about,
 rather than at a lower-level where users have to manually manage
-the correspondance, with a lot of work,
+the correspondence, with a lot of work,
 a lot of additional opportunities for mistakes,
 and a lot of additional opportunities for being misled by an adversary.
 First-class computations therefore make it easier and cheaper to express
@@ -1461,6 +1463,444 @@ But on the one hand that is another debate, and on the other hand,
 first-class implementations potentially provide a much higher value
 than Orthogonal Persistence alone, since it enables
 not just Orthogonal Persistence, but also a whole lot of other features.
+
+
+\section{Erlang-style Resilience}
+
+Erlang and its derivatives are somewhat unique in supporting
+
+by a family of transformations opposite natural transformations.
+This largely unknown, misunderstood and undervalued concept
+requires a section of its own;
+only at the end of it can we explain why
+transformations of first-class implementations
+can make Orthogonal Persistence more relevant.
+
+\subsection{The Actor Model and its Fragility}
+
+Over the decades since it was introduced in 1973 \TODOcite{},
+the actor programming model has been implemented in many languages,
+and most modern languages possess libraries that offer some variant of it:
+in this model, computation happens concurrently in independent entities called ``actors'',
+that interact primarily by exchanging asynchronous messages, or creating more actors.
+In a pure actor model, message exchange is the only means of interaction, and
+there is otherwise no mutable state shared between actors.
+In practical implementations, actor libraries preserve the means of interaction
+from the underlying programming language, and
+even languages built around the actor model may include extensions for reasons
+of performance, interoperation with the underlying system or libraries in other languages, etc.
+
+Now, the actor programming model can be a pleasure to work with,
+since it nicely models a lot of situations that programmers face;
+this is increasingly true as computations have started to grow larger than fits on one processor,
+and span many processor, sometimes scaling to a great number of machines
+spanning a world-wide distributed system.
+Yet, typical approaches to implementing the actor model
+often lead to awkward performance or fragile software.
+
+For instance, spawning one Operating System process per actor can be very expensive:
+there is a lot of memory overhead involved in every OS process,
+and a relatively small limit to the number of processes simultaneously usable in a system,
+which limits the applicability of the actor model;
+communication typically requires many context switches from process to kernel to process,
+and every context switches tend to be very slow and throw away expensive execution context;
+there is often a large impedance mismatch between the semantics of language actors
+and that of OS processes, each tending to evolve very different kinds of options with time;
+papering over these differences can be costly in terms of the complexity of interfaces to support.
+Finally, processes are entities that may survive independently from each other
+and from whatever interface developers use to control them;
+they can therefore go astray in a wide range of configurations,
+and the can be a lot of complexity in managing them,
+keeping them in synch with each other,
+handling version discrepancies,
+assessing whether they are functioning in order,
+making sure that resources don't leak.
+
+Another strategy, more often adopted,
+is to spawn one thread per actor within the same process,
+using whatever notion of thread the underlying programming language offers.
+Much of the cost and complexity related to dealing with many operating system processes go away.
+However this strategy can be very fragile:
+threads, whether managed by the operating system or by special user libraries,
+share with each other the entire mutable state of their common process;
+this mutable state typically requires a lot of caution
+to be taken by each and every thread in respecting
+all the relevant invariants and conventions.
+One mistake, error or unexpected condition happening in one actor,
+and the entire computation, including completely unrelated threads,
+can go wrong in catastrophic ways, that can at times lead
+to massive financial losses or even death.
+
+Whichever way actors are implemented, but even more so when using threads,
+there are many reasons why actors may fail:
+its execution may hit a software bug;
+it may hit a hardware bug;
+it may be hit by cosmic rays or outer forces;
+it may fall victim to some "wrench" thrown by software like Chaos Monkey
+\TODOcite{https://blog.codinghorror.com/working-with-the-chaos-monkey/}
+that deliberately introduces random failures into the system to ensure that
+robustness issues are found and addressed earlier rather than later;
+it may be targetted by some denial-of-service attack;
+it may exceed some resource threshhold;
+it may experience a conflict between conventions followed by subtly incompatible libraries;
+it may otherwise enter a state where it fails to correct respond to queries.
+
+Hybrid strategies are possible, but introduce a lot of complication,
+without really solving the issues of either simple strategy above,
+only allowing the programmer to choose which set of issues he wants to face
+while writing a given program.
+This is an improvement, but a limited improvement at a high price that few care to afford.
+
+And yet, among all the systems that implement the actor model, one stands out,
+that remarkably manages to solve these fragility issues where most others fail:
+Erlang \TODOcite{}.
+
+\subsection{Robust Actors: Erlang}
+
+Erlang is a programming language that provides a mostly pure actor model,
+except that it calls its actors ``processes''.
+Each actor is specified in terms of a pure functional applicative language,
+where the only side-effects are message-passing and spawning new actors.
+
+However, unlike other implementations of the actor model,
+Erlang (and its derivatives like Elixir or LFE, Efene, Joxa). % \TODOcite{}
+allows programmers to build extremely robust actor systems.
+Its approach to robustness is to start from the assumption that
+exceptions, errors, failures and mistakes \emph{will} happen,
+and that the system should as matter of course be able to easily recover from them
+--- which it does by having supervisors monitor the status of some other actors,
+detect when they fail, and then thoroughly kill them and restart them.
+To elucidate the depth of the paradigm shift in this approach to software,
+see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{failures}.
+
+One key mechanism to achieving this very robust style of actor programming,
+that distinguishes Erlang from about every other implementation of the actor model,
+is Erlang's ability to safely kill an actor at any point in time,
+which other implementations do not possess.
+
+With this ability to kill, Erlang can indeed express the concept
+of a supervisor in the language.
+A supervisor may simply wait for the supervised actor to crash,
+or actively probe the supervised actor by checking its answers
+to simple regular ``pings'' or to more elaborate semi-random semi-periodic queries.
+Importantly, though, in Erlang the supervisor can \emph{do something} when it detects failure,
+namely kill the failed actor,
+whereas in other languages it can only cry as the failed actor corrupts the entire system.
+The dead process will be unregistered from whatever service brokers it was subscribed to,
+and the incoming request traffic will be picked up by its healthy registered peers,
+until its replacement is fully operational.
+
+Because interesting services are made of many actors that play in concert
+and have mutually-dependent state,
+when an actor dies (whether of natural or super-natural causes),
+all the actors linked to it
+(typically but not necessarily, the parent that spawned it and the children it spawned)
+are in turn sent a signal to terminate gracefully.
+They can explicitly catch and handle this signal
+if they really care to survive or to execute some cleanup code before they die;
+but by default, the linked actor just dies immediately, freeing all its resources;
+when it dies, so will a graceful termination signal be sent to its own linked actors,
+recursively, in a tree of related actors (called a ``process tree'' in Erlang).
+When actors fail to gracefully terminate, they can be killed summarily,
+at which points their resources are freed without the opportunity to execute some cleanup code
+(and to fail while trying to execute it).
+This ability to safely terminate or kill entire trees of linked actors is essential
+to building an extremely robust architecture where large services made
+of many coordinated actors automatically restart in a coherent way
+when failures (or regular system upgrades) happen.
+
+\subsection{On Killing}
+
+Why is killing actors easy in Erlang and hard in other actor systems?
+Because Erlang strictly follows a pure actor model,
+and no shared state is jeopardized when an actor is killed.
+
+In Erlang, the actor termination and kill signals work \emph{asynchronously}:
+unless an actor explicitly catches and handles a termination signal,
+it will die immediately;
+and it will die immediately if it receives a kill signal, that it cannot handle.
+This means that a regular process may die in the middle of whatever operation it is executing.
+Because the Erlang programming model is pure and processes interact exclusively
+via message passing (or nearly so),
+there is, by construction, precious little shared state
+that may be left in an invalid state when an asynchronous signal happens:
+only some system state to track actors and atomically transmit messages to mailboxes,
+and a few narrowly used extensions for shared buffers of calls to C libraries.
+The system implementation can take care of this little shared state,
+and ensure updates to this state are atomic with respect to asynchronous signal delivery;
+that state is completely hidden \emph{below} the abstraction provided by the language;
+there is no way a program written in Erlang can possibly break these abstractions
+or leak resources (though an extension written as a C library of course can).
+
+Now, in most languages,
+that do not strictly adhere to a purely functional paradigm (like Haskell does), % \TODOcite{}
+there can be an arbitrary amount of shared mutable state that would be left in disarray
+if a thread were shutdown or killed in the middle of its execution.
+Moreover, this shared mutable state is not under the control of the system implementation,
+but arbitrarily created by user software.
+Stateful data structures are usually a common thing;
+system calls or and foreign libraries often involves a lot of state;
+the language implementation's runtime environment itself
+has plenty of shared mutable state,
+that often gets more complex as people extend this implementation.
+Unless the language, its implementation, its libraries, its foreign function interface,
+its extensions, all take great care in supporting asynchronous abort signals,
+odds are these asynchronous interrupts will lead to catastrophic failure of the overall computation.
+
+Indeed, if an asynchronous signal is received, there is a non-negligible probability
+that some of this large shared mutable data will be in some intermediate state,
+such that killing the current thread would then leave the overall computation unstable,
+and unable to operate correctly.
+A lock may be held that will never be released.
+The state protected by that lock may violate necessary invariants
+to the operation of its high-level interface.
+Some resource borrowed from another actor
+may never be released or may otherwise never complete its life cycle,
+and even in the best scenario hoard a growing amount of leaking resources.
+The program may be experience a deadlocked or live lock.
+Some distributed protocol that was previously initiated may never complete.
+Another thread waiting on a spinlock may spin the processor forever
+in a tight loop consuming lots of power.
+If the invariant broken is low-level enough, the program may crash in ugly low-level ways,
+or, worst of all, it may delete important information, corrupt data, return wrong answers,
+and do the wrong thing to your system
+--- which can conceivably cause death or great financial loss.
+On the other hand, failing to terminate or kill the actor when it is obviously failing
+can also lead to other variants of the same catastrophic failure modes.
+
+If the probability of corrupting shared state is small enough in a given application,
+it may be acceptable to summarily kill a failed actor.
+But even a tiny probability of failure for a single killing operation
+can mean a large probability of failure over time if the idioms of Erlang are used,
+whereby tens of thousands of processes are constantly being supervised
+on every machine in a large distributed system,
+and asynchronous termination and killing are regular activities,
+rather than rare desperate fallback solutions.
+Therefore, the programming model that enables Erlang programs to be robust
+is not available unless the probability of failure from killing an actor
+is entirely negligible.
+
+\subsection{Workarounds to the Unavailability of Asynchronous Signals}
+
+In languages other than Erlang (and its derivatives),
+there are some limited workarounds that may enable use of actors
+while providing an ersatz of Erlang-style robustness,
+by cooperatively emulating the evaluation model
+that these languages cannot directly express.
+
+\begin{itemize}
+\item
+  First, the programming language will \emph{not} allow for asynchronous killing signals
+  (except maybe as a desperate debugging tool).
+  Termination signals will have to be explicitly and synchronously handled
+  by each and every actor that partakes in the protocol.
+\item
+  Developers must socially abide by and enforce programming conventions,
+  whereby all actors should regularly call the message loop,
+  and manually take care that there should never be a deadlock, live lock,
+  non-terminating computation or runaway code execution
+  between two consecutive calls home to the message loop.
+\item
+  If some algorithm may involve indefinitely long computations,
+  its implementation must maintain a discipline of ``cooperative multitasking'',
+  like in the bad old days of the 1980s,
+  whereby these long-lived computations will be specially modified
+  to periodically "yield" execution and poll for termination signals,
+  giving the message loop the opportunity to process such a signal
+  while the computation is in a stable state.
+\item
+  The programming language at hand must be considered as a replacement
+  not for Erlang itself, but only for the lower-level language
+  in which the Erlang VM, BEAM, is implemented (i.e. C).
+  This means that developers will be exposed to all the ugly synchronization details,
+  that they will have to manually handle, following some conventional design pattern,
+  without being able to fully abstract over these patterns.
+\item
+  Any further abstractions over the programming language can only be enforced by social convention.
+  Most languages have no means to express the conventions that must be respected
+  and prevent users from reaching into implementations
+  and breaking the invariants that these abstractions depend on.
+  Only one language, PLT Racket, allows developers to build and enforce
+  a full abstraction for module, thanks to its Racket \Qt{\#lang} feature,
+  that imposes global (rather than merely local) restrictions
+  on what software inside the module can express.
+\item
+  If you really want a group of actors that live and die together,
+  they can be put them in a same Operating System level process
+  (and either use OS process groups to implement trees of related actors,
+  or implement yourself that notion using some kind of supervisor process).
+  Then you can kill and restart the OS process and its entire set of actors.
+  Unlike Erlang ``processes'' or OS threads, OS processes are heavy weight;
+  but at least, this programming style works, and sometimes that's exactly what's needed.
+\item
+  In general, as much as possible, developers should use a pure functional style
+  and restrict side-effects to local state that is private (not shared),
+  thus reducing issues related to shared state for processes that use this style.
+  However, because the programming language's implementation's runtime
+  and the available libraries were never designed for asynchronous interrupts,
+  their own use of shared resources can still cause catastrophic failures
+  in case of asynchronous termination signals.
+\end{itemize}
+
+These strategies of course work, but they lead to code that is
+awkward, inefficient, not modular, tiresome and error-prone to write,
+impractical except at a small scale, and still fragile.
+It is not satisfactory to only provide fragile constructs that will explode
+when developers fail to respect non-trivial coding conventions, and
+to maintain these conventions as the software evolves.
+
+In the end, these strategies transform programmers into manual code generator
+who instrument their computations to follow a cooperative shutdown protocol.
+What this issue really calls for is for some robust abstraction mechanism
+that will automatically enforce any invariant through
+coherent automated code instrumentation rather than manual discipline.
+
+\subsection{Observability as Necessary and Sufficient Solution}
+
+Automatically generating code so that it always strictly follows some additional conventions
+is the very definition of \emph{code instrumentation}, also known as
+the ``opposite of natural transformations of implementations''.
+
+Just like support for automatic Garbage Collection can be added by instrumenting control
+around every access to the heap using e.g. read or write barriers,
+support for asynchronous interruption can be added by instrumenting control
+around every access to shared resources using e.g. roll-back or roll-forward of atomic transactions.
+Indeed, Garbage Collection \emph{is} a particular case of an operation on a shared resource.
+However, in the case of aborting threads, unlike in the case of collecting garbage,
+it is not enough to achieve observability at one fixed low level of abstraction:
+indeed, the thread's execution partakes in protocols at every level of abstraction;
+preserving only the invariants of one low level of abstraction
+while breaking the invariants at higher levels of abstraction
+would therefore leave the system unable to correctly make further progress
+for all operations at those higher levels.
+
+The solution to enabling the killing of threads
+in presence of user-defined shared mutable state is therefore
+user-defined observability:
+whoever defines the protocol for sharing mutable state
+must also provide safe-points, transactions,
+or some other means of achieving observability,
+as a part of the requirements for this shared mutable state to be usable.
+Note that ``shared mutable state'' here does not have to specifically be
+the bits at some address on a shared memory multiprocessor or monoprocessor.
+It can be any part of any distributed protocol, at any level of abstraction.
+If a group of machines vote to coherently maintain an evolving mapping
+from some abstract symbols to a weighted set of likely used definitions,
+then no fixed memory address may be involved on any machine,
+yet the result of the distributed protocol is very much shared mutable state,
+and there might be a well-defined meaning to killing one of the activities
+that partakes in this protocol on one of the machines.
+
+Observability is thus a condition both necessary and sufficient
+to achieving robustness in killing threads ---
+assuming that killing threads is possible at all,
+which is itself a necessary condition of a robust distributed system,
+where you may never fully trust a process and its threads not to go wrong,
+nor the granularity at which it will go wrong.
+
+Now, what if there is a bug in the user code for observability,
+and the computation fails to achieve observability?
+Then the situation is just as bad as if observability was not attempted
+(as is the case in traditional systems without first-class implementations);
+it actually slightly worse, for all the bad side-effects
+of the buggy attempt to achieve observability.
+In the end, the same bugs that make the eventual failure of a thread inevitable
+also make the system as a whole unstable;
+and they make it so in an unrecoverable way,
+since killing of bad threads couldn't be safely achieved.
+
+Of course, observability can always be still achieved
+\emph{up to some robust abstraction level} R, yet cannot be achieved above R.
+Thus, any program P that depends on higher-level invariants not encoded in R may be broken;
+but the system continues to work just fine at level R and lower levels of abstraction,
+and quite possibly for other programs P$_i$ above R that do not share state with P
+(at least, none that P is currently breaking).
+At that point, the computation P can be \emph{reset} to some state defined at level R,
+but that any state it possesses at a higher level of abstraction than R may get stuck and be lost;
+partial recovery of the lost state might still be achieved
+through special steps manually taken by a competent system administrator;
+but it is a costly expense that few can afford.
+
+In most cases, the hardware at the very least will preserve its physical properties
+independently of software failures ---
+though, there have been software failures known to cause irreparable damage,
+and malicious attacks exploiting those failures:
+overheating a computer and even causing fires,
+physically crashing hard disk heads, stuffing a printer,
+making nuclear centrifuge devices spin to their death,
+etc.
+Beyond mere hardware safety,
+the operating system usually provides a stable, observable abstraction,
+and on top of that, language implementations
+often provide robust observable virtual machines.
+Yet, since these programming languages provide no cheap and easy way
+for users to extend this observability to the computations implemented by their programs.
+Therefore, programming languages offer no stable basis for state
+above what the operating system provides,
+and programmers must constantly write their own layers of software
+to save and restore state that they care about
+(see above section \ref{OrthogonalPersistence} on Orthogonal Persistence).
+
+\subsection{First-Class Implementations to the Rescue}
+
+The simplest way to achieve observability of its threads,
+used by all implementations that provide garbage collection,
+is to support blocks of code that is atomic at the higher-level,
+despite not being atomic at the lower-level.
+Any point outside these blocks (or at either end of one) is a safe point, i.e. is observable;
+points inside the blocks are unsafe, and the block will be rolled forward
+(or, in some rarer implementations, rolled back)
+to reach a safe point.
+In some implementations, all points are safe by default unless explicitly part of an atomic block;
+the ``blocks'' are often statically defined in terms of ranges of the program counter,
+but may be dynamically defined in terms of an ``interrupt disabled'' flag
+(for instance, the lower bit of a register usually aligned to memory addresses).
+In other implementations, all points are unsafe by default unless explicitly marked as safe,
+which again can be static (known program counter addresses)
+or dynamic (calls to a special trampoline, possibly conditional on checking an observation flag).
+
+Asynchronous signals when received,
+require observation at the level of abstraction of the signal handler,
+and thus synchronization to a point that is safe for said level of abstraction.
+The default handler will kill the thread (after reporting or logging an error and a stack trace),
+and requires observation at the highest level of abstraction relevant to that thread.
+There again, asynchronous signal delivery must adapt to the semantics of the application,
+and there can be no ``one size fits all'' notion of observability:
+the notion that works at one level of abstraction won't work at higher levels,
+and low-level libraries that partake in the atomicity protocol
+for the implementation's garbage collector
+do not thereby suffice to provide any help with respect to
+the atomicity that matters, at the application level.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+If a given programming language or programming environment is to help
+with more than a single layer of abstraction, it must therefore enable
+the expression of all the distinct relevant notions of a safe point,
+one for each level of implementation in the semantic tower
+--- all within the same programming language and runtime infrastructure.
+From the point of view of any given concrete computation,
+Each abstract computation above it has its own set of invariants,
+more restrictive than those of the less abstract computations below it.
+
+XXXXXXXX
+that its implementation must express in terms of the lower abstraction's level of safe-point, using the language in which it is written, that is expressed in terms of that lower abstraction's state and its laxer invariants. The general architecture of this semantic tower must therefore support "lifting" the notion of safe point, so that a higher-level safe point may be recovered from a lower-level safe point. In my thesis I call the corresponding property of implementations that can lift this notion of safe-point "observability". The developer in charge of providing an abstraction level must make sure it can never be caught "with its pants down" (to reuse the metaphor by ITS hackers, as narrated by Alan Bawden in his great article on PCLSRing, an early documented instance of the notion of observability, in an 1960s operating system). And he must for that use on the lower-level system provided by the programming language he uses, that he may hopefully rely on itself never being caught with their pants down, but only observed in stable states.
+
+Therefore, when an asynchronous signal is received for which a handler is registered at a given level of abstraction A, the system must somehow synchronize to a safe point for A before to run the handler, and in general this level may be higher than that of Gambit's virtual machine. Furthermore, in the case of aborting a thread, this level of abstraction is the highest at which this thread matters to anyone (user, or supervisor program that knows how to rebuild higher abstractions).
+
+In simple cases, recovering a safe point for a level of abstraction A is simply a case of letting the code run, and checking at each safe point reached whether an interrupt was received that requires processing at that level of abstraction (or one below). But for many reasons may require to support less simple cases: there may be ongoing transactions that need to be rolled back (aborted) or rolled forward (eagerly completed, or maybe partially completed but with some clean stable state register that will cause a follow up transaction); the abstract state may be a composite of the states of several concurrent systems, that may each have to be stopped and synchronized to an observable state; performance may require shortcuts to be taken in the regular case that have to be compensated for when an interrupt is caught. In the most general case, whichever programmer is specifying the abstraction level A is himself using a programming language providing a more concrete level of abstraction C. When specifying a handler of asynchronous signals to recover a stable state at level A, the programmer necessarily needs to express it the language he is using, in terms of the state at level C. Therefore, for that handler to run and synchronize to a safe point for A, the platform should first be able not just to synchronize to a safe point for C, but also to let the handler observe (recover, extract, reconstruct, inspect) the state at level C. Now, since there may be an even higher abstraction level H on top of A, it is not enough to synchronize to a safe point for A, the platform must also support observing (recoving, extracting, reconstructing, inspecting) the state at the level A so the handler of the implementation of H with A can itself specify how to synchronize to a safe point for H and let yet higher levels of abstractions observe the state at level H.
+
+Now, a naive understanding of "recovering the state at level A" can be expensive: you don't want to serialize the entire state of the virtual machine (potentially gigabytes of memory or more) every time you process an asynchronous interrupt handler. You want this recovery to be lazy, so only the bits of state actually required by the handler need to be partially reified at the required level of abstraction. A naive implementation of safe points would create a closure to express this recovery, at every safe point. A slightly less naive implementation would only create that closure *if* an interrupt was caught at that safe point. Therefore, the general protocol for a safe point is therefore to have some kind of special form (safe-point level state), where level is some kind of object identifying the level of abstraction of the safe point (if possible known at compile-time, usually implicit when discussing safe points of a well-identified layer of the semantic tower), and state is a form only evaluated when an interrupt is caught at said level, that permits recovery of the state at specified abstraction level, if possible lazily.
+
+The compiler hopefully knows how to merge safe-points between levels of abstractions, so that tests for asynchronous interrupts at higher level safe-point and creation of corresponding higher-level state objects only happen if an asynchronous interrupt was already caught at the corresponding lower-level safe-point, yet wasn't handled already by a lower-level handler. An even better compiler would eliminate redundant consecutive safe point checking, so e.g. check points are only checked at the beginning of functions or loops (just like the implementation already does for its own lower-level checkpoints).
+
+Now, it is not enough to have compiler support. The runtime library must also be written in a way that supports asynchronous interrupts, and the programming language must provide suitable abstractions. Notably, when allocating *any* kind of resource that an asynchronous interrupt may necessitate to release, the atomic operation with respect to interrupts should be not merely allocating the resource, but allocating it AND atomically binding some variable to it; only then may a "finally" clause properly release the resource without a leak should an asynchronous abort be received. (The "finally" clause will also handle synchronous exceptions or regular exit). Potentially long-running library functions, and especially higher-order functions, may also have their own issues with respect to declaring safe-points for higher levels of abstraction within the dynamic extent of their function call. When an abstraction level reexports such functionality from lower levels, it may have to subtly wrap this functionality in variants that suitably handle safe-points. And the compiler may have to be able to suitably optimize away most wrappers.
+
+There is also the case when a thread receives a further asynchronous abort in the middle of processing an existing one; or when it gets stuck while executing cleanup forms in general. My understanding is that asynchronous aborts are specified with a target level of abstraction. By default, an abort signal (as a Unix kill -TERM) works at the highest level of abstraction that the programmer cares about, and should run all the cleanup forms. If the operator gets impatient, he may send signals with lower levels of target abstraction (down to a Unix kill -KILL), at which point levels of abstractions higher than the target level are invalidated, their cleanup forms are eschewed, and all linked processes at this level of abstraction are killed (and hopefully restarted by their supervisor). It is therefore possible to "lose" a layer of abstraction -- if there was a bug in the implementation of this layer of abstraction, at which point, well, that is exactly what "having a bug" means.
+
+All in all, it's a lot of non-trivial work, especially since I need to modify the Gambit compiler to itself follow the protocol for the layers between Scheme and the GVM (it already follows it for the layers below the GVM, yay Marc!). But the result might be worth it, because, as I argue in my thesis (incomplete, but you can already read 141 pages worth of it), successfully enforcing this protocol unlocks an entire world of further cool features. I solved it all in theory. But since this is computing, not mathematics, theory is not enough and now I need to work on the implementation.
+
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT ABOVE XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 
 \section{Further Transformations}
