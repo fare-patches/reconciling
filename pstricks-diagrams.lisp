@@ -567,7 +567,8 @@ $" *out*)
         color(,=colorname=)),ueol
      newcommand ,=almost-white=
        (psset,(make-parameters (colorparams =almost-white-name=)),ueol
-        color(,=almost-white-name=)),ueol
+             color(,=almost-white-name=)),ueol
+     newcommand "\\Pt[1]" (small (texttt ("#1")))
      psset,(make-parameters *global-ps-parameters*),ueol
      chardef mybackslash "=\"5C",ueol
      "%END IMAGE",ueol,ueol)))

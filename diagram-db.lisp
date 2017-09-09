@@ -4,6 +4,24 @@
 (in-package :fare-phd/diagram-db)
 
 (register-figures
+ (partiality
+  ;;(node 1 :label "\\text{Unit}" :x 6 :y 0)
+  ;;(node 2 :label "\\text{String}" :x 9 :y 0)
+  (node 3 :label "\\text{k: \\Pt{\\{out(\"Hi\");out(\"ppo\");\\}}}" :x 0 :y 1.5)
+  (node 4 :label "\\text{k: \\Pt{\\{out(\"ppo\");\\}}}" :x 4 :y 1.5)
+  (node 5 :label "\\text{k: \\Pt{\\{\\}}}" :x 7 :y 1.5)
+  (node 6 :label "\\text{s: \\Pt{[]}, k: \\Pt{[\"Hippo\" out]}}" :x 0 :y 3)
+  (node 7 :label "\\text{s: \\Pt{[\"Hippo\"]}, k: \\Pt{[out]}}" :x 3.7 :y 3)
+  (node 8 :label "\\text{s: \\Pt{[]}, k: \\Pt{[]}}" :x 7 :y 3)
+  ;;(ar :type :af :from 3 :to 1)
+  ;;(ar :type :af :from 4 :to 1)
+  ;;(ar :type :af :from 5 :to 1)
+  (ar :type :f :catlabel "A" :label "\\text{\\tt{\"Hi\"}}" :from 3 :to 4)
+  (ar :type :f :catlabel "A" :label "\\text{\\tt{\"ppo\"}}":from 4 :to 5)
+  (ar :type :af :from 6 :to 3)
+  (ar :type :af :from 8 :to 5)
+  (ar :type :f :catlabel "C" :from 6 :to 7)
+  (ar :type :f :catlabel "C" :label "\\text{\\tt{\"Hippo\"}}" :from 7 :to 8))
  (simple-tower-1
   (node 1 :label "\\text{myprog.lisp}" :x 0 :y 0)
   (node 2 :label "\\text{x86}" :y 2.8)

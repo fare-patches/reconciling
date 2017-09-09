@@ -397,6 +397,13 @@ but not to abstract semantics.
 "))
 
 (xlide
+ #:title "Partiality" ;; slide added on 2017-09-08
+ @fig[partiality]
+ (comment "
+In this diagram, a computation in a C-like language is implemented by computation in a stack machine language. The abstract computation outputs a string, then another one. The abstract operational semantics is defined in terms of a continuation k and the effect of an output string. The concrete program directly writes the concatenation of the two strings. The concrete operational semantics is defined in terms of a data stack s, a continuation k, and the effect of an output string. The abstract state where one substring only is output is not implemented. The concrete state where a string is pushed to the stack is not represented. Yet the concrete computation reaches an end state which can be interpreted as having had all the specified effects of the abstract computation.
+"))
+
+(xlide
  #:title "Partial Functions (1)"
  @fig[implementation-1]
  (comment "

@@ -54,8 +54,8 @@
                            (* 8 (+ 1 (- x1 x0)))
                            (* 8 (+ 1 (- y1 y0)))))))
    (run/i `(convert "-density" "600x600" "-antialias"
-                    "-background" "white" ,(f "eps")
-                    "-geometry" ,geometry ,(f "png"))
+                    "-background" "white" "-flatten" ;; don't make it transparent
+                    ,(f "eps") "-geometry" ,geometry ,(f "png"))
           :show t)))
 
 (defun main (&rest ignored)

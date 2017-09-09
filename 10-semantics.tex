@@ -171,21 +171,40 @@ to a category whose action category is itself in a trivial way.
 Note that our interpretation of computations as categories
 is the distinct from the Curry-Howard correspondence, and possibly the opposite.
 
-In the recently very popular and successful Curry-Howard correspondence\TODOcite{},
+In the recently very popular and wildly successful Curry-Howard correspondence\TODOcite{},
 a node in a category is a type of computational objects
 or equivalently the logical proposition stating that the type is not empty;
 and an arrow is a total function from one type to another or equivalently
 an implication proof of one proposition given the other.
 This is a very powerful paradigm with a lot of applications.
 
-Our approach, however, relies on a different paradigm,
+Our approach, however, relies on a different correspondence,
 whereby a node in a category is a state of a computation,
 or equivalently the proposition stating that some computation can reach a valid state;
-and an arrow is a trace that proves that one state can lead to the other.
-Since Bertrand Russell's and Alfred North Whitehead's \booktitle{Principia Mathematica}\TODOcite{}
+and an arrow is a trace that shows how one state can lead to the other.
+Since Bertrand Russell's and Alfred North Whitehead's foundational
+\booktitle{Principia Mathematica}\TODOcite{}
 can be seen as using this approach to equating a proof
-to a trace of a non-deterministic computation,
+to a trace of what can be obviously seen as a non-deterministic computation
+(though they did not call it that, for their work pre-dates computer science),
 we will call this the Russell-Whitehead correspondence.
+
+The two correspondences have a very similar flavor and are obviously related,
+but it is not immediately clear how.
+We suspect that they can both be expressed as views of the same phenomenon
+in Game Semantics\cite{JAPARIDZE20031}:
+In Game Semantics,
+each proposition describes a game between two opponents,
+who respectively try to prove and disprove the proposition:
+a ``run'' of the game determine who wins the argument;
+and the proposition is true if there is a winning strategy using which
+the player arguing the positive may always win the argument whatever moves his opponent chooses.
+It seems to us that by squinting hard enough,
+we can view the strategies grouped with the runs as programs,
+and naked propositions as types,
+whereas strategies grouped with the propositions can be viewed as programs,
+and naked runs as traces.
+However, this intuition may have to be formalized before it is either accepted or rejected.
 
 
 \section{Existing Formalisms as Categories}
@@ -293,98 +312,107 @@ the node-set and there is no need to distinguish I/O effects using arrows.
 \subsection{Denotational Semantics}
 \label{Denotational Semantics}
 
-In our approach, there are two ways to model denotational semantics\TODOcite{}.
+Our approach directly models common uses of denotational semantics\TODOcite{}.
 
-One way, the definitional way, is to consider it as
-a reduction to a known domain of computations:
-objects in the source language are mapped to denotations
-that are computations in a known domain, and
-this mapping defines the meaning of the source language as denoting computations.
+One common use, the definitional interpreter, is to consider
+the mapping of some source code to a known domain of computations,
+and posit the result as \emph{the} meaning or \emph{denotation} of a program by definition.
+Such a definitional interpreter thus reduces the problem of understanding the source domain
+to that of understanding the (usually known) (co)domain of computations
+and that of understanding the (usually simple) mapping.
+The target computations will then be the initial states of a computation
+in some well-known operational semantics,
+for instance, terms of the lambda calculus or bytecode of some virtual machine,
+with an evaluation context that is either implicitly empty or to be given as a parameter.
+This definitional mapping can be seen as an implementation either way (see next chapter),
+and be made functorial by definition, with arrows being decreed among source objects
+if and only if they exist among the target objects.
+It effectively identifies the source domain to
+a full subcategory (i.e. a subset) of the target domain.
+Thereafter, all study of the source computation
+has been reduced to the study of the target computation.
 
-The other way, the analytical way,
-is to consider denotational semantics as are discrete categories,
-i.e. categories where there are no arrows beside identity arrows:
-computations are then directly represented by the resulting denotation,
-with no intermediate values.
-
-Actually, some analytical denotational semantics
-for non-deterministic computations (or models of computations based on partial knowledge)
-might have arrows representing reductions of some computations
-into other computations that may only return
-some subset of the original computation's values;
-thus set-valued denotational semantics might be preorders.
-In some cases, the opposite preorders could be used,
-with arrows from smaller sets of values to larger sets of values,
-denoting subsumption of some type analysis.
-
-As categories, analytical denotational semantics are thus more abstract
-than operational semantics that may implement them
-where computations involve intermediate states between initial and final values.
+The other common use of denotational semantics, for static analysis,
+is equivalent to abstraction interpretation.
 
 
 \subsection{Abstract Interpretation}
 \label{Abstract Interpretation}
 
-Our notion of Implementation is related
-to Abstract Interpretation \cite{CouCou77}.
-An Abstract Interpretation is also a partial functor
-between two categories, themselves typically using analytical denotational semantics.
-For instance, given a category of computations and a category of types,
-an abstract interpretation could associate to each computation their type;
-some computations would not be well-typed, and
-the abstract interpretation wouldn't be defined on these computations.
-However, there are two main differences:
-First, Abstract Interpretation usually focuses on static semantics,
-whereas (concrete) Implementation focuses on dynamic semantics.
-Second, Abstract Interpretation goes from concrete to abstract,
-whereas (concrete) Implementation goes from abstract to concrete.
+Our notion of Implementation is directly related
+to Abstract Interpretation \cite{CouCou77};
+in fact, in a way they are categorical opposite:
+i.e. they are very same phenomenon,
+but considered from the opposite direction,
+as going from abstract to concrete rather than from concrete to abstract.
+An Abstract Interpretation is also a partial functor between two categories,
+from one embodying a concrete computation
+to another one embodying an abstract computation.
+However, there are usually important differences in traditional usages
+of Abstract Interpretation and (Concrete) Implementation:
 
-Thus, Abstract Interpretations, being applied as part of static analysis,
-abstracts over all possible future runtime contexts for a program.
-The programming language under analysis is typically computable,
-but once you have to notionally follow all the computation paths
-in all possible evaluation contexts at once,
-the result isn't computable anymore.
-However, such is the ``concrete computation''
-used as input of the Abstract Interpretation.
-Its abstract computation is therefore a computable approximation from above
-of that concrete computation that is itself not computable.
-Both the concrete and abstract computations in an Abstract Interpretation
-are usually denotational semantics, where computation values
-are sets of values of the initial programming language,
-structured in a lattice of approximation.
-The approximation gives rise to an adjunct functor
-mapping the abstract types of the interpretation
-to concrete sets of values.
-
-In an typical implementation, the situation is very different:
-the abstract computation being implemented is typically
-a computable programming language --- at least,
-getting \emph{one} of the possible answers is supposed to be computable
-(as contrasted with getting them all, when the language is non-deterministic),
-and the whole point of the implementation is to compute it indeed.
-The implementation is not allowed to approximate,
-except in that it may sometimes fail to give an answer at all.
-Both the concrete and abstract computations are usually operational semantics;
-the implementation is seldom total, and there is no adjunct functor.
-%% ??? though see section \ref{sec:observability}
-%% on observability for an adjunct profunctor ???
-%% TODO re-read about Abstract Interpretation and Adjunction.
-
-Both Abstract Interpretation and Concrete Implementation often take as input
-a fully expressive programming language used by humans;
-but Abstract Interpretation goes ``up'' from the concrete to the abstract,
-whereas Concrete Implementation goes ``down''
-from the abstract to the concrete.
-Thus, Abstract Interpretation preserves computation structure;
-it is thus functorial and deterministic;
-and it may (and typically will) lose some structural information.
-Concrete Implementation by contrast is
-co-functorial, non-deterministic and noisy;
-as the computation structure gets enriched with details relating to execution
-(such as e.g. memory addresses, but also an evaluation context),
-there may be (sometimes infinitely) many possible ways
-to thus enrich the computation structure.
+\begin{itemize}
+\item
+  Both Abstract Interpretation and (Concrete) Implementation often take as input
+  a fully expressive programming language used by humans;
+  but Abstract Interpretation goes ``up'' from that language to a more abstract one,
+  whereas (Concrete) Implementation goes ``down'' from that language to a more concrete one.
+\item
+  The underlying partial functor from concrete to abstract
+  must preserve structure, must be determistic, and may be lossy (forget information),
+  when going from the concrete to the abstract;
+  the other way around, the opposite function is
+  partial (an abstract state or transition may fail to be implemented),
+  non-deterministic (an abstract state or transition may be implemented by multiple concrete ones),
+  injective (a concrete state or transitions implements a single abstract one),
+  co-functorial (implementation need not preserve structure, only interpretation must),
+  and noisy (it may add new information or noise that is irrelevant to the abstract computation).
+  Therefore an Abstract Interpretation usually does approximations
+  whereas a (Concrete) Implementation adds new implementation details.
+  For instance, the implementation may add a notion of memory addresses, execution time,
+  or specific processor that does each part of the computation in a multiprocessor system.
+  There maybe sometimes infinitely many possible ways to thus enrich the computation structure.
+  The interpretation may forget those details.
+\item
+  Abstract Interpretation is usually used for static analysis of a computation,
+  where the dynamic evaluation context is unknown,
+  and must be approximated by a set of all possible evaluation contexts.
+  The first step is then to consider the (usually non computable)
+  way that programs operate on sets of values (rather than just values).
+  Then, to itself yield computable answers in finite time
+  about potentially infinite computations in an infinite number of contexts
+  (and not being able to solve the halting problem),
+  an Abstract Interpretation \emph{must} make significant approximations and lose information.
+  By contrast, a (Concrete) Implementation of a computation can neither forget nor approximate
+  the given dynamic evaluation context, but can only add new aspects to it.
+\item
+  An Abstract Interpretation usually focuses on denotational semantics,
+  and the end of an analysis often yields types in an approximation lattice
+  (wherein the arrows embody the inclusion of sets of values and effects),
+  or even in a discrete category (where said sets are mutually disjoint).
+  Not all source terms or intermediate products of analysis are well-typed,
+  hence the functor being partial.
+  The whole point of the abstract interpretation is to \emph{not} compute,
+  but predict facts about the computation before the computation even takes place (if ever).
+  By contrast, a (Concrete) Implementation usually focuses on operational semantics;
+  it evaluates a lower-level system that involves additional details,
+  often with performance as an important concern;
+  it is only interested in a single evaluation context at a time;
+  it usually only yields \emph{one} of the possible answers is supposed to be computable
+  (as contrasted with getting them all, especially when the language is non-deterministic).
+  The whole point of the implementation is to compute it indeed.
+  The implementation is not allowed to approximate,
+  except in that it may sometimes fail to give an answer at all.
+\item
+  An Abstract Interpretation usually has an adjunct functor going the other way,
+  associating to each approximation the set of values it includes;
+  this is an artefact of the approximation used.
+  In the case of a (Concrete) Implementation, the opposite partial functor of interpretation
+  does not usually have an adjunct (partial) functor,
+  unless there is a \emph{canonical} way (up to equivalence)
+  to implement an abstract computation using an concrete computation.
+  When this adjunct exists, it defines a compiler for the implementation.
+\end{itemize}
 
 
 \section{Combining Computing Systems}
@@ -598,7 +626,34 @@ On the other hand, we often are only interested
 in a small fragment of a larger computation,
 at which point a whole lot of irrelevant details can be omitted.
 
-\subsection{Partiality, and Bicolor Diagrams}
+\subsection{Partiality}
+
+An implementation is a \emph{partial} functor,
+which means a structure-preserving function (functor)
+where not all point in the domain have an image (partial).
+It is important to not consider only total functors, because
+the operations that are atomic in the abstract computation
+are not generally available as atomic operations in the concrete computation,
+and {\it vice versa},
+as illustrated in the diagram below:
+
+\thfig{\partiality}
+
+In this diagram, a computation in a hypothetical C-like language
+is implemented by computation in a hypothetical stack machine language.
+The abstract computation outputs a string, then another one.
+The concrete program directly writes the concatenation of the two strings.
+The abstract operational semantics is defined in terms of a continuation $k$
+and with the effect of outputting a stream of characters.
+The concrete operational semantics is defined in terms of a data stack $s$, a continuation $k$,
+and also the effect of outputting a stream of characters.
+The abstract state where one of two strings only is output is not implemented.
+The concrete state where a string is pushed to the stack is not represented.
+Yet the concrete computation reaches an end state which can be interpreted as
+having had all the specified effects of the abstract computation.
+
+
+\subsection{Bicolor Diagrams}
 
 An implementation $\Inv\Phi$ of $A$ with $C$ is a partial functor from $C$ to $A$,
 which once again we represent with this diagram,
@@ -858,6 +913,8 @@ Completeness and its variants form family of properties
 that one may desire in an implementation, that follow the general pattern:
 ``if you can do \emph{something} in the abstract computation,
 then you can the \emph{same} something in the concrete computation''.
+In informal terms, you can control your interaction with the concrete computation
+in terms of the concepts meaningful to the abstract computation.
 
 All these properties are composable (except noted otherwise):
 if two implementations have it and can be composed,
