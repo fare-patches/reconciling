@@ -1,10 +1,10 @@
 \part{First-Class Implementations}
-\label{part:First-Class}
+\label{part:First-Class Implementations}
 
 %\TODO{Fix syntax for ``applying'' an arrows of type ⇢}
 
 \chapter{From Semantics to Protocol}
-\label{From Semantics to Protocol}
+\label{ch:From Semantics to Protocol}
 
 \section{Computing with Categories}
 
@@ -283,7 +283,7 @@ that can be actually \emph{run}.
 
 
 \subsubsection{Running Computations}
-\label{Running Computations}
+\label{sss:Running Computations}
 
 The Category protocol so far allows one to express first-class representations
 of computation states and of transitions between pairs of such states.
@@ -323,7 +323,7 @@ It is therefore an arrow at the meta-level
 (more precisely the \emph{ante}-stage).
 Implicit in the notion of first-class computation
 is therefore the notion of evaluative reflection,
-which we'll explore in the next section (\ref{Evaluative Reflection}).
+which we'll explore in the next section (\ref{ss:Evaluative Reflection}).
 In Haskell, for instance, \Qt{x ⇢ y} could be extracted as
 the Kleisli arrows \Qt{x -> m y} for some suitable monad \Qt{m},
 typically the \Qt{IO} monad. \TODOcite{Kleisli arrows}
@@ -345,10 +345,10 @@ a model of what advancing, completing or interrupting means
 is necessary to improve on that type.
 
 
-\subsubsection{Advancing}
+\subsubsection{Advancing Protocol}
 
 We can express progress in running the computation
-with some notion of advancing, as per section \ref{Advancing}.
+with some notion of advancing, as per section \ref{ss:Advancing}.
 We can formalize this notion with functions that can decide
 whether an arrow is advancing or non-advancing,
 and whether a node is done or not-done, where it is done
@@ -440,7 +440,7 @@ for instance, to take into account time and other resources.
 
 
 \subsection{Evaluative Reflection}
-\label{Evaluative Reflection}
+\label{ss:Evaluative Reflection}
 
 \subsubsection{Performing vs Simulating}
 
@@ -465,7 +465,7 @@ can be instantiated as code into actual computing system,
 that will run with actual side-effects.
 In other words, first-class computations implicitly assume
 what we called \emph{Evaluative Reflection}
-in section \ref{Nomenclature of Reflective Functions}.
+in section \ref{ss:Nomenclature of Reflective Functions}.
 Whatever program manipulates a first-class computation
 is an \emph{ante}-computation,
 and these first-class computation \bydef{simulate} computations
@@ -604,7 +604,7 @@ on the way from the initial state to the final state.
 
 
 \subsubsection{Implemented Computations}
-\label{Implemented Computations}
+\label{sss:Implemented Computations}
 
 For every function that computes on first-class computations
 and returns first-class computations,
@@ -666,7 +666,7 @@ explicitly instantiating a separate process.
 
 \section{A Protocol for Implementations}
 
-\subsection{Soundness}
+\subsection{Soundness Protocol}
 
 Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
@@ -709,7 +709,7 @@ between objects in \Qt{X} and in \Qt{Y}:
     &interpret.⇒ : &Concrete.Arrow ↛ &Abstract.Arrow
 \end{agda}
 
-\subsection{Totality}
+\subsection{Totality Protocol}
 
 Recall the diagram for totality:
 \thfig{\totality}
@@ -766,7 +766,7 @@ And:
   &implement-∙ : &Abstract.Node ⇢ &Concrete.Node
 \end{agda}
 
-\subsection{Completeness}
+\subsection{Completeness Protocol}
 
 Now recall the diagram for completeness:
 \thfig{\completeness}
@@ -838,7 +838,7 @@ And:
   &implement-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
 \end{agda}
 
-\subsection{Fullness}
+\subsection{Fullness Protocol}
 
 We'll go faster over fullness. Fullness was this property:
 \thfig{\fullness}
@@ -886,8 +886,8 @@ and \Qt{\&totally-implement-∙} can be much more expensive than implementing \Q
 by following steps from a previously computed implementation \Qt{c}.
 
 
-\subsection{Liveness}
-\label{Liveness}
+\subsection{Liveness Protocol}
+\label{ss:Liveness Protocl}
 
 It will be somewhat more subtle to extract a protocol from Liveness.
 Recall the diagram:
@@ -923,7 +923,7 @@ not as reified progress that the meta-level can coldly reason about,
 but reflected progress that the meta-level is experiencing in all its side-effectful glory:
 something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{→}.
 Formally, it would look like that, where the dashed arrow is analogous to
-that of \Qt{advance} in subsection \ref{Running Computations}:
+that of \Qt{advance} in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
   advance-abstract-computation :
@@ -955,7 +955,7 @@ an advance in the abstract computation.
 \subsubsection{Variants of Liveness}
 
 Bounded Liveness, Strong Liveness, Bounded Strong Liveness, Strong Step Preservation
-(see subsection \ref{Liveness}) have stronger contracts than Liveness,
+(see subsection \ref{ss:Liveness}) have stronger contracts than Liveness,
 that make them more usable in many ways.
 A proper formalization of their respective contracts would require more effort
 than we're interested in putting for that purpose,
@@ -986,7 +986,7 @@ the common spirit of these many properties, their common computational content,
 precisely without imposing any overly specific guarantee.
 
 
-\subsection{Co-Liveness}
+\subsection{Co-Liveness Protocol}
 
 Co-liveness was not expressible as a diagram in our simple language of diagrams,
 because that language cannot directly deal with
@@ -998,7 +998,7 @@ to support one kind of logical ``or'' or another,
 but that's a different issue).
 The logical language of Agda has no such limitation, and
 it can express co-liveness simply as follows,
-where \Qt{done} is the same as in subsection \ref{Running Computations}:
+where \Qt{done} is the same as in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
   done-means-done :
@@ -1054,7 +1054,7 @@ in the poorer extraction target type system.
 \end{agda}
 
 
-\subsection{Observability}
+\subsection{Observability Protocol}
 
 The crown jewel of our implementation properties, Observability,
 has the following diagram:
@@ -1142,7 +1142,7 @@ and an interpretation can be obtained.
 If we look closely at the computational content of
 all the nice properties we may require from an implementation,
 it appears they constitute a protocol for Abstractive Reflection
-(see section \ref{Two Dimensions of Meta-Computations}).
+(see section \ref{ss:Three Dimensions of Meta-Computation}).
 
 Indeed, underlying Totality and Completeness,
 or even partiality and incompleteness, is an implementation protocol:
@@ -1242,7 +1242,7 @@ in a provably correct way.
 
 \subsection{Implementations as Implementations}
 
-In subsection \ref{Implemented Computations} above,
+In subsection \ref{sss:Implemented Computations} above,
 we called it for a computation to be \emph{actually implemented}
 if there existed an evaluative reflection protocol for it.
 We just justified why the name \emph{Implementation}
@@ -1271,7 +1271,7 @@ that were otherwise neglected in existing software and previous literature:
 \end{itemize}
 
 \chapter{Programming with First-Class Implementations}
-\label{ProgrammingWithFCI}
+\label{ch:Programming with FCI}
 
 \section{Expressing Known Phenomena}
 
@@ -1427,7 +1427,7 @@ And the signature would be:
 
 
 \subsection{Semantic Gap between Meaning and Understanding}
-\label{Semantic Gap between Meaning and Understanding}
+\label{ss:Semantic Gap between Meaning and Understanding}
 
 Now, the above picture is an improvement in explaining what a compiler is about,
 but it still doesn't tell the entire stories.
@@ -1479,7 +1479,7 @@ And the signature would be:
 
 
 \subsubsection{The Understanding Gap is also for Humans}
-\label{The Understanding Gap is also for Humans}
+\label{sss:The Understanding Gap is also for Humans}
 
 Note that conversely, programmers have to specify their programs
 in the logic of $A$, but their actual intent could be both
@@ -1529,7 +1529,7 @@ about which the above diagram bring no enlightenment.
 
 \subsection{Static Typing}
 
-In chapter \ref{From Semantics to Protocol},
+In chapter \ref{ch:From Semantics to Protocol},
 our implementations ultimately rested upon a same type \Qt{State}
 into which all computations were reduced,
 whatever their level of abstraction was.
@@ -1543,10 +1543,10 @@ to their own distinct type.
 Indeed, be reminded that our computations, as categories,
 embody \emph{operational semantics}.
 Types, by contrast are \emph{denotational semantics},
-which as we saw in subsection \ref{Denotational Semantics},
+which as we saw in subsection \ref{ss:Denotational Semantics},
 are more abstract categories with no non-trivial arrows.
 Therefore, when a computation is typed,
-we have an \emph{abstract interpretation} (see \ref{Abstract Interpretation})
+we have an \emph{abstract interpretation} (see \ref{ss:Abstract Interpretation})
 from said computation to the the type system.
 If a node in the computation is mapped to a given type,
 all the arrows reachable from a node in this computation
@@ -1577,7 +1577,7 @@ that its static analysis yields type $\tau$,
 the compiler can apply a number of type-specific rewrite strategies
 specific to $A_\tau$, not all of which would be valid in all of $A$.
 Of course,
-as per subsection \ref{The Understanding Gap is also for Humans} above,
+as per subsubsection \ref{sss:The Understanding Gap is also for Humans} above,
 the actual strategies it \emph{will} are necessarily a computable subset
 $U_\tau$ of $A_\tau$ (where $U$ once again stands for Understood semantics).
 
@@ -1596,7 +1596,7 @@ arbitrarily elaborate static flow analysis of the program behavior.
 \section{Further Compilation Topics}
 
 \subsection{Aspect Oriented Programming}
-\label{Aspect Oriented Programming}
+\label{ss:Aspect Oriented Programming}
 
 % TODO: see Tabareau at FOAL 2011, which relates AOP and 2-categories
 
@@ -1713,7 +1713,7 @@ the program should be considered.
 This level of abstraction, $U_2$ in the above diagram,
 indicates what rewrites are permissible to the compiler
 for the sake of ``optimization''
-(see previous subsection \ref{Semantic Gap between Meaning and Understanding}).
+(see previous subsection \ref{ss:Semantic Gap between Meaning and Understanding}).
 
 Above are higher levels of abstractions,
 that allow for more rewrites, but sacrificing some details
@@ -1928,3 +1928,5 @@ $S$ is a previous iteration of the program and $S'$ the next,
 where $D$ itself is approximated in a series of iterations
 each times with more features and (hopefully) fewer bugs.
 
+
+\TODO{Dynamic Software Upgrade (DSU) XXXX}

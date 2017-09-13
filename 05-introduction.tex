@@ -54,6 +54,18 @@ I gave a talk at BostonHaskell on May 18, 2016 on this topic: \\
   Please skip ahead to the next chapter if and when this chapter is lacking.
 }}
 
+\noindent
+Reflection is about inspecting and changing a computation, including at runtime.
+Semantics is about having a fixed meaning to the computation even before it is run,
+that won't change at runtime.
+The two seem antithetical, to the point that people interested in one
+tend to accept that they won't be interested in the other, at least not at the same time.
+Yet, the present thesis is about reconciling the two
+and having both runtime reflection and compile-time semantics at the same time.
+Informally, the secret to this reconciliation is that
+semantics can study \emph{what} the computation does,
+while reflection will control \emph{how} the computation does it.
+
 \section{Basic Intuitions}
 
 \subsection{Semantic Towers}
@@ -319,7 +331,7 @@ and by computer scientists who deal with such situations all the time.
 
 
 \subsection{Three Dimensions of Meta-Computation}
-\label{Three Dimensions of Meta-Computation}
+\label{ss:Three Dimensions of Meta-Computation}
 
 As pertains to computations, however,
 the prefix \emph{meta} has come to mean three very different things,
@@ -456,7 +468,7 @@ generate hypoprograms from those hyperprograms.
 
 
 \subsection{Nomenclature of Reflective Functions}
-\label{Nomenclature of Reflective Functions}
+\label{ss:Nomenclature of Reflective Functions}
 
 The computer science tradition, after Mitch Wand and Daniel Friedman\cite{WF86}
 uses the word ``reify'' to denote the transformation
@@ -508,10 +520,16 @@ but will refine it as follows when distinguishing our two dimensions of ``meta''
   will be called a ``simulation''.
 \end{itemize}
 
+\TODO{
+  Generate (is generated) for ante/post,
+  control (is controled) for back/fore (serve? ugh.) XXXX
+}
+
+
 The word ``reflect'' depending on context can mean ``interpret'' or ``perform''.
 The word ``reify'' depending on context can mean ``implement'' or ``simulate''.
 
-Note that ``Reflecting'', whether ``interpreting'' or ``performing'',
+Note that ``reflecting'', whether ``interpreting'' or ``performing'',
 is well-defined, straightforward, possible and easy in any computing system:
 by writing a simple interpreter, one can always translate
 a data structure into another data structure or into actual effects;
@@ -626,7 +644,20 @@ It may be considered as a reenactment in a more formal setting
 of the reflective towers from the 1980s.
 
 \metarem{
-  We have currently completed part I to III, modulo minor changes,
-  and are working on part IV.
+  We have completed part I to III,
+  though some minor changes are required as well as a lot of proof-reading.
+  We are currently working on part IV.
   See the BostonHaskell video for a presentation of the rest of our approach.
+}
+
+\TODO{
+  Have a section detailing the follow changes.
+  Important changes since early drafts of this thesis that were previously distributed include:
+  Using category theory to generalize an initial work on rewrite systems with no side-effects.
+  Over time, changing the nomenclature for some concepts so that
+  ``soundness'', ``observability'' and ``controlability'' are now the names for
+  properties respectively known as ``safety'', ``soundness'' and ``completeness'' in early drafts.
+  Also, the identification of three independent axes of reflection, and the according nomenclature
+  for ``implement'', etc., instead of ``reify'' and ``reflect''.
+  Identifying code instrumentations as the opposites of natural transformations.
 }

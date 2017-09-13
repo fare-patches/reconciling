@@ -1,8 +1,8 @@
 \part{Runtime Applications}
-\label{part:First-Class}
+\label{part:Runtime Applications}
 
 \chapter{Migration}
-\label{Migration}
+\label{ch:Migration}
 
 \section{Achieving Migration}
 
@@ -300,6 +300,7 @@ whereas other changes might slightly modify the representation.
 
 
 \subsection{Example: Garbage Collection}
+\label{ss:Garbage Collection}
 
 A case at hand is incremental garbage collection (GC)\TODOcite{citation needed}:
 consider an abstract computation the state of which includes
@@ -414,7 +415,7 @@ on different continents.
 
 Tracing garbage collection can be viewed as migrating the heap from
 an old space full of garbage to a new fresh space.
-% (see the section \ref{ssec:GC} on Garbage Collection below)
+% (see the section \ref{ss:Garbage Collection} on Garbage Collection below)
 
 \subsubsection{Zero Copy Routing}
 
@@ -638,7 +639,7 @@ See part \ref{part:Architecture}, \emph{Architectural Implications of First-Clas
 
 
 \chapter{Natural Transformations of Implementations}
-\label{Transformations}
+\label{ch:Transformations}
 
 % XXX Is it related to Conor McBride's 2010 paper on Ornaments?
 
@@ -829,7 +830,7 @@ yet they all map to the same abstract node.
 \subsection{Instrumentation vs Aspect Oriented Programming}
 
 Note the relationship between Instrumentation and Aspect-Oriented Programming
-(\ref{Aspect Oriented Programming}):
+(\ref{ss:Aspect Oriented Programming}):
 the ``events'' that may be traced or logged or otherwise instrumented
 are called ``join-points'' in Aspect-Oriented Programming;
 in both cases they are typically function calls,
@@ -926,7 +927,7 @@ One view may see the evaluation of some function as a single step,
 whereas another view might see it as decomposed into millions of steps.
 
 Given any implementation with a Strong Step Preservation property
-(see \ref{Strong Step Preservation}),
+(see \ref{ss:Strong Step Preservation}),
 there is a simple Natural Transformation from the initial implementation
 to one that requests input between every step,
 on a channel that is invisible to the abstract program.
@@ -1085,7 +1086,7 @@ which is applicable to a wide variety of programming languages.
 
 
 \subsection{Optimistic Evaluation}
-\label{OptimisticEvaluation}
+\label{ss:Optimistic Evaluation}
 
 Optimistic Evaluation is natural transformation of implementations,
 whereby speculative fragments of computations are evaluated
@@ -1143,7 +1144,7 @@ the virtualization architectures that users care about.
 
 
 \section{Orthogonal Persistence}
-\label{OrthogonalPersistence}
+\label{s:Orthogonal Persistence}
 
 Orthogonal Persistence can be better supported
 by a family of transformations opposite natural transformations.
@@ -1414,7 +1415,7 @@ And that code instrumentation is a the opposite of a natural transformation,
 for which all the previously developed theory applies.
 
 For performance purposes, the persistent transactions
-are usually evaluated optimistically (see above section \ref{OptimisticEvaluation}),
+are usually evaluated optimistically (see above section \ref{ss:Optimistic Evaluation}),
 assuming that indeed the computer won't crash
 before the evaluation results are persisted.
 This is another co-natural transformation.
@@ -1512,7 +1513,7 @@ papering over these differences can be costly in terms of the complexity of inte
 Finally, processes are entities that may survive independently from each other
 and from whatever interface developers use to control them;
 they can therefore go astray in a wide range of configurations,
-and the can be a lot of complexity in managing them,
+and there can be a lot of complexity in managing them,
 keeping them in synch with each other,
 handling version discrepancies,
 assessing whether they are functioning in order,
@@ -1545,12 +1546,12 @@ robustness issues are found and addressed earlier rather than later;
 it may be targetted by some denial-of-service attack;
 it may exceed some resource threshhold;
 it may experience a conflict between conventions followed by subtly incompatible libraries;
-it may otherwise enter a state where it fails to correct respond to queries.
+it may otherwise enter a state where it fails to correctly respond to queries.
 
 Hybrid strategies are possible, but introduce a lot of complication,
 without really solving the issues of either simple strategy above,
 only allowing the programmer to choose which set of issues he wants to face
-while writing a given program.
+while writing each part of a given program.
 This is an improvement, but a limited improvement at a high price that few care to afford.
 
 And yet, among all the systems that implement the actor model, one stands out,
@@ -1565,7 +1566,7 @@ Each actor is specified in terms of a pure functional applicative language,
 where the only side-effects are message-passing and spawning new actors.
 
 However, unlike other implementations of the actor model,
-Erlang (and its derivatives like Elixir or LFE, Efene, Joxa). % \TODOcite{}
+Erlang (and its derivatives like Elixir or LFE, Efene, Joxa\TODOcite{})
 allows programmers to build extremely robust actor systems.
 Its approach to robustness is to start from the assumption that
 exceptions, errors, failures and mistakes \emph{will} happen,
@@ -1609,7 +1610,7 @@ at which points their resources are freed without the opportunity to execute som
 This ability to safely terminate or kill entire trees of linked actors is essential
 to building an extremely robust architecture where large services made
 of many coordinated actors automatically restart in a coherent way
-when failures (or regular system upgrades) happen.
+when failures happen --- but also when regular system upgrades happen.
 
 \subsection{On Killing}
 
@@ -1627,7 +1628,7 @@ via message passing (or nearly so),
 there is, by construction, precious little shared state
 that may be left in an invalid state when an asynchronous signal happens:
 only some system state to track actors and atomically transmit messages to mailboxes,
-and a few narrowly used extensions for shared buffers of calls to C libraries.
+and a few narrowly used extensions for shared buffers or calls to C libraries.
 The system implementation can take care of this little shared state,
 and ensure updates to this state are atomic with respect to asynchronous signal delivery;
 that state is completely hidden \emph{below} the abstraction provided by the language;
@@ -1665,8 +1666,8 @@ Another thread waiting on a spinlock may spin the processor forever
 in a tight loop consuming lots of power.
 If the invariant broken is low-level enough, the program may crash in ugly low-level ways,
 or, worst of all, it may delete important information, corrupt data, return wrong answers,
-and do the wrong thing to your system
---- which can conceivably cause death or great financial loss.
+issue undesired side-effects, and do the wrong thing to your system
+--- which can conceivably cause damage up to great financial loss or death.
 On the other hand, failing to terminate or kill the actor when it is obviously failing
 can also lead to other variants of the same catastrophic failure modes.
 
@@ -1698,8 +1699,8 @@ that these languages cannot directly express.
   by each and every actor that partakes in the protocol.
 \item
   Developers must socially abide by and enforce programming conventions,
-  whereby all actors should regularly call the message loop,
-  and manually take care that there should never be a deadlock, live lock,
+  whereby all actors should regularly call the message loop;
+  programmers must manually take care that there should never be a deadlock, live lock,
   non-terminating computation or runaway code execution
   between two consecutive calls home to the message loop.
 \item
@@ -1728,7 +1729,7 @@ that these languages cannot directly express.
   on what software inside the module can express.
 \item
   If you really want a group of actors that live and die together,
-  they can be put them in a same Operating System level process
+  they can be put them in a same Operating System (OS) level process
   (and either use OS process groups to implement trees of related actors,
   or implement yourself that notion using some kind of supervisor process).
   Then you can kill and restart the OS process and its entire set of actors.
@@ -1751,7 +1752,7 @@ It is not satisfactory to only provide fragile constructs that will explode
 when developers fail to respect non-trivial coding conventions, and
 to maintain these conventions as the software evolves.
 
-In the end, these strategies transform programmers into manual code generator
+In the end, these strategies transform programmers into manual code generators
 who instrument their computations to follow a cooperative shutdown protocol.
 What this issue really calls for is for some robust abstraction mechanism
 that will automatically enforce any invariant through
@@ -1771,17 +1772,17 @@ Indeed, Garbage Collection \emph{is} a particular case of an operation on a shar
 However, in the case of aborting threads, unlike in the case of collecting garbage,
 it is not enough to achieve observability at one fixed low level of abstraction:
 indeed, the thread's execution partakes in protocols at every level of abstraction;
-preserving only the invariants of one low level of abstraction
-while breaking the invariants at higher levels of abstraction
+preserving only the invariants up to one low level of abstraction
+while breaking the more restrictive invariants at higher levels of abstraction
 would therefore leave the system unable to correctly make further progress
 for all operations at those higher levels.
 
 The solution to enabling the killing of threads
 in presence of user-defined shared mutable state is therefore
 user-defined observability:
-whoever defines the protocol for sharing mutable state
-must also provide safe-points, transactions,
-or some other means of achieving observability,
+whoever defines the shared mutable state
+must also define safe-points, transactions,
+or some other means of achieving observability around accesses to that state,
 as a part of the requirements for this shared mutable state to be usable.
 Note that ``shared mutable state'' here does not have to specifically be
 the bits at some address on a shared memory multiprocessor or monoprocessor.
@@ -1802,9 +1803,9 @@ nor the granularity at which it will go wrong.
 
 Now, what if there is a bug in the user code for observability,
 and the computation fails to achieve observability?
-Then the situation is just as bad as if observability was not attempted
+Then the situation is about as bad as if observability was not attempted
 (as is the case in traditional systems without first-class implementations);
-it actually slightly worse, for all the bad side-effects
+the situation is actually slightly worse, for all the bad side-effects
 of the buggy attempt to achieve observability.
 In the end, the same bugs that make the eventual failure of a thread inevitable
 also make the system as a whole unstable;
@@ -1812,13 +1813,13 @@ and they make it so in an unrecoverable way,
 since killing of bad threads couldn't be safely achieved.
 
 Of course, observability can always be still achieved
-\emph{up to some robust abstraction level} R, yet cannot be achieved above R.
-Thus, any program P that depends on higher-level invariants not encoded in R may be broken;
-but the system continues to work just fine at level R and lower levels of abstraction,
-and quite possibly for other programs P$_i$ above R that do not share state with P
-(at least, none that P is currently breaking).
-At that point, the computation P can be \emph{reset} to some state defined at level R,
-but that any state it possesses at a higher level of abstraction than R may get stuck and be lost;
+\emph{up to some robust abstraction level} $R$, even when it cannot be achieved above $R$.
+Thus, any program $P$ that depends on higher-level invariants not encoded in $R$ may be broken;
+but the system continues to work just fine at level $R$ and lower levels of abstraction,
+and quite possibly for other programs $P_i$ above $R$ that do not share state with $P$
+(at least, none that $P$ is currently breaking).
+At that point, the computation $P$ can be \emph{reset} to some state defined at level $R$,
+but that any state it possesses at a higher level of abstraction than $R$ may get stuck and be lost;
 partial recovery of the lost state might still be achieved
 through special steps manually taken by a competent system administrator;
 but it is a costly expense that few can afford.
@@ -1836,22 +1837,29 @@ the operating system usually provides a stable, observable abstraction,
 and on top of that, language implementations
 often provide robust observable virtual machines.
 Yet, since these programming languages provide no cheap and easy way
-for users to extend this observability to the computations implemented by their programs.
-Therefore, programming languages offer no stable basis for state
+for users to extend this observability to the computations implemented by their programs,
+therefore, programming languages offer no stable basis for state
 above what the operating system provides,
 and programmers must constantly write their own layers of software
 to save and restore state that they care about
-(see above section \ref{OrthogonalPersistence} on Orthogonal Persistence).
+(see above section \ref{s:Orthogonal Persistence} on Orthogonal Persistence).
+
+If a given programming language or programming environment is to help
+with more than a single layer of abstraction, it must therefore enable
+the expression of all the distinct relevant notions of a safe point,
+one for each level of implementation in the semantic tower
+--- all within the same programming language and runtime infrastructure.
+In other words, it must support our observability protocol.
 
 \subsection{First-Class Implementations to the Rescue}
 
-The simplest way to achieve observability of its threads,
-used by all implementations that provide garbage collection,
-is to support blocks of code that is atomic at the higher-level,
+The simplest way to achieve observability in a multithreaded setting,
+as used by all implementations that provide garbage collection,
+is to support blocks of code that are atomic at the higher-level,
 despite not being atomic at the lower-level.
 Any point outside these blocks (or at either end of one) is a safe point, i.e. is observable;
 points inside the blocks are unsafe, and the block will be rolled forward
-(or, in some rarer implementations, rolled back)
+(or, sometimes in some more elaborate implementations, rolled back)
 to reach a safe point.
 In some implementations, all points are safe by default unless explicitly part of an atomic block;
 the ``blocks'' are often statically defined in terms of ranges of the program counter,
@@ -1876,31 +1884,142 @@ the atomicity that matters, at the application level.
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-If a given programming language or programming environment is to help
-with more than a single layer of abstraction, it must therefore enable
-the expression of all the distinct relevant notions of a safe point,
-one for each level of implementation in the semantic tower
---- all within the same programming language and runtime infrastructure.
-From the point of view of any given concrete computation,
-Each abstract computation above it has its own set of invariants,
-more restrictive than those of the less abstract computations below it.
+Every state in concrete computation $C$ that is a safe point in abstraction computation $A$
+must define an interpretation function that takes the state of $C$ and returns the state of $A$.
+Whatever programming language was used to implement computation $A$ in terms of computation $C$
+may also be used to describe the interpretation of the state of $C$ into a state of $A$.
+For instance, this interpretation may be defined as a body of code that is executed
+when the safe point is observed, and that evaluates into an object or a closure
+that embodies the state of the abstract computation.
+Note that reaching a safe point might be enough for the purpose of killing threads
+defined at that level without having to extract the abstract state;
+yet reaching a safe point is not usually enough for other purposes,
+including that of killing threads defined at a higher-level:
+indeed, reaching a safe point for that higher-level might itself require extracting data
+about the current state at said higher-level.
 
-XXXXXXXX
-that its implementation must express in terms of the lower abstraction's level of safe-point, using the language in which it is written, that is expressed in terms of that lower abstraction's state and its laxer invariants. The general architecture of this semantic tower must therefore support "lifting" the notion of safe point, so that a higher-level safe point may be recovered from a lower-level safe point. In my thesis I call the corresponding property of implementations that can lift this notion of safe-point "observability". The developer in charge of providing an abstraction level must make sure it can never be caught "with its pants down" (to reuse the metaphor by ITS hackers, as narrated by Alan Bawden in his great article on PCLSRing, an early documented instance of the notion of observability, in an 1960s operating system). And he must for that use on the lower-level system provided by the programming language he uses, that he may hopefully rely on itself never being caught with their pants down, but only observed in stable states.
+XXXXXXX
 
-Therefore, when an asynchronous signal is received for which a handler is registered at a given level of abstraction A, the system must somehow synchronize to a safe point for A before to run the handler, and in general this level may be higher than that of Gambit's virtual machine. Furthermore, in the case of aborting a thread, this level of abstraction is the highest at which this thread matters to anyone (user, or supervisor program that knows how to rebuild higher abstractions).
+that its implementation must express in terms of the lower abstraction's level of safe-point,
+using the language in which it is written,
+that is expressed in terms of that lower abstraction's state and its laxer invariants.
+The general architecture of this semantic tower must therefore support ``lifting''
+the notion of safe point, so that a higher-level safe point may be recovered
+from a lower-level safe point.
+And he must for that use on the lower-level system provided by the programming language he uses,
+that he may hopefully rely on itself never being caught with their pants down,
+but only observed in stable states.
 
-In simple cases, recovering a safe point for a level of abstraction A is simply a case of letting the code run, and checking at each safe point reached whether an interrupt was received that requires processing at that level of abstraction (or one below). But for many reasons may require to support less simple cases: there may be ongoing transactions that need to be rolled back (aborted) or rolled forward (eagerly completed, or maybe partially completed but with some clean stable state register that will cause a follow up transaction); the abstract state may be a composite of the states of several concurrent systems, that may each have to be stopped and synchronized to an observable state; performance may require shortcuts to be taken in the regular case that have to be compensated for when an interrupt is caught. In the most general case, whichever programmer is specifying the abstraction level A is himself using a programming language providing a more concrete level of abstraction C. When specifying a handler of asynchronous signals to recover a stable state at level A, the programmer necessarily needs to express it the language he is using, in terms of the state at level C. Therefore, for that handler to run and synchronize to a safe point for A, the platform should first be able not just to synchronize to a safe point for C, but also to let the handler observe (recover, extract, reconstruct, inspect) the state at level C. Now, since there may be an even higher abstraction level H on top of A, it is not enough to synchronize to a safe point for A, the platform must also support observing (recoving, extracting, reconstructing, inspecting) the state at the level A so the handler of the implementation of H with A can itself specify how to synchronize to a safe point for H and let yet higher levels of abstractions observe the state at level H.
+Therefore, when an asynchronous signal is received
+for which a handler is registered at a given level of abstraction $A$,
+the system must somehow synchronize to a safe point for $A$ before to run the handler,
+and in general this level may be higher than that of Gambit's virtual machine.
+Furthermore, in the case of aborting a thread,
+this level of abstraction is the highest at which this thread matters to anyone
+(user, or supervisor program that knows how to rebuild higher abstractions).
 
-Now, a naive understanding of "recovering the state at level A" can be expensive: you don't want to serialize the entire state of the virtual machine (potentially gigabytes of memory or more) every time you process an asynchronous interrupt handler. You want this recovery to be lazy, so only the bits of state actually required by the handler need to be partially reified at the required level of abstraction. A naive implementation of safe points would create a closure to express this recovery, at every safe point. A slightly less naive implementation would only create that closure *if* an interrupt was caught at that safe point. Therefore, the general protocol for a safe point is therefore to have some kind of special form (safe-point level state), where level is some kind of object identifying the level of abstraction of the safe point (if possible known at compile-time, usually implicit when discussing safe points of a well-identified layer of the semantic tower), and state is a form only evaluated when an interrupt is caught at said level, that permits recovery of the state at specified abstraction level, if possible lazily.
+In simple cases, recovering a safe point for a level of abstraction $A$
+is simply a case of letting the code run, and checking at each safe point reached
+whether an interrupt was received that requires processing
+at that level of abstraction (or one below).
+But for many reasons may require to support less simple cases:
+there may be ongoing transactions that need to be rolled back (aborted)
+or rolled forward (eagerly completed, or maybe partially completed
+but with some clean stable state register that will cause a follow up transaction);
+the abstract state may be a composite of the states of several concurrent systems,
+that may each have to be stopped and synchronized to an observable state;
+performance may require shortcuts to be taken in the regular case
+that have to be compensated for when an interrupt is caught.
+In the most general case, whichever programmer is specifying the abstraction level $A$
+is himself using a programming language providing a more concrete level of abstraction $C$.
+When specifying a handler of asynchronous signals to recover a stable state at level $A$,
+the programmer necessarily needs to express it the language he is using,
+in terms of the state at level $C$.
+Therefore, for that handler to run and synchronize to a safe point for $A$,
+the platform should first be able not just to synchronize to a safe point for $C$,
+but also to let the handler observe (recover, extract, reconstruct, inspect)
+the state at level $C$.
+Now, since there may be an even higher abstraction level $H$ on top of $A$,
+it is not enough to synchronize to a safe point for $A$,
+the platform must also support observing (recoving, extracting, reconstructing, inspecting)
+the state at the level $A$ so the handler of the implementation of $H$ with $A$
+can itself specify how to synchronize to a safe point for $H$
+and let yet higher levels of abstractions observe the state at level $H$.
 
-The compiler hopefully knows how to merge safe-points between levels of abstractions, so that tests for asynchronous interrupts at higher level safe-point and creation of corresponding higher-level state objects only happen if an asynchronous interrupt was already caught at the corresponding lower-level safe-point, yet wasn't handled already by a lower-level handler. An even better compiler would eliminate redundant consecutive safe point checking, so e.g. check points are only checked at the beginning of functions or loops (just like the implementation already does for its own lower-level checkpoints).
 
-Now, it is not enough to have compiler support. The runtime library must also be written in a way that supports asynchronous interrupts, and the programming language must provide suitable abstractions. Notably, when allocating *any* kind of resource that an asynchronous interrupt may necessitate to release, the atomic operation with respect to interrupts should be not merely allocating the resource, but allocating it AND atomically binding some variable to it; only then may a "finally" clause properly release the resource without a leak should an asynchronous abort be received. (The "finally" clause will also handle synchronous exceptions or regular exit). Potentially long-running library functions, and especially higher-order functions, may also have their own issues with respect to declaring safe-points for higher levels of abstraction within the dynamic extent of their function call. When an abstraction level reexports such functionality from lower levels, it may have to subtly wrap this functionality in variants that suitably handle safe-points. And the compiler may have to be able to suitably optimize away most wrappers.
+\subsection{Low-level tricks for cheaper asynchronous interrupts}
 
-There is also the case when a thread receives a further asynchronous abort in the middle of processing an existing one; or when it gets stuck while executing cleanup forms in general. My understanding is that asynchronous aborts are specified with a target level of abstraction. By default, an abort signal (as a Unix kill -TERM) works at the highest level of abstraction that the programmer cares about, and should run all the cleanup forms. If the operator gets impatient, he may send signals with lower levels of target abstraction (down to a Unix kill -KILL), at which point levels of abstractions higher than the target level are invalidated, their cleanup forms are eschewed, and all linked processes at this level of abstraction are killed (and hopefully restarted by their supervisor). It is therefore possible to "lose" a layer of abstraction -- if there was a bug in the implementation of this layer of abstraction, at which point, well, that is exactly what "having a bug" means.
+A naive understanding of ``recovering the state at level $A$'' can be expensive:
+you don't want to serialize the entire state of the virtual machine
+(potentially gigabytes of memory or more) every time you process an asynchronous interrupt handler.
+You want this recovery to be lazy, so only the bits of state actually required by the handler
+need to be partially reified at the required level of abstraction.
+A naive implementation of safe points would create
+a closure to express this recovery, at every safe point.
+A slightly less naive implementation would only create that closure
+\emph{if} an interrupt was caught at that safe point.
+Therefore, the general protocol for a safe point is therefore to have some kind of special form
+\Qt{(safe-point \emph{level} \emph{state})},
+where level is some kind of object identifying the level of abstraction of the safe point
+(if possible known at compile-time, usually implicit when discussing safe points
+of a well-identified layer of the semantic tower), and
+state is a form only evaluated when an interrupt is caught at said level,
+that permits recovery of the state at specified abstraction level, if possible lazily.
 
-All in all, it's a lot of non-trivial work, especially since I need to modify the Gambit compiler to itself follow the protocol for the layers between Scheme and the GVM (it already follows it for the layers below the GVM, yay Marc!). But the result might be worth it, because, as I argue in my thesis (incomplete, but you can already read 141 pages worth of it), successfully enforcing this protocol unlocks an entire world of further cool features. I solved it all in theory. But since this is computing, not mathematics, theory is not enough and now I need to work on the implementation.
+The compiler hopefully knows how to merge safe-points between levels of abstractions;
+thus tests for asynchronous interrupts at higher level safe-point;
+and thus creation of corresponding higher-level state objects only happens
+if an asynchronous interrupt was already caught at the corresponding lower-level safe-point,
+yet wasn't handled already by a lower-level handler.
+An even better compiler would eliminate redundant consecutive safe point checking,
+so e.g. check points are only checked at the beginning of functions or loops
+(just like the implementation already does for its own lower-level checkpoints).
+
+Now, it is not enough to have compiler support.
+The runtime library must also be written in a way that supports asynchronous interrupts,
+and the programming language must provide suitable abstractions.
+Notably, when allocating \emph{any} kind of resource
+that an asynchronous interrupt may necessitate to release,
+the atomic operation with respect to interrupts should be not merely allocating the resource,
+but allocating it \emph{and} atomically binding some variable to it;
+only then may a \Qt{finally} clause properly release the resource without a leak
+should an asynchronous abort be received.
+(The \Qt{finally} clause will also handle synchronous exceptions or regular exit.)
+
+Potentially long-running library functions, and especially higher-order functions,
+may also have their own issues with respect to declaring safe-points for higher levels of abstraction
+within the dynamic extent of their function call.
+When an abstraction level reexports such functionality from lower levels,
+it may have to subtly wrap this functionality in variants that suitably handle safe-points.
+And the compiler may have to be able to suitably optimize away most wrappers.
+
+There is also the case when a thread receives a further asynchronous abort
+in the middle of processing an existing one;
+or when it gets stuck while executing cleanup forms in general.
+My understanding is that asynchronous aborts are specified with a target level of abstraction.
+By default, an abort signal (as a Unix \Qt{kill -TERM}) works
+at the highest level of abstraction that the programmer cares about,
+and should run all the cleanup forms.
+If the operator gets impatient, he may send signals with lower levels of target abstraction
+(down to a Unix \Qt{kill -KILL}), at which point
+levels of abstractions higher than the target level are invalidated,
+their cleanup forms are eschewed, and
+all linked processes at this level of abstraction are killed
+(and hopefully restarted by their supervisor).
+It is therefore possible to ``lose'' a layer of abstraction ---
+if there was a bug in the implementation of this layer of abstraction, at
+which point, well, that is exactly what ``having a bug'' means.
+
+All in all, it's a lot of non-trivial work, especially since
+I need to modify the Gambit compiler to itself follow the protocol
+for the layers between Scheme and the GVM
+(it already follows it for the layers below the GVM, yay Marc!).
+But the result might be worth it, because, as I argue in my thesis
+(incomplete, but you can already read 141 pages worth of it),
+successfully enforcing this protocol unlocks an entire world of further cool features.
+I solved it all in theory. But
+since this is computing, not mathematics, theory is not enough and
+now I need to work on the implementation.
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT ABOVE XXXXXXXXXXXXXXXXXXXXXXX \\{}
 

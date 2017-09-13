@@ -36,8 +36,8 @@
   (ar :type :f :from 3 :to 2))
  (simple-tower-3
   (node 1 :label "\\text{myprog.lisp}" :x 0 :y 0)
-  (node 2 :label "\\text{CL}" :y 0.933)
-  (node 3 :label "\\text{IR}" :y 1.866)
+  (node 2 :label "\\text{CL}" :y 1.4)
+  (node 3 :label "\\text{IR}" :y 2.1)
   (node 4 :label "\\text{x86}" :y 2.8)
   (node 6 :label "\\thealmostwhitecolor\\text{.}" :y 5.6)
   (ar :type :f :from 2 :to 1)
@@ -162,6 +162,17 @@
   (ar :type :c :from 2 :to 3 :catlabel "C")
   (ar :type :cpaf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A_1"))
+ (weak-completeness
+  (node 1 :label "a" :x 0 :y 0)
+  (node 2 :label "c" :y 1.2)
+  (node 3 :label "a'" :y 0)
+  (node 4 :label "a''" :type :c :y 0)
+  (node 5 :label "c''" :type :c :x 2 :y 1.2)
+  (ar :type :apf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type nil :from 1 :to 3 :catlabel "A")
+  (ar :type :c :from 3 :to 4 :catlabel "A")
+  (ar :type :cpaf :from 5 :to 4 :catlabel "\\Phi")
+  (ar :type :c :from 2 :to 5 :catlabel "C"))
  (implementation-composition
   (node 1 :label "A" :x 2 :y 0)
   (node 2 :label "O^A_M" :x 1 :y 1)

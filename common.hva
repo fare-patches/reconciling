@@ -6,7 +6,7 @@
 \usepackage[latin1]{inputenc}
 \usepackage{amsmath,amstext,amssymb}
 \usepackage{hevea,hyperref,verbatim}
-\usepackage{pstricks,pstcol,pst-coil,pst-node,pst-eps}
+\usepackage{pstricks,pst-coil,pst-node,pst-eps}
 \input{fare.sty} % for some reason (symlink?), \usepackage{fare} won't work
 
 \newcommand{\FRRDVB}{François-René {\sc Rideau\ Dang-Vu} Bân}

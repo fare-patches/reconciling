@@ -25,9 +25,9 @@ We identify a computation with its operational semantics:
 a category whose objects (nodes) are the possible states of the system,
 and whose morphisms (arrows) are valid labelled transitions
 between states of the computation.
-We give in appendix \ref{appendix:Formalisms}
-a short but sufficient description of the formalisms we use,
-including the little we use of Category Theory.
+%We give in appendix \ref{appendix:Formalisms}
+%a short but sufficient description of the formalisms we use,
+%including the little we use of Category Theory.
 
 So as to avoid confusion with other meanings of the word ``object''
 in computer science, % (some of which we may use later on),
@@ -42,7 +42,7 @@ and remain elementary throughout.
 
 
 \subsection{Computations as Categories}
-\label{ss:ComputationsAsCategories}
+\label{ss:Computations as Categories}
 
 When viewing computations as categories,
 nodes express the internal state of the system;
@@ -108,7 +108,8 @@ these correspondences are \emph{partial} functions,
 rather than total functions.
 In other words, an interpretation of $C$ as $A$
 is a total function from a \emph{subset} of $C$ to $A$.
-See below \ref{appendix:Formalisms} or next chapter \ref{ch:implementations} for details.
+See % below \ref{appendix:Formalisms} or
+next chapter \ref{ch:Implementations} for details.
 
 Computations and interpretations are themselves the nodes and arrows
 of a larger category, the \bydef{category of computations}.
@@ -224,16 +225,58 @@ and the arrows are the labelled transitions from one state to another.
 The labels may represent observable side-effects that happen
 when running the state-transition system.
 
-Then, our categorical notion of Implementation can be identified with
-the familiar notion of \emph{simulation}
-between labelled state-transition systems.
+Our categorical notion of Implementation (see next chapter \ref{ch:Implementations})
+is broadly related to the familiar notions of \emph{simulation} and \emph{bisimulation}
+between labelled state-transition systems, yet distinct from either of them,
+as it fulfills very distinct purposes.
+
+Bisimulations fulfill much stronger criteria than implementations:
+they try to model some observational equivalence between computations
+(i.e. whatever you may observe about one, you may observe about the other),
+whereas implementations model observational inclusion of the concrete computation
+in the abstract computation (i.e. whatever you may observe about the concrete computation
+is indeed valid about the abstract computation).
+Indeed, an implementation can make (implementation) choices
+such that the set of potential observable behaviors of the concrete computation
+is a strict subset of the set of potential observable behaviors of abstract system.
+For instance, the abstract computation may leave some evaluation order unspecified
+and allow for many different orderings of observable effects,
+when the concrete computation would pick a specific ordering,
+or a subset of the allowed orderings.
+The abstract computation may also leave some parameters unspecified,
+such as the width of system integers, the length of buffers,
+the bandwidth, latency and timeouts of communication channels,
+the number of processors and their connection architecture,
+the names and passwords of users, etc.,
+when some concrete computation might either choose specific values for these parameters
+or merely refine the constraints on them.
+
+As for simple simulations, they have limited purpose beside being used
+as half the specification of a bisimulation.
+They do not have to satisfy
+the basic soundness criterion for implementations (see subsection \ref{ss:Soundness}),
+whereas implementations do not have to satisfy theirs.
+On the one hand, a computation can have many more transitions than the computation it simulates,
+whereas for an implementation cannot, as that would be considered
+the concrete computation lying about what the abstract computation can do.
+In an extreme case, a computation with one node and arrows of every label from itself to itself
+can trivially simulate any other computation;
+but it cannot implement anything but a superset of itself
+except with an empty (and useless) implementation that has no observable state.
+On the other hand, implementations do not have to satisfy the basic soundness criterion
+for simulations, and generally do not, for an implementation is allowed
+to optimize away and skip intermediate abstract states.
+The property of an implementation that guarantees simulation
+in the sense of labelled transition systems,
+we dubbed Completeness (see subsection \ref{ss:Completeness}).
 
 In our categorical setting, labels can be expressed as
-a \bydef{labelling} functor from the category $S$ to a monoid $L$ of labels.
-(A monoid is category with only one node and many arrows.)
+a \bydef{labelling} functor from the category $S$ to a monoid $\Lambda$ of labels.
+(A monoid is category with only one node and usually many arrows.)
+Labelled transition systems typically use a free monoid,
+one generated by the atomic labels without any simplification rule.
 The subcategory of transitions with a null label can be distinguished
 as that of ``internal'' computations, without observable side-effect.
-
 An additional constraint that will be required of candidate implementations
 will be that the obvious labelling diagrams should commute.
 
@@ -243,13 +286,6 @@ Term Rewriting Systems or Rewriting Logic\TODOcite{},
 Hidden Algebra\TODOcite{}, % Goguen et al.
 Abstract State Machines\TODOcite{},
 and small-step operational semantics.
-
-Our notion of Implementation generalizes the notions of Simulation and Refinement
-sometimes used with some of the above formalisms.
-These notions often come with additional requirements compared to mere implementations,
-that can be expressed and studied as additional properties
-that may be required from implementations
-See next chapter (\ref{ch:implementations}).
 
 
 \subsection{Operational semantics}
@@ -289,13 +325,17 @@ harder to use as concrete systems to implement other systems.
 
 A Modal Logic system can be viewed as a category.
 Nodes can be considered as state of knowledge of the system,
-and arrows as modal events by which this knowledge evolves.
-Temporal logic quantifiers can be used to discuss possible futures of a state.
-Linear logic can model non-monotonous knowledge evolution.
+and arrows as modal events that cause the system to change
+and the knowledge about the system to be updated accordingly.
+Temporal logic \TODOcite{} can use quantifiers to discuss possible futures of a state.
+Linear logic \TODOcite{} can model non-monotonous knowledge evolution.
+Hoare logic \TODOcite{}, and more elaborate variants such as Dynamic Logic \TODOcite{}
+are specifically designed to model computations.
 The subset of arrows with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
 without gain (or loss) of information.
-\TODOcite{}
+Refinements are then implementations between such systems \TODOcite{}.
+%%% XXXXX TODO: expand on refinements?
 
 
 \subsection{Partial Order}
@@ -310,7 +350,7 @@ the node-set and there is no need to distinguish I/O effects using arrows.
 
 
 \subsection{Denotational Semantics}
-\label{Denotational Semantics}
+\label{ss:Denotational Semantics}
 
 Our approach directly models common uses of denotational semantics\TODOcite{}.
 
@@ -337,7 +377,7 @@ is equivalent to abstraction interpretation.
 
 
 \subsection{Abstract Interpretation}
-\label{Abstract Interpretation}
+\label{ss:Abstract Interpretation}
 
 Our notion of Implementation is directly related
 to Abstract Interpretation \cite{CouCou77};
@@ -416,7 +456,7 @@ of Abstract Interpretation and (Concrete) Implementation:
 
 
 \section{Combining Computing Systems}
-\label{s:CombiningComputingSystems}
+\label{s:Combining Computing Systems}
 
 It is useful to study algebraic operations
 that build more elaborate computing systems from simpler ones.
@@ -459,7 +499,7 @@ making for larger computation steps.
 If however some choices are removed in the subcomputation,
 then the supercomputation may still implement the subcomputation,
 but one that can get ``stuck'' into cases not supported by the subcomputation
-(see section \ref{ss:liveness}).
+(see section \ref{ss:Liveness}).
 
 If your category is the computation of one program written in a language,
 it is a full subcomputation of the more general category consisting of
@@ -565,12 +605,12 @@ Most such decompositions into components are useless;
 sometimes, several different decompositions of the same computation
 as a concurrent computation can be useful each to prove an appropriate property.
 We'll see examples of that in sections
-\ref{ss:Concurrent Implementations} and \ref{ss:GC} below.
+\ref{ss:Concurrent Computations} and \ref{ss:Garbage Collection} below.
 As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
 
 
 \chapter{Properties of Implementations}
-\label{ch:implementations}
+\label{ch:Implementations}
 
 This chapter is mostly an extension
 of the formal parts of our 1999 article
@@ -728,6 +768,7 @@ concrete optimizations may short-circuit intermediate abstract transitions;
 etc.
 
 \subsection{Soundness}
+\label{ss:Soundness}
 
 The most essential property for an implementation is to never give wrong answers.
 
@@ -843,7 +884,7 @@ to (partial) operational execution of the abstract computing system ---
 which is precisely what implementations are all about.
 
 \section{Optional Properties}
-\label{sec:optionalProperties}
+\label{s:Optional Properties}
 
 \subsection{Intent}
 
@@ -905,7 +946,8 @@ an implementation $\Inv\Phi$
 
 
 \subsection{Completeness and its variants}
-\label{ss:completeness}
+\label{ss:Completeness}
+\TODO{Rename ``Completeness'' to ``Controlability'', ``Complete'' to ``Controlable'' ??? XXXX}
 
 \subsubsection{A family of properties}
 
@@ -1029,10 +1071,23 @@ This may not be much of an issue if there are no implicit choices made
 when representing an abstract state, and it all representations are ``canonical'';
 but that's not the general case.
 
+\subsubsection{Weak Completeness}
+\label{sss:Weak Completeness}
+
+\bydef{Weak Completeness} is a weaker variant of completeness
+whereby the abstract user can specify an abstract arrow as a ``direction'' in which to compute,
+and the concrete computation must be able to compute ``in that direction'',
+but need not stop exactly at the tip of that arrow:
+instead the concrete computation may go ``past'' this tip as it keeps computing,
+and only stop some time after;
+how far it stops after the target may be controlled by a subset $A^s$ of $A$
+in which that extra step is constrained to remain.
+The corresponding diagram is as follows:
+\thfig{\weakCompleteness}
+
 
 \subsection{Liveness and its variants}
-
-\label{ss:liveness}
+\label{ss:Liveness}
 
 \subsubsection{Another family of properties}
 
@@ -1058,7 +1113,7 @@ allows to contain liveness failures to one set of well-understood failure modes
 at one (or a few) levels of abstractions.
 
 \subsubsection{Advancing}
-\label{Advancing}
+\label{ss:Advancing}
 
 The liveness family of properties assume that each computation $X$ comes with
 a subset $X^+$ of arrows that ``advance'' in $X$.
@@ -1194,7 +1249,7 @@ Bounded Strong Liveness is a composable property and trivially implies Strong Li
 
 
 \subsubsection{(Bounded) Strong Step Preservation}
-\label{Strong Step Preservation}
+\label{ss:Strong Step Preservation}
 
 \bydef{Strong Step Preservation} is a variant of Strong Liveness
 assuming that we have notions of ``atomic'' computations for $A$ as well as for $C$,
@@ -1339,13 +1394,21 @@ and believe we discovered its importance in our 1999 article
 ``Formalizing the Notion of Implementation,
 as Illustrated with Concurrent Garbage Collection''
 \cite{RideauFNI99} (unpublished),
-where we originally called it ``soundness''
+where we originally dubiously dubbed it ``soundness''
 (and called ``safety'' what we now call soundness,
 after Lamport~\cite{LamportSpecify}).
+
 However, a specific variant of this property was famously discovered
 by the MIT hackers who developed ITS in the 1960s \cite{ITS15},
-and dubbed ``PCLSRing'' (pee-cee-luser-ing);
-this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}.
+and dubbed it ``PCLSRing'' (pee-cee-luser-ing);
+this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}:
+a process could stop another process and observe its state,
+and the observed process would never be in the middle of a system call;
+any ongoing system call would be either completed, or restarted,
+or interrupted in such a way that it could be resumed from state purely in userland
+(e.g. with registers pointing to the end of a partially read or written buffer
+before restart of the system call).
+The metaphor used by ITS hackers was that a process could never be caught "with its pants down".
 
 
 \subsubsection{Observability}
@@ -1361,6 +1424,11 @@ That is, if a concrete computation starting from a stable state $c$
 has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
 to a further observable state $c''$ by computing in $C$ without advancing.
+This diagram is somewhat analogous to that of Weak Completeness
+(see subsubsection \ref{sss:Weak Completeness}),
+with abstract and concrete switched
+(however, mind that the direction of functoriality of $\Phi$ is not switched,
+which limits the analogy).
 
 Note however that the notion of advancing used with Observability
 is often different from the notion of advancing used in other contexts
@@ -1392,15 +1460,23 @@ it must always keep the possibility
 of evolving into an observable state, of ``stabilizing'',
 in a way that doesn't require the special knowledge by the external world.
 
-Observability is a composable property:
-given an observable implementations $\Inv\Phi$ of $P$ with $A$
-and $\Inv\Psi$ of $A$ with $C$,
-with notions of advancing such that
-$\Psi$ induces an implementation of $A^s$ with $C^s$
-that is complete (see \ref{ss:completeness}),
-then we can compose the observability as follows,
-then use completeness to deduce a $c'''$ that fulfills the requirements:
+Observability by itself is \emph{not} a composable property:
+given an observable implementations $\Inv\Phi$ of program $P$ with abstract computation $A$,
+and $\Inv\Psi$ of $A$ with concrete computation $C$,
+we can from an interrupted concrete state $c'$ extract a stable abstract state $a''$,
+and from there an abstract program state $p'''$ --- but at that point,
+we haven't identified a concrete state $c'''$ that has $p'''$ as image,
+and so we do not satisfy the condition for an observable implementation of $P$ with $C$:
 \thfig{\observabilityxII}
+
+Now, if the notions of advancing for $A$ and $C$ are such that
+$\Psi$ induces an implementation of $A^s$ with $C^s$
+that is complete (see above subsection \ref{ss:Completeness}),
+then we can compose the observability to get $a'''$ and $p'''$ as previously,
+and use completeness to deduce a $c'''$ from $a'''$, thus fulfilling the requirements.
+Given suitable subsets $A^s$ of $A$ and $C^s$ of $C$,
+the combination of observability and completeness is therefore composable:
+\thfig{\observabilityxIII}
 
 Note however that most programming languages do not provide a standard interface
 to declare safe points and safe arrows,
@@ -1422,13 +1498,15 @@ for abstract programs that do not satisfy some correctness property.
 Usually, this is formalized by just considering an implementation
 of the proper subcomputation of $A$.
 
-Unhappily, some programming languages (such as C) make it easy to inadvertently
-stumble upon ``undefined behavior'',
+Unhappily, some programming languages
+(such as the widely used C programming language \TODOcite{})
+make it easy to inadvertently
+stumble upon ``undefined behavior'' \TODOcite{John Rehger ?},
 at which point typical implementations will go wrong,
 and it is not possible to recover a meaningful abstract observable state
 anymore from the computation ---
-what more, the same language makes it hard to distinguish whether
-you're still observing correct computations, or
+what more, implementations of the same languages may make it hard to distinguish
+whether you're still observing correct computations, or
 are being fed garbage due to previous undefined behavior.
 When such a language, directly or indirectly,
 Observability and other useful implementation properties are only guaranteed
@@ -1524,10 +1602,10 @@ It was the main contribution of our 1999 article\cite{RideauFNI99}.
 %% TODO: maybe make this section its own chapter???
 \section{Combining Implementations}
 
-Implementations being the arrows of a Category (see \ref{ss:ComputationsAsCategories}),
+Implementations being the arrows of a Category (see \ref{ss:Computations as Categories}),
 they themselves constitute a Category the arrows of which are natural transformations.
 All the usual algebraic operations then also apply to the Category of Implementations,
-just as they did to the Category of Computations (see \ref{s:CombiningComputingSystems}).
+just as they did to the Category of Computations (see \ref{s:Combining Computing Systems}).
 Once again, we will focus on just a few operations that are particularly common
 or remarkable when applied to Implementations.
 Examining ways that implementations can be combined is most useful
@@ -1823,7 +1901,7 @@ Selection is a very useful tool,
 that allows to focus on essential issues at hand
 when synthetizing or analyzing the local behavior of an implementation.
 One notable use of it is to model migration,
-as described below in section \ref{ss:Migration}.
+as described below in chapter \ref{ch:Migration}.
 
 
 \subsubsection{Stopping}
@@ -1871,7 +1949,7 @@ In \emph{cooperative} multiprocessing, scheduler computations may only happen
 when the computations execute some special \emph{yield} actions;
 in a \emph{preemptive} multiprocessing, scheduler computations may happen at any time
 via \emph{interrupt} transitions.
-% See section \ref{ss:Concurrent Implementations} below.
+% See section \ref{ss:Concurrent Computations} below.
 
 
 \subsubsection{Runtime Metaprogramming}

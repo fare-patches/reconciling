@@ -497,7 +497,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 %\\usepackage[T1]{fontenc}
 \\usepackage[utf8x]{inputenc}
 \\usepackage{amsmath,amstext,amssymb}
-\\usepackage{pstricks,pst-coil,pst-node,pstcol,pst-eps}
+\\usepackage{pstricks,pst-coil,pst-node,pst-eps}
 " *out*)
     (make-prefix)
     (princ "\\begin{document}
