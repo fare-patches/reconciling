@@ -127,8 +127,6 @@ TO DO
 
 * Write code that runs!
 
-* Get PDF to grok both clickable urls and PSTricks figures at the same time!
-
 * One way would be to keep using PSTricks.
   The main problem is to get the bounding box right to prevent cropping.
   The Right Way(tm) would be to build an abstract interpreter in Lisp.
@@ -160,9 +158,18 @@ TO DO
   we use ps2pdf, and add a clickable web symbol before the breakable url.
   This technique requires a hack to avoid the hyperref-adulterated \url.
 
+* Actually formalize our first-class implementations using Category Theory.
+    http://mathoverflow.net/questions/152497/formalizations-of-category-theory-in-proof-assistants
+    https://github.com/jwiegley/category-theory
+
+* Publish videos:
+    /home/fare/DL/videos/fare/Faré Rideau - First-class implementations-heU8NyX5Hus.mp4
+
 
 Done
 ----
+
+* Get PDF to grok both clickable urls and PSTricks figures at the same time!
 
 * Already integrated data from the following files:
 
