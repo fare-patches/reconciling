@@ -973,7 +973,7 @@ how may we better factor our software systems?
  @para{Reflective Tower of Meta-programs}
  (comment "Controlling with ptrace / with a virtual machine monitor")
  ~
- @para{Another dimension to diagrams! Turtles?}
+ @para{New meta dimension: Puppeteers all the way back!}
  (comment "There again, users specify the 'top' of that dimension"))
 
 (xlide

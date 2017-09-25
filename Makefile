@@ -137,7 +137,7 @@ thesis.x:	ps
 	view.sh build/thesis.ps
 
 thesis.v:	pdf
-	xpdf -z page -fullscreen build/thesis.pdf ${p}
+	xpdf -z page -fullscreen build/thesis.pdf :$${p:-1}
 
 thesis.acro:	pdf
 	acroread build/thesis.pdf

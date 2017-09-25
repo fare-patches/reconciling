@@ -1,5 +1,3 @@
-%% XXXXXX Puppeteers all the way back
-
 \part{Architectural Implications of First-Class Implementations}
 \label{part:Architecture}
 
@@ -186,7 +184,7 @@ this composition of elementary functions
 can also be ``optimized'' by ``deforesting'' intermediate results.
 
 
-\subsection{The World on top, and Turtles all the way to the bottom}
+\subsection{The World on top, and Turtles all the way down}
 
 The semantics tower associated to each computation
 may have many distinguished levels, beside the one ``currently running''.
@@ -466,7 +464,8 @@ The controller will follow relevant signals and
 dynamically control when to incrementally or totally migrate the computation
 from its current implementation to another one.
 As it does, the topmost computation is fixed ---
-or rather, its state keeps making progress while its semantics remain constant.
+or rather, its state keeps making progress while its semantics remain constant
+and/or are refined monotonically.
 
 The Unix equivalent of a controller would be a process that controls another
 using the \Qt{ptrace} system call,\TODOcite{}
@@ -485,15 +484,19 @@ they themselves each have a controller,
 that is itself a computation that has its own controller, and so on.
 Thus the system maintains for every computation
 not a tower but another sequence of controller,
-controller of controller, controller of controller of controller, etc.,
-all the way back to the operating system kernel.
+controller of controller, controller of controller of controller, etc.
+If you think of controllers as puppeteers in the background
+who control the puppet computations in the foreground
+so they perform the show that users wish to interact with,
+then it's puppeteers all the way back, with no ultimate back wall:
+the system can always spawn new puppeteers to control existing ones,
+and even the operating system kernel's debugging console is less ultimate
+than an oscilloscope probing into the hardware.
 
 This adds another dimension to all our computation diagrams,
-different from the left-and-right of computational progress,
-and from the up-and-down of abstraction and implementation.
-We'll represent this third dimension as front and back,
-with fore-computations being controlled by back-computations.
-
+of back-to-front runtime control of computations,
+different from either the left-to-right progress of computations
+or from the up-to-down concretization of computations (or down-to-up abstraction).
 There again, users specify the ``front'' of that dimension,
 whereas the ``back'' is ultimately handled by the system.
 Users can always explicitly control a larger ``depth'' of control in ``front'',
@@ -1827,17 +1830,240 @@ Please see these chapters and sections; their contents will not be repeated here
 
 \section{Robustness: Separate program and metaprogram}
 
+\subsection{Robustness}
+
+One less obvious benefit of First-Class Implementations is Robustness.
+Even most practitioners have trouble predicting Robustness,
+because it requires thinking at a different scale
+than is required for the day-to-day development or operation of software.
+Non-practitioners cannot even fathom Robustness,
+an abstract concept in a domain that is foreign to them.
+Robustness, when present, is not felt:
+it consists in met expectations and other non-events.
+However, all will feel the consequences of the absence of Robustness,
+when software breaks down badly and its maintenance costs balloon.
+But when those consequences are felt,
+the emergency of dealing with those consequences in the short term
+makes it a wrong time to think about robustness in the long run.
+
+The question asked of the software architecture is
+how easy or hard does it make it to write software that is adapted
+to the domain with which the software interacts in the world at large,
+and to maintain this software by modifying it when that domain changes,
+including changes in adversarial ways.
+And the main contribution of an architecture is usually
+to keep things simple and easy to reason about
+in terms of the concepts of its domain of interaction.
+
+There are many ways that an architecture can fail.
+A first failure mode, the complexity failure,
+is for the architecture to introduce too much extrinsic complexity:
+much more complexity than necessary, that developers have to deal with,
+which can arbitrarily increase the cost of using the system to deal with the intended domain.
+In the extreme case, developers can spend a large part of their time dealing
+with issues created by the system itself,
+to the point of being distracted from addressing those of the intended domain.
+A second failure mode, the conceptual failure,
+is for the architecture to be overly simplistic
+and fail to adequately describe the intended domain,
+or to even enable users to properly express the required concepts.
+Users then have to each develop their own workarounds and extensions (if possible at all),
+and have difficulty cooperating with each other
+because the system does not let them communicate using the adequate concepts.
+Sometimes the conceptual failure turns into the complexity failure,
+as users eventually develop convoluted ways of expressing the concepts they need,
+but then have to deal with all the baggage of expressing these concepts
+on top of a system that didn't allow their direct expression.
+These failure modes are of course on a continuum:
+there are many degrees of extrinsic complexity that a system can introduce,
+and many degrees of oversimplification and conceptual inadequacy that it can have.
+
+A different failure mode, the implementation failure,
+is for the architecture to offer adequate concepts to its users,
+but to fail to implement them properly:
+the abstraction provided by the system leaks,
+and developers have to address a large number of edge conditions and weird failure modes;
+the leaks often cause system crashes, or worse,
+are as many security vulnerabilities that expose users to attacks;
+users must constantly work to bridge the unfilled gap
+between the system's promises and what it actually delivers.
+
+There again, this third failure mode can be based an intrinsic or an extrinsic failure:
+An extrinsic failure is when there is nothing wrong with the system's concepts,
+that could logically be implemented right;
+but the work wasn't done properly or wasn't completed,
+and the system was used at a time that it wasn't ready to be used;
+thus users have to face the current failures of the implementation,
+but these failures can be fixed and with enough efforts,
+at a fixed (though maybe large) cost,
+the implementation can be completed and repaired.
+An intrinsic implementation failure is when the gap between the system's promise
+and what it delivers is not just unfilled but unfillable;
+the technology to fill it doesn't exist yet, or is even impossible.
+At one extreme, the system could offer a button ``do what I mean'',
+and while there is a tautological adequacy of concepts between ``what I mean'' and what I mean,
+there is an essentially unfillable gap between this concept and
+what an implementation of it via computer system can offer:
+the problem is not only AI-complete, but me-complete ---
+even with intelligent slaves at my service,
+I cannot escape the responsibility of living my life,
+of defining, communicating, refining and enacting my desires as I interact with the world, etc.
+Similarly, a button ``make this software robust'' could have a perfect conceptual fit
+with the developers' desire for robustness, but
+no automated contraption could ever take any randomly written piece of bad software
+and magically rewrite it in a conceptually clean way that fixes the bugs
+while preserving the ultimate intent of it.
+
+There are also degrees to which the implementation may or may not be good enough.
+At one end of the spectrum, the improperly implemented concepts may be illusions,
+but illusions that remain stable as the world moves,
+and enable planning and contracting between multiple parties.
+The abstraction provided might then provide a great benefit
+well worth sustaining the cost of the implementation failure:
+the cost of maintaining the illusion when possible,
+and otherwise the cost of dealing with its inevitable break-downs.
+These illusions are actually self-sustaining phenomena,
+continually justifying their existence by their benefits after costs.
+At the other end of the spectrum,
+the illusion is a lure, a waste of time and energy that distracts from more worthy endeavors;
+the resources sunk into trying to maintain it exponentially increase the overall suffering
+from the deferred but looming disaster that will occur
+when the illusion inevitably breaks down.
+
+In all cases, whether these two extremes or in-between,
+the notion of implementation failure remains relevant:
+it helps understand the underlying fragility of these phenomena
+should the underlying infrastructure fall apart,
+and also identify the limits of applicability of these phenomena,
+the domain of validity and invalidity where the illusions are or are not worth
+the cost of their maintenance --- and to whom
+(for sometimes, those who decide and benefit are not those who suffer and pay the costs).
+Furthermore, thinking those domains of validity may require considering
+the interactions with the considered systems at various scales in time and space:
+the interaction of one user with one machine in the few seconds or minutes of a usage session;
+the day to day dynamic between developers and software,
+between developers and other developers, between developers and users;
+the month to month economic incentives between users and providers;
+the long term market prospects as the economic situation evolves.
+
+\NOP{
+
+\subsection{The Systems Thinking Tradition}
+
+Thinking about robustness therefore requires a conceptual framework and a discipline
+that most people are not trained to possess and develop.
+Yet there is a long tradition of thinking about systems,
+back to the spanish Scolastics, to historians and economists,
+to biologists, physicists and computer scientists,
+experts in business management or ecosystems. \TODOcite{}
+Relevant concepts include feedback, positive or negative,
+leading to evolutionary arms races and stable equilibria;
+costs and benefits;
+information and complexity, knowledge and error, uncertainty and risks;
+predictions, probabilities, bets, skin in the game;
+survival and reproduction of individuals and populations, of genes and memes;
+goals, incentives, relevance; goal alignment or disalignment,
+cooperation and conflict, peace vs war, markets vs politics;
+bootstrapping vs scaling;
+coordination as cost vs cooperation as benefit;
+opportunity costs, trade, comparative advantages, division of tasks and specialization of labor;
+marginal utility, decisions at the margin; positive vs negative sum games;
+security, attack, defense, strategy, risk model, knowing your enemy, arms race, prizes,
+defense in depth, random sampling, scanning, blue team and red team.
+And of course, Robustness and Fragility.
+
+This tradition is notably at odds with the currently mainstream way
+of thinking of computing in terms of
+programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
+% in recent popular books by Nassim Nicholas Taleb ???
+% http://donellameadows.org/archives/dancing-with-systems/ ????? Not really, yet?
+% http://www.systemdynamics.org/what-is-s/
+}
+
+\subsection{Comparing Architectures}
+
+How can software architectures be compared in terms of robustness?
+The effect of using them can be compared in terms of
+the overall cost of software necessary to deliver given functionality,
+or equivalently, the amount of software that can be delivered for given cost.
+The cost here can be measured in any relevant metric:
+dollar amounts demanded by established consultancies,
+size of code to write,
+hours of development required,
+years of training for developers, etc.
+Can this cost be expected to shrink or to grow when using one architecture rather than the other?
+
+Different architectures will by definition divide the work to be done in different ways;
+it is therefore important to understand that the cost metric that matters is total cost.
+Indeed, it might be that one architecture divides software in smaller tasks than the other one,
+yet still increases costs, because there are more of these smaller tasks,
+that these additional tasks introduce extra communication costs between components,
+extra coordination costs between developers,
+extra rigidity that prevents adaptation when the world changes.
+We argued somewhere else \TODOcite{}
+that this was the case for microkernel architectures,
+that by needlessly dividing kernels into runtime components
+communicating through the microkernel with limited protocols,
+vastly increase runtime and development costs as well as system rigidity,
+at little to no benefit compared to using programming language abstractions
+that provide effect isolation and software modularity at compile-time rather than runtime.
+
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
-One benefit of First-Class Implementations that
-non-practitioners do not usually observe
-(except when it breaks down badly or causes costs to balloon),
-and that even most practitioners often have trouble predicting, is Robustness.
+On the other hand, even without changing the total size of the problem,
+a better architecture can improve the situation by factoring it in a way that
+humans can be better organized to deal with it,
+each task being done by an efficient specialist, rather than
+generalists doing every task inefficiently.
 
-Disconnection and reconnection, session persistence and multiplexing
-(including between heterogenous kinds of terminals),
-local or remote access, \emph{à la} \Qt{screen} or \Qt{tmux}, VNC or RDP, etc.,
-can be obtained ``for free'', at the level of abstraction
+Funding model. Accountability.
+
+There might also be effects that are only visible at a larger scale,
+
+
+expression problem \TODOcite{Felleisen & al.}
+ad hoc vs parametric polymorphism \TODOcite{Strachey}
+
+
+
+\subsection{Separation of concerns}
+
+First-class implementations can increase robustness
+by enabling a well-defined separation of concerns:
+the separations between hyper-computation and hypo-computation,
+between post-computation and ante-computation,
+between fore-computation and back-computation.
+
+These separations make it easier and safer to reason about larger programs,
+
+and each person at each moment only needs to focus on a smaller part of the program,
+that they can more easily specialize in mastering.
+
+
+
+for multiple people,
+or for a same person
+
+Our approach enables sharing meta-level code between programs;
+this shared meta-code can be reasoned about only once,
+and maybe even formally proved correct;
+it is made of composable abstractions.
+
+By contrast, lack of semantic separation means that traditional systems
+will be harder to reason about;
+the increased complexity may be such that systems that do not use reflection
+will be too large and too complex for accurate human or automated reasoning to apply;
+absence of correct reasoning will in turn lead to ever renewed bugs
+and generally bad design that will negatively affect Robustness.
+
+Many features that benefit Robustness are specifically enabled by a Reflective Architecture;
+these features can be obtained ``for free'', at the level of abstraction that users care about,
+when traditional systems make these features extremely expensive,
+and generally only available at quite a low level:
+disconnection and reconnection of computations from the services they depend on;
+persistence of sessions and multiplexing of I/O (including between heterogenous kinds of terminals);
+local or remote access, \emph{à la} \Qt{screen} or \Qt{tmux}, VNC or RDP;
+again Orthogonal Persistence, or Erlang-style resilience.
 
 For instance, a user interacting with a computation would automatically
 enjoy the best interface available,
