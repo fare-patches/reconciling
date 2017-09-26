@@ -1827,6 +1827,15 @@ are Orthogonal Persistence, as discussed in section \ref{s:Orthogonal Persistenc
 and Erlang-style Resilience, as discussed in section \ref{s:Erlang-style Resilience}.
 Please see these chapters and sections; their contents will not be repeated here.
 
+Note that while none of the discussed features may be novel on its own,
+since they each have been implemented before without a Reflective Architecture,
+the combination of these features may itself be novel,
+and perhaps more importantly their composability.
+First-Class implementations offers a unified framework in which these many features
+can be expressed, composed, combined, reused, shared,
+with which these features may build synergies that may not be available
+without such a framework.
+
 
 \section{Robustness: Separate program and metaprogram}
 
@@ -1978,6 +1987,9 @@ programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
 % in recent popular books by Nassim Nicholas Taleb ???
 % http://donellameadows.org/archives/dancing-with-systems/ ????? Not really, yet?
 % http://www.systemdynamics.org/what-is-s/
+% http://sebokwiki.org/wiki/Category:Primary_Reference
+% cybernetics
+% old VUB thing?
 }
 
 \subsection{Comparing Architectures}
@@ -1985,7 +1997,9 @@ programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
 How can software architectures be compared in terms of robustness?
 The effect of using them can be compared in terms of
 the overall cost of software necessary to deliver given functionality,
-or equivalently, the amount of software that can be delivered for given cost.
+or conversely, the amount of software that can be delivered for given cost
+--- we'll call this latter quantity the \bydef{semantic intensity} of the code
+(inasmuch as it is quantifiable or at least conceptually so).
 The cost here can be measured in any relevant metric:
 dollar amounts demanded by established consultancies,
 size of code to write,
@@ -2008,41 +2022,113 @@ vastly increase runtime and development costs as well as system rigidity,
 at little to no benefit compared to using programming language abstractions
 that provide effect isolation and software modularity at compile-time rather than runtime.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
-
 On the other hand, even without changing the total size of the problem,
 a better architecture can improve the situation by factoring it in a way that
-humans can be better organized to deal with it,
-each task being done by an efficient specialist, rather than
-generalists doing every task inefficiently.
+humans can be better organized to deal with it.
+For instance, one software architecture (or lack thereof)
+might have each developer (or at least each group of developers)
+write all aspect of all software as generalists;
+a better software architecture might allow for division of labor
+such that parts of the software can be shared between many developers;
+an even better software architecture might enable specialization of tasks,
+whereby each piece of software is further written by an efficient specialist
+rather than an inefficient generalist.
+To ensure that the skills and incentives of the many cooperating developers
+are both aligned and relevant,
+comes the question of how developers are funded and how they are kept accountable for their work.
+What we call ``software architecture'' at this point might then also include
+aspects that are more ``social'' than purely technical, such as
+licensing models (free software vs proprietary software vs secret software),
+funding models (software vendors vs service providers vs user consortia),
+management models (waterfall vs agile vs other models), etc.
+We will discuss those aspects in the next chapter \ref{ch:Social Architecture},
+inasmuch as a Reflective Architecture has such social implications.
 
-Funding model. Accountability.
+Note that architectural effects are only visible at a large enough scale.
+Writing a ``hello world'' test, a schoolbook exercise, or even a short program,
+may not exercise much of the differences between two architectures
+--- or it may exercise superficial features of how well the libraries readily available
+on one architecture (and mastered by the programmer at hand)
+compare to those readily available on the other (given the ignorance of them by the same programmer)
+without telling much on the long term prospects of either architecture.
+To compare architecture requires thinking in terms of software large enough
+to require cooperation between many developers
+(or, then again, methods through which software may be kept small enough
+not to require such cooperation;
+and also how these two concerns can sometimes be at odds,
+as some methods might be detrimental in one way and beneficial in the other).
 
-There might also be effects that are only visible at a larger scale,
+For instance, the expression problem \TODOcite{Felleisen & al.}
+challenges programming languages with the task of allowing the extension of existing programs,
+to either allow the handling of more data structures by the same functions,
+or the processing of the same data structures by more functions,
+or both.
+This challenge is only relevant because indeed programs have to evolve,
+sometimes to handle more cases,
+sometimes handle more elaborate computations on the same kinds of data.
+The two complementary classic approaches to solving this expression problem,
+ad hoc polymorphism and parametric polymorphism \TODOcite{Strachey},
+are each more or less relevant depending on which kind of evolution happens more frequently
+--- and combining the two of them nicely is relevant when future software evolution
+will not predictably always be of the same one of those two kinds.
 
 
-expression problem \TODOcite{Felleisen & al.}
-ad hoc vs parametric polymorphism \TODOcite{Strachey}
+\subsection{Separations of Meta-concerns}
 
-
-
-\subsection{Separation of concerns}
-
-First-class implementations can increase robustness
-by enabling a well-defined separation of concerns:
+A reflective architecture based on first-class implementations can increase robustness
+by enabling well-defined separations of concerns that are not possible without them:
 the separations between hyper-computation and hypo-computation,
 between post-computation and ante-computation,
 between fore-computation and back-computation.
 
-These separations make it easier and safer to reason about larger programs,
+Each of these separations can indeed increase \emph{semantic intensity}.
+On the one hand, they can reduce overall code complexity for a given set of features,
+by sharing large parts of meta-level code
+(i.e., hypo-computations, pre-computations and back-computations)
+between computations that would otherwise have to duplicate the same functionality the hard way.
+On the other hand, these separations enable division of labor along lines of responsibility
+that allow for higher specialization: the developers who write that meta-level code
+can be more productive writing that code than being application developers,
+whereas application developers can be more productive using that meta-level code
+than evaluating its effects by hand (for which they would make a lot of mistakes).
 
-and each person at each moment only needs to focus on a smaller part of the program,
-that they can more easily specialize in mastering.
+What more, this separation of concerns encourages the development and use
+of \emph{domain specific languages} (DSLs) that serve as interfaces
+between those various base- and meta- levels.
+And each of these DSLs is an opportunity to reduce extrinsic complexity,
+and instead provide a language that is exactly fit to the purpose of developing
+the application at hand --- and maintaining it as its evolves.
+Note that DSLs are already possible without first-class implementations,
+with a lot of the same benefits.
 
+But a reflective architecture based on first-class implementations
+can also increase the \emph{semantic intensity} of DSLs,
+i.e. both increase the benefits of and reduce their costs:
+On the one hand, the reflective architecture makes it possible to write
+generic tooling to support DSLs: debuggers, static analyzers, dynamic profilers,
+and all the usual code instrumentations that are
+so hard to generalize without first-class implementations.
+On the other hand, a reflective architecture based upon
+well-defined semantic relationships between first-class implementations
+makes it easier to reason about code,
+compared to not using reflection at all, or
+compared to using reflection without explicit such relationships.
 
+What more, even when there is indeed an intrinsically unbridgeable semantic gap
+between intensional concepts that humans want to manipulate
+and extensional realizations of these concepts by metaprograms,
+a reflective architecture, by increasing the semantic intensity of computations,
+displaces the equilibria for these illusions from one extreme to the other:
+towards more useful, self-sustaining phenomena
+and fewer harmful, self-defeating mirages.
+That means that more DSLs can be written as language abstractions
+that serve as contracts between user and implementers, such that
+users can safely ignore the implementation details
+while implementers can affordably maintain a bridge across that unfillable gap
+between human intension and machine extension.
 
-for multiple people,
-or for a same person
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
 
 Our approach enables sharing meta-level code between programs;
 this shared meta-code can be reasoned about only once,
@@ -2217,6 +2303,7 @@ running as a server in a separate process.
 
 
 \chapter{Social Architecture}
+\label{ch:Social Architecture}
 
 The main benefit we envision for a reflective architecture is in
 how it enables a different social organization of users and developers,
