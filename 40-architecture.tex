@@ -1994,11 +1994,16 @@ programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
 
 \subsection{Comparing Architectures}
 
-How can software architectures be compared in terms of robustness?
-The effect of using them can be compared in terms of
-the overall cost of software necessary to deliver given functionality,
-or conversely, the amount of software that can be delivered for given cost
---- we'll call this latter quantity the \bydef{semantic intensity} of the code
+Two pieces of software that try to do more or less the same thing
+can be compared with respect to many dimensions including robustness.
+Now how can software architectures be compared in terms of robustness,
+when they don't embody two fixed collections of programs with pairwise comparable purposes,
+but instead frameworks, contexts and traditions inside which to write very different programs
+with different delineations for software features?
+The effect of using those respective architectures can be compared in terms of
+the overall cost of software necessary to deliver given functionality with the same quality,
+or conversely, the amount of software of given quality that can be delivered for given cost
+--- we'll call this latter quantity the \bydef{semantic intensity} of the code at given quality
 (inasmuch as it is quantifiable or at least conceptually so).
 The cost here can be measured in any relevant metric:
 dollar amounts demanded by established consultancies,
@@ -2029,13 +2034,17 @@ For instance, one software architecture (or lack thereof)
 might have each developer (or at least each group of developers)
 write all aspect of all software as generalists;
 a better software architecture might allow for division of labor
-such that parts of the software can be shared between many developers;
+such that parts of the software can be shared between many developers,
+so it only has to be reasoned about, written and debugged once;
 an even better software architecture might enable specialization of tasks,
 whereby each piece of software is further written by an efficient specialist
-rather than an inefficient generalist.
+rather than an inefficient generalist, so it is more proficient people
+doing the reasoning, writing and debugging of each piece of software.
+
 To ensure that the skills and incentives of the many cooperating developers
 are both aligned and relevant,
-comes the question of how developers are funded and how they are kept accountable for their work.
+then comes the question of how developers are funded
+and how they are kept accountable for their work.
 What we call ``software architecture'' at this point might then also include
 aspects that are more ``social'' than purely technical, such as
 licensing models (free software vs proprietary software vs secret software),
@@ -2058,7 +2067,7 @@ not to require such cooperation;
 and also how these two concerns can sometimes be at odds,
 as some methods might be detrimental in one way and beneficial in the other).
 
-For instance, the expression problem \TODOcite{Felleisen & al.}
+For instance, the expression problem \TODOcite{Wadler, Felleisen & al.}
 challenges programming languages with the task of allowing the extension of existing programs,
 to either allow the handling of more data structures by the same functions,
 or the processing of the same data structures by more functions,
@@ -2071,6 +2080,33 @@ ad hoc polymorphism and parametric polymorphism \TODOcite{Strachey},
 are each more or less relevant depending on which kind of evolution happens more frequently
 --- and combining the two of them nicely is relevant when future software evolution
 will not predictably always be of the same one of those two kinds.
+
+\subsection{New Opportunities and Their Cost}
+
+A trivial but ultimately bad argument in favor of such a reflective architecture
+is that this architecture only adds new ways of factoring software
+without removing existing traditional ways of writing the same software;
+therefore, goes the argument, at best the architecture will improve the situation
+of code by offering some better ways of writing software,
+and at worst it will leave the situation unchanged as the same ways can be used.
+
+The argument however is flawed because it neglects the overhead costs
+of using the architecture itself: the cost of writing all the infrastructure,
+the cost of sticking to the discipline of observability,
+the mental cost in terms of additional concepts for the developers to be aware of,
+the cost of dealing with many distinct additional ways of doing the same thing
+and mentally or programmatically bridging the impedance mismatch between
+the new variants of software.
+When all these overhead costs are taken into account, the architecture
+\emph{must} actually bring noticeably better new ways of writing software,
+or else there is no benefit to match these costs --- not to mention the costs of change.
+
+On the other hand, it is also important to realize that most of the costs involved are
+indeed fixed costs, plus maybe a small constant overhead
+when developing software and when running it.
+Therefore, if the architecture does offer sensible benefits
+on \emph{some} wide enough classes of problems,
+then its costs can be justified at least for software involving those problems.
 
 
 \subsection{Separations of Meta-concerns}
@@ -2085,12 +2121,16 @@ Each of these separations can indeed increase \emph{semantic intensity}.
 On the one hand, they can reduce overall code complexity for a given set of features,
 by sharing large parts of meta-level code
 (i.e., hypo-computations, pre-computations and back-computations)
-between computations that would otherwise have to duplicate the same functionality the hard way.
+between computations that would otherwise have to duplicate the same functionality the hard way:
+they can share underlying runtimes, compilers, controllers,
+that in traditional systems would be inlined in each of the programs
+and hard to impossible to separate from these programs.
 On the other hand, these separations enable division of labor along lines of responsibility
-that allow for higher specialization: the developers who write that meta-level code
-can be more productive writing that code than being application developers,
-whereas application developers can be more productive using that meta-level code
-than evaluating its effects by hand (for which they would make a lot of mistakes).
+that allow for higher specialization:
+the developers who write those meta-level components can be more productive writing that code
+than being application developers,
+whereas application developers can be more productive using those meta-level components
+than by inlining their effects by hand (for which they would make a lot of mistakes).
 
 What more, this separation of concerns encourages the development and use
 of \emph{domain specific languages} (DSLs) that serve as interfaces
@@ -2105,7 +2145,8 @@ But a reflective architecture based on first-class implementations
 can also increase the \emph{semantic intensity} of DSLs,
 i.e. both increase the benefits of and reduce their costs:
 On the one hand, the reflective architecture makes it possible to write
-generic tooling to support DSLs: debuggers, static analyzers, dynamic profilers,
+generic tooling to simultaneously support all DSLs:
+debuggers, static analyzers, dynamic profilers,
 and all the usual code instrumentations that are
 so hard to generalize without first-class implementations.
 On the other hand, a reflective architecture based upon
@@ -2127,8 +2168,9 @@ users can safely ignore the implementation details
 while implementers can affordably maintain a bridge across that unfillable gap
 between human intension and machine extension.
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+\subsection{Robustness-enhancing features}
 
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
 
 Our approach enables sharing meta-level code between programs;
 this shared meta-code can be reasoned about only once,
