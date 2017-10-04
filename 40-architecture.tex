@@ -2,6 +2,7 @@
 \label{part:Architecture}
 
 \chapter{A Reflective Runtime Architecture}
+\label{ch:A Reflective Runtime Architecture}
 
 \section{Runtime Architecture}
 
@@ -1809,60 +1810,120 @@ and to control their side-effects.
 
 \section{New Features}
 
-Less trivial to assess than performance, but still pretty obvious to observe,
-the benefits of First-Class Implementations include many software features
-that now become cheap and universal
-when they were previously expensive and reserved for specific uses,
-or sometimes even prohibitively expensive or impossible without heroic efforts.
-Chapter \ref{ch:Migration} on Migration and
-chapter \ref{ch:Transformations} on Natural Transformations of Implementations,
-and to a lesser point chapter \ref{ch:Programming with FCI}
-on Programming with First-Class Implementations,
-give many details on such features.
-While migrating processes from one machine to another while it's running
-is the most spectacular immediately understandable application of First-Class Implementations,
-other features that they enable,
-that will probably more deeply change the way people write software,
-are Orthogonal Persistence, as discussed in section \ref{s:Orthogonal Persistence},
-and Erlang-style Resilience, as discussed in section \ref{s:Erlang-style Resilience}.
-Please see these chapters and sections; their contents will not be repeated here.
+Obvious to observe yet less obvious to assess among the benefits of First-Class Implementations,
+are the many software features that they enable.
+Unlike higher performance, that is evidently worth
+the costs it reduces while for achieving the same results
+and the ability to reach previously unatteignable goals,
+it isn't straightforward it is to see what any particular new feature is worth.
+Is it just an expensive gadget that only looks nice the first time you see it on display?
+Or is it a change with a deep and broad impact on how things will thereafter be done?
+Yet, though it is hard to evaluate these changes,
+it is still pretty obvious to observe that they exist:
+some features were indeed enabled (or weren't), and ultimately,
+new such features are how better software
+can qualitatively change the life of users rather than improving it in a merely quantitative way.
 
-Note that while none of the discussed features may be novel on its own,
-since they each have been implemented before without a Reflective Architecture,
-the combination of these features may itself be novel,
-and perhaps more importantly their composability.
+The features enabled by First-Class Implementations were already described
+in chapters \ref{ch:Programming with FCI} to \ref{ch:A Reflective Runtime Architecture}.
+The contents of these chapters will not be repeated,
+but here are some remarks on the significance of these features.
+
+Some software features enabled by First-Class Implementations can be properly considered novel,
+such as runtime navigation of the semantic tower
+(see chapter \ref{ch:Programming with FCI}).
+However most of the discussed features are novel on their own,
+since they each have been implemented before without a Reflective Architecture;
+still, the combination of these features may itself be novel,
+and perhaps more importantly their \emph{composability}:
 First-Class implementations offers a unified framework in which these many features
 can be expressed, composed, combined, reused, shared,
 with which these features may build synergies that may not be available
 without such a framework.
 
+First-Class Implementations make some features cheap and universal
+when they were previously expensive and reserved for specific uses,
+or sometimes even prohibitively expensive or impossible without heroic efforts,
+such as Migration (see chapter \ref{ch:Migration})
+or various Code Instrumentations (see chapter \ref{ch:Transformations}).
+Yet, while migrating processes from one machine to another while it's running
+is the most spectacular immediately understandable application of First-Class Implementations,
+the features that promise a deeper change in the way people write software might be
+some that have existed for decades in some systems
+but never could previously be incrementally added to other systems:
+Orthogonal Persistence (see section \ref{s:Orthogonal Persistence}),
+and Erlang-style Resilience (see section \ref{s:Erlang-style Resilience}).
+
+In any case, First-Class Implementations offer a promiseful approach
+to implementing a lot of ``non-functional'' requirements of software
+that impact not just the quality of software written,
+but the way software is written.
+
 
 \section{Robustness: Separate program and metaprogram}
 
-\subsection{Robustness}
+\subsection{Code Quality by Any Other Name}
 
 One less obvious benefit of First-Class Implementations is Robustness.
-Even most practitioners have trouble predicting Robustness,
-because it requires thinking at a different scale
-than is required for the day-to-day development or operation of software.
+Here by \bydef{Robustness} we will attempt to at least partially formalize
+the notion of Code Quality, including Readability, Writability, Understandability,
+Reasonability, Debuggability, Maintainability, and
+whatever other ``-abilities'' and ``non-functional requirements'' code may possess
+that people do not usually know how to usefully measure and compare.
+The notion is of course partly subjective, as what is easy to understand for one person
+may be hard to understand for another and vice versa,
+probably depending on intellectual factors both innate and acquired,
+the latter including personal knowledge as well as cultural practices.
+Yet, assuming that at least a few people in a development team can master the concepts,
+we will argue the contributions, limitations or potentials
+that a reflective architecture brings on the table that a traditional architecture doesn't.
+% Can code monkeys build more than pyramids, if directed by actual software engineers
+% following plans by actual software architects?
+
+Now, even taking into account subjective factors,
+even most practitioners have trouble evaluating the Robustness of a body of code,
+much less predicting what effects on Robustness certain practices will have.
+Indeed, evaluating Robustness requires thinking at a different scale
+than is required for the day-to-day development or operation of software;
+furthermore, predicting Robustness requires imagining potentials of future development
+and the counterfactuals of alternative development histories
+in addition to looking at the results of actual past development.
 Non-practitioners cannot even fathom Robustness,
-an abstract concept in a domain that is foreign to them.
+because in addition to the above,
+it is an abstract concept in a domain that is foreign to them.
+
 Robustness, when present, is not felt:
 it consists in met expectations and other non-events.
 However, all will feel the consequences of the absence of Robustness,
-when software breaks down badly and its maintenance costs balloon.
-But when those consequences are felt,
-the emergency of dealing with those consequences in the short term
-makes it a wrong time to think about robustness in the long run.
+when software breaks down badly, its maintenance costs balloon,
+or some crime or other catastrophe makes this absence all too obvious.
+Yet when these consequences are felt,
+the emergency of dealing with these consequences in the short term
+also makes it a wrong time to think about Robustness in the long run.
+Therefore the right time to think about Robustness is now:
+not every minute, not necessarily every day,
+but probably every week, every month and every year.
+It must be part of every development team's concerns,
+and for each scale at which software design and planning happens,
+people who understand it at that scale must be involved.
 
 The question asked of the software architecture is
-how easy or hard does it make it to write software that is adapted
+how easy or hard does the architecture make it
+for developers to write software that is adapted
 to the domain with which the software interacts in the world at large,
-and to maintain this software by modifying it when that domain changes,
+and then for developers to maintain this software by modifying it when that domain changes,
 including changes in adversarial ways.
 And the main contribution of an architecture is usually
 to keep things simple and easy to reason about
 in terms of the concepts of its domain of interaction.
+
+
+\subsection{Defining Robustness Negatively}
+
+Robustness isn't felt but its absence is, which makes it hard to formalize what Robustness is;
+but by contrast it makes it relatively easy to define what Robustness isn't,
+or rather, to define the categories of badness the presence of which constitutes
+the opposite of Robustness.
 
 There are many ways that an architecture can fail.
 A first failure mode, the complexity failure,
@@ -1954,6 +2015,7 @@ the day to day dynamic between developers and software,
 between developers and other developers, between developers and users;
 the month to month economic incentives between users and providers;
 the long term market prospects as the economic situation evolves.
+
 
 \NOP{
 
@@ -2050,7 +2112,7 @@ aspects that are more ``social'' than purely technical, such as
 licensing models (free software vs proprietary software vs secret software),
 funding models (software vendors vs service providers vs user consortia),
 management models (waterfall vs agile vs other models), etc.
-We will discuss those aspects in the next chapter \ref{ch:Social Architecture},
+We will discuss those aspects in the next chapter \ref{s:Social Architecture},
 inasmuch as a Reflective Architecture has such social implications.
 
 Note that architectural effects are only visible at a large enough scale.
@@ -2171,6 +2233,12 @@ between human intension and machine extension.
 \subsection{Robustness-enhancing features}
 
 {~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+
+The previous subsection was about general benefits
+of a more semantically intensive architecture:
+robustness, simplicity, reduced costs, etc.
+But a reflective architecture, beyond the simplifications and factorings,
+enables specific features that contribute to robustness.
 
 Our approach enables sharing meta-level code between programs;
 this shared meta-code can be reasoned about only once,
@@ -2344,8 +2412,8 @@ Also there need not be the performance penalty of a runtime interpreter
 running as a server in a separate process.
 
 
-\chapter{Social Architecture}
-\label{ch:Social Architecture}
+\section{Social Architecture}
+\label{s:Social Architecture}
 
 The main benefit we envision for a reflective architecture is in
 how it enables a different social organization of users and developers,
