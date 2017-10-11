@@ -1907,12 +1907,13 @@ It must be part of every development team's concerns,
 and for each scale at which software design and planning happens,
 people who understand it at that scale must be involved.
 
-The question asked of the software architecture is
+Now, when trying to judge a software architecture from the point of view of Robustness,
+the question asked is:
 how easy or hard does the architecture make it
 for developers to write software that is adapted
 to the domain with which the software interacts in the world at large,
 and then for developers to maintain this software by modifying it when that domain changes,
-including changes in adversarial ways.
+including changes in adversarial ways?
 And the main contribution of an architecture is usually
 to keep things simple and easy to reason about
 in terms of the concepts of its domain of interaction.
@@ -1924,6 +1925,9 @@ Robustness isn't felt but its absence is, which makes it hard to formalize what 
 but by contrast it makes it relatively easy to define what Robustness isn't,
 or rather, to define the categories of badness the presence of which constitutes
 the opposite of Robustness.
+As regards the contribution of software architecture to Robustness,
+this means looking at the kinds of systemic software failures
+that software architectures may lead to.
 
 There are many ways that an architecture can fail.
 A first failure mode, the complexity failure,
@@ -1945,17 +1949,19 @@ as users eventually develop convoluted ways of expressing the concepts they need
 but then have to deal with all the baggage of expressing these concepts
 on top of a system that didn't allow their direct expression.
 These failure modes are of course on a continuum:
-there are many degrees of extrinsic complexity that a system can introduce,
-and many degrees of oversimplification and conceptual inadequacy that it can have.
+there are infinitely many degrees of extrinsic complexity
+that a system can introduce on some aspects of the software,
+and infinitely many degrees of oversimplification and conceptual inadequacy
+that it can simultaneously have on other aspects of the software.
 
 A different failure mode, the implementation failure,
 is for the architecture to offer adequate concepts to its users,
 but to fail to implement them properly:
-the abstraction provided by the system leaks,
-and developers have to address a large number of edge conditions and weird failure modes;
-the leaks often cause system crashes, or worse,
-are as many security vulnerabilities that expose users to attacks;
-users must constantly work to bridge the unfilled gap
+the abstraction provided by the system may leak,
+and developers will then have to address a large number of edge conditions and weird failure modes;
+the leaks might then cause frequent system crashes, or worse,
+they can be as many security vulnerabilities that expose users to attacks;
+users must therefore constantly work to bridge the unfilled gap
 between the system's promises and what it actually delivers.
 
 There again, this third failure mode can be based an intrinsic or an extrinsic failure:
@@ -1979,7 +1985,7 @@ even with intelligent slaves at my service,
 I cannot escape the responsibility of living my life,
 of defining, communicating, refining and enacting my desires as I interact with the world, etc.
 Similarly, a button ``make this software robust'' could have a perfect conceptual fit
-with the developers' desire for robustness, but
+with the developers' desire for Robustness, but
 no automated contraption could ever take any randomly written piece of bad software
 and magically rewrite it in a conceptually clean way that fixes the bugs
 while preserving the ultimate intent of it.
@@ -2057,8 +2063,8 @@ programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
 \subsection{Comparing Architectures}
 
 Two pieces of software that try to do more or less the same thing
-can be compared with respect to many dimensions including robustness.
-Now how can software architectures be compared in terms of robustness,
+can be compared with respect to many dimensions including Robustness.
+Now how can software architectures be compared in terms of Robustness,
 when they don't embody two fixed collections of programs with pairwise comparable purposes,
 but instead frameworks, contexts and traditions inside which to write very different programs
 with different delineations for software features?
@@ -2072,7 +2078,8 @@ dollar amounts demanded by established consultancies,
 size of code to write,
 hours of development required,
 years of training for developers, etc.
-Can this cost be expected to shrink or to grow when using one architecture rather than the other?
+Can this cost be expected to shrink or to grow in the long run
+when making one architectural choice over the other?
 
 Different architectures will by definition divide the work to be done in different ways;
 it is therefore important to understand that the cost metric that matters is total cost.
@@ -2102,6 +2109,12 @@ an even better software architecture might enable specialization of tasks,
 whereby each piece of software is further written by an efficient specialist
 rather than an inefficient generalist, so it is more proficient people
 doing the reasoning, writing and debugging of each piece of software.
+By constrast, a bad software architecture might add so much incidental complexity
+that the system is too big and too hard for any human
+(or any automated system) to reason about, or to simplify.
+Code will then accumulate that is ever harder to understand,
+leading to ever renewed bugs and security vulnerabilities
+that no one is competent to fully eliminate.
 
 To ensure that the skills and incentives of the many cooperating developers
 are both aligned and relevant,
@@ -2143,14 +2156,28 @@ are each more or less relevant depending on which kind of evolution happens more
 --- and combining the two of them nicely is relevant when future software evolution
 will not predictably always be of the same one of those two kinds.
 
+Now actual measure of large scale consequences of architectural choices big and small
+are not generally affordable if possible at all.
+Yet it is possible to think rationally about such choices to make better choices than random.
+What more, even ``making choices at random'' presupposes a random distribution,
+and thus a framing of the questions that matter.
+Framing the questions in a different way,
+based on a different \bydef{paradigm} \cite{Gabriel:2012:SPL:2384592.2384611},
+can lead to very different distribution of questions and of ``random'' answers.
+He who controls what questions are considered relevant may have more influence on the outcome
+than those who make the individual decisions based on the paradigm.
+And especially so without the means to make much in terms of large scale experiments,
+it is very important to have good theories on what are architectural questions that matter.
+
 \subsection{New Opportunities and Their Cost}
 
-A trivial but ultimately bad argument in favor of such a reflective architecture
+A trivial but ultimately bad argument in favor of a reflective architecture
 is that this architecture only adds new ways of factoring software
 without removing existing traditional ways of writing the same software;
 therefore, goes the argument, at best the architecture will improve the situation
 of code by offering some better ways of writing software,
 and at worst it will leave the situation unchanged as the same ways can be used.
+In other words, because it is an extension of existing architectures, it is better.
 
 The argument however is flawed because it neglects the overhead costs
 of using the architecture itself: the cost of writing all the infrastructure,
@@ -2162,14 +2189,21 @@ the new variants of software.
 When all these overhead costs are taken into account, the architecture
 \emph{must} actually bring noticeably better new ways of writing software,
 or else there is no benefit to match these costs --- not to mention the costs of change.
+A discussion of the effect of reflection on Robustness must therefore study
+the consequences of actually using the reflective features,
+and not cop out by merely mentioning the system's potential for not using them.
 
-On the other hand, it is also important to realize that most of the costs involved are
-indeed fixed costs, plus maybe a small constant overhead
-when developing software and when running it.
+On the other hand, it is also important to realize that most of the costs involved
+in using a reflective system are indeed fixed costs,
+plus maybe a very small factor overhead when developing software and when running it.
 Therefore, if the architecture does offer sensible benefits
 on \emph{some} wide enough classes of problems,
 then its costs can be justified at least for software involving those problems.
-
+What more, in the case of a reflective system, these cost are further reduced
+(or sometimes negated) by the previously discussed performance enhancements,
+which makes it quite plausible that reflective features may come ``for free''
+(or be paid for already), unlike what would be the case
+if random useless features had been grafted onto an existing system.
 
 \subsection{Separations of Meta-concerns}
 
@@ -2232,34 +2266,47 @@ between human intension and machine extension.
 
 \subsection{Robustness-enhancing features}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{}
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{} \par \noindent %
+%
+The previous subsection was about general ways that
+any architecture with higher semantic intensity benefits Robustness.
+But a reflective architecture, beyond bringing simpler ways to factor code,
+enables specific features and simplifications that contribute to Robustness
+once you paid the entry cost of using the architecture.
 
-The previous subsection was about general benefits
-of a more semantically intensive architecture:
-robustness, simplicity, reduced costs, etc.
-But a reflective architecture, beyond the simplifications and factorings,
-enables specific features that contribute to robustness.
+A reflective architecture offers the ability to navigate the semantic of software
+at multiple composable levels of abstraction along the hypo/hyper dimension
+and to instrument code with logging, debugging, access control, etc.,
+all \emph{at the level of abstraction that users care about}.
+These abilities exist in non-reflective architectures,
+but they are expensive and only available for special purposes,
+whereas they become universally available for marginally free with a reflective architecture.
 
-Our approach enables sharing meta-level code between programs;
-this shared meta-code can be reasoned about only once,
-and maybe even formally proved correct;
-it is made of composable abstractions.
+A reflective architecture also offers the ability do dynamically control the effects of software
+at multiple composable depths along the fore/back dimension,
+once again \emph{at the level of control that users care about}.
+Users can thus dynamically
+disconnect and reconnect computations from the services they depend on,
+persist sessions and multiplex of I/O (including between heterogenous kinds of terminals),
+access services locally or remotely,
+automatically restart failed computations, etc.
+Once again, special-purpose variants of such abilities are offered by programs or services
+such as GNU \Qt{screen} or \Qt{tmux}, VNC or RDP, \Qt{autossh} or \Qt{mosh},
+\Qt{qemu} or VirtualBox, various database servers or robust languages (such as Erlang), etc.
+However without reflection not only are these abilities not general,
+they are only available at a relatively low-level and they do not compose easily if at all.
+A reflective architecture allows for pervasive availability of those features
+at all levels of abstraction.
 
-By contrast, lack of semantic separation means that traditional systems
-will be harder to reason about;
-the increased complexity may be such that systems that do not use reflection
-will be too large and too complex for accurate human or automated reasoning to apply;
-absence of correct reasoning will in turn lead to ever renewed bugs
-and generally bad design that will negatively affect Robustness.
-
-Many features that benefit Robustness are specifically enabled by a Reflective Architecture;
-these features can be obtained ``for free'', at the level of abstraction that users care about,
-when traditional systems make these features extremely expensive,
-and generally only available at quite a low level:
-disconnection and reconnection of computations from the services they depend on;
-persistence of sessions and multiplexing of I/O (including between heterogenous kinds of terminals);
-local or remote access, \emph{à la} \Qt{screen} or \Qt{tmux}, VNC or RDP;
-again Orthogonal Persistence, or Erlang-style resilience.
+% XXX TODO: Have a section in previous chapter about ante/post computations.
+% Cite Lisp and Racket. JIT. etc.
+More classically, a reflective architecture offers the ability to generate programs
+at multiple composable stages of evaluation along the ante/post dimension,
+as always \emph{at the level of staging that users care about}.
+Users can thus dynamically issue queries that will be properly typechecked and compiled,
+interact with the code and modify it,
+partially evaluate code to specialize it to the information they are interested in,
+runtime based on actually observed data patterns and user requests,
 
 For instance, a user interacting with a computation would automatically
 enjoy the best interface available,
