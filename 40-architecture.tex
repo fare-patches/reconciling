@@ -2266,37 +2266,45 @@ between human intension and machine extension.
 
 \subsection{Robustness-enhancing features}
 
-{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{} \par \noindent %
-%
-The previous subsection was about general ways that
-any architecture with higher semantic intensity benefits Robustness.
-But a reflective architecture, beyond bringing simpler ways to factor code,
-enables specific features and simplifications that contribute to Robustness
+The previous subsection was about how reflection improves semantic intensity,
+and how this by itself benefits Robustness.
+But a reflective architecture not only brings generally simpler ways to factor code,
+it also enables features that specifically contribute to Robustness,
 once you paid the entry cost of using the architecture.
 
-A reflective architecture offers the ability to navigate the semantic of software
+{~}\\ \noindent XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX \\{} \par \noindent %
+%
+
+A reflective architecture offers the ability to navigate the semantics of software
 at multiple composable levels of abstraction along the hypo/hyper dimension
 and to instrument code with logging, debugging, access control, etc.,
-all \emph{at the level of abstraction that users care about}.
-These abilities exist in non-reflective architectures,
+all \emph{at the level of abstraction that users care about},
+and thus with minimal overhead in terms of complexity of use.
+These abilities XXXXXX
+exist to some degree in non-reflective architectures,
 but they are expensive and only available for special purposes,
 whereas they become universally available for marginally free with a reflective architecture.
 
 A reflective architecture also offers the ability do dynamically control the effects of software
 at multiple composable depths along the fore/back dimension,
-once again \emph{at the level of control that users care about}.
+once again \emph{at the level of control that users care about},
+using universal tools pervasively available at all levels of abstraction.
 Users can thus dynamically
 disconnect and reconnect computations from the services they depend on,
 persist sessions and multiplex of I/O (including between heterogenous kinds of terminals),
 access services locally or remotely,
 automatically restart failed computations, etc.
+
 Once again, special-purpose variants of such abilities are offered by programs or services
 such as GNU \Qt{screen} or \Qt{tmux}, VNC or RDP, \Qt{autossh} or \Qt{mosh},
 \Qt{qemu} or VirtualBox, various database servers or robust languages (such as Erlang), etc.
 However without reflection not only are these abilities not general,
 they are only available at a relatively low-level and they do not compose easily if at all.
-A reflective architecture allows for pervasive availability of those features
-at all levels of abstraction.
+Also, users and developers must choose before the program is started whether the interface
+with be textual or graphical, mobile or ``desktop'', etc.;
+when disconnecting and reconnecting from a different computer, that interface will be either
+too little or too much considering the computing power of the available terminal,
+the communication bandwidth and latency, the resources of the developer, etc.
 
 % XXX TODO: Have a section in previous chapter about ante/post computations.
 % Cite Lisp and Racket. JIT. etc.
@@ -2306,21 +2314,10 @@ as always \emph{at the level of staging that users care about}.
 Users can thus dynamically issue queries that will be properly typechecked and compiled,
 interact with the code and modify it,
 partially evaluate code to specialize it to the information they are interested in,
-runtime based on actually observed data patterns and user requests,
+optimize code based on actually observed data patterns and user requests at runtime,
+use the full power of a large interactive environment while
+running code on small embedded devices, etc.
 
-For instance, a user interacting with a computation would automatically
-enjoy the best interface available,
-whether from a text terminal, a graphical interface, mobile device, etc.,
-depending on what hardware (or emulation thereof) he is currently using.
-Where this vastly improves upon traditional systems is that
-all computations can benefit from a high-level interface at their level of abstraction,
-and that disconnecting and reconnecting an interface, multiplexing between multiple interfaces, etc.,
-is made available automatically by the system:
-instead of having just \Qt{screen} or \Qt{tmux} providing persistent connection and multiplexing
-for virtual text terminals,
-or \Qt{vnc} and such providing persistent reconnection for graphical interfaces
-and window managers providing multiplexing,
-these services...
 
 \section{Simplicity: Separate program and metaprogram}
 
