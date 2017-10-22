@@ -1924,10 +1924,11 @@ in terms of the concepts of its domain of interaction.
 
 \subsection{Defining Robustness Negatively}
 
-Robustness isn't felt but its absence is, which makes it hard to formalize what Robustness is;
-but by contrast it makes it relatively easy to define what Robustness isn't,
-or rather, to define the categories of badness the presence of which constitutes
-the opposite of Robustness.
+Robustness isn't directly felt, but its absence is
+--- this makes it hard to formalize what Robustness is.
+By contrast, this makes it relatively easy to define what Robustness isn't,
+and to identify entire categories of badness
+the presence of which constitutes the opposite of Robustness.
 As regards the contribution of software architecture to Robustness,
 this means looking at the kinds of systemic software failures
 that software architectures may lead to.
@@ -2097,7 +2098,8 @@ that by needlessly dividing kernels into runtime components
 communicating through the microkernel with limited protocols,
 vastly increase runtime and development costs as well as system rigidity,
 at little to no benefit compared to using programming language abstractions
-that provide effect isolation and software modularity at compile-time rather than runtime.
+that provide effect isolation, software modularity and type safety
+at compile-time rather than runtime.
 
 On the other hand, even without changing the total size of the problem,
 a better architecture can improve the situation by factoring it in a way that
@@ -2361,29 +2363,56 @@ In all these cases, a reflective architecture specifically enhances robustness b
 {~}\\\noindent\TODO{XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX}\\{}\par\noindent%
 %
 
-\section{Simplicity: Separate program and metaprogram}
+\section{Social Architecture}
+\label{s:Social Architecture}
 
-A benefit of First-Class Implementations that most people will have trouble observing,
-is Simplicity.
-Just like Robustness, to which it is related,
-it is not directly observable by end-users, and even software practitioners
-may disagree about what it is. And yet it matters tremendously in many ways.
+\subsection{Better Division of Labor}
 
-First, each departure from being as simple as possible, i.e.
-each piece of extrinsic complexity beyond intrinsic complexity,
-introduces as many new opportunities for things to go wrong and new failure modes,
-beyond what is strictly necessary.
-When this additional complexity is present in many connected components
-that interact with each other, it can exponentially increase the difficulty
-of getting everything right, and increase the cost of maintaining the system afloat,
-or the cost of dealing with the system's breakdowns
---- either way, making the system less robust.
+The main benefit we envision for a reflective architecture is in
+how it enables a different social organization of users and developers,
+around more modular software.
 
-Second, complexity means that humans and the systems they build
-have to learn more, to manage more, to take more into account;
-this cognitive load
-XXXXX
+Without reflection, a developer writes an ``application'' that provides
+the entire semantic tower from the user-visible top
+to the ``bottom'' provided by the operating system.
+Virtualizing that bottom and doing something with it, while possible,
+takes advanced system administration skills.
+Not having resources to manage (much less develop and debug)
+the combinatorial explosion of potential implementation effects
+that users may desire, application developers can but offer
+sensible defaults for the majority of their users, and
+limited configuration for slightly more advanced users.
 
+With reflection, there is no more fixed bottom for software.
+All software by construction runs virtualized, just not at the CPU level,
+but instead at the level of whatever language it is written in,
+under control of its controller.
+Developers do not have to care about persistence and other
+``non-functional requirements'' (so-called),
+and users do not have to be frustrated because their requirements
+are not served by applications.
+Orthogonal persistence, infinite undo, time-travel, search, and all kinds
+of other services that can be implemented once as natural transformations
+are made available ``for free'' to all programs,
+under the control of the user,
+with an infinite variety of parameters (and sensible defaults),
+while developers do not have to care about any of the above.
+
+We anticipate that with a reflective architecture, developers will have
+to write less code, of better quality and wider applicability,
+while users get to enjoy more functionality better adapted to their needs.
+Software will not be organized as ``applications'' but as ``components'',
+that interact with each other more like Emacs packages or browser plugins,
+except with more principled ways of keeping software modular.
+
+
+Each aspect is cared for by a few experts worldwide,
+and forcing others to deal with it is a recipe for
+both time waste and bad quality code.
+
+
+
+\subsection{3D Components}
 
 Example: File selector, UI, etc.
 Stream rather than filename, etc... choose your abstraction!
@@ -2395,7 +2424,7 @@ Separate Capabilities, Semantics.
 Robustness, Security: Smaller Attack Surface.
 
 
-\section{Not Just a Library}
+\subsection{Not Just a Library}
 
 The semantics of a library is imported as part of that of the program.
 Not so with the semantics of a metaprogram, that remains resolutely separate.
@@ -2496,49 +2525,3 @@ combined as libraries into a big program
 with a combinatorial explosion of potential interactions.
 Also there need not be the performance penalty of a runtime interpreter
 running as a server in a separate process.
-
-
-\section{Social Architecture}
-\label{s:Social Architecture}
-
-The main benefit we envision for a reflective architecture is in
-how it enables a different social organization of users and developers,
-around more modular software.
-
-Without reflection, a developer writes an ``application'' that provides
-the entire semantic tower from the user-visible top
-to the ``bottom'' provided by the operating system.
-Virtualizing that bottom and doing something with it, while possible,
-takes advanced system administration skills.
-Not having resources to manage (much less develop and debug)
-the combinatorial explosion of potential implementation effects
-that users may desire, application developers can but offer
-sensible defaults for the majority of their users, and
-limited configuration for slightly more advanced users.
-
-With reflection, there is no more fixed bottom for software.
-All software by construction runs virtualized, just not at the CPU level,
-but instead at the level of whatever language it is written in,
-under control of its controller.
-Developers do not have to care about persistence and other
-``non-functional requirements'' (so-called),
-and users do not have to be frustrated because their requirements
-are not served by applications.
-Orthogonal persistence, infinite undo, time-travel, search, and all kinds
-of other services that can be implemented once as natural transformations
-are made available ``for free'' to all programs,
-under the control of the user,
-with an infinite variety of parameters (and sensible defaults),
-while developers do not have to care about any of the above.
-
-We anticipate that with a reflective architecture, developers will have
-to write less code, of better quality and wider applicability,
-while users get to enjoy more functionality better adapted to their needs.
-Software will not be organized as ``applications'' but as ``components'',
-that interact with each other more like Emacs packages or browser plugins,
-except with more principled ways of keeping software modular.
-
-
-Each aspect is cared for by a few experts worldwide,
-and forcing others to deal with it is a recipe for
-both time waste and bad quality code.
