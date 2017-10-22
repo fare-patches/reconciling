@@ -491,21 +491,9 @@ such that a modification to either would be instantaneously reflected
 into a modification to the other one.
 
 We will generally adopt the traditional nomenclature of Wand and Friedman,
-but will refine it as follows when distinguishing our two dimensions of ``meta'':
+but will refine it as follows when distinguishing our three dimensions of ``meta'':
 
 \begin{itemize}
-\item We will use the verb \bydef{interpret} to denote the function
-  from a concrete entity $c$ in a \emph{hypo}-system
-  to an abstract entity $a$ in a \emph{hyper}-system that constitutes its meaning.
-  The function and by extension the object $c$ resulting from it
-  will be called ``interpretation''.
-
-\item We will use the verb \bydef{implement} to denote the function
-  from an abstract entity $a$ in a \emph{hyper}-system
-  to a concrete entity $c$ in a \emph{hypo}-system that describes it.
-  The function and by extension the object $c$ resulting from it
-  will be called ``implementation''.
-
 \item We will use the verb \bydef{perform} to denote the function
   from an anterior entity $r$ in an \emph{ante}-system
   to an posterior entity $p$ in a \emph{post}-system that realizes its effects.
@@ -518,24 +506,44 @@ but will refine it as follows when distinguishing our two dimensions of ``meta''
   (or fake playing it) at a different time.
   The function and by extension the object $r$ resulting from it
   will be called a ``simulation''.
+
+\item We will use the verb \bydef{interpret} to denote the function
+  from a concrete entity $c$ in a \emph{hypo}-system
+  to an abstract entity $a$ in a \emph{hyper}-system that constitutes its meaning.
+  The function and by extension the object $c$ resulting from it
+  will be called ``interpretation''.
+
+\item We will use the verb \bydef{implement} to denote the function
+  from an abstract entity $a$ in a \emph{hyper}-system
+  to a concrete entity $c$ in a \emph{hypo}-system that describes it.
+  The function and by extension the object $c$ resulting from it
+  will be called ``implementation''.
+
+\item We will use the verb \bydef{front} to denote the function
+  from an background entity $b$ in an \emph{back}-system
+  to an foreground entity $f$ in a \emph{fore}-system of which it controls the effects.
+  The function and by extension the object $f$ resulting from it
+  will be called ``front''.
+
+\item We will use the verb \bydef{back} to denote the function
+  from a foreground entity $f$ in a \emph{fore}-system
+  to a background entity $b$ in an \emph{back}-system that fulfills its requests for effects.
+  The function and by extension the object $b$ resulting from it
+  will be called a ``back''.
+
 \end{itemize}
 
-\TODO{
-  Generate (is generated) for ante/post,
-  control (is controled) for back/fore (serve? ugh.) XXXX
-}
+The word ``reflect'' depending on context can mean ``interpret'' or ``perform'' or ``front''.
+The word ``reify'' depending on context can mean ``implement'' or ``simulate'' or ``back''.
 
-
-The word ``reflect'' depending on context can mean ``interpret'' or ``perform''.
-The word ``reify'' depending on context can mean ``implement'' or ``simulate''.
-
-Note that ``reflecting'', whether ``interpreting'' or ``performing'',
+Note that ``reflecting'', whether ``interpreting'' or ``performing'' or ``fronting''
 is well-defined, straightforward, possible and easy in any computing system:
 by writing a simple interpreter, one can always translate
 a data structure into another data structure or into actual effects;
 that's the very basis of any programming ---
-though system support is required to do it really efficiently.
-``Reifying'' on the hand, whether ``implementing'' or ``simulating'',
+though system support is required to make it efficient
+or to allow safe cooperation of multiple parties on a common project.
+``Reifying'' on the hand, whether ``implementing'' or ``simulating'' or ``backing'',
 cannot generally be done without support from the system
 --- short of expensively rewriting the \emph{entire} system
 on top of the existing one to add the feature,
@@ -644,9 +652,11 @@ It may be considered as a reenactment in a more formal setting
 of the reflective towers from the 1980s.
 
 \metarem{
-  We have completed part I to III,
+  We have completed part I to III and half of part IV,
   though some minor changes are required as well as a lot of proof-reading.
-  We are currently working on part IV.
+  We are currently working on finishing part IV,
+  after which we'll write a conclusion.
+  Then will come a lot of editing, more systematically referencing other works, etc.
   See the BostonHaskell video for a presentation of the rest of our approach.
 }
 
