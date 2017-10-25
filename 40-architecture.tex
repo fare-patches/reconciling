@@ -2360,59 +2360,149 @@ In all these cases, a reflective architecture specifically enhances robustness b
   if their case wasn't covered.
 \end{itemize}
 
-{~}\\\noindent\TODO{XXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXX}\\{}\par\noindent%
-%
-
 \section{Social Architecture}
 \label{s:Social Architecture}
+
+% TODO: Integrate data from ngnghm chapter 7 ?
 
 \subsection{Better Division of Labor}
 
 The main benefit we envision for a reflective architecture is in
 how it enables a different social organization of users and developers,
-around more modular software.
+around more modular software:
+indeed the new ways of factoring software that it enables
+not only increase semantic intensity and robustness, but do so
+by dividing tasks in more ways not possible without reflection.
+This division of labor calls for its own specialization of tasks among developers,
+with different interfaces between roles.
+This social change is simultaneously the greatest potential benefit of reflection
+and the greatest hurdle to its adoption.
+It will probably take a generation for this paradigm shift to happen
+in academia then the industry.
 
-Without reflection, a developer writes an ``application'' that provides
-the entire semantic tower from the user-visible top
+\subsection{Applications as Rigid Towers}
+
+Without reflection, each team of developers delivers an ``application''
+that provides the entire semantic tower from the user-visible top
 to the ``bottom'' provided by the operating system.
-Virtualizing that bottom and doing something with it, while possible,
-takes advanced system administration skills.
-Not having resources to manage (much less develop and debug)
-the combinatorial explosion of potential implementation effects
-that users may desire, application developers can but offer
-sensible defaults for the majority of their users, and
-limited configuration for slightly more advanced users.
+An application once delivered is essentially rigid monolithic block that
+is very hard to modify, instrument or control in any of our three reflective dimensions,
+at least not by regular developers, much less so by normal users.
+
+That application is typically delivered as a single ``executable'' file,
+or a ``bundle'' of a many files including one or several ``executable'' files,
+``libraries'', and many ``data'' files ---
+or as an ``installer'' executable that installs a bundle on the target machine
+and possibly further configures it,
+or a ``package'' file for use by an existing installer.
+Once installed, this application embodies the entire semantics of the software,
+in all possible execution contexts, on top of the operating system.
+The operating system itself is a collection of
+a ``kernel'' that multiplexes abstractions for low-level resources,
+a semi-standard set of system ``libraries'' that can be included in the semantics of the application,
+some semi-standard executable ``utilities''
+for developers and administrators to bootstrap their semantics,
+and some semi-standard set of background ``services'' that applications can interact with.
+
+Virtualizing the ``bottom'' of an application and doing something with it,
+while possible, requires advanced system administration skills:
+who wishes to do that must maintain a virtual copy of an entire operating system,
+with suitable behavior for any imaginable request to the system;
+and that system is a growing collection of hundreds of haphazard ``interfaces''
+accumulated along decades of accretion with backward compatibility as a strong constraint,
+even to bad design.
+Thus in practice virtualization is an expensive ad hoc technique used to save costs
+on large scale deployments;
+even then it consists in bulk replication of the same mostly unchanged pyramid of semantics.
+The complexity of it all makes it very expensive or even out of reach
+as a means for regular developers
+to achieve reflective control along the foreground/ground axis.
+
+Developers do not have the resources to manage (much less develop and debug)
+the combinatorial explosion of potential
+behaviors that users may want to specialize,
+of instrumentations that users may desire to enact,
+or of computational effects that users may desire to control.
+Yet developers must explicitly encode in their applications
+all the combinations thereof that users will actually be able to use.
+They cannot afford to support more than the common cases.
+They have to choose sensible defaults
+that will work for the majority of their potential users;
+they may also offer a few configuration options
+to satisfy slightly more demanding users,
+but even then have to keep these options limited
+or become unusable due to the complexity of understanding
+what the options do and how they interact
+(yet without having access to the code).
+Some major applications may have a large enough user base
+to themselves become \bydef{platforms} that developers may extend in some way,
+using \bydef{plugins} or some kind of \bydef{extension language}.
+but unless these platforms themselves follow a reflective architecture,
+this only reproduces the same architectural issues,
+albeit at a smaller scale in more specialized more manageable setting,
+but also one where the skill pool is also reduced.
+
+\subsection{Components}
 
 With reflection, there is no more fixed bottom for software.
 All software by construction runs virtualized, just not at the CPU level,
-but instead at the level of whatever language it is written in,
-under control of its controller.
-Developers do not have to care about persistence and other
+but instead any and every level of abstraction that users are interested in,
+up to the language in which the software is written
+(and maybe even higher if the software can e.g. be statically or dynamically analyzed).
+Control and instrumentation can also happen in terms of any of the above abstractions,
+under the control of the user,
+with an infinite variety of parameters (and sensible defaults),
+while developers do not have to care about any of the aspects
+that can be left to such controllers.
+Therefore, developers do not have to care about persistence and other
 ``non-functional requirements'' (so-called),
 and users do not have to be frustrated because their requirements
 are not served by applications.
-Orthogonal persistence, infinite undo, time-travel, search, and all kinds
-of other services that can be implemented once as natural transformations
-are made available ``for free'' to all programs,
-under the control of the user,
-with an infinite variety of parameters (and sensible defaults),
-while developers do not have to care about any of the above.
+Orthogonal persistence, infinite undo, time-travel debugging, search, interactive completion,
+and all kinds of other services that can be implemented once as natural transformations
+are made available ``for free'' to all programs, at all levels of abstraction,
+from the lowliest CPU instructions to the loftiest DSLs.
 
-We anticipate that with a reflective architecture, developers will have
-to write less code, of better quality and wider applicability,
-while users get to enjoy more functionality better adapted to their needs.
-Software will not be organized as ``applications'' but as ``components'',
-that interact with each other more like Emacs packages or browser plugins,
-except with more principled ways of keeping software modular.
+Developers will thus have to write less code;
+their code can have higher quality and wider applicability;
+and users will get to enjoy software that has more functionality,
+and that is better adapted to their needs.
+But more importantly, this will happen because developers
+do not deliver ``applications'' anymore,
+that embody entire rigid semantic towers of software
+from the user interface down to a low-level ``operating system''.
+Instead, they will be delivering ``components'',
+that implement only the original aspects of the software project,
+while the other aspects are managed by other components connected
+to the component at hand via reflection.
 
+No such component delivery platform currently exists,
+but the closest is probably Emacs packages \TODOcite{}:
+the editor is extensible using the programming language Emacs Lisp,
+and ``packages'' may define arbitrary new functionality,
+that depends on other packages, and may share state through variables,
+``buffers'', buffer-local variables, hooks called at various points,
+``frames'', property lists associated to various global objects,
+new global objects in new variables, etc.
+The way these components interact isn't quite reflection the way we propose:
+instead of defining for each component an explicit higher-level DSL
+that other components can interact with using meta-computations,
+Emacs packages all use the same somewhat lower-level language,
+and interact through data decorations and code hooks that roughly implement
+what background control might have been.
+Large applications such as web browser and document authoring systems also often have
+``plugins'', ``extensions'' or smaller ``applications''
+that enable an ecosystem of software components
+that do not each have to define an entire tower of semantics.
+However, these components tend to be written in languages more rigid than Emacs Lisp,
+and the extension points through which they can interact
+tend to have to be pre-determined by the main application.
+
+\XXXXXxxEDITxxXXXXX{}%
 
 Each aspect is cared for by a few experts worldwide,
 and forcing others to deal with it is a recipe for
 both time waste and bad quality code.
-
-
-
-\subsection{3D Components}
 
 Example: File selector, UI, etc.
 Stream rather than filename, etc... choose your abstraction!
