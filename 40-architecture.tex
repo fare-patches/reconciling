@@ -2498,34 +2498,204 @@ However, these components tend to be written in languages more rigid than Emacs 
 and the extension points through which they can interact
 tend to have to be pre-determined by the main application.
 
-\XXXXXxxEDITxxXXXXX{}%
+\subsection{Bricks of Semantics}
 
-Each aspect is cared for by a few experts worldwide,
-and forcing others to deal with it is a recipe for
-both time waste and bad quality code.
+If an application is an entire tower of semantics,
+a component is more like a single brick, or set of bricks combined with each other
+--- the application being divided along three dimensions of metaprogramming.
+For instance, a given component might be in charge of file selection,
+and would be used by all end-user visible activities,
+instead of every ``application'' having its own file selector.
 
-Example: File selector, UI, etc.
-Stream rather than filename, etc... choose your abstraction!
+With the traditional approach, each application expend will expend the efforts of a non-expert
+(for most do not have file selection as their field of expertise,
+and neither should they have it)
+on this task that is decidedly not the core business of the application.
+Most of the time, that programmer would be a junior programmer;
+it is only worse if an expert at something different
+is wasted writing that part of the application.
+Of course, libraries exist that provide this functionality,
+but it's never exactly what you want, it is usually lagging far behind
+in terms of features compared to what the best applications offer,
+and then if the application is still used a few years later,
+it will have had its file selection capability frozen from many years earlier.
 
-Evolve, Distribute, Share, Configure separately.
+With a reflective architecture, user-visible activities would not include a file selector
+but instead request a file from their controller,
+that would delegate the task to the system's configured component for file selection.
+Which file selector is used is moved out of the responsibilities of the ``application'' writer
+into that of the system administrator who selects, installs and configures the components.
+A handful of worldwide experts would compete to provide the very best file selectors,
+that would be shared across all applications.
+Instead of thousands of bad file selectors being written for each of thousands of applications,
+a small number of file selectors will rival to be shared
+by the thousands of equivalent activities across the board.
+A much better use of talent is made possible where there was previously waste,
+both saving a tremendous amount of resources and achieving much higher quality.
 
-Separate Capabilities, Semantics.
+There is of course nothing specific to file selection in the arguments above:
+similar circumstances apply to all kinds of behaviors,
+that can now be achieved using a few modular components written by experts,
+instead of a lot of monolithic pieces of code written by as many non-experts.
+Of course, for the equivalent of an application to be produced,
+not just the individual components, but an assembly of those components must be developed,
+after the components were modified or adapted to follow mutually compatible interfaces.
+The interfacing and assembly of components are also kinds of work that require their own expertise,
+and those kinds of work too will presumably also be done by experts
+now that a better division of labor allows for specialization of tasks.
+Thanks to a reflective architecture, a lot of software development
+can therefore go from amateur to professional.
+And the key to this change is the ability for some programs to define their activities
+in terms of requests to a background controller.
 
-Robustness, Security: Smaller Attack Surface.
+\subsection{Controllers are more than Servers}
+
+Requesting a file or some other value from an outside controller
+can be seen as the existential dual to what lambda terms are for universal quantification:
+whereas a $\lambda$-expression provides to its context the proof to a universal proposition,
+an $\varepsilon$-expression requires from the context a witness to an existential proposition.
+Thus the form $\varepsilon(x:T) P(x)$ returns an element of type T that satisfies proposition P.
+For instance, the type could be that of a file, and the proposition ensure that the file
+is a picture in a supported format, etc.
+Instead of a file, the user may be able to supply an arbitrary stream,
+such as one obtained by connecting to a network service or by running some arbitrary generator.
+The programmer may specify the most general abstraction that his program is ready to deal with,
+and not have to care about how the user comes up with data that fits the bill;
+this data can be handled separately by a suitable controller back-computation.
+
+A variant of $\varepsilon$-expressions can explicitly pass
+a number of arbitrary expressions as additional parameters,
+to be used as ``hints'' by the controller
+when determining which witness to return:
+$\varepsilon(x:T) P(x) | a, b, c$.
+Depending on the variant of $\varepsilon$,
+the controller may also have implicit access to
+the lexical or dynamic environments and other components of the virtual machine state,
+and use them when choosing a witness;
+from the point of view of the fore-computation, it behaves like an oracle,
+that can be cooperative or adversarial or have whatever purpose of its own.
+
+Access to more information about the fore-computation means that
+the controller can potentially do be configured to do a better job in a wider variety of contexts.
+Access to less information means that the controller has tighter security properties
+and cannot be compromised to do things it shouldn't do.
+The strictest case, where only explicitly passed parameters can be used,
+is akin to the traditional case of making a request to a server in a separate process.
+But the whole point of controllers is that they are not limited to such service calls,
+and may instead be specialized to the activity at hand, use and keep private information.
+
+One may use actors \TODOcite{} and capabilities \TODOcite{}
+to model which activity has access to what information,
+which is interesting not only for security purposes,
+but also for architectural design.
+Controllers can also be modelled as actors to represent how they interact with each other,
+or how they internally divide their computation in sub-activities that each only cares
+about a subset of said information.
+A controller common to many computations can combine the information in all of them
+for various beneficial interactions (such as caching common subcomputations).
+A set of controllers private to each computation can ensure that each computation's state
+remains private.
+Some multiplexing controllers can ensure that some kinds of state
+can be shared between many computations but only in safe ways,
+whereas other kinds of state remain private.
+Therefore, as opposed to the simplest model of disjoint individual actors,
+the reflective actor model has the notion of actors being implementations of other actors,
+of actors controlling one or multiple other actors, etc.
+The semantics of one actor may thus include and refine the semantics of these other actors
+--- and the inclusion relation does not define a tree, since actors can be refined along several dimensions,
+and controllers, implementations and generators can multiplex or delegate multiple parts of their semantic contributions
+to as many other actors.
+
+All in all, background control by concurrent actors with various capabilities
+interacting with high-level messages offers a model to think about security
+in a way that is largely independent from the detail of computations.
+The model is useful as long as the system can affordably be divided
+into relatively small components that interact according
+to type signatures specified for the effects being controlled.
+And in that model, each background controller has intimate knowledge of the computations it controls
+in a way that traditional servers do not and cannot have;
+and each controller can itself be dynamically controlled and migrated, individually.
+These are improvements over much of traditional monolithic application architecture
+both in terms of expressiveness and of security.
 
 
-\subsection{Not Just a Library}
+\subsection{Controllers are more than Effect Handlers}
 
-The semantics of a library is imported as part of that of the program.
-Not so with the semantics of a metaprogram, that remains resolutely separate.
+Another traditional concept that is similar to background controllers,
+but ultimately different, is effect handlers.
+
+For instance, in Common Lisp, a program can \bydef{signal} arbitrary \bydef{condition},
+and dynamically setup \bydef{handlers} for these conditions.
+When a condition is signalled, the closest handler is invoked,
+that can take arbitrary actions and conclude by
+aborting the computation through a non-local exit,
+raising the condition again to be handled by the next closest handler,
+restarting the computation that failed,
+or continuing the computation after taking suitable corrective actions.
+This latter option,
+which most other languages with exception facilities still can't decades later,
+makes it possible to use effect handlers to implement background control of sorts;
+however, in contrast to our background controllers,
+Common Lisp handlers do not possess a builtin mechanism to return a value;
+background control could still be expressed using side-effects to a special variable,
+and these implementation details could syntactically abstracted using macros.
+But then again, background control could also be implemented more directly
+using dynamic binding of special variables
+(a feature there again still missing from most other languages, decades later)
+to hold a (chain of) effect handlers capable of returning values without side-effect.
+
+% TODO: re-read these papers and have better things to say.
+Other related works, in a statically typed setting, include
+instances of a Haskell \bydef{monad} (and particularly a ``free monad'') \TODOcite{},
+ore more recently, handlers for ``extensible effects'' \TODOcite{}.
+Using monad typeclasses in general,
+computations can be divided between regular ``pure'' computations
+and computations that have extra effects,
+as statically handled by the specific monad instance used;
+dynamic control can be achieved indirectly by using a particular monad instance
+that explicitly maintains a dynamic chain of handlers for the effects.
+% TODO: say something about free monads.
+Extensible effects behave similarly to what such a dynamic monad instance would.
+% TODO: what about the subtleties of type extensibility?
+These most directly express the equivalent of background control.
+
+One difference, however, between background control and such effect handlers,
+is that the background controller is considered distinct computation,
+and can be dynamically migrated
+while the computation keeps running and without modifying it.
+Thus for instance, the controller could be handling a text terminal,
+and be replaced by a controller handling a mobile phone,
+then a PC console, and the fore-computation would be none the wiser.
+Migration is not generally possible using traditional effect handlers.
+To achieve it, the handlers, in addition to having basic safe point and migration primitives,
+would have to preserve the full abstraction offered by the declared effects:
+they would have to record the entire sequence of effects
+while only applying the rewrites and simplifications permitted by the declared interface;
+they are not apply further simplifications only valid for the current controller
+and lose information about the declared state of the interaction ---
+or then again they may only apply such simplifications to their own separate copy of this state.
+
+
+\subsection{Controllers are more than Libraries}
+
+In traditional systems, the way for multiple computations to share some behavior is to use libraries.
+Libraries are collections of code (functions, variables, classes, etc.)
+that can be statically linked into a program at the time it is compiled,
+or can be dynamically linked into it at the time it is started and initialized, before it runs.
+Importantly, the semantics of a library is imported into that of the program before it actually runs,
+and becomes part and parcel of said semantics from then on.
+You cannot unlink a library and relink a different version;
+its effects are pervasive in the entire computation and intimately affect its meaning.
+
+Not so with the semantics of a metacomputation, that remains resolutely separate,
+whether a generator, an implementation or a controller.
 A program can run with very different metaprograms,
 but only with nearly identical libraries.
 Note that if you adjust the program specification
 to include lower layers of implementation,
 then what was a metaprogram that only intercepts
-some I/O while respecting scope
-becomes a library; but implementation metaprograms in general
-can do more than that.
+some I/O while respecting scope becomes a library;
+but implementation metaprograms in general can do more than that.
 
 A hypoprogram can be modified at runtime,
 whereas the semantics of a library is fixed
@@ -2539,10 +2709,12 @@ but can otherwise do pretty much anything with them.
 
 A library follows the control flow of the caller.
 An implementation metaprogram can change the control flow of the caller
-— within semantic constraints;
+--- within semantic constraints;
 and it can instrument instructions that don't explicitly call it
-— e.g. log every binding or modification to every variable,
+--- e.g. log every binding or modification to every variable,
 for Omniscient Debugging (aka Time-Travel Debugging).
+
+\XXXXXxxEDITxxXXXXX{}%
 
 Semantic separation vs inclusion.
 
@@ -2554,8 +2726,8 @@ Different control flow.
 
 
 Factoring a computation not just
-@q{horizontally} in @q{vertical} modules of functionality,
-but also @q{vertically} in @q{horizontal} implementation slices,
+``horizontally'' in ``vertical'' modules of functionality,
+but also ``vertically'' in ``horizontal'' implementation slices,
 is, we believe, a powerful paradigm for organizing software.
 It promises simpler software, with less development effort, more code reuse,
 easier proofs of correctness, better defined access rights,
@@ -2615,3 +2787,17 @@ combined as libraries into a big program
 with a combinatorial explosion of potential interactions.
 Also there need not be the performance penalty of a runtime interpreter
 running as a server in a separate process.
+
+\subsection{A Different Division of Labor}
+
+
+Evolve, Distribute, Share, Configure separately.
+
+Separate Capabilities, Semantics.
+
+Robustness, Security: Smaller Attack Surface.
+
+
+\TODO{Tweet: look for concise yet unambiguous alternatives to ``state'' to mean each of
+``pure value that uniquely represents one of the many distinct modes of the behavior of a system'',
+vs ``effectful register that stores information out-of-band of the main computation''}
