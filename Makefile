@@ -52,7 +52,7 @@ cleaner:
 links: build.dir
 	-for i in $(TEXLINKS) ; do ln -sf ../../texstuff/$$i build/ ; done
 	-for i in *.* ; do ln -sf ../$$i build/ ; done
-	-ln -sf /home/fare/local/stow/plt/share/racket/slatex.sty build/
+	-ln -sf $(FARE)/src/racket/plt/pkgs/slatex/slatex.sty build/
 #	-ln -sf pdftricks/pdftricks.sty build/
 
 #common: contents.tex bibliography.tex abstract.tex resume.tex

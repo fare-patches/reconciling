@@ -2676,53 +2676,87 @@ and lose information about the declared state of the interaction ---
 or then again they may only apply such simplifications to their own separate copy of this state.
 
 
-\subsection{Controllers are more than Libraries}
+\subsection{Metaprograms are more than Libraries}
 
-In traditional systems, the way for multiple computations to share some behavior is to use libraries.
+In traditional systems, the way for multiple computations to share some behavior is
+to use either libraries or servers. Servers we saw above.
 Libraries are collections of code (functions, variables, classes, etc.)
 that can be statically linked into a program at the time it is compiled,
 or can be dynamically linked into it at the time it is started and initialized, before it runs.
-Importantly, the semantics of a library is imported into that of the program before it actually runs,
+Importantly, the semantics of a library is imported into that of the program
+before it actually runs,
 and becomes part and parcel of said semantics from then on.
-You cannot unlink a library and relink a different version;
+You cannot unlink a library then relink a different version after the program has started running:
 its effects are pervasive in the entire computation and intimately affect its meaning.
 
-Not so with the semantics of a metacomputation, that remains resolutely separate,
-whether a generator, an implementation or a controller.
-A program can run with very different metaprograms,
+With a reflective architecture, metacomputations offer a different way of sharing behavior,
+where the semantics of the metacomputation does not change the semantics of the computation%
+\footnote{
+  This might seem paradoxical in the case of a generator ante-computation,
+  that creates and defines the semantics of the post-computation;
+  but actually, this is just as trivially true for ante-computations
+  as for hypo-computations or back-computations:
+  \emph{given the fixed version of the computation}, its static source code and dynamic state,
+  it does not matter which of two distinct ante-computations
+  generated the \emph{same} post-computation,
+  anymore than which of two distinct hypo-computations implement it, or
+  which two distinct back-computations control it:
+  by very hypothesis of they generating, implementing or controlling the \emph{same} computation,
+  these distinctions have been erased as far as the computation's declared semantics are concerned.
+}).
+The semantics of the base computation are included in the metacomputation,
+rather than the other way around as in the case of libraries.
+Therefore, a same computation can run with very different metacomputations,
 but only with nearly identical libraries.
-Note that if you adjust the program specification
-to include lower layers of implementation,
-then what was a metaprogram that only intercepts
-some I/O while respecting scope becomes a library;
-but implementation metaprograms in general can do more than that.
+Of course, if you adjust the scope of your semantic specification
+to include not just some base computation but also some of its metacomputations,
+then indeed these metacomputations and the libraries they use
+tautologically become part of the semantics of your wider computation.
+And if the metacomputations do not make use of any meta-level features,
+this might be equivalent to modifying the computation to use libraries;
+but in general metacomputations can do more than libraries can
+--- as long as the specified semantics for the base computation is preserved.
 
-A hypoprogram can be modified at runtime,
-whereas the semantics of a library is fixed
+Because (by hypothesis) it does not change the base computation's semantics,
+a metacomputation can be modified at runtime ---
+there will be no observable change as far as the specified aspects are concerned,
+yet may be arbitrary changes for other aspects.
+This is unlike libraries, that must be fixed
 at compile-time (for static libraries) or load-time (for dynamic libraries).
 
-A hypoprogram can see all about the program,
-but can change nothing about it,
-only refine, and control I/O.
-A library can only see what is in its scope, and arguments provided,
-but can otherwise do pretty much anything with them.
+A library can only see what is in its scope, and the arguments explicitly provided,
+and doesn't have access to capabilities not specifically granted to it
+(although in unsafe languages such as C or C++ and to a lesser degree C\# or Java,
+this latter guarantee might not mean anything at all, or at least not much);
+butf it can otherwise do pretty much anything with whatever information it has access to
+(within its language's specified type constraints if any).
+A metacomputation can see all the semantics of the base computation at all levels of scoping,
+but can change nothing about this semantics; it can only refine the given semantics.
+It can make use of any and all of the security capabilities that the base computation possesses,
+but can only use them in ways that the base computation will use during its execution.
 
-A library follows the control flow of the caller.
-An implementation metaprogram can change the control flow of the caller
+A library strictly follows the control flow of the caller
+(inasmuch as it is specified ---
+which may admittedly not be so much in language like Scheme with first-class continuations).
+A metaprogram can change the control flow of the caller
 --- within semantic constraints;
-and it can instrument instructions that don't explicitly call it
---- e.g. log every binding or modification to every variable,
-for Omniscient Debugging (aka Time-Travel Debugging).
+it can use make use of backtracking, multiple retries, concurrency or sequentialization,
+it can try multiple possibilities in disjoint or interfering parallel universes,
+it can use optimistic evaluation, or it can contrive worse-case scenarios, etc.
+
+A library can only affect the computation when called, or
+as a residual side effect of having been previously called.
+A metaprogram can affect parts of a computation that don't explicitly call it or refer to it:
+for instance, it can log every binding or binding modification to every variable,
+to e.g. achieve Omniscient Debugging (aka Time-Travel Debugging).
+
+Metaprograms are thus entities very different from libraries,
+that offer additional dimensions along which to factor code, divide labor and specialize skills.
+
+
+\subsection{3D Slicing}
 
 \XXXXXxxEDITxxXXXXX{}%
-
-Semantic separation vs inclusion.
-
-Bound at Runtime vs Fixed at Compile-/Load- time.
-
-Different scopes and capabilities.
-
-Different control flow.
 
 
 Factoring a computation not just
