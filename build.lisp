@@ -1,10 +1,25 @@
 ;;; Experimental work towards building diagram files separately...
 ;;; (Non-working code just copied over from mkfig)
 (defpackage :fare-phd/build
-  (:use :common-lisp :uiop :fare-phd/pstricks-diagrams))
+  (:use :common-lisp :uiop :fare-utils :inferior-shell
+	:fare-phd/pstricks-diagrams))
 (in-package :fare-phd/build)
 
+(defun phd-dir ()
+  (asdf:system-relative-pathname :fare-phd ""))
 
+(defun git-description (&key directory)
+  (run-program '("git" "describe" "--tags") :directory directory :output '(:string :stripped t)))
+(defun git-timestamp (&key directory)
+  (run-program '("git" "log" "-1" "--format=format:%cI") :directory directory :output '(:string :stripped t)))
+(defun git-information-in-latex ()
+  (format nil "\\newcommand{\\gitDescription}{~A}~%\\newcommand{\\gitTimestamp}{~A}~%"
+          (git-description :directory (phd-dir)) (git-timestamp :directory (phd-dir))))
+(defun ensure-version-in-latex ()
+  (clobber-file-if-different
+   (subpathname (phd-dir) "build/version.tex")
+   (git-information-in-latex)))
+#|
 (defparameter *lock-file* "figures.lock"
   "This file gets updated with changes from ")
 
@@ -25,12 +40,12 @@
 
 (defun do-lock-stream (s)
   #+(and clisp unix syscalls) (posix:stream-lock s t :block t :shared nil)
-  #+sbcl (NIY) ;; use sb-posix:flock when implemented
+  #+sbcl (NIY s) ;; use sb-posix:flock when implemented
   #-(or (and clisp unix syscalls) sbcl) (NIY))
 
 (defun do-unlock-stream (s)
   #+(and clisp unix syscalls) (posix:stream-lock s nil :block t :shared nil)
-  #-(or (and clisp unix syscalls)) (NIY))
+  #-(or (and clisp unix syscalls)) (NIY s))
 
 (defun grab-lock-file (lock-pn)
   (unless
@@ -94,22 +109,14 @@
          (error "Invalid figures file."))
        contents))))
 
-(defun run-batch-program (program arguments)
-  #+clisp (ext:run-program program
-                          :arguments arguments
-                          :input nil :output nil :wait t)
-  #+sbcl (sb-ext:run-program program arguments
-                            :output nil :input nil)
-  #-(or clisp) (NIY))
-
 (defun do-make-all-figure-files (log old-control-contents)
   (intern-old-control-contents old-control-contents)
   (update-required-figure-files)
   (write (make-control-contents) :stream log))
 
 (defun make-all-figure-files ()
-  (atomically-replacing-file
-   *lock-file* *control-file* *temporary-control-file*
+  (NIY 'atomically-replacing-file
+   *lock-file* ;; *control-file* *temporary-control-file*
    'check-figures-file 'do-make-all-figure-files))
 
 (defun intern-old-control-contents (old-control-contents)
@@ -121,11 +128,11 @@
   (cleanup-old-figures)
   (generate-new-figures))
 
-(defun old-figure-valid-p (figure)
-  ;(NIY)
+'(defun old-figure-valid-p (figure)
+  figure ;(NIY)
   t)
 
-(defun cleanup-old-figures ()
+'(defun cleanup-old-figures ()
   ;(NIY)
   (maphash #'(lambda (key val)
               (unless (old-figure-valid-p val)
@@ -133,11 +140,11 @@
           *old-figures*)
   (values))
 
-(defun generate-new-figures ()
+'(defun generate-new-figures ()
   ;(NIY)
   (values))
 
-(defun make-control-contents ()
+'(defun make-control-contents ()
   ;(NIY)
   (values))
 
@@ -155,3 +162,4 @@
     (with-open-file (s path :direction :input :if-does-not-exist :error)
       '(let
       ))))
+|#

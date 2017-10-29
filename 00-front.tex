@@ -13,6 +13,8 @@
 \def\TheseFR{Thèse présentée pour l'obtention du grade de \\
 		Docteur en Informatique}
 \def\DateSoutenanceFR{À soutenir} % Soutenue le ...
+
+\input version.tex
 %
 \thispagestyle{empty}
 \begin{center}
@@ -40,6 +42,10 @@
     {\TheseFR}\\[0.5cm]
     {\DateSoutenanceFR}
   }
+  \\[1.0cm]
+  {\footnotesize
+  Prepared from \LaTeX{} sources at version {\tt \gitDescription}
+  committed on {\tt \gitTimestamp}}
 \end{center}
 
 %%% This page left intentionally blank

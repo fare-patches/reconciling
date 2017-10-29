@@ -42,6 +42,8 @@ else
 IMAGEN = imagen
 endif
 
+$(shell cl-launch -S "$$PWD:" -sp fare-phd/build -r ensure-version-in-latex >&2)
+
 cleaner:
 	-@$(RM) $(wildcard \
 		*.pdf *.ps *.html \
@@ -73,7 +75,7 @@ ENGLISHTEX = thesis.tex \
 	99-bibliography.tex \
 	$(COMMONTEX)
 
-build/thesis.dvi: $(ENGLISHTEX) common.sty
+build/thesis.dvi: $(ENGLISHTEX) common.sty build/version.tex
 	-cd build && \
 	echo "Première compilation (thesis)" ; \
 	slatex -n thesis.tex ; \
@@ -85,7 +87,7 @@ build/thesis.dvi: $(ENGLISHTEX) common.sty
 	grep -q "Rerun to get" thesis.log && \
 	echo "Troisième compilation" && $(LATEX) thesis.tex
 
-pdfthesis.pdf: $(ENGLISHTEX) common.sty
+pdfthesis.pdf: $(ENGLISHTEX) common.sty build/version.tex
 	-cd build ; \
 	ln -sf thesis.tex pdfthesis.tex ; \
 	echo "Première compilation (pdfthesis)" ; \
