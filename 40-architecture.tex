@@ -2723,52 +2723,95 @@ there will be no observable change as far as the specified aspects are concerned
 yet may be arbitrary changes for other aspects.
 This is unlike libraries, that must be fixed
 at compile-time (for static libraries) or load-time (for dynamic libraries).
+Thus, if picture processing is defined in terms of background computations,
+picture formats can be defined or updated at runtime, and
+all activities will be able to use to use the new formats,
+even activities that were compiled and started before the new formats were defined.
+And unlike delegating to a server, this does not require an expensive RPC roundtrip
+for every operation down to drawing a pixel, but can be compiled to code
+just as efficient as if a library had been used --- because indeed,
+a library will be used underneath by the back-computation, and
+requests to it will be properly inlined before runtime;
+but as far as the fore-computation is concerned,
+the images remain opaque objects handled through the back-computation,
+and they can be observed as such.
+The back-computation can even change the representation of the underlying objects on the fly
+and the fore-computation will be none the wiser:
+for instance, the back-computation could adopt a better compression algorithm for all pictures,
+or cache variants scaled at various reference resolutions.
 
 A library can only see what is in its scope, and the arguments explicitly provided,
 and doesn't have access to capabilities not specifically granted to it
-(although in unsafe languages such as C or C++ and to a lesser degree C\# or Java,
-this latter guarantee might not mean anything at all, or at least not much);
-butf it can otherwise do pretty much anything with whatever information it has access to
+(although in unsafe languages such as C or C++ this latter guarantee might not mean anything at all;
+even using safer languages such as C\# or Java, actually private capabilities
+require taking many extra steps to secure the global class scope and restrict access to the reflection API).
+However, once it has access to some capabilities, the library can otherwise do pretty much anything
+with whatever information it has access to
 (within its language's specified type constraints if any).
-A metacomputation can see all the semantics of the base computation at all levels of scoping,
-but can change nothing about this semantics; it can only refine the given semantics.
+A metacomputation can see all the semantics of the base computation at all levels of scoping;
+however it cannot change anything about their specified semantics;
+it can only refine theses given semantics.
 It can make use of any and all of the security capabilities that the base computation possesses,
-but can only use them in ways that the base computation will use during its execution.
+but can only use them in the very same ways that the base computation will use them during its execution
+whichever metacomputation is being used.
 
 A library strictly follows the control flow of the caller
 (inasmuch as it is specified ---
 which may admittedly not be so much in language like Scheme with first-class continuations).
-A metaprogram can change the control flow of the caller
---- within semantic constraints;
+A metaprogram can change the control flow of the base computation
+--- within its semantic constraints;
 it can use make use of backtracking, multiple retries, concurrency or sequentialization,
 it can try multiple possibilities in disjoint or interfering parallel universes,
 it can use optimistic evaluation, or it can contrive worse-case scenarios, etc.
 
 A library can only affect the computation when called, or
 as a residual side effect of having been previously called.
-A metaprogram can affect parts of a computation that don't explicitly call it or refer to it:
+A metaprogram can affect parts of the base computation that don't explicitly make requests to it;
 for instance, it can log every binding or binding modification to every variable,
 to e.g. achieve Omniscient Debugging (aka Time-Travel Debugging).
 
-Metaprograms are thus entities very different from libraries,
-that offer additional dimensions along which to factor code, divide labor and specialize skills.
+Metaprograms are thus entities very different from libraries, or servers, or effect handlers.
+None of these concepts is supposed to replace the others.
+Together they offer multiple distinct dimensions along which to factor code, divide labor and specialize skills.
 
 
 \subsection{3D Slicing}
 
-\XXXXXxxEDITxxXXXXX{}%
-
-
-Factoring a computation not just
-``horizontally'' in ``vertical'' modules of functionality,
-but also ``vertically'' in ``horizontal'' implementation slices,
-is, we believe, a powerful paradigm for organizing software.
-It promises simpler software, with less development effort, more code reuse,
+Factoring a computation along three previously neglected dimensions of reflection
+opens new way of organizing software.
+A reflective architecture promises simpler software,
+with less development effort, more code reuse,
 easier proofs of correctness, better defined access rights,
 and more performance.
 
-For instance, a computation generating video and sound can be well
-separated from the software that plays it to the user.
+\XXXXXxxEDITxxXXXXX{}%
+
+For instance, a computation generating video and sound
+can be well separated from the software that plays it to the user.
+The sound generation can be a simple component,
+that can combine sounds at a high-level combining notes and samples,
+or at a low level setting amplitude levels;
+either way, it doesn't need to know anything about
+sound devices, user interface (translated in 60 languages),
+storage of samples, filesystem configuration, music licensing,
+remote sound devices, synchronization with a movie generator,
+pausing, recording, accelerated or slowed down playback, skipping,
+adjusting the volume, mixing sounds, filtering sounds,
+disconnecting and reconnecting I/O devices,
+multiplexing and demultiplexing, etc.
+All these aspects can be handled by suitable metacomputations,
+at runtime, by different components.
+
+What more, the sound generating computation does not have to be restarted,
+much less recompiled, for a change in any of those other aspects to happen.
+The output can be redirected from a personal mobile device
+to a desktop computer, to a conference room video projector,
+to a broadcast with a varying number of subscribees,
+to a multiway network conferencing session, and back,
+without the person writing or distributing the sound generator
+having to know anything about it.
+
+
 This separation also enables I/O redirection
 without the application even having to know about it:
 the application can keep generating video and sound,
@@ -2822,8 +2865,8 @@ with a combinatorial explosion of potential interactions.
 Also there need not be the performance penalty of a runtime interpreter
 running as a server in a separate process.
 
-\subsection{A Different Division of Labor}
 
+\subsection{A Different Division of Labor}
 
 Evolve, Distribute, Share, Configure separately.
 
