@@ -1115,7 +1115,7 @@ across programmers, across time, across projects, etc.
 From a programming language point of view,
 input/output (I/O) primitives can be seen as a set of functions \Qt{iop}$_k$
 that each take as parameter some output data type \Qt{out}$_k$,
-then, with some side-effects (which we represent as a dashed arrow,
+and, with some side-effects (which we represent as a dashed arrow,
 but could be expressed as a monad or a profunctor),
 returns a value of the input data type \Qt{in}$_k$:
 
@@ -2548,6 +2548,8 @@ can therefore go from amateur to professional.
 And the key to this change is the ability for some programs to define their activities
 in terms of requests to a background controller.
 
+
+\TODO{Move the following ``meta is more than fancy base'' subsections in some previous section.}
 \subsection{Controllers are more than Servers}
 
 Requesting a file or some other value from an outside controller
@@ -2602,9 +2604,10 @@ Therefore, as opposed to the simplest model of disjoint individual actors,
 the reflective actor model has the notion of actors being implementations of other actors,
 of actors controlling one or multiple other actors, etc.
 The semantics of one actor may thus include and refine the semantics of these other actors
---- and the inclusion relation does not define a tree, since actors can be refined along several dimensions,
-and controllers, implementations and generators can multiplex or delegate multiple parts of their semantic contributions
-to as many other actors.
+--- and the inclusion relation does not define a tree,
+since actors can be refined along several dimensions,
+and controllers, implementations and generators can multiplex or delegate
+multiple parts of their semantic contributions to as many other actors.
 
 All in all, background control by concurrent actors with various capabilities
 interacting with high-level messages offers a model to think about security
@@ -2612,7 +2615,8 @@ in a way that is largely independent from the detail of computations.
 The model is useful as long as the system can affordably be divided
 into relatively small components that interact according
 to type signatures specified for the effects being controlled.
-And in that model, each background controller has intimate knowledge of the computations it controls
+And in that model, each background controller
+has intimate knowledge of the computations it controls
 in a way that traditional servers do not and cannot have;
 and each controller can itself be dynamically controlled and migrated, individually.
 These are improvements over much of traditional monolithic application architecture
@@ -2752,7 +2756,8 @@ A metacomputation can see all the semantics of the base computation at all level
 however it cannot change anything about their specified semantics;
 it can only refine theses given semantics.
 It can make use of any and all of the security capabilities that the base computation possesses,
-but can only use them in the very same ways that the base computation will use them during its execution
+but can only use them in the very same ways
+that the base computation will use them during its execution
 whichever metacomputation is being used.
 
 A library strictly follows the control flow of the caller
@@ -2782,16 +2787,15 @@ opens new way of organizing software.
 A reflective architecture promises simpler software,
 with less development effort, more code reuse,
 easier proofs of correctness, better defined access rights,
-and more performance.
-
-\XXXXXxxEDITxxXXXXX{}%
+and more performance ---
+but also a different social organization.
 
 For instance, a computation generating video and sound
 can be well separated from the software that plays it to the user.
 The sound generation can be a simple component,
 that can combine sounds at a high-level combining notes and samples,
 or at a low level setting amplitude levels;
-either way, it doesn't need to know anything about
+either way, the computation doesn't need to know anything about
 sound devices, user interface (translated in 60 languages),
 storage of samples, filesystem configuration, music licensing,
 remote sound devices, synchronization with a movie generator,
@@ -2801,7 +2805,6 @@ disconnecting and reconnecting I/O devices,
 multiplexing and demultiplexing, etc.
 All these aspects can be handled by suitable metacomputations,
 at runtime, by different components.
-
 What more, the sound generating computation does not have to be restarted,
 much less recompiled, for a change in any of those other aspects to happen.
 The output can be redirected from a personal mobile device
@@ -2811,19 +2814,38 @@ to a multiway network conferencing session, and back,
 without the person writing or distributing the sound generator
 having to know anything about it.
 
+This separation also enables I/O redirection and other effects
+without the application even having to know about it,
+or the developer having to prepare for it,
+besides respecting the observability protocol.
+The user can seamlessly control the I/O using a uniform interface
+for all I/O generators.
+There are no ``video viewing applications'',
+but video viewing components that work across all activities of the system.
+Similarly for all kinds of components,
+from text editing to multiparty conversation tracking,
+from automated translation to online shopping,
+from logical constraint solving to music indexing, etc.
+Software functionality can be developed, distributed, maintained, updated, serviced, exchanged,
+in components that are much finer grained than traditional ``applications''.
+Development services and software products can therefore be exchanged in finer grains,
+with fewer specialists of higher and narrower expertise each touching more people
+than with the traditional armies of generalists.
 
-This separation also enables I/O redirection
-without the application even having to know about it:
-the application can keep generating video and sound,
-oblivious to where they are output;
-the user can seamlessly redirect the output from one device
-to the input of another,
-or broadcast it to an adjustable set of devices,
-while the computation is running.
-From the point of view of the application,
-I/O effects are system calls into an outside program, the controller,
-that handles all requests, drastically simplifying the application
-(in categorical terms, effects are a free monad).
+At the same time, there is still a market for people
+who take many such pieces and assemble them together for end-users.
+Most end-users don't want to care about doing the assembly by themselves,
+and don't have the skills to do it even if they like.
+Software distributors will carefully select and configure coherent sets of components,
+and polish the interfaces with some consistent distinguishing design.
+Application developers may deliver end-user devices that are locked down for security purposes.
+Game designers will bring together comprehensive experiences
+out of closed configurations of components.
+
+
+\XXXXXxxEDITxxBELOWxxXXXXX{}%
+
+
 
 There is obviously a cost in maintaining a semantic tower
 and a controller for every computation;
