@@ -1546,7 +1546,8 @@ these migration-time optimizations
 can be seen as a generalization of the now well-established JIT compilation\TODOcite{}.
 
 When migration happens, a lot may be known about the state of the computation,
-that is not known at compile-time and therefore cannot be used for static compile-time optimization:
+that is not known at compile-time and therefore cannot be used
+for static compile-time optimization:
 
 \begin{itemize}
   \item
@@ -2375,10 +2376,15 @@ not only increase semantic intensity and robustness, but do so
 by dividing tasks in more ways not possible without reflection.
 This division of labor calls for its own specialization of tasks among developers,
 with different interfaces between roles.
+The finger-grained components made possible by a reflective architecture
+will be the smaller units that people evolve, distribute, share or configure
+independently from each other (or at least with loose synchronization),
+thus affecting the social relationships between developers, and between developers and end-users.
 This social change is simultaneously the greatest potential benefit of reflection
 and the greatest hurdle to its adoption.
-It will probably take a generation for this paradigm shift to happen
-in academia then the industry.
+It will probably take a generation for the required paradigm shift to happen
+in academia then in the industry.
+
 
 \subsection{Applications as Rigid Towers}
 
@@ -2832,71 +2838,34 @@ Development services and software products can therefore be exchanged in finer g
 with fewer specialists of higher and narrower expertise each touching more people
 than with the traditional armies of generalists.
 
-At the same time, there is still a market for people
+Just because components can be written at a finer grain doesn't mean that it will always be.
+There are a lot of reasons why large components will keep getting written,
+if only inertia, which is already an important reason:
+people will keep writing software the way they do until competition forces them out of it;
+large bodies of existing code will be too expensive to break down into small pieces
+(though some pieces may be easy to chip away)
+and instead will be wrapped in virtualization layers until they are made obsolete
+by a new generation of software redesigned from scratch.
+The transition to a reflective architecture, if it happens, will be incremental,
+and will offer backward compatibility with traditional architectures
+through various adapters.
+These adapters may actually prolong the viability of some traditional software
+that is made runnable in contexts in which it couldn't function before.
+
+Finally, even though a reflective architecture may promote
+developing software in smaller pieces,
+there will always be a market for people
 who take many such pieces and assemble them together for end-users.
-Most end-users don't want to care about doing the assembly by themselves,
-and don't have the skills to do it even if they like.
-Software distributors will carefully select and configure coherent sets of components,
+Most end-users don't care to do the assembly by themselves,
+and don't have the skills to do it even if they did;
+they want to focus on whichever tasks they are good at.
+Therefore, Software distributors will carefully select and configure coherent sets of components,
 and polish the interfaces with some consistent distinguishing design.
 Application developers may deliver end-user devices that are locked down for security purposes.
 Game designers will bring together comprehensive experiences
-out of closed configurations of components.
+out of complete configurations of components.
+Software development will be less monolithic than it currently is,
+yet inasmuch as there is market demand for one-stop-shops in software,
+there will still be people providing that smooth experience to end-users.
 
 
-\XXXXXxxEDITxxBELOWxxXXXXX{}%
-
-
-
-There is obviously a cost in maintaining a semantic tower
-and a controller for every computation;
-but there is also a performance benefit,
-directly related to the semantic simplification:
-implementations can directly bang bits to the proper devices
-or otherwise directly communicate with each other or inline calls,
-and there needs be no extra copying, marshalling, context-switching,
-or sources of slowness and high latency.
-Indeed, data routing, access control, code and data versioning and upgrade,
-etc., can now be resolved at a combination of compile-time and link-time,
-that can happen dynamically when the implementation is migrated,
-taking all dynamic data (including access rights, available formats, etc.)
-into account.
-Low-level code can be generated
-after protocol negotiation and environmental bindings,
-rather being generated before and then have to go
-through indirections or conditional dispatch at every access.
-In many cases, a lot of work can be eschewed that is not needed
-in the current configuration: for instance, video need not even be fully
-decoded or frames generated for a window that is not exposed,
-or music played when the sound is muted;
-yet the moment that the controller migrates the computation back to
-being visible or audible, these will be generated again ---
-without the application programmer having to explicitly take
-these cases into consideration.
-
-Beyond performance, robustness also benefits from
-the reflective factoring of computations into slices:
-applications can contain much less code,
-and their correctness and security properties are potentially
-much easier to tighten, enforce and verify, compared to traditional systems.
-Controllers that handle, e.g., video output,
-may remain relatively big and hard to ensure the robustness of ---
-but they can still be smaller and easier to ascertain
-when broken into independent controllers than
-combined as libraries into a big program
-with a combinatorial explosion of potential interactions.
-Also there need not be the performance penalty of a runtime interpreter
-running as a server in a separate process.
-
-
-\subsection{A Different Division of Labor}
-
-Evolve, Distribute, Share, Configure separately.
-
-Separate Capabilities, Semantics.
-
-Robustness, Security: Smaller Attack Surface.
-
-
-\TODO{Tweet: look for concise yet unambiguous alternatives to ``state'' to mean each of
-``pure value that uniquely represents one of the many distinct modes of the behavior of a system'',
-vs ``effectful register that stores information out-of-band of the main computation''}

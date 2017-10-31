@@ -1,25 +1,118 @@
 % -*- LaTeX -*-
 
-%\chapter*{Conclusion}
-%\thispagestyle{plain}
-%\addcontentsline{toc}{chapter}{Conclusion}
-%\markboth{Conclusion}{Conclusion}
-
-%\part{Concluding Material}
+\part{Concluding Material}
 
 \chapter{Conclusion}
 
-\section{Related Works and Opportunities}
+\section{Retrospective}
 
-Formal Methods for proving program correctness.
+\subsection{The Take Home Points}
 
-Open Implementation, AOP...
+This thesis was divided in four parts,
+in which the most salient points I made were as follows:
 
-Many hacks for GC, Migration, Persistence...
+\begin{itemize}
+\item
+  (Part I, Chapter 2)
+  I showed how an elementary use of Category Theory,
+  provides a simple and useful way to \emph{unify}
+  the many existing models of computational semantics.
+  I did not have to invoke any of the higher-level abstractions
+  in the Categorical toolkit,
+  though they remain available to who knows how to use them.
+\item
+  (Part I, Chapter 3)
+  I formalized a notion of Implementation as the opposite of (Abstract) Interpretation,
+  itself \emph{a partial functor} between two categories of computation.
+  I showed how many common concepts can be expressed in this formalism
+  using simple bicolored diagrams.
+  my one innovative concept was a notion of \emph{observability}
+  that generalizes the notions of safe-points and PCLSRing.
+\item
+  (Part II, Chapter 4)
+  From the previous formalism, I used the Curry-Howard Isomorphism to extract
+  a protocol to deal with first-class implementations \emph{at runtime}.
+  The key property of observability enables ``climbing up'' the semantic tower of a computation
+  and thence navigating and modifying this tower, \emph{while the computation is running}.
+\item
+  (Part II, Chapter 5)
+  I explained how the previous formalism and protocol allowed to reinterpret
+  a lot of known techniques in Computer Science, in new productive ways,
+  and suggest how to unify their implementations.
+\item
+  (Part III, Chapter 6)
+  I proposed a generalized notion of \emph{Migration},
+  which offers a principled, general and composable approach to understanding and solving
+  a lot of problems currently considered hard and attacked with ad hoc methods.
+\item
+  (Part III, Chapter 7)
+  I described how the Categorical concept of Natural Transformation
+  yields a general approach to thinking about \emph{Code Instrumentation} techniques.
+  It brings the promise of universal code instrumentations simultaneously available
+  for all languages at all levels of abstraction,
+  when they are currently ad hoc tools available just for the few languages.
+\item
+  (Part IV, Chapter 8)
+  I anticipated how these new runtime reflective capabilities both require and enable
+  a new kind of software architecture, a \emph{reflective architecture}.
+  A reflective architecture explicitly deals with towers of implementations,
+  using \emph{background controllers} along another semantic dimension of runtime reflection.
+\item
+  (Part IV, Chapter 9)
+  I argued that a reflective architecture opens new dimensions of modularity,
+  that will positively affect how code is written, not just in terms of
+  Performance and Features but also in terms of \emph{Robustness}, and Social Organization.
+\end{itemize}
 
-Virtualization, distribution...
 
-\section{Common Theme}
+\subsection{A Subtly Coherent Story}
+
+This thesis went through a variety of themes,
+from formal methods,
+to programming language runtime implementation,
+to various metaprogramming techniques,
+to software architecture.
+There might not obviously seem to be a strong connection between themes;
+and yet, each part of my thesis only makes full sense in the context of the other parts:
+
+\begin{itemize}
+\item
+  My contribution to formal methods is quite modest,
+  my use of categories being not so original a priori and quite trivial a posteriori.
+  My main innovation is to conceptualize a generalized notion of ``observability''.
+  What makes this property important is that it enables
+  the runtime navigation through computational semantics
+  without which the rest of the thesis would seem to be impossible magic.
+\item
+  My runtime protocol by itself might look like an arbitrary mathematical construct;
+  the formalism in the previous part makes it both possible and necessary.
+  The fresh point of view it offers on existing phenomena
+  might be a mildly interesting intellectual exercise;
+  the techniques in the following parts make it relevant
+  as a framework to think about new general solutions to previously ad hoc problems.
+\item
+  My notions of Migration and Code Instrumentation in isolation
+  might look like they are handwaving away known hard problems.
+  The groundwork of the previous parts make them realizable approaches
+  to building composable general solutions to these hard issues.
+  And the following part provides a framework within which these approaches are manageable.
+\item
+  My discussion of a Reflective Architecture and its consequences, on its own,
+  might sound like abstract nonsense.
+  The formalisms and techniques in the preceding parts give it solid foundations.
+  And it offers them a hope of relevance in the world at large.
+\end{itemize}
+
+The interrelations between the four parts of the thesis make it hard
+to raise both understanding and interest when explaining any of them
+independently from the others;
+and the need to present them together raises the barrier to entry to making them known.
+Therefore a great many thanks and congratulations to you for being my readers!
+
+
+\XXXXXxxEDITxxBELOWxxXXXXX{}%
+
+\subsection{Common Theme}
 
 Programming in the Large, not in the Small.
 
@@ -30,21 +123,19 @@ Semantics matter.
 Dimensions of Modularity beyond the usual.
 
 
-\section{The Take Home Points (redux)}
+\section{Related Works and Opportunities}
 
-Implementation is co-(Abstract Interpretation).
+Formal Methods for proving program correctness.
 
-Safe points are a key concept.
-First-class: the opposite of magic.
-First-class safe points (= PCLSRing!).
+Open Implementation, AOP, Towers of Interpreters...
 
-Applications: Migration, Optimistic Evaluation, etc.
-Composing implementations for fun and profit.
+Many hacks for GC, Migration, Persistence...
 
-Runtime meta-programming brings new modularity.
+Virtualization, distribution...
 
+\section{Future Works}
 
-\section{Challenge}
+\subsection{Challenge}
 
 The ideas presented in this paper remain largely unimplemented.
 We see that as an opportunity, and a challenge.
@@ -57,8 +148,7 @@ Factor your software into meta-levels.
 
 Enjoy simplification, robustness, security.
 
-
-\section{The Meta-Story}
+\subsection{The Meta-Story}
 
 My contribution is mostly not technical.
 It is more ambitious:
