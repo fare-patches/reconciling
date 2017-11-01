@@ -67,12 +67,12 @@ in which the most salient points I made were as follows:
 
 \subsection{A Subtly Coherent Story}
 
-This thesis went through a variety of themes,
+This thesis went through a variety of domains,
 from formal methods,
 to programming language runtime implementation,
 to various metaprogramming techniques,
 to software architecture.
-There might not obviously seem to be a strong connection between themes;
+There might not obviously seem to be a strong connection between these domains;
 and yet, each part of my thesis only makes full sense in the context of the other parts:
 
 \begin{itemize}
@@ -110,49 +110,168 @@ and the need to present them together raises the barrier to entry to making them
 Therefore a great many thanks and congratulations to you for being my readers!
 
 
-\XXXXXxxEDITxxBELOWxxXXXXX{}%
+\subsection{Underlying Theme}
 
-\subsection{Common Theme}
+% TODO: move this to the chapter on Architecture ?
 
-Programming in the Large, not in the Small.
+The work I present makes sense in the context of Software Architecture.
+It matters for Programming \emph{in the Large}, but not in the Small \TODOcite{}.
+That is, large and/or long-running projects will gain from better factoring of software
+into independent components that can fit nicely together yet can evolve at different paces.
+The same concerns are not as relevant for small and/or short-term projects
+not meant to survive the winter.
 
-Software Architecture that Scales.
+A lot of projects aim at long-term success.
+Those that ignore the principles of good software architecture will find,
+after the funding is secured or the product is launched
+that they have accumulated \bydef{technical debt} whereby bad initial architectural decisions
+incur constant high maintenance cost and cripple future development.
+Meanwhile, those that fail to even aim at long-term success will probably not find it anyway.
 
-Semantics matter.
+On the other hand, a project will not live to enjoy its good software architecture
+if it failed to reach the point where it can be funded and/or launch into self-funding.
+It is therefore important not to pay too high a price for software architecture,
+and accumulating technical debt is a valid strategy.
+Some people recommend even planning for technical bankrupcy
+of your code base by making ``throwing one away''
+\TODOcite{Mythical Man Month} part of the schedule.
+Meredith Patterson \TODOcite{} even went so far as planning to write a prototype in one language
+and the product in a different enough language to ensure the first experimental codebase
+will not be kept longer than it makes sense.
 
-Dimensions of Modularity beyond the usual.
+In any case, when eventually comes the time to write a solid system that resists the test of time,
+then it matters to pick a good Software Architecture,
+one that inherently Scales to large amounts of code,
+written and maintained by a large number of developers,
+running on a large number of machines,
+in a large number of different configurations.
+\emph{That} is when Semantics and Reflection both matter
+--- to keep the codebase manageable, and increase its semantic intensity
+(i.e. reduce the amount of code and number of developers needed to achieve the desired effect,
+or achieving formerly unreachable feats given the same amount of code or number of developers),
+by offering Modularity along relevant dimensions.
+And that is thus when this thesis, that reconciles Semantics and Reflection, matters.
 
 
 \section{Related Works and Opportunities}
 
-Formal Methods for proving program correctness.
+\TODO{TODO: Fill in sections about related works, with relevant citations,
+particularly for works not mentioned in previous chapters, and/or of wider relevance.}
 
+\subsection{Formal Methods}
+
+The first part of my thesis touches the domain of
+Formal Methods for specifying the semantics of programs and proving their correctness.
+
+
+\subsection{Computational Reflection}
+
+The second part of my thesis touches the domain of Computational Reflection.
 Open Implementation, AOP, Towers of Interpreters...
 
-Many hacks for GC, Migration, Persistence...
 
+\subsection{Migration, Code Instrumentation, etc.}
+
+The third part of my thesis touches a wide variety of techniques
+that can be simplified or generalized using principled computional reflection:
+Garbage Collection, Migration, (Orthogonal) Persistence...
+
+
+\subsection{Software Architecture}
+
+The fourth and last part of my thesis touches the domain of Software Architecture.
 Virtualization, distribution...
+
 
 \section{Future Works}
 
 \subsection{Challenge}
 
-The ideas presented in this paper remain largely unimplemented.
-We see that as an opportunity, and a challenge.
+The ideas presented in each part of this thesis of mine remain largely unimplemented.
+I see that as opportunities, and challenges.
+I may or may not manage to live up to all these challenges,
+but maybe I can convince some of you to take some of them.
 
-Put First-class Implementations in your platform.
+Regarding to the first part of my thesis,
+the challenge is to complete a formalization of First-class Implementations.
+One obvious approach is to use Coq or some other tool for mechanized reasoning,
+that may already possess a model of Category Theory, in which these partial functors
+and their properties may be defined.
+Type classes could be used to express the fact that
+many of these properties or conjunction of properties are composable,
+and thereby induce a category of the implementations satisfying them.
+Such a formalization can then be used as meta-theory to study
+various compilers, runtimes and programming platforms.
+A yet further challenge would be to meaningfully extend the formalization
+to include the formalization platform itself.
+What useful semantic models can be developed that include reasoning
+as part of the development platform, and new developments as part of the reasoning?
+Can the loop of self-reference be closed in a way both consistent and useful?
+\TODOcite{rndlc99}
 
-Platform: PL, IDE, OS, Shell, Distributed System.
+Regarding the second part of my thesis,
+the challenge is to add First-class Implementations to your development platform.
+And here, ``platform'' can mean many things:
+a programming language made reflective;
+an integrated development environment growing more principled;
+an operating system aiming at greater robustness;
+a system shell looking for better ways to orchestrate activities;
+a distributed system monitor trying to reduce complexity.
+Here, instead of starting from pure theory and extending your platform towards more reflection,
+you'd start from a platform that already has some reflection out of practical necessity,
+and restrict this reflection to follow good principles that allow it
+to do more for less in a more robust way.
 
-Factor your software into meta-levels.
+Regarding the third part of my thesis,
+the challenge is to factor your software into finer-grained reflective components.
+Use the three dimensions of reflection to simplify your software:
+ante/post computations so you can write your software in terms of domain-specific languages
+\TODOcite{Racket};
+hypo/hyper computations so you can think about software at several levels of abstraction,
+at each moment using universal code instrumentations at the level that matters;
+back/fore computations so you can dynamically control the evaluation context of your computations
+without corrupting the computation itself.
+Then you may enjoy the increased \emph{semantic intensity},
+and the simplification, robustness, security, etc., that it brings.
 
-Enjoy simplification, robustness, security.
+Regarding the fourth and last part of my thesis,
+the challenge is to build more efficient communities, markets, ecosystems,
+based on these new ways to factor software.
+Not just isolated programs using cool techniques,
+but shared platforms that leverage them into a new way to practice computing.
+\TODOcite{ll99}
+
 
 \subsection{The Meta-Story}
 
-My contribution is mostly not technical.
-It is more ambitious:
-A change of point of view about computing.
+In the end, though I do claim to make a technical contribution with this thesis,
+I aim at something more ambitious:
+\emph{a change of point of view about Computing}.
 
-My blog: \emph{Houyhnhnm Computing} \url{http://ngnghm.github.io/}
+The point is not to dismiss the relevance of existing points of views in their respective domains,
+but to offer a complementary, wider point of view,
+that is relevant at scales where Architecture matters,
+for software systems that aim to survive in the long run.
+The reason that Semantics and Reflection had to be reconciled is because
+on the one hand, the schools of thought that further Computational Semantics tend to focus
+on puzzles in well-defined fully formalized setting
+--- wantonly ignoring the wider mostly informal context in which their formalisms compete,
+pushing away any human factors that cannot be neatly squared into boxes,
+including the need to adapt to dynamic change in an evolving world.
+On the other hand, the traditions of coding that further Computational Reflection
+tend to focus on what is artistically expressive for the ones,
+or what is immediately practical for the others,
+usually with little respect for what makes sense, can be reasoned about,
+be maintained in the long run, and be kept safe and secure.
+Yet these two approaches are in the end complementary, and
+both are necessary for large projects to succeed.
+I consider that my ultimate contribution is on
+how to think these complementary aspects together, an use them in harmony,
+rather than continue the current multiple personality disorder of
+only thinking one at a time while ignoring or denying the other.
 
+I have started a blog specifically about this change of point of view,
+where I purposefully avoid digging too deep into technical details
+as I describe software architecture in a dialogue with a Computing Practioner
+from an alien race, the Houyhnhnm (pronounced ``Hunam''), of equine appearance:
+\emph{Houyhnhnm Computing} \url{http://ngnghm.github.io/}
