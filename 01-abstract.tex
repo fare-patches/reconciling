@@ -1,49 +1,51 @@
 %%%% Abstract of the PhD thesis %%%%
 
-We propose a formal approach to using reflective techniques
-in the construction of computing systems.
-Our approach is based on a dynamic point of view on software engineering,
-and applies particularly to distributed systems
-with many computers, many programmers and many users.
+I propose an approach to reconciling semantics and reflection
+in the design of computing systems, two topic often considered mutually exclusive.
+My approach distinguishes between three dimensions of meta-computation:
+beyond the well-known ante/post dimension of staged evaluation and code-generation,
+I identify a hypo/hyper dimension of semantic implementation and refinement,
+and a back/fore dimension of runtime effect control.
+My thesis is divided in four parts.
 
-In the first part of our thesis, we present a general-purpose formal theory
-to describe the operational semantics of various computing systems,
-and relations of implementation between them.
-This theory as such is but a restatement of well-known techniques;
-however, we introduce the key concept of \bydef{Observability},
-by which the abstract state of a system can be recovered
-from the concrete state of its implementation.
+First, I make elementary use of Category Theory (no advance knowledge required)
+to unify common formalisms for computational semantics.
+I can then specify a composable notion of \bydef{Implementation}
+as a partial correspondance between an abstract computation being implemented
+and a concrete computation implementing it.
+I study common properties that implementations may have;
+these notably include a key yet often neglected property that I dub \bydef{Observability},
+by which a state of the abstract computation can be recovered
+from the interrupted state of concrete computation implementing it.
 
-In the second part of our thesis, we present a protocol to describe
-and manipulate implementations as \bydef{first-class} entities at runtime.
-This protocol can be seen as the computational content
-that can be extracted from the previous theory.
-We discuss how to reinterpret compilation,
-static type analysis or aspect-oriented programming
-in the context of this protocol.
+Second, I use the Curry-Howard Correspondance to systematically extract from the previous formalism
+a protocol to manipulate implementations as \bydef{first-class} entities at runtime.
+This protocol notably allows to navigate up and down the semantic tower of a computation
+and zoom in or out of levels of abstraction while the computation is running.
+I then discuss how to use this protocol to reinterpret classic topics involving implementation,
+from compilation and static type analysis to aspect-oriented programming and refactoring.
 
-In the third part of our thesis,
-we present potential applications of this protocol,
-and how it can be used to reinterpret many existing techniques,
-and reimplement them in simpler ways.
-For instance, a general concept of \bydef{migration} subsumes
+Third, I present potential applications of these formalism and protocol
+to specify, verify, generalize, compose, or otherwise reinterpret many existing techniques.
+\bydef{Migration}, whereby a implementation is replaced by another one
+while the computation is running, can express
 process migration, garbage collection, zero copy routing,
 dynamic configuration or JIT compilation.
-It makes it possible to modify at runtime
-the semantic tower that implements a program.
-Other applications include the modelling of
-fault-tolerance, optimistic evaluation.
+The categorical concept of Natural Transformation,
+whereby a implementation can be naturally transformed into another,
+offers an approach to making \bydef{Code Instrumentation} uniformly available
+at all levels of abstraction, which applies to debugging, logging, access control,
+concurrency control, robustness, orthogonal persistence, and more.
 
-In the fourth part of our thesis, we propose
-a runtime meta-programming architecture based on the previous protocol,
-wherein every program has an associated semantic tower
-at runtime, and an associated controller meta-program.
+Fourth and last, I explore a reflective architecture,
+in which software is systematically organized around the use of the previous protocol.
+Every computation has an explicitly associated semantic tower at runtime;
+dynamic changes to this tower are controlled by a meta-computation we dub its background controller.
 This architecture may apply to any kind of development platform,
 user interface shell, operating system, or
 distributed and virtualized application manager.
-It may be considered as a reenactment in a more formal setting
-of the reflective towers from the 1980s.
-
+I discuss the potential benefits of this architecture in terms of
+performance, features, robustness and social organization.
 
 
 %In the next part,
