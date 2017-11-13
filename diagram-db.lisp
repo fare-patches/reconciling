@@ -340,9 +340,9 @@
  (bounded-liveness
   (node 1 :label "a" :y 0)
   (node 2 :label "c" :y 2)
-  (node 3 :label "c'" :x 4 :y 2)
-  (node 4 :label "c''" :x 3 :y 1.5 :type :c)
-  (node 5 :label "a''" :x 3 :y 0 :type :c)
+  (node 3 :label "c'" :x 2.4 :y 2)
+  (node 4 :label "c''" :x 1.6 :y 1.3 :type :c)
+  (node 5 :label "a''" :x 1.6 :y 0 :type :c)
   (ar :type :paf :from 2 :to 1 :catlabel "\\Phi")
   (ar :type nil :from 2 :to 3 :catlabel "C_{\\geqslant l_c}")
   (ar :type :c :from 2 :to 4 :curvature +12)
