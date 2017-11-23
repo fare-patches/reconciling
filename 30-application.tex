@@ -549,7 +549,7 @@ they will want to share with friends on a big screen
 videos, music or games that they were previously consuming alone
 on a small screen;
 etc.
-Yet most traditional systems (with exceptions like Erlang)
+Yet most traditional systems (with exceptions like Erlang\cite{Erlang})
 make it extremely hard to retrofit any kind of migration
 onto computations that weren't specifically designed to be migrated,
 and thus force enormous future costs on all successful software.
@@ -1472,13 +1472,10 @@ not just Orthogonal Persistence, but also a whole lot of other features.
 \label{s:Erlang-style Resilience}
 
 Erlang and its derivatives are somewhat unique in supporting
-
-by a family of transformations opposite natural transformations.
-This largely unknown, misunderstood and undervalued concept
-requires a section of its own;
-only at the end of it can we explain why
-transformations of first-class implementations
-can make Orthogonal Persistence more relevant.
+a particularly robust style of programming,
+where failure is ubiquitously expected as a normal thing to occur \cite{failures2017},
+and handling these failures by killing and restarting actors
+is supported deep inside the language and its standard libraries\cite{Erlang}.
 
 \subsection{The Actor Model and its Fragility}
 
@@ -1575,7 +1572,7 @@ and that the system should as matter of course be able to easily recover from th
 --- which it does by having supervisors monitor the status of some other actors,
 detect when they fail, and then thoroughly kill them and restart them.
 To elucidate the depth of the paradigm shift in this approach to software,
-see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{failures}.
+see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{failures2017}.
 
 One key mechanism to achieving this very robust style of actor programming,
 that distinguishes Erlang from about every other implementation of the actor model,
