@@ -106,6 +106,7 @@ build/thesis.pdf: build/thesis.ps
 	ps2pdf thesis.ps
 
 bespin: build/thesis.pdf
+	rsync -avz $< ~/files/tmp/phd/
 	rsync -avz $< bespin.org:files/tmp/phd/
 	@echo ; echo "Visit at URL:" ; echo "    http://fare.tunes.org/tmp/phd/thesis.pdf" ; echo
 
