@@ -136,7 +136,7 @@ First-class Implementations.
 
 (xlide
  #:title "Semantic Tower"
- @fig[simple-tower-6]
+ @fig[simple-tower-10]
  @comment{
   Let's consider this "semantic tower"...
 

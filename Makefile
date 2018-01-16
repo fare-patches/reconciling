@@ -178,6 +178,10 @@ build.dir:
 fci16:
 	slideshow --start $${p:-1} fci-bh2016.ss # --comment-on-slide
 
+els17:
+	slideshow --start $${p:-1} fci-els2017.ss # --comment-on-slide
+els: els17
+
 fci17:
 	slideshow --start $${p:-1} fci-ln2017.ss # --comment-on-slide
 fci: fci17

@@ -342,6 +342,7 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
 
 ;; special arrow features, and their visual effect
 (defconstant ar-conclusion #\c) ; color (h hypothesis black)
+(defconstant ar-invisible #\0) ; invisible ink
 (defconstant ar-association #\a) ; | at origin (t type nothing at origin)
 (defconstant ar-nondet #\n) ; curved line (d deterministic straight line) !
 (defconstant ar-partial #\p) ; dashed line (1 total full line)
@@ -425,6 +426,10 @@ when the infrastructure is upgraded in ways that lead to different rendering.")
     (when (member ar-conclusion features)
 	(push `(linecolor . ,=colorname=) params)
 	(setf label-style (list =label-style= =color= #\space)))
+    ;; else (if *has-conclusion*
+    ;;        (setf params (append =bold-params= params))) ...
+    (when (member ar-invisible features)
+      (push `(linecolor . ,=almost-white-name=) params))
     ;; else (if *has-conclusion*
     ;;        (setf params (append =bold-params= params))) ...
     (cond ((member ar-association features) (setf fromtip "|"))

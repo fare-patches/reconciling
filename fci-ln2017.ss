@@ -208,32 +208,49 @@ And for a good starting point, let's pick something familiar, Abstract Interpret
  #:title "Implementations, informally")
 
 (xlide
- #:title "To implement a Lisp program on a PC..."
+ #:title "You want a program"
  @fig[simple-tower-1])
 
 (xlide
- #:title "First, define (Common) Lisp..."
+ #:title "You have a PC"
  @fig[simple-tower-2])
 
 (xlide
- #:title "Lisp is hard, reduce it to some IR..."
+ #:title "You write an implementation"
  @fig[simple-tower-3])
 
 (xlide
- #:title "myprog is hard, reduce it to some DSL..."
- @fig[simple-tower-4])
+ #:title "In the best possible language"
+ @fig[simple-tower-4]
+ @comment{But that's not what the machine provides})
 
 (xlide
- #:title "What do you mean, x86?"
+ #:title "The language itself has an implementation"
  @fig[simple-tower-5])
 
 (xlide
- #:title "There is no bottom!"
+ #:title "Specific dialects, implementations, versions..."
  @fig[simple-tower-6])
 
 (xlide
+ #:title "Compiling is hard, use an IR..."
+ @fig[simple-tower-7])
+
+(xlide
+ #:title "Programming is hard, use a DSL..."
+ @fig[simple-tower-8])
+
+(xlide
+ #:title "What do you mean, x86?"
+ @fig[simple-tower-9])
+
+(xlide
+ #:title "There is no bottom!"
+ @fig[simple-tower-10])
+
+(xlide
  #:title "Always finer divisions"
- @fig[simple-tower-6])
+ @fig[simple-tower-10])
 
 (xlide
  #:title "Implementations, informally"
