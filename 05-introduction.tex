@@ -12,7 +12,7 @@
 {\bfseries Preliminary note:}
 % Attention! Ceci est un brouillon incomplet. % Pas nécessaire: mode draftcopy
 %
-Chunk of texts grayed this way are {\em {\meta}remarks},
+Chunks of text grayed this way are {\em {\meta}remarks},
 remarks about the text.
 Hence, this particular chunk of text is reflective
 in as much as it describes one of its properties.
@@ -25,13 +25,13 @@ in as much as it describes one of its properties.
   rather than a complete version.
 }
 
-\offensive{
+\NOP{\offensive{
   Chunks of text in this police are provoking remarks
   rather than scientific assertions;
   they express but the author's personal opinion.
   If you see them, then you're reading an unofficial version of this text
   rather than an official document.
-}}
+}}}
 
 \metarem{
 I originally started work on this PhD thesis in 1997,
@@ -293,7 +293,7 @@ In illustrative diagrams, the \emph{meta} system is often pictured
 \emph{above} the \emph{base} system, according to the metaphor
 of a God or superior being overseeing his creatures and interfering as needs be.
 
-Now, etymologically, \emph{meta} is a greek word that means ``after''
+Now, etymologically, \emph{meta} is a Greek word that means ``after''
 (its opposite being \emph{anti}, that means ``before'').
 But in the \XXth{} century, it has come to be widely used among scientists
 in English and other languages as a prefix to mean something different:
@@ -301,7 +301,7 @@ discourse \emph{about} a topic.
 
 This use has its origin with ``Metaphysics'', a collection of books by Aristotle,
 that when his complete works were first compiled, were published
-\emph{after} his treatise on nature --- ``Physics'' in greek.
+\emph{after} his treatise on nature --- ``Physics'' in Greek.
 The relation of Metaphysics to Physics was thus that of a textual sequence:
 one volume came after the other.
 The name had not been given by Aristotle himself,
@@ -315,7 +315,7 @@ and went on discussing the nature of the sciences, of reality, of ``being'' itse
 
 Now for people who studied Philosophy, and who kept reading ``Metaphysics'' (in translated versions)
 long after anyone interested in nature had stopped reading ``Physics'',
-and who weren't fluent in greek, the prefix ``meta'' was inferred
+and who weren't fluent in Greek, the prefix ``meta'' was inferred
 as denoting a semantic relation between ``Metaphysics'' and ``Physics'':
 if Physics was the Science that studies Nature, then
 Metaphysics was the Science that studies the Science of Nature.
@@ -346,10 +346,10 @@ that are essential to distinguish for the purposes of this thesis:
   it runs \emph{before} the other ones
   (at least, before those it generates),
   in a sequence (or, more generally, a hierarchy) of staged evaluations.
-  This is ironic, since in greek, meta means \emph{after},
-  which is the opposite of before (which would be the greek prefix ``proto'').
+  This is ironic, since in Greek, meta means \emph{after},
+  which is the opposite of before (which would be the Greek prefix ``proto'').
   To describe this phenomenon, I propose that
-  the (latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
+  the (Latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
 \item
   At runtime, a metaprogram (or metaobject) is
   one that implements one or several programs (or objects),
@@ -361,11 +361,11 @@ that are essential to distinguish for the purposes of this thesis:
   as being ``superior'' and ``above'' the base program,
   due to it having more expressive power.
   To describe this phenomenon, I propose that
-  the (greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
-    I would have prefered be consistent in using either all latin or all greek prefixes,
-    but the common use of meta conflicts with greek in the first case,
+  the (Greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
+    I would have prefered be consistent in using either all Latin or all Greek prefixes,
+    but the common use of meta conflicts with Greek in the first case,
     and the common use of super and sub to denote temporal inclusion
-    conflicts with latin in the second case.
+    conflicts with Latin in the second case.
     I could have proposed \emph{ana} (up) and \emph{cata} (down) in the second case,
     but I figure that hypo and hyper are more familiar prefixes,
     and there is also an existing use of ana- and cata- in category theory, that is unrelated,
@@ -373,7 +373,7 @@ that are essential to distinguish for the purposes of this thesis:
 }
 \item
   A third dimension that we'll explore later in this thesis is that of
-  a programs that control other programs vs programs that are being controlled,
+  programs that control other programs vs programs that are being controlled,
   which happens at runtime.
   A controller is a metaprogram that provides a dynamic context for
   a program's implementation as a hypoprogram;
@@ -386,11 +386,11 @@ that are essential to distinguish for the purposes of this thesis:
   the controller is a context for the controlled program,
   that represents what is outside the program, that interacts with it.
   To describe this phenomenon, I propose that
-  the (english) prefixes \emph{fore} (front) and \emph{back} (back) be used.
+  the (English) prefixes \emph{fore} (front) and \emph{back} (back) be used.
   If the fore-program is what occupies the front stage that users want to interact with,
   the back-program is all the supporting work that happens in the back stage
   that most users do not usually want to have to deal with.\footnote{
-    I could have greek roots \emph{empro(s)} (front) and \emph{piso} (back),
+    I could have Greek roots \emph{empro(s)} (front) and \emph{piso} (back),
     but they are wholly unknown and unsuggestive to English speakers.
     Maybe I could have used \emph{inner} and \emph{outer},
     to insist that the back-computation serves as a (dynamic) context for the fore-computation.
@@ -422,9 +422,13 @@ Meanwhile the second axis, hypo vs hyper, is about
 zooming in and out of levels of semantic abstraction,
 as computation is statically frozen,
 which is often represented along a vertical axis.
-We will try to stick to using the terms abstractive reflection vs evaluative reflection.
+And the third axis, fore vs back, is about
+narrowing or widening the dynamic context of evaluation,
+of effects that are excluded or included from the computation.
+We will try to stick to using the terms
+abstractive reflection vs evaluative reflection vs control reflection.
 
-Note that these two axes do not precisely matches any of the distinctions between
+Note that these three axes do not precisely matches any of the distinctions between
 ``computational'', ``structural'' or ``behavioral'' reflection
 sometimes seen in the literature\TODOcite{}.
 We couldn't see a definition that multiple authors agree on,
@@ -510,7 +514,7 @@ but will refine it as follows when distinguishing our three dimensions of ``meta
 \item We will use the verb \bydef{interpret} to denote the function
   from a concrete entity $c$ in a \emph{hypo}-system
   to an abstract entity $a$ in a \emph{hyper}-system that constitutes its meaning.
-  The function and by extension the object $c$ resulting from it
+  The function and by extension the object $a$ resulting from it
   will be called ``interpretation''.
 
 \item We will use the verb \bydef{implement} to denote the function
@@ -547,7 +551,7 @@ or to allow safe cooperation of multiple parties on a common project.
 cannot generally be done without support from the system
 --- short of expensively rewriting the \emph{entire} system
 on top of the existing one to add the feature,
-then living entirely within that slower less efficient system.
+then living entirely within that slower less efficient subsystem.
 
 It is important to agree on well-defined words for the phenomena at stake
 to avoid confusion.
