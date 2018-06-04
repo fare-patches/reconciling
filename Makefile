@@ -184,7 +184,10 @@ els: els17
 
 fci17:
 	slideshow --start $${p:-1} fci-ln2017.ss # --comment-on-slide
-fci: fci17
+
+fci18:
+	slideshow --start $${p:-1} fci-lc2018.ss # --comment-on-slide
+fci: fci18
 
 %.pdf: %.ss
 	slideshow --pdf -o $@ $<

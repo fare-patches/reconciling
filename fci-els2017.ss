@@ -5,7 +5,8 @@
          slideshow/text
          scheme/gui/base
          slideshow/pict
-         pict/color)
+         pict/color
+         "presentation.rkt")
 
 #|
 First-class Implementations - Lightning presentation at ELS, 2017-04-03
@@ -27,82 +28,6 @@ http://fare.tunes.org/files/tmp/phd/thesis.pdf
 This document is available under the bugroff license.
   http://www.oocities.org/soho/cafe/5947/bugroff.html
 |#
-
-(set-margin! 0)
-
-;;; Definitions
-
-(define (color-named name) (send the-color-database find-color name))
-(define *blue* (color-named "blue"))
-(define *red* (color-named "red"))
-(define ~ @t{     })
-(define (title-style x) (text x (cons 'bold 'default) 34))
-(define (url x) (colorize (tt x) *blue*))
-(define (L . x) x)
-(define (C . x) (para #:align 'center x))
-(define (CB . x) (C (apply bt x)))
-(define (xlide #:title (title "") . body)
-  (apply slide #:title (title-style title) body))
-
-(define (integer->roman-numeral n)
-  ;; TODO: use the real thing instead of this demo
-  (case n
-    [(1) "I"]
-    [(2) "II"]
-    [(3) "III"]
-    [(4) "IV"]
-    [(5) "V"]
-    [(6) "VI"]
-    [(7) "VII"]
-    [(8) "VIII"]
-    [(9) "IX"]
-    [(10) "X"]
-    [else (error "Can't convert ~a" n)]))
-
-(define (LaTeX-name x)
-  "LaTeX name for a symbol"
-  (call-with-output-string
-   (λ (out)
-     (call-with-input-string
-      (symbol->string x)
-      (λ (in)
-	(letrec
-	    ((loop
-	      (λ (upcase-next?)
-		(let ((c (peek-char in)))
-		  (cond
-		   ((eof-object? c))
-		   ((char-alphabetic? c)
-		    (read-char in)
-		    (display ((if upcase-next? char-upcase char-downcase) c) out)
-		    (loop #f))
-		   ((char-numeric? c)
-		    (display #\x out)
-		    (display (integer->roman-numeral
-			      (string->number
-			       (bytes->string/latin-1
-				(first
-				 (regexp-match #rx"^[0-9]+" in)))))
-			     out)
-		    (loop #f))
-		   (else
-		    (read-char in)
-		    (loop #t)))))))
-	  (loop #f)))))))
-
-(define-syntax (fig stx)
-  (syntax-case stx ()
-    [(_ id)
-     #`(figure '#,(syntax->datum #'id))]
-    [(_ id args...)
-     #`(figure '#,(syntax->datum #'id) args...)]))
-
-(define (figure name . args)
-  (let ((b (bitmap (string-append "build/fig-" (LaTeX-name name) ".png"))))
-    (scale b (* 0.333333333333333 (if (empty? args) 1 (first args))))))
-
-
-;;; Slides ;;;
 
 (xlide
  #:title "Meta-Implementation Protocol"
