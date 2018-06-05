@@ -54,14 +54,14 @@ First-class Implementations.
 "))
 
 (xlide
- #:title "This Talk"
- @para[#:align 'center]{Category Theory to reason about Implementations}
+ #:title "Take Home Points"
+ @para{Reason about Implementations: Category Theory!}
  ~
- @para[#:align 'center]{Practical Protocol for First-Class Implementations}
+ @para{Practical Protocol Extraction: First-Class Impl.}
  ~
- @para[#:align 'center]{Migration and other Applications of the Protocol}
+ @para{Principled Applications: Migration, etc.}
  ~
- @para[#:align 'center]{Static Semantics reconciled with Runtime Reflection})
+ @para{Runtime Reflection @it{and}@thinsp[] Static Semantics})
 
 (xlide
  #:title "Advancement Status"
@@ -575,6 +575,7 @@ In some cases, could return c.
 ...
 "))
 
+;; TODO XXX: have diagrams for the things below and more, using multiple colors?
 (xlide
  #:title "Runnable vs Observable Protocols"
  @para{Reflection:}
@@ -873,7 +874,7 @@ how may we better factor our software systems?
  @code[Input :: tag -> IO indata
        Output :: tag -> outdata -> IO ()]
  ~
- @para{Handled by controller}
+ @para{Effects handled by the controller}
  (comment "
 Arbitrary from the point of view of the program.
 
@@ -996,20 +997,17 @@ and it can instrument instructions that don't explicitly call it \
 
 (xlide
  #:title "The Take Home Points"
- @;Implementation is co-(Abstract Interpretation)}
- @para{@para{Formalizing Implementations: Categories!}
- @para{Observability: Neglected key concept --- safe points}}
+ @para{@para{Reason about Implementations: Category Theory!}
+ @para{Observability: Key neglected concept --- safe points}}
  ~
- @; First-class: the opposite of magic}
- @; First-class safe points (= PCLSRing!)}
- @para{@para{First-Class Implementations via Protocol Extraction}
- @para{Explore the Semantic Tower --- at runtime!}}
+ @para{@para{Practical Protocol Extraction: First-Class Impl.}
+ @para{Explore the Semantic Tower --- at runtime!}} @;First-class safe points (= PCLSRing!)}
  ~
- @para{@para{Principled Reflection: Migration}
+ @para{@para{Principled Applications: Migration, etc.}
  @para{Natural Transformations generalize Instrumentation}}
  ~
- @para{@para{Reflective Architecture: 3D Towers}
- @para{Social Implications: Platforms, not Applications}})
+ @para{@para{Runtime Reflection @it{and}@thinsp[] Static Semantics}
+ @para{Price: Full Abstraction, Observability, Interpretation}})
 
 (xlide
  #:title "Challenge"
@@ -1018,30 +1016,29 @@ and it can instrument instructions that don't explicitly call it \
  ~
  @para{Factor your software into meta-levels}
  ~
- @para[#:align 'center]{Enjoy simplification, robustness, security}
+ @para{Develop Generic Tooling, Reflective Architecture}
  ~
- @para{Static Semantics and Runtime Reflection reconciled})
+ @para[#:align 'center]{Enjoy simplification, robustness, security})
 
 (xlide
  #:title "The Meta-Story"
  @para{My contribution is mostly not technical.}
  @para{It is more ambitious:}
  'next
- ~
  @para[#:align 'center]{@it{A change of point of view about computing}}
  ~
  'next
- @para[#:align 'center]{The essence of FP: relating abstract and concrete}
+ @para{The essence of FP: relating abstract and concrete}
  @comment{
    All the ad hoc reflective hacks ever done by anyone on any platform
    can now be made universally available to everyone on every platform
    that provides the first-class implementation protocol.
  }
  ~
- @para[#:align 'center]{Thank you!}
- ~
- @para{My blog: @it{Houyhnhnm Computing} @url{https://ngnghm.github.io/}}
- @para{Ancient: @it{TUNES Project} @url{https://tunes.org/}})
+ @para{@para{My blog: @it{Houyhnhnm Computing}}
+       @para[#:align 'center]{@url{https://ngnghm.github.io/}}
+       @para{Ancient: @it{TUNES Project}}
+       @para[#:align 'center]{@url{https://tunes.org/}}})
 
 
 ;; Better orient the public at the beginning.

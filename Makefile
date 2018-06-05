@@ -105,9 +105,11 @@ build/thesis.pdf: build/thesis.ps
 	cd build ; \
 	ps2pdf thesis.ps
 
-bespin: build/thesis.pdf
+bespin: build/thesis.pdf fci-bh2016.pdf fci-els2017.pdf fci-lc2018.pdf
 	rsync -avz $< ~/files/tmp/phd/
 	rsync -avz $< bespin.org:files/tmp/phd/
+	rsync -av fci-*.pdf ~/files/cs/
+	rsync -av ~/files/cs/ tunes.org:files/cs/
 	@echo ; echo "Visit at URL:" ; echo "    http://fare.tunes.org/tmp/phd/thesis.pdf" ; echo
 
 build/thesis.html: $(ENGLISHTEX) common.hva

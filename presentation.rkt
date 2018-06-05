@@ -3,7 +3,7 @@
 (provide
  xlide
  title-style
- L C CB ~ url fig)
+ L C CB ~ thinsp url fig)
 
 (require slideshow
          slideshow/code
@@ -103,3 +103,5 @@
     (scale b (* 0.333333333333333 (if (empty? args) 1 (first args))))))
 
 (set-margin! 0)
+
+(define (thinsp) " ")
