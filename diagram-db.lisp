@@ -18,8 +18,8 @@
   ;;(ar :type :af :from 5 :to 1)
   (ar :type :f :catlabel "C" :label "\\text{\\tt{\"Hell\"}}" :from 3 :to 4)
   (ar :type :f :catlabel "C" :label "\\text{\\tt{\"o\"}}":from 4 :to 5)
-  (ar :type :af :from 6 :to 3)
-  (ar :type :af :from 8 :to 5)
+  (ar :type :apf :from 6 :to 3)
+  (ar :type :apf :from 8 :to 5)
   (ar :type :f :catlabel "PostScript" :from 6 :to 7)
   (ar :type :f :catlabel "PostScript" :label "\\text{\\tt{(Hello)}}" :from 7 :to 8))
  (simple-tower-1
