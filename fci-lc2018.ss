@@ -13,6 +13,8 @@ First-class Implementations,
 or: Climbing Up the Semantic Tower — At Runtime
 
 Presentation at LambdaConf, 2018-06-05
+https://youtu.be/fH51qhI3hq0
+
 
 For development, try:
   slideshow --comment-on-slide fci-lc2018.ss
