@@ -873,9 +873,9 @@ When designing mission-critical systems,
 	under intended use conditions.
 
 This notion of soundness is well established under this name
-        in computational logical~\cite{PfenningH92}.
-        It has been called ``safety'' by Lamport~\cite{LamportSpecify}.
-        Goerigk called it ``partial correctness''~\cite{VerifixHonnef95},
+	in computational logical~\cite{PfenningH92}.
+	It has been called ``safety'' by Lamport~\cite{LamportSpecify}.
+	Goerigk called it ``partial correctness''~\cite{VerifixHonnef95},
 	where ``partial'' corresponds to the fact that
 	$\Phi$ is a partial function rather than a total function.
 
@@ -1397,8 +1397,14 @@ and believe we discovered its importance in our 1999 article
 as Illustrated with Concurrent Garbage Collection''
 \cite{RideauFNI99} (unpublished),
 where we originally dubiously dubbed it ``soundness''
-(and called ``safety'' what we now call soundness,
+--- and called ``safety'' what we now call soundness,
 after Lamport~\cite{LamportSpecify}).
+Actually, this property of ``observability'' corresponds closely to a ``safety''
+in multiplayer games where a player (in this case, the implementation)
+wants to be able to reach a ``safe'' point (in this case, one that is observable)
+regardless of what the other players do
+(thus, without depending on inputs from users and other peripherals).
+% \cite{} Alacris?
 
 However, a specific variant of this property was famously discovered
 by the MIT hackers who developed ITS in the 1960s \cite{ITS15},

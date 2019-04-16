@@ -1,18 +1,59 @@
 % -*- LaTeX -*-
 
-%\chapter*{Introduction}
-%\addcontentsline{toc}{chapter}{Introduction}
-%\markboth{Introduction}{Introduction}
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+%\markboth{Preface}{Preface}
 
-\chapter{Introduction}
-\thispagestyle{plain}
+\textbf{You are reading a draft of my undefended PhD thesis.}
+
+This thesis is \emph{not} currently in a state that makes it defensible, as it is notably lacking
+(a) some application, theorem or proof that would be both original and non-trivial, \emph{and}
+(b) more in-depth discussions of related works and bibliographical references.
+
+Instead, this thesis offers an original \emph{point of view}
+that generalizes known techniques in \emph{a posteriori} trivial ways,
+and suggests an original way of architecting software development
+that remains so far unimplemented.
+% It thus violates Darwin's advice to a young botanist:
+% ``\emph{let theory guide your observations}, but till your reputation is well established,
+% be sparing in publishing theory. It makes persons doubt your observations.''
+
+I originally worked on this PhD thesis between 1997 and 2000
+under Jean-Bernard Stefani and Elie Najm,
+introducing the core notions of an implementation and its properties.
+I completely rewrote the thesis on my own between 2016 and 2017,
+better formalizing and extending the original ideas,
+and writing the latter sections from scratch.
+
+During this rewrite, important changes compared to early drafts that were previously circulated include:
+(1) Using category theory to generalize an initial work on rewrite systems with no side-effects.
+(2) Over time, changing the nomenclature for some concepts so that
+``soundness'', ``observability'' and ``controlability'' are now the names for
+properties respectively known as ``safety'', ``soundness'' and ``completeness'' in early drafts.
+(3) Also, the identification of three independent axes of reflection, and the according nomenclature
+for ``implement'', etc., instead of ``reify'' and ``reflect''.
+(4) Identifying code instrumentations as the opposites of natural transformations.
+
+I gave talks based on this work at the BostonHaskell meeting of May 2016
+\myurl{https://youtu.be/heU8NyX5Hus},
+at the Lisp NYC meeting or March 2017
+\myurl{https://www.meetup.com/LispNYC/events/237759785/},
+at the Off-the-Beaten-Track workshop at POPL 2018
+\myurl{https://github.com/fare/climbing}, and
+at LambdaConf 2018
+\myurl{https://youtu.be/fH51qhI3hq0}.
+
+A recent draft of this thesis should be available at
+\myurl{https://j.mp/FarePhD}.
+% Short for: http://fare.tunes.org/tmp/phd/thesis.pdf
+
 
 % Note au benêt:
-\metarem{%begin{boxit}
-{\bfseries Preliminary note:}
+\metarem{
+\textbf{Note:}
 % Attention! Ceci est un brouillon incomplet. % Pas nécessaire: mode draftcopy
 %
-Chunks of text grayed this way are {\em {\meta}remarks},
+Chunks of text grayed this way are \emph{{\meta}remarks},
 remarks about the text.
 Hence, this particular chunk of text is reflective
 in as much as it describes one of its properties.
@@ -29,34 +70,14 @@ in as much as it describes one of its properties.
   Chunks of text in this police are provoking remarks
   rather than scientific assertions;
   they express but the author's personal opinion.
-  If you see them, then you're reading an unofficial version of this text
+  If you see any of them, including this one,
+  then you're reading an unofficial draft of this text
   rather than an official document.
 }}}
 
-\metarem{
-You are reading a draft of my undefended PhD thesis.
 
-I originally worked on this PhD thesis between 1997 and 2000,
-introducing the core notions of an implementation and its properties;
-I rewrote the thesis between 2016 and 2017,
-better formalizing and extending the original ideas.
-
-A recent draft of this text should be available at the following URL: \\
-\myurl{http://fare.tunes.org/tmp/phd/thesis.pdf}
-
-I gave a talk at BostonHaskell on May 18, 2016 on this topic: \\
-\myurl{https://youtu.be/heU8NyX5Hus}
-}%\end{boxit}
-
-\metarem{
-\TODO{
-  This introductory chapter is far from being finished, or even fully fleshed out.
-  I placed some information here that wouldn't fit later in the text,
-  but that I needed to assume was known in further chapters.
-  I will actually work on finishing a first draft of this introduction
-  after the rest of the thesis is complete.
-  Please skip ahead to the next chapter if and when this chapter is lacking.
-}}
+\chapter{Introduction}
+\thispagestyle{plain}
 
 \noindent
 Reflection is about inspecting and changing a computation, including at runtime.
@@ -75,12 +96,12 @@ while reflection will control \emph{how} the computation does it.
 \subsection{Semantic Towers}
 
 A piece of modern software can be mindboggingly complex,
-made of tens of millions or hundreds of lines of code,
+made of tens or hundreds of millions of lines of code,
 more than any one developer can hold in his mind,
-much less understand.
+much less possibly understand.
 However, one powerful way that software is kept simple enough
 for developers to be able to handle at all, a small piece at a time,
-is to decompose it into \bydef{semantic towers}, %% \TODOcite{} ???
+is to decompose it into \bydef{semantic towers}, %% \TODOcite{} ??? Racket? What before it?
 wherein each layer is the implementation of
 some more abstract computation using some more concrete computation.
 
@@ -108,7 +129,7 @@ that were omitted in the list above,
 yet may be added when observing the semantic tower from a wider point of view
 or with a finer resolution of details.
 
-This view of software allows developers to only have to focus on one layer at a time,
+Viewing software this way allows developers to only have to focus on one layer at a time,
 using a programming language adapted to said layer of semantics.
 Within each tower, they can further divide their computations in terms of smaller entities,
 whether they are functions and variables,
@@ -125,18 +146,18 @@ As they do, they understand that none of these levels possibly contradicts the o
 since they are distinct but coherent views on a same overall computation.
 Thus, they can imagine the behavior of their systems at the level of abstraction
 that befits the issue at hand, be it a user-visible application feature (or bug),
-the way it is implemented in a domain-specific language (DSL),
+the way it is implemented in a Domain-Specific Language (DSL),
 or some behavior in a general purpose programming language, a compiler pass,
 a virtual machine, the processor in user-mode or in system-mode, etc.
 
 It is also said that
 the most interesting mathematical theorems establish a correspondence between
 two different structures.
-With these theorems, mathematicians can then consider those structures
-as distinct points of view on a same underlying object;
+With these theorems, mathematicians can then consider those distinct structures
+as multiple points of view on a same underlying object;
 then, at least in theory, they can freely switch from one point of view to the other.
 Hence, they can pick whichever point of view makes a theorem easiest to prove,
-and use that result in whichever point of view it most useful.
+and use that result in whichever point of view it is most useful.
 
 These two complementary abilities are very important when designing or maintaining computing systems:
 with them developers may at any time choose
@@ -145,14 +166,15 @@ yet the most efficient way to write it to keep its development and/or execution 
 
 However, these abilities so far remain purely mental,
 mostly unaided by software automation and disconnected from the interactive development loop.
-Developers have to cultivate them in their head (sometimes assisted by pen and paper),
+Developers have to cultivate these multiple points of view in their head
+(sometimes assisted by pen and paper),
 and the thinking has to all happen way
 before runtime, before compile-time, even before code-writing time.
 Yes, an iterated process can be used whereby the code-writing time for the next version of some code
 is after the runtime of the previous version;
 but often developers still have to deal mentally with a lot of abstraction levels
-at which he receives scant feedback from such runtimes.
-Developers to develop models of the software in their brain,
+at which they receive scant feedback from such runtimes.
+Developers have to develop models of the software in their brain,
 that (pending any significant improvement to the capacities of the human brain)
 remain limited to a increasingly small portion of the software written
 as software gets more sophisticated.
@@ -166,7 +188,7 @@ where instead provided and supported by their programming environments?
 Then, developers would be able to interactively handle and debug
 programs that are much more complex than they could master mentally.
 Moreover, the ability to change the point of view on a program at runtime
-would have wider consequence;
+would have wider consequence:
 it would open new territories for software architecture.
 
 Indeed with this ``superpower'', developers could migrate computations
@@ -180,20 +202,20 @@ when specific triggers are tripped.
 They could dynamically tune the parameters controlling
 how their data persists or is replicated
 (latency, throughput, number of copies, overall cost, encryption keys,
-optimism vs transaction guarantees, etc.)
+trust in cloud providers, optimism vs transaction guarantees, etc.)
 
 What more, each computation needs a controller meta-computation to manage when it is migrated.
 This controller can also serve to virtualize declarative I/O.
 Programs can then be factored in ways that split functionality between program and metaprogram,
-rather than between program and library;
-the important distinction there is that when using a library a program includes all its semantics,
+rather than between program and library.
+The important distinction here is that when using a library a program includes all its semantics,
 whereas when relying on a metaprogram, their semantics remain well separated,
 making for simpler reasoning and safer, more secure programs.
 
 \subsection{Reconciling Semantics and Reflection}
 
 The above runtime abilities are the promise of this thesis.
-The approach to achieve them is to reconcile two subfields of Computer Science
+Our approach to achieve them is to reconcile two subfields of Computer Science
 often considered antithetical: Semantics and Reflection.
 Indeed, a general belief is that when you use Reflection, anything goes:
 all language invariants can be subverted, any reasoning is voided,
@@ -303,7 +325,7 @@ But in the \XXth{} century, it has come to be widely used among scientists
 in English and other languages as a prefix to mean something different:
 discourse \emph{about} a topic.
 
-This use has its origin with ``Metaphysics'', a collection of books by Aristotle,
+This use has its origin with ``Metaphysics''\TODOcite{}, a collection of books by Aristotle,
 that when his complete works were first compiled, were published
 \emph{after} his treatise on nature --- ``Physics'' in Greek.
 The relation of Metaphysics to Physics was thus that of a textual sequence:
@@ -314,6 +336,7 @@ and failed to imagine a better name to fit the unusual topics in that volume.
 Indeed, in ``Metaphysics'', Aristotle discussed various topics of philosophy
 that didn't fit in any known, named domain:
 he started with what he called \emph{first philosophy},
+which in modern terms we might call \emph{the foundations of philosophy},
 principles on which the rest of philosophy rests,
 and went on discussing the nature of the sciences, of reality, of ``being'' itself.
 
@@ -330,7 +353,7 @@ especially (but not only) when it involves a lot of \Qt{X}, whatever \Qt{X} may 
 A metalogical variable is a logical variable in a model of logic;
 a meta-discussion is a discussion about a discussion, etc.
 This use was made famous by Douglas Hofstadter's works
-\emph{Gödel, Escher, Bach} and \emph{Metamagical Themas},
+\emph{Gödel, Escher, Bach} and \emph{Metamagical Themas}\TODOcite{},
 and by computer scientists who deal with such situations all the time.
 
 
@@ -368,12 +391,12 @@ that are essential to distinguish for the purposes of this thesis:
   the (Greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
     I would have prefered be consistent in using either all Latin or all Greek prefixes,
     but the common use of meta conflicts with Greek in the first case,
-    and the common use of super and sub to denote temporal inclusion
+    and the common use of \emph{super} and \emph{sub} to denote temporal inclusion
     conflicts with Latin in the second case.
     I could have proposed \emph{ana} (up) and \emph{cata} (down) in the second case,
-    but I figure that hypo and hyper are more familiar prefixes,
-    and there is also an existing use of ana- and cata- in category theory, that is unrelated,
-    whereas \emph{hypo-} and \emph{hyper-} seem to be up for grabs.
+    but I figure that \emph{hypo} and \emph{hyper} are more familiar prefixes,
+    and there is also an existing use of \emph{ana} and \emph{cata} in category theory, that is unrelated,
+    whereas \emph{hypo} and \emph{hyper} seem to be up for grabs.
 }
 \item
   A third dimension that we'll explore later in this thesis is that of
@@ -418,21 +441,21 @@ We will be careful to specify precisely what we mean when we speak of ``metaprog
 We could call the ante vs post axis ``evaluative'', ``temporal'', or ``horizontal'',
 the hypo vs hyper axis ``abstractive'', ``semantical'', or ``vertical'',
 and the back vs fore axis ``control'', ``contextual'', or ``depth''.
-Indeed the first axis, ante vs post, is about
+Indeed the first axis, \emph{ante} vs \emph{post}, is about
 control stages of evaluation in time,
 as computation dynamically takes place,
 which is often represented along a horizontal axis.
-Meanwhile the second axis, hypo vs hyper, is about
+Meanwhile the second axis, \emph{hypo} vs \emph{hyper}, is about
 zooming in and out of levels of semantic abstraction,
 as computation is statically frozen,
 which is often represented along a vertical axis.
-And the third axis, fore vs back, is about
+And the third axis, \emph{fore} vs \emph{back}, is about
 narrowing or widening the dynamic context of evaluation,
 of effects that are excluded or included from the computation.
 We will try to stick to using the terms
 abstractive reflection vs evaluative reflection vs control reflection.
 
-Note that these three axes do not precisely matches any of the distinctions between
+Note that these three axes do not precisely match any of the distinctions between
 ``computational'', ``structural'' or ``behavioral'' reflection
 sometimes seen in the literature\TODOcite{}.
 We couldn't see a definition that multiple authors agree on,
@@ -469,9 +492,10 @@ each side from the other.
 Metaprogramming therefore has an important social role:
 it enables more efficient division of labor
 while enabling production of more robust and more elaborate programs.
-Its division of labor enables between those opposite comparative advantage
-at writing or reasoning about domain-specific hyperprograms
-versus at writing or reasoning about anteprograms to
+Its division of labor enables specialization of tasks
+depending on each developer's comparative advantage,
+whether at writing or reasoning about domain-specific hyperprograms
+or at writing or reasoning about anteprograms to
 generate hypoprograms from those hyperprograms.
 
 
@@ -503,40 +527,40 @@ but will refine it as follows when distinguishing our three dimensions of ``meta
 
 \begin{itemize}
 \item We will use the verb \bydef{perform} to denote the function
-  from an anterior entity $r$ in an \emph{ante}-system
+  from an anterior entity $a$ in an \emph{ante}-system
   to an posterior entity $p$ in a \emph{post}-system that realizes its effects.
-  The function and by extension the object $p$ resulting from it
-  will be called ``performance''.
+  The function and by extension the object $p$ resulting from applying it
+  will be called a ``performance''.
 
 \item We will use the verb \bydef{simulate} to denote the function
   from an posterior entity $p$ in a \emph{post}-system
-  to an anterior entity $r$ in an \emph{ante}-system that allows to play it
+  to an anterior entity $a$ in an \emph{ante}-system that allows to play it
   (or fake playing it) at a different time.
-  The function and by extension the object $r$ resulting from it
+  The function and by extension the object $r$ resulting from applying it
   will be called a ``simulation''.
 
 \item We will use the verb \bydef{interpret} to denote the function
   from a concrete entity $c$ in a \emph{hypo}-system
   to an abstract entity $a$ in a \emph{hyper}-system that constitutes its meaning.
-  The function and by extension the object $a$ resulting from it
-  will be called ``interpretation''.
+  The function and by extension the object $a$ resulting from applying it
+  will be called an ``interpretation''.
 
 \item We will use the verb \bydef{implement} to denote the function
   from an abstract entity $a$ in a \emph{hyper}-system
   to a concrete entity $c$ in a \emph{hypo}-system that describes it.
-  The function and by extension the object $c$ resulting from it
-  will be called ``implementation''.
+  The function and by extension the object $c$ resulting from applying it
+  will be called an ``implementation''.
 
 \item We will use the verb \bydef{front} to denote the function
   from an background entity $b$ in an \emph{back}-system
   to an foreground entity $f$ in a \emph{fore}-system of which it controls the effects.
-  The function and by extension the object $f$ resulting from it
-  will be called ``front''.
+  The function and by extension the object $f$ resulting from applying it
+  will be called a ``front''.
 
 \item We will use the verb \bydef{back} to denote the function
   from a foreground entity $f$ in a \emph{fore}-system
   to a background entity $b$ in an \emph{back}-system that fulfills its requests for effects.
-  The function and by extension the object $b$ resulting from it
+  The function and by extension the object $b$ resulting from applying it
   will be called a ``back''.
 
 \end{itemize}
@@ -554,14 +578,14 @@ or to allow safe cooperation of multiple parties on a common project.
 ``Reifying'' on the hand, whether ``implementing'' or ``simulating'' or ``backing'',
 cannot generally be done without support from the system
 --- short of expensively rewriting the \emph{entire} system
-on top of the existing one to add the feature,
-then living entirely within that slower less efficient subsystem.
+as a ``virtual'' variant on top of the existing one to add the feature,
+then living entirely within that slower less efficient ``virtualized'' subsystem.
 
 It is important to agree on well-defined words for the phenomena at stake
 to avoid confusion.
-The above definitions however, only apply to the current thesis,
+The above definitions however, are only authoritative in the current thesis,
 and readers should be wary to ascertain what definitions are used
-when they read other papers and software libraries.\footnote{
+when they read other papers and software libraries involving ``reflectoin''.\footnote{
   For instance, the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
   uses ``reify'' and ``reflect'' according to conventions at odds with ours,
   following a nomenclature used
@@ -658,24 +682,3 @@ user interface shell, operating system, or
 distributed and virtualized application manager.
 It may be considered as a reenactment in a more formal setting
 of the reflective towers from the 1980s.
-
-\metarem{
-  We have completed part I to III and half of part IV,
-  though some minor changes are required as well as a lot of proof-reading.
-  We are currently working on finishing part IV,
-  after which we'll write a conclusion.
-  Then will come a lot of editing, more systematically referencing other works, etc.
-  See the BostonHaskell video for a presentation of the rest of our approach.
-}
-
-\TODO{
-  Have a section detailing the following changes.
-  Important changes since early drafts of this thesis that were previously distributed include:
-  Using category theory to generalize an initial work on rewrite systems with no side-effects.
-  Over time, changing the nomenclature for some concepts so that
-  ``soundness'', ``observability'' and ``controlability'' are now the names for
-  properties respectively known as ``safety'', ``soundness'' and ``completeness'' in early drafts.
-  Also, the identification of three independent axes of reflection, and the according nomenclature
-  for ``implement'', etc., instead of ``reify'' and ``reflect''.
-  Identifying code instrumentations as the opposites of natural transformations.
-}
