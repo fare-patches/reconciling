@@ -115,7 +115,7 @@
   (ar :type :f :from 5 :to 3 :curvature -45 :catlabel "sbcl-1.3.20")
   (ar :type :f :from 6 :to 5 :catlabel "Linux-4.9.75")
   (ar :type :f :from 7 :to 6 :catlabel "Intel-i7-6500U.cad")
-  (ar :type :f :from 8 :to 7 :catlabel "Fab-x.y.z")
+  (ar :type :f :from 8 :to 7 :catlabel "Fab D1X")
   (ar :type :f :from 9 :to 8 :catlabel "Universe-C137"))
  (functor-in-category
   (node 1 :label "X")
