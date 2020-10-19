@@ -42,7 +42,7 @@ else
 IMAGEN = imagen
 endif
 
-$(shell cl-launch -S "$$PWD:" -sp fare-phd/build -r ensure-version-in-latex >&2)
+$(shell cl-launch -l ccl -S "$$PWD:" -sp fare-phd/build -r ensure-version-in-latex >&2)
 
 cleaner:
 	-@$(RM) $(wildcard \
@@ -130,22 +130,19 @@ smallimagen: build/thesis.html
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: $(wildcard *.lisp)
-	cl-launch -S "$$PWD:" -sm fare-phd/diagram-db
+	cl-launch -l ccl -S "$$PWD:" -sm fare-phd/diagram-db
 
 figures: build/out.tex
 	$(MAKE) all-figures
 
 all-figures: build/out.tex
-	cl-launch -S "$$PWD:" -sm fare-phd/picture-conversion
+	cl-launch -l ccl -S "$$PWD:" -sm fare-phd/picture-conversion
 
 thesis.x:	ps
 	view.sh build/thesis.ps
 
 thesis.v:	pdf
-	xpdf -z page -fullscreen build/thesis.pdf :$${p:-1}
-
-thesis.acro:	pdf
-	acroread build/thesis.pdf
+	evince --presentation --page-index $${p:-1} build/thesis.pdf
 
 thesis.W:	html
 	w3m $$PWD/build/thesis.html
@@ -168,7 +165,7 @@ test.x:	tps
 	view.sh build/test.ps
 
 test.v:	build/test.pdf
-	xpdf -z page -fullscreen build/test.pdf ${p}
+	evince --presentation --page-index $${p:-1} build/test.pdf
 
 WC:	html
 	cd build ; \

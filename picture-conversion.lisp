@@ -1,7 +1,7 @@
 ;;; Experimental work towards building diagram files separately...
 ;;; (Non-working code just copied over from mkfig)
 (uiop:define-package :fare-phd/picture-conversion
-  (:use :common-lisp :uiop :optima :optima.ppcre :parse-number
+  (:use :common-lisp :uiop :trivia :trivia.ppcre :parse-number
         :inferior-shell))
 (in-package :fare-phd/picture-conversion)
 
