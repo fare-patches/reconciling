@@ -4,7 +4,8 @@
 \addcontentsline{toc}{chapter}{Preface}
 %\markboth{Preface}{Preface}
 
-\textbf{You are reading a draft of my undefended PhD thesis.}
+\textbf{You are reading a draft of my undefended PhD thesis.
+  Indeed it is probably undefensible as an academic contribution in its current state}
 
 This thesis is \emph{not} currently in a state that makes it defensible, as it is notably lacking
 (a) some application, theorem or proof that would be both original and non-trivial, \emph{and}
@@ -20,17 +21,17 @@ that remains so far unimplemented.
 
 I originally worked on this PhD thesis between 1997 and 2000
 under Jean-Bernard Stefani and Elie Najm,
-introducing the core notions of an implementation and its properties.
+introducing and formalizing the core notions of an implementation and its properties.
 I completely rewrote the thesis on my own between 2016 and 2017,
-better formalizing and extending the original ideas,
-and writing the latter sections from scratch.
+clarifying and extending the original ideas,
+and writing the latter part from scratch.
 
-During this rewrite, important changes compared to early drafts that were previously circulated include:
+During this rewrite, important changes compared to previously circulated early drafts include:
 (1) Using category theory to generalize an initial work on rewrite systems with no side-effects.
 (2) Over time, changing the nomenclature for some concepts so that
-``soundness'', ``observability'' and ``controlability'' are now the names for
-properties respectively known as ``safety'', ``soundness'' and ``completeness'' in early drafts.
-(3) Also, the identification of three independent axes of reflection, and the according nomenclature
+``soundness'' and ``observability'' are now the respective names for
+properties previously dubbed ``safety'' and ``soundness'' in early drafts.
+(3) Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for ``implement'', etc., instead of ``reify'' and ``reflect''.
 (4) Identifying code instrumentations as the opposites of natural transformations.
 
@@ -101,7 +102,7 @@ more than any one developer can hold in his mind,
 much less possibly understand.
 However, one powerful way that software is kept simple enough
 for developers to be able to handle at all, a small piece at a time,
-is to decompose it into \bydef{semantic towers}, %% \TODOcite{} ??? Racket? What before it?
+is to decompose it into \bydef{semantic towers}\TODOcite{}, %% ??? Racket? What before it?
 wherein each layer is the implementation of
 some more abstract computation using some more concrete computation.
 
