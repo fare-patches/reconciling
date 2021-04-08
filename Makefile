@@ -41,8 +41,7 @@ IMAGEN = ../imagen
 else
 IMAGEN = imagen
 endif
-
-$(shell cl-launch -l ccl -S "$$PWD:" -sp fare-phd/build -r ensure-version-in-latex >&2)
+CL = cl-launch -l sbcl -S "$$PWD:"
 
 cleaner:
 	-@$(RM) $(wildcard \
@@ -52,9 +51,9 @@ cleaner:
 		.Z*)
 
 links: build.dir
-	-for i in $(TEXLINKS) ; do ln -sf ../../texstuff/$$i build/ ; done
-	-for i in *.* ; do ln -sf ../$$i build/ ; done
-	-ln -sf $(FARE)/src/racket/plt/pkgs/slatex/slatex.sty build/
+	for i in $(TEXLINKS) ; do ln -sf ../../texstuff/$$i build/ ; done ; \
+	for i in *.* ; do ln -sf ../$$i build/ ; done ; \
+	ln -sf $(FARE)/src/racket/plt/pkgs/slatex/slatex.sty build/
 #	-ln -sf pdftricks/pdftricks.sty build/
 
 #common: contents.tex bibliography.tex abstract.tex resume.tex
@@ -103,7 +102,7 @@ pdfthesis.pdf: $(ENGLISHTEX) common.sty build/version.tex
 
 build/thesis.pdf: build/thesis.ps
 	cd build ; \
-	ps2pdf thesis.ps
+	ps2pdf -dALLOWPSTRANSPARENCY thesis.ps
 
 bespin: build/thesis.pdf fci-bh2016.pdf fci-els2017.pdf fci-lc2018.pdf
 	rsync -avz $< ~/files/tmp/phd/
@@ -130,13 +129,16 @@ smallimagen: build/thesis.html
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: $(wildcard *.lisp)
-	cl-launch -l ccl -S "$$PWD:" -sm fare-phd/diagram-db
+	# the Nix package for ps2epsi fails to find its utility file. Working around that
+	[ -f build/ps2epsi ] || cp /nix/store/2pnnyyqmc6b5fxhgphlwc0nhdzbcj6xa-ghostscript-9.53.3/share/ghostscript/9.53.3/lib/ps2epsi.ps /nix/store/2pnnyyqmc6b5fxhgphlwc0nhdzbcj6xa-ghostscript-9.53.3/bin/ps2epsi build/
+	PATH=$$PWD/build:$$PATH \
+	$(CL) -sm fare-phd/build
 
 figures: build/out.tex
 	$(MAKE) all-figures
 
 all-figures: build/out.tex
-	cl-launch -l ccl -S "$$PWD:" -sm fare-phd/picture-conversion
+#	$(CL) -S "$$PWD:" -sm fare-phd/picture-conversion
 
 thesis.x:	ps
 	view.sh build/thesis.ps
@@ -159,7 +161,7 @@ build/test.ps: build/test.dvi
 
 build/test.pdf: build/test.ps
 	cd build ; \
-	ps2pdf test.ps
+	ps2pdf -dALLOWPSTRANSPARENCY test.ps
 
 test.x:	tps
 	view.sh build/test.ps

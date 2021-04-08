@@ -6,7 +6,7 @@
   (:shadow #:make-node)
   (:export
    #:node #:ar
-   #:register-figures #:main))
+   #:register-figures #:create-out.tex))
 (in-package :fare-phd/pstricks-diagrams)
 
 #|
@@ -603,8 +603,7 @@ $" *out*)
       (new-figure ,@body)))
 
 ;;; When all is said, do the job
-(defun main (&rest ignored)
-  (declare (ignore ignored))
+(defun create-out.tex ()
   (let ((pn "build/out.tex"))
     (ensure-directories-exist pn)
     (clobber-file-if-different pn (with-output-to-string (*out*) (do-stuff)))

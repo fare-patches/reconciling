@@ -2,7 +2,7 @@
 ;;; (Non-working code just copied over from mkfig)
 (defpackage :fare-phd/build
   (:use :common-lisp :uiop :fare-utils :inferior-shell
-	:fare-phd/pstricks-diagrams))
+	:fare-phd/diagram-db :fare-phd/pstricks-diagrams :fare-phd/picture-conversion))
 (in-package :fare-phd/build)
 
 (defun phd-dir ()
@@ -19,6 +19,14 @@
   (clobber-file-if-different
    (subpathname (phd-dir) "build/version.tex")
    (git-information-in-latex)))
+
+(defun main (&rest ignored)
+  (declare (ignore ignored))
+  (ensure-version-in-latex)
+  (create-out.tex)
+  (process-all-figures)
+  t)
+
 #|
 (defparameter *lock-file* "figures.lock"
   "This file gets updated with changes from ")

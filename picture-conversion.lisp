@@ -2,7 +2,8 @@
 ;;; (Non-working code just copied over from mkfig)
 (uiop:define-package :fare-phd/picture-conversion
   (:use :common-lisp :uiop :trivia :trivia.ppcre :parse-number
-        :inferior-shell))
+   :inferior-shell)
+  (:export #:process-all-figures))
 (in-package :fare-phd/picture-conversion)
 
 (defun build-dir () (asdf:system-relative-pathname "fare-phd" "build/"))
@@ -18,8 +19,8 @@
       :thereis (line-bounding-box line))))
 
 (defun fix-bounding-box (in out)
-  (with-input (in)
-    (with-output (out)
+  (with-input-file (in in :external-format :latin1)
+    (with-output-file (out out :external-format :latin1)
       (loop :for line = (read-line in nil nil)
         :for bbox = (and line (line-bounding-box line))
         :for (hi x0 y0 x1 y1) = bbox
