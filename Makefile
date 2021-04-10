@@ -1,21 +1,21 @@
-all:	v
-fig:	tv
-html:	build/thesis.html build/toc.html imagen
-dvi:	build/thesis.dvi
-xdvi:	build/thesis.xdvi
-ps:	build/thesis.ps
-pdf:	build/thesis.pdf
-pdf2:	build/pdfthesis.pdf
-x:	thesis.x
-v:	thesis.v
-a:	thesis.acro
-W:	thesis.W
-K:	thesis.K
-tps:	build/test.ps
-tx:	test.x
-tv:	test.v
+all: v
+fig: tv
+html: build/thesis.html build/toc.html imagen
+dvi: build/thesis.dvi
+xdvi: build/thesis.xdvi
+ps: build/thesis.ps
+pdf: build/thesis.pdf
+pdf2: build/pdfthesis.pdf
+x: thesis.x
+v: thesis.v
+a: thesis.acro
+W: thesis.W
+K: thesis.K
+tps: build/test.ps
+tx: test.x
+tv: test.v
 
-.PHONY:		html dvi ps pdf pdf2 x v a xdvi W K WC tps tx fig \
+.PHONY: html dvi ps pdf pdf2 x v a xdvi W K WC tps tx fig \
 	build/thesis.x build/thesis.acro build/thesis.W build/thesis.K \
 	links imagen \
 	target.dir
@@ -140,16 +140,16 @@ figures: build/out.tex
 all-figures: build/out.tex
 #	$(CL) -S "$$PWD:" -sm fare-phd/picture-conversion
 
-thesis.x:	ps
+thesis.x: ps
 	view.sh build/thesis.ps
 
-thesis.v:	pdf
+thesis.v: pdf
 	evince --presentation --page-index $${p:-1} build/thesis.pdf
 
-thesis.W:	html
+thesis.W: html
 	w3m $$PWD/build/thesis.html
 
-thesis.K:	html
+thesis.K: html
 	konqueror $$PWD/build/thesis.html
 
 build/test.dvi: test.tex build/out.tex
@@ -163,13 +163,13 @@ build/test.pdf: build/test.ps
 	cd build ; \
 	ps2pdf -dALLOWPSTRANSPARENCY test.ps
 
-test.x:	tps
+test.x: tps
 	view.sh build/test.ps
 
-test.v:	build/test.pdf
+test.v: build/test.pdf
 	evince --presentation --page-index $${p:-1} build/test.pdf
 
-WC:	html
+WC: html
 	cd build ; \
 	donuts.pl unhtml < thesis.html | wc
 
