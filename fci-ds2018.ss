@@ -551,7 +551,7 @@ and distinguishes nodes by count; but they all map to the same node.
  'next
  @para[#:align 'center]{@it{A change of point of view about computing}}
  ~
- @para{@para{My thesis (undefended): @url{https://j.mp/FarePhD}}
+ @para{@para{My thesis (undefended): @url{https://bit.ly/FarePhD}}
        @para{My blog: @url{https://ngnghm.github.io/}}
        @para{Ancient: @url{https://tunes.org/}}}
  ~
