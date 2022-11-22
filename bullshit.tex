@@ -3752,3 +3752,14 @@ Or is it the same as ante vs post ?
 
 If "Artificial intelligence is what we don't know how to do yet" (Alan Kay), then maybe, in formal systems, Reflection is what we don't know how to internalize yet?
 
+I thought some more about injectivity for implementations as span of functors
+(or profunctors). In the end, I think it might be best viewed as a very
+important yet ultimately optional property rather than something we always
+want. Basically, if an implementation isn't injective, that means that a given
+concrete state can represent several abstract states. That's something you
+often don't want, particularly so for the "overall" implementation from the
+abstract system you actually care about to the concrete system that actually
+runs the code. But it could "just" be that you're relating a
+less-than-perfectly-abstract system to the concrete system, such that all these
+states that aren't being distinguished in the concrete don't need to be
+distinguished in the abstract either.

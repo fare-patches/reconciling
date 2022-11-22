@@ -5,11 +5,15 @@ Note en français
 ----------------
 
 Ceci est mon travail inachevé (commencé en 1998) pour obtenir
-une Thèse de Doctorat à l'École Nationale Supérieure des Télécommunications.
+une Thèse de Doctorat à l'École Nationale Supérieure des Télécommunications
+(depuis renommée Telecom-Paris).
 
-Titre français:
-La Sémantique des Systèmes Réflexifs,
+Titre français: La Sémantique des Systèmes Réflexifs,
 appliquée à la construction de systèmes répartis
+
+
+Presentations
+-------------
 
 
 License
