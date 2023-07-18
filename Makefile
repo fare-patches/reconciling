@@ -130,7 +130,7 @@ smallimagen: build/thesis.html
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
 build/out.tex: $(wildcard *.lisp)
 	# the Nix package for ps2epsi fails to find its utility file. Working around that
-	[ -f build/ps2epsi ] || cp /nix/store/2pnnyyqmc6b5fxhgphlwc0nhdzbcj6xa-ghostscript-9.53.3/share/ghostscript/9.53.3/lib/ps2epsi.ps /nix/store/2pnnyyqmc6b5fxhgphlwc0nhdzbcj6xa-ghostscript-9.53.3/bin/ps2epsi build/
+	# [ -f build/ps2epsi ] || ( a=$$(dirname $$(dirname $$(readlink $$(which ps2epsi)))) ; cp $$a/lib/ps2epsi.ps $$a/bin/ps2epsi build/ )
 	PATH=$$PWD/build:$$PATH \
 	$(CL) -sm fare-phd/build
 

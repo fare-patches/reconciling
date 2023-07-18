@@ -17,23 +17,24 @@ that generalizes known techniques in \emph{a posteriori} trivial ways,
 and suggests an original way of architecting software development
 that remains so far unimplemented.
 % It thus violates Darwin's advice to a young botanist:
-% ``\emph{let theory guide your observations}, but till your reputation is well established,
-% be sparing in publishing theory. It makes persons doubt your observations.''
+% “\emph{let theory guide your observations}, but till your reputation is well established,
+% be sparing in publishing theory. It makes persons doubt your observations.”
 
 I originally worked on this PhD thesis between 1997 and 2000
 under Jean-Bernard Stefani and Elie Najm,
-introducing and formalizing the core notions of an implementation and its properties.
+introducing and formalizing the core notions of an implementation and its properties,
+that constitute the essence of the earlier parts of the thesis, plus a few intuitions of the rest.
 I completely rewrote the thesis on my own between 2016 and 2017,
 clarifying and extending the original ideas,
-and writing the latter part from scratch.
+and rewriting the latter parts from scratch.
 
 During this rewrite, important changes compared to previously circulated early drafts include:
 (1) Using category theory to generalize an initial work on rewrite systems with no side-effects.
 (2) Over time, changing the nomenclature for some concepts so that
-``soundness'' and ``observability'' are now the respective names for
-properties previously dubbed ``safety'' and ``soundness'' in early drafts.
+“soundness” and “observability” are now the respective names for
+properties previously dubbed “safety” and “soundness” in early drafts.
 (3) Also, distinguishing the three independent axes of reflection, and the according nomenclature
-for ``implement'', etc., instead of ``reify'' and ``reflect''.
+for “implement”, etc., instead of “reify” and “reflect”.
 (4) Identifying code instrumentations as the opposites of natural transformations.
 
 I gave talks based on this work at the BostonHaskell meeting of May 2016
@@ -48,8 +49,8 @@ at LambdaConf 2018
 I also wrote a very informal blog using swiftian storytelling to expound
 many of the ideas underlying this thesis: \emph{Houyhnhnm Computing}
 \myurl{https://ngnghm.github.io}
-(the blog name is pronounced like ``Hunam Computing'',
-the protagonist name like ``Ann'').
+(the blog name is pronounced like “Hunam Computing”,
+the protagonist name like “Ann”).
 
 A recent draft of this thesis should be available at
 \myurl{http://fare.tunes.org/tmp/phd/thesis.pdf}
@@ -69,7 +70,7 @@ in as much as it describes one of its properties.
 \TODO{
   % FIXME Last
   Chunks in this font are notes from the author to himself,
-  so as to indicate how ``holes'' in the text are meant to be filled.
+  so as to indicate how “holes” in the text are meant to be filled.
   If you see them, then you're reading a draft of this text
   rather than a complete version.
 }
@@ -90,7 +91,7 @@ in as much as it describes one of its properties.
 \noindent
 Reflection is about inspecting and changing a computation, including at runtime.
 Semantics is about having a fixed meaning to the computation even before it is run,
-that won't change at runtime.
+that is guaranteed not to change at runtime.
 The two seem antithetical, to the point that people interested in one
 tend to accept that they won't be interested in the other, at least not at the same time.
 Yet, the present thesis is about reconciling the two
@@ -126,18 +127,26 @@ in terms of a somewhat portable view of the hardware as provided by the operatin
 (here seen as a concrete computation).
 The operating system provides this portable view of the hardware (then seen as an abstraction)
 by mapping it to the semantics of the actual hardware, CPU, chipset and many attached devices.
-This actual hardware may include microcode and firmware that realize the documented CPU semantics
-in term of the underlying digital circuits.
+This actual hardware realizes the documented CPU semantics
+in term of the underlying digital circuits —
+though it may itself involve one or more intermediate abstraction levels
+involving firmware or microcode, wherein instructions as seen by the user
+are actually made of smaller instructions seen by the actual hardware digital circuits.
+
 These digital circuits are implemented as transistors in terms of analog electrical circuits.
 The analog electrical circuits are implemented in terms of quantum mechanics.
 This quantum mechanics might be implemented by God in terms of his own digital physics computer
-à la Ed Fredkin\TODOcite{}, though that would be out of reach of mere humans.
-Many more abstraction levels may exist above, below, or in the middle,
+à la Ed Fredkin\TODOcite{}, though any access to that layer of abstraction
+would be out of reach of mere humans.
+Many more abstraction layers may exist above, below, or in the middle,
 that were omitted in the list above,
-yet may be added when observing the semantic tower from a wider point of view
-or with a finer resolution of details.
+yet may be usefully added when to analyze some phenomenon:
+each observation is best done at a suitable layer of the semantic tower —
+one with the relevant details you care about, yet without the noise of details you don't,
+with a wider point of view than layers below, yet with a finer resolution than the layers above.
 
-Viewing software this way allows developers to only have to focus on one layer at a time,
+Viewing software in terms of such decompositions and recompositions
+into layers of abstractions allows developers to only have to focus on one layer at a time,
 using a programming language adapted to said layer of semantics.
 Within each tower, they can further divide their computations in terms of smaller entities,
 whether they are functions and variables,
@@ -199,7 +208,7 @@ Moreover, the ability to change the point of view on a program at runtime
 would have wider consequence:
 it would open new territories for software architecture.
 
-Indeed with this ``superpower'', developers could migrate computations
+Indeed with this “superpower”, developers could migrate computations
 from one underlying software and hardware stack to another,
 while it is running, with all its dynamic state.
 They could then automatically enable and disable
@@ -212,7 +221,8 @@ how their data persists or is replicated
 (latency, throughput, number of copies, overall cost, encryption keys,
 trust in cloud providers, optimism vs transaction guarantees, etc.)
 
-What more, each computation needs a controller meta-computation to manage when it is migrated.
+What more, each computation needs a controller meta-computation
+to manage when it is migrated to what new implementation.
 This controller can also serve to virtualize declarative I/O.
 Programs can then be factored in ways that split functionality between program and metaprogram,
 rather than between program and library.
@@ -227,13 +237,13 @@ Our approach to achieve them is to reconcile two subfields of Computer Science
 often considered antithetical: Semantics and Reflection.
 Indeed, a general belief is that when you use Reflection, anything goes:
 all language invariants can be subverted, any reasoning is voided,
-and study of semantics is vain;
+the logical theory becomes trivial, and study of semantics is vain;
 therefore, for the semantics of a language to be well-defined,
 it must avoid any reflective features.
-Conversely, those who use reflection feel that semantics can only limit them,
-when they seek to break out of limits to what they can express;
+Conversely, those who use reflection often feel that semantics can only limit them,
+when they seek to break out of the limits to what they can express;
 therefore, their efforts at exploring semantics usually stop at explaining
-how their systems are or could be implemented.
+how their systems are or could be implemented, with no regards for semantics or invariants.
 
 Yet, this thesis proposes a general model for reflection that is resolutely rooted in semantics.
 The first part is dedicated purely to the semantics of implementations.
@@ -256,12 +266,12 @@ for both are required in large enough systems.
 This thesis is \emph{about} Reflection in computational systems.
 
 Informally, Reflection is the phenomenon by which some formal systems
-can reason or compute \emph{about themselves} --- for some meaning of ``themselves''.
+can reason or compute \emph{about themselves} — for some meaning of “themselves”.
 The metaphor underlying the name is that the system (or an agent in the system)
-can look at ``itself'' as if in a mirror.
-More formally, Reflection is the use of self-reference, fixed points, or loops
-in universal systems allowing for meta-reasoning or meta-computing about
-any other (logical or computational) formal system.
+can look at “itself” as if in a mirror.
+More formally, Reflection is the use of self-reference, fixed points, or “strange loops”
+in formal systems, allowing for meta-reasoning or meta-computing about “themselves” —
+and often about any other (logical or computational) formal system, in a universal way.
 We may speak of Reflection when discussing of meta-reasoning or meta-computing
 in a universal system, even when no self-reference or loop has been introduced (yet)
 besides the loop implicit in using formal systems to reason about other formal systems.
@@ -306,11 +316,11 @@ made explicit the thinking \emph{about} reflection in Programming Languages.
 These days, not only Lisp dialects,
 but all major Programming Language platforms
 feature \emph{some} support for reflection at both runtime and compile-time:
-not just ``scripting languages'' based on interpreters
-for which it is relatively cheap to ``open'' the internals to enable reflective features;
+not just “scripting languages” based on interpreters
+for which it is relatively cheap to “open” the internals to enable reflective features;
 not only popular compiler platforms like C++, .NET, or Java,
 that couldn't escape the practical necessity of such features;
-but even languages with ``formal'' background like ML or Haskell,
+but even languages with “formal” background like ML or Haskell,
 whose authors may have initially tried to denigrate and avoid reflection
 as a dangerous source of paradoxes
 (that just like Bertrand Russell a century earlier\TODOcite{PrincipiaMathematica}
@@ -327,31 +337,30 @@ In illustrative diagrams, the \emph{meta} system is often pictured
 \emph{above} the \emph{base} system, according to the metaphor
 of a God or superior being overseeing his creatures and interfering as needs be.
 
-Now, etymologically, \emph{meta} is a Greek word that means ``after''
-(its opposite being \emph{anti}, that means ``before'').
-But in the \XXth{} century, it has come to be widely used among scientists
+Now, etymologically, \emph{meta} is a Greek word that means “after”, “above” or “beyond”.
+But in the \XXth{} century, it has come to be widely used among scientists and poets
 in English and other languages as a prefix to mean something different:
 discourse \emph{about} a topic.
 
-This use has its origin with ``Metaphysics''\TODOcite{}, a collection of books by Aristotle,
+This use has its origin with “Metaphysics”\TODOcite{}, a collection of books by Aristotle,
 that when his complete works were first compiled, were published
-\emph{after} his treatise on nature --- ``Physics'' in Greek.
+\emph{after} his treatise on nature — “Physics” in Greek.
 The relation of Metaphysics to Physics was thus that of a textual sequence:
 one volume came after the other.
 The name had not been given by Aristotle himself,
 but by whoever compiled his complete works,
 and failed to imagine a better name to fit the unusual topics in that volume.
-Indeed, in ``Metaphysics'', Aristotle discussed various topics of philosophy
+Indeed, in “Metaphysics”, Aristotle discussed various topics of philosophy
 that didn't fit in any known, named domain:
 he started with what he called \emph{first philosophy},
 which in modern terms we might call \emph{the foundations of philosophy},
 principles on which the rest of philosophy rests,
-and went on discussing the nature of the sciences, of reality, of ``being'' itself.
+and went on discussing the nature of the sciences, of reality, of “being” itself.
 
-Now for people who studied Philosophy, and who kept reading ``Metaphysics'' (in translated versions)
-long after anyone interested in nature had stopped reading ``Physics'',
-and who weren't fluent in Greek, the prefix ``meta'' was inferred
-as denoting a semantic relation between ``Metaphysics'' and ``Physics'':
+Now for people who studied Philosophy, and who kept reading “Metaphysics” (in translated versions)
+long after anyone interested in nature had stopped reading “Physics”,
+and who weren't fluent in Greek, the prefix “meta” was inferred
+as denoting a semantic relation between “Metaphysics” and “Physics”:
 if Physics was the Science that studies Nature, then
 Metaphysics was the Science that studies the Science of Nature.
 In the early \XXth{} century, the Science that studies Mathematics and its foundations,
@@ -364,115 +373,434 @@ This use was made famous by Douglas Hofstadter's works
 \emph{Gödel, Escher, Bach} and \emph{Metamagical Themas}\TODOcite{},
 and by computer scientists who deal with such situations all the time.
 
+\subsection{Representation}
 
-\subsection{Three Dimensions of Meta-Computation}
-\label{ss:Three Dimensions of Meta-Computation}
+An entity $m$ in a meta system may \bydef{represent}
+a first-class entity or second-class phenomenon $b$ in the base system,
+such that based on which logical statements can be made
+and proven (or disproven) about the entity or phenomena in the base system,
+and transformations may be computed.
 
-As pertains to computations, however,
-the prefix \emph{meta} has come to mean three very different things,
-that most programmers tend to confuse, yet
-that are essential to distinguish for the purposes of this thesis:
+The verb “represent” and noun “representation” have a clear traditional usage,
+that long predates Smith's thesis, and continues beyond, that may set the pattern for
+other words.
 
-\begin{itemize}
-\item
-  At compile-time, a metaprogram is one that manipulates other programs,
-  reading, modifying, transforming and/or generating them.
-  The important way that the metaprogram is ``meta'' is that
-  it runs \emph{before} the other ones
-  (at least, before those it generates),
-  in a sequence (or, more generally, a hierarchy) of staged evaluations.
-  This is ironic, since in Greek, meta means \emph{after},
-  which is the opposite of before (which would be the Greek prefix ``proto'').
-  To describe this phenomenon, I propose that
-  the (Latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.
-\item
-  At runtime, a metaprogram (or metaobject) is
-  one that implements one or several programs (or objects),
-  and often enables behavior unexpressible at the level of abstraction
-  usually used to describe or use those programs (or objects).
-  The important way that the metaprogram is ``meta'' is that
-  it runs \emph{below} the level of abstraction of the other ones.
-  This is ironic, since people often picture a metaprogram
-  as being ``superior'' and ``above'' the base program,
-  due to it having more expressive power.
-  To describe this phenomenon, I propose that
+Here, \bydef{first-class} means that an entity is embodied as a value that a system
+can itself compute over or reason about, and bind a variable to if applicable;
+phenomena that are not first-class are called \bydef{second-class} and typically include
+types, environments, continuations, and other contextual data that is necessary or useful
+to specify the behavior of the system or reason about it, yet not embodied in it.
+
+The noun \emph{representation} refers to a notional function
+from the base system, or an extension thereof that include its second-class phenomena,
+to first-class values in the meta system.
+When the context makes it clear and unambiguous, a particular meta-level entity
+that represents a particular base-level entity or phenomenon is itself called a representation,
+while the base-level entity or phenomenon being represented
+is just called entity, object, type, environment, continuation, context, or whatever noun
+describes its embodied or disembodied kind of notion.
+
+A representation typically includes more details, aspects, distinctions,
+than matter to the phenomenon being represented.
+For instance, the representation of functions and variables may be or have labels or names
+as a hook to manipulate or display these entities, whereas the corresponding base-level entities
+possess no such attribute.
+We say of these extra aspects, distinctions, etc., that they are \bydef{syntactic},
+whereas those that matter in the base-level entity are \bydef{semantic}.
+The representation may thus involve \emph{purely syntactic} entities such as labels and names,
+paths and line numbers, that have no meaning at the base-level
+(if a total mapping is required, they can be forgetfully mapped to the same element of a unit type).
+A representation that maps much of the semantics of the base system directly to semantic elements
+of the meta system implicitly processed by the meta system semantics
+without introducing many syntactic entities or aspects is said to be \bydef{shallow};
+on the other hand, a representation that transforms some base system elements into syntactic entities
+that are to be explicitly processed by outside functions is said to be \bydef{deep}.
+The shallowest representation is of the system by itself, making no processing step explicit;
+the deepest representation is of the system in terms of data structures,
+making all processing steps explicit.
+
+The opposite of representation is \bydef{meaning} or \bydef{denotation}.
+The base-level phenomena $b$ is the meaning denoted by the meta-level representation $m$.
+The meaning or denotation function goes from meta-level first-class value
+to base-level phenomena (first-class or second-class).
+Note however that as for the verb form, we still say that $m$ denotes $b$, that $m$ means $b$,
+rather than the opposite. The grammatical relationship between the verb and noun forms of these
+correspondances between base and meta level therefore does not vary uniformly.
+We also sometimes say even that $m$ evaluates to $b$,
+when $b$ is a first-class value and no further context is necessary to go from representation to meaning.
+
+\subsection{Reification and Reflection}
+
+Reflection is the phenomenon of self-reference within a system of the system itself,
+that then plays the role both of meta system and base system.
+There can be reflection without explicit representation,
+as Brian Cantwell Smith insists in his seminal thesis\cite{ProceduralReflectionPL}:
+a system may behave in ways that refer to its own behavior,
+without involving a representation of that behavior as well-defined first-class “symbolic” entity
+that is explicitly manipulated by the system.
+However, most of the research of reflection, including the present thesis as well as Cantwell Smith's
+involves an explicit representation.
+
+% ProceduralReflectionPL introduction
+As far as nomenclature goes, Cantwell Smith says that
+“the system (as a meta system) reflects about itself (as a base system)”
+(parenthetical remarks ours), and that a program may “\emph{reflect} and thereby obtain fully
+articulated “descriptions” […] of the state of interpretation process that was in effect
+at the moment of reflection”. The verb's subject is the system as meta system,
+and it has itself as base system as implicit direct or indirect object.
+Furthermore his thesis is written in the context of a \emph{procedural tradition}
+wherein computation happens through procedures that side-effect a \emph{model}:
+the model \emph{reifies} the state of the system as base system; % ProceduralReflectionPL p. 579
+modifications to that model within the meta system and to the underlying base system
+are then “causally connected”.
+Cantwell Smith does not exactly have a word for the opposite of \emph{reify},
+but the verb \emph{absorb} is used for that (and also for somewhat different uses).
+Further, Cantwell Smith layers each layer of meta computation notionally \emph{above}
+the base layer that it reflects — a convention followed by much of subsequent literature\TODOcite{}.
+
+Wand and Friedman \cite{WF84,WF86} in their efforts to clarify Cantwell Smith's work,
+define the verbs \emph{reify} and \emph{reflect} as inverses:
+A program may \emph{reify} the state of its base-level computation,
+including second-class information such as environment and continuation,
+and pass that state as a first-class value to some function run at its meta-level
+(which is notionally \emph{up} in this classic literature).
+\bydef{Reification} is that process that takes a base-level phenomenon
+and turns it into a meta-level value.
+Conversely, a program may take such first-class values as result from reification
+and other meta-level computations, and \emph{reflect} those values into a base-level computation
+(notionally one step \emph{down} in this classic literature).
+\bydef{Reflection} is that process that takes a meta-level value
+and turns it into a base-level phenomenon.
+
+\subsection{Directional Confusion}
+
+Now, which is reification and which is reflection is neither obvious nor context-independent,
+and the same pair of functions can sometimes be viewed both ways.
+
+Consider the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
+following Kiselyov and Shan\cite{ccshan-oleg-implicit-configurations}.
+Kiselyov and Shan seem to themselves follow the Wand and Friedman nomenclature for reify and reflect
+(though they do not cite them), with the point of view that
+type-level programming is some compile-time meta-level for generating
+base-level code that will be evaluated at runtime.
+Their reflect function goes from types to runtime values,
+whereas their reify functions go from runtime values to types
+(using some clever continuation encoding to remain expressible in Haskell).
+Examples provided include a compile-time type-level representation of integers and runtime integers,
+or similarly for lists of integers, or for any Storable value.
+
+Now, another use of reflection\TODOcite{} may have several meta-level each add
+increasingly concrete implementation details to previous more abstract computations.
+In such points of view, each meta-level is more concrete, each base-level more abstract,
+and types are even more abstract.
+Reification then goes toward the concrete and reflection toward the abstract,
+in directions opposite to the Haskell library above.
+
+Furthermore, a reflective optimizer that would take a type-level representation of integers
+and try to extract an actual meta-level value of an integer, so it can inline that value in various
+operations, would consider the type as a second-class base-level phenomenon to be reified into
+a first-value integer value at its meta-level. Reification and reflection would then also go
+the opposite direction than the Haskell library above.
+
+Finally, “reification” etymologically means turning a sometimes vague concept into a actual thing,
+and it isn't always obvious whether the meta-level abstractions even when first-class values
+are more “things” than the concrete base-level phenomena even when second-class.
+Meanwhile, “reflection” through a mirror suggests that a system is looking at itself,
+and that the base-level is the “thing” and the meta-level representation a model,
+yet the way we use the concept is more generally useful in any stratified situation
+where a meta system looks at a base system that is well distinguished and not “itself” but other.
+
+To resolve confusion, we will therefore eschew the use of the terms “reification” and “reflection”,
+and instead introduce and use unambiguous terms that work
+wherever a “meta” system and a “base” system are involved, with or without “self-reference”,
+and instead clearly distinguishing between three different kinds of situations.
+
+\section{Three Dimensions of Meta-Computation}
+\label{s:Three Dimensions of Meta-Computation}
+
+For the purposes of this thesis, we will distinguish three very different kinds of meta-computations,
+that don't seem to have been explicitly distinguished in existing literature.
+This distinction will clarify the relationship between software elements
+when many programmers might otherwise be confused when “reflection” or “meta” are involved.
+
+\subsection{Generation}
+
+Our first dimension of “meta” in software is when a program,
+the metaprogram, manipulates the code of another program, the base program,
+or group of programs: reading, injesting, analyzing source code into internal representations,
+modifying and transforming those representations, and often in the end generating
+new code, either more “source” code in the same language or a different one,
+or “object” code in a usually lower-level language closer to execution by the hardware.
+
+The prototypical such metaprograms are compilers, that transform source code into object code.
+Lisp macros, C preprocessor macros, C++ templates, Haskell type-level programming,
+all kinds of code generators, code reformatters, transpilers, preprocessors and expanders,
+are more such metaprograms.
+Interpreters, that take a source program as input and evaluate it, are also such metaprograms:
+they process a program and directly generate its effects and output without generating
+a user-visible object program as an intermediate step, though many generate one internally,
+representing the program as an abstract syntax tree (AST) for “naive” interpreters,
+or as a somewhat more elaborate bytecode for more advanced interpreters.
+
+The important way that the metaprogram is “meta” is that
+  it runs \emph{before} the base program it processes,
+  in an earlier stage within a sequence or more generally hierarchy of staged evaluations.\footnote{
+    Though for a very trivial and thin notion of “before” in the case of an naive interpreter.
+  }
+This is ironic, since in Greek, meta means \emph{after},
+  which is the opposite of before.
+To describe this phenomenon, I thus propose that
+  the (Latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.\footnote{
+I strongly rejected the pair \emph{prin}/\emph{meta} or \emph{pro}/\emph{meta}
+(Greek for before/after) as prefixes for this dimension of metaprogramming,
+because of how the usage for \emph{meta} conflicted with common usage for metaprogramming,
+which would only increase confusion.
+I also rejected \emph{proto} (Greek for “first”, a prefix commonly used in such situation)
+because the closest opposite would be \emph{deutero} (Greek for “second”),
+which is not very well-known, and causes cognitive dissonance in a sequence
+of more than one metaprogramming stages.
+I rejected \emph{pre}/\emph{post} because preprogramming sounds too close to preprocessing
+which is related but more restricted, and \emph{pre} is also too close to \emph{prae}
+which was a candidate for another dimension; so all in all more confusions to have to explain away.
+I rejected \emph{paleo}/\emph{neo} (Greek for ancient/new) that refer to evolution in time,
+\emph{argo}/\emph{teleo} (Greek for start/end) that are too unfamiliar and have absolute connotations
+that don't resonate nicely with composition of metaprograms,
+\emph{ana}/\emph{kata} (Greek for up/down) that correspond more
+to our second dimension of metaprogramming below,
+\emph{geno}/\emph{pheno} (Greek for producing/showing) that do match the biological
+analogy with genotype and phenotype but would require more explaining,
+\emph{gene}/\emph{here} (Latin for genitor and heir) or
+some variant of \emph{goneo}, \emph{matro}, \emph{patro} / \emph{paedo}, \emph{pedo}, \emph{tekno}, \emph{oo} (Greek for parent, mother, father / child, child, son, egg)
+also for requiring too much explanation,
+\emph{dino}/\emph{lamvano} (Greek for give/receive) for being too obscure,
+and \emph{stoma}/\emph{procto} (Greek for mouth/anus) that nicely clarify the flow of information
+but introduces a disturbing scatological metaphor when composing metaprogramming stages.
+}
+
+Thus, we will call \bydef{anteprogram} the metaprogram that generates code,
+and \bydef{postprogram} the code that is generated, the evaluation of which comes later.
+When the metaprogram analyzes code of the base program rather than generates it,
+we will still say \emph{anteprogram} for the metaprogram and \emph{postprogram} for the base program,
+considering that the metaprogram is still in this same evaluation space
+that exists before that of the base program.
+
+We will call \bydef{generation}
+the process of computing a \emph{postprogram} from an \emph{anteprogram}.
+Conversely we will call \bydef{quotation} the process of computing an \emph{anteprogram}
+that (trivially) generates a given \emph{postprogram}.\footnote{
+The usual notion of quotation, as per the Lisp special form \Qt{quote}
+is a syntactic process that works at compile-time on what is already a
+meta-level representation of a base program to yield a meta-meta-level representation
+of a meta-program generating that base-program.
+A corresponding reification function that works at runtime on a base-level value
+to yield a meta-level representation is called \Qt{kwote} is old Lisp lore,
+so if we wanted to stick closely to established usage, we might have to call
+\emph{kwotation} the process of computing an anteprogram from a postprogram.
+}
+In the common case that evaluating an anteprogram outputs a postprogram,
+we will say that the anteprogram \bydef{generates} the postprogram,
+and that the postprogram is generated by the anteprogram.
+To obtain an anteprogram that generates the postprogram, we will quote it.
+% TODO replace:
+% performance / perform / simulation / simulate  =>  generation / generate / quotation / quote
+
+This dimension of metaprogramming we will call \bydef{generative}.\footnote{
+We rejected “evaluative” or “temporal” which fit somehow but cause too much confusion
+with related but different concepts in computer science,
+or “horizontal” which works well with the second dimension below
+but not when taking the third into account.
+}
+
+\subsection{Implementation}
+
+Our second dimension of “meta” in software is when a program, the metaprogram,
+precisely implements at runtime the semantics of another program, the base program.
+The metaprogram may handle all kinds of additional lower-level implementation details, such as
+the allocation of various base-level objects and variables
+into memory locations, or the scheduling of underlying threads of execution, or
+the mapping between language-level entities and database storage, etc.
+These behaviors are not aspects of the base program that users care about,
+and are not even expressible at the level of abstraction at which users interact with the base program.
+Yet they are necessary for the efficient evaluation of the base program on the underlying hardware.
+
+The important way that such a metaprogram is “meta” is that
+  it runs \emph{below} the level of abstraction of the base program above it.
+This is ironic, since people often picture a metaprogram
+  as being “superior” and “above” the base program,
+  due to it having more expressive power,
+  and one of the meanings of the Greek word “meta” is indeed “above”.
+To describe this phenomenon, I propose that
   the (Greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
     I would have prefered be consistent in using either all Latin or all Greek prefixes,
-    but the common use of meta conflicts with Greek in the first case,
-    and the common use of \emph{super} and \emph{sub} to denote temporal inclusion
-    conflicts with Latin in the second case.
-    I could have proposed \emph{ana} (up) and \emph{cata} (down) in the second case,
+    but the common use of meta conflicts with Greek in the first case.
+    The somewhat common use of the prefix \emph{sub} to denote temporal inclusion
+    in a subprogram or subroutine precludes the choice
+    of the latin \emph{super} and \emph{sub} as prefixes.
+    I could have proposed \emph{ana} (up) and \emph{cata} (down)
     but I figure that \emph{hypo} and \emph{hyper} are more familiar prefixes,
-    and there is also an existing use of \emph{ana} and \emph{cata} in category theory, that is unrelated,
-    whereas \emph{hypo} and \emph{hyper} seem to be up for grabs.
-}
-\item
-  A third dimension that we'll explore later in this thesis is that of
-  programs that control other programs vs programs that are being controlled,
-  which happens at runtime.
-  A controller is a metaprogram that provides a dynamic context for
-  a program's implementation as a hypoprogram;
-  it may dynamically intercept, capture and redirect the program's I/O
-  or adjust its evaluation strategy.
-  Example controllers include debuggers, virtualization managers, user-level filesystems, etc.,
-  though they tend to be less dynamic than could be.
-  Whereas the hypoprogram is a refinement of its hyperprogram
-  and its state represents the state of the hyperprogram,
-  the controller is a context for the controlled program,
-  that represents what is outside the program, that interacts with it.
-  To describe this phenomenon, I propose that
-  the (English) prefixes \emph{fore} (front) and \emph{back} (back) be used.
-  If the fore-program is what occupies the front stage that users want to interact with,
-  the back-program is all the supporting work that happens in the back stage
-  that most users do not usually want to have to deal with.\footnote{
-    I could have used Greek roots \emph{empro(s)} (front) and \emph{piso} (back),
-    but they are wholly unknown and unsuggestive to English speakers.
-    Maybe I could have used \emph{inner} and \emph{outer},
-    to insist that the back-computation serves as a (dynamic) context for the fore-computation.
-    Or is \emph{fore} the composition of \emph{outer} and \emph{hypo}?
-    Or is \emph{fore} the dynamic version of \emph{outer}, where \emph{outer} is static?
-    It is not fully clear to me at this point which would be the best terminology.
+    and there is also an existing use of \emph{ana} and \emph{cata} in category theory,
+    that is unrelated, whereas \emph{hypo} and \emph{hyper} seem to be up for grabs.
+    I could have proposed the latin prefixes \emph{supra} (above) and \emph{infra} (below),
+    and that could have worked well with the notion of infrastructure, but
+    I figured the greek prefixes sound better with fewer opportunities for confusion.
+    Other prefixes were rejected for requiring too much explanation,
+    including \emph{rhizo}/\emph{clado} (Greek for roots/branches)
+    which actually work quite well in many ways including the foundational and branching aspects,
+    or \emph{steato}/\emph{ligno} (Greek for fat/slim)
+    which alludes to the increasing amount of details in implementations,
+    or \emph{symbolo}/\emph{hermeneu} (Greek for symbol/explanation)
+    which is literally true but too obscure.
   }
-\end{itemize}
 
+We call \bydef{interpretation} the process of taking a low-level (state of the) \bydef{hypoprogram}
+and computing the high-level (state of the) \bydef{hyperprogram} that it
+\bydef{implements}, \emph{represents}, \emph{denotes}, \emph{means}, or otherwise corresponds to.
+As Cantwell Smith notes\cite{ProceduralReflectionPL},
+this is well-established meaning of the word \emph{interpretation}
+though one different from the also well-established meaning used previously when discussing
+interpreters as anteprograms. The two meanings while related are different enough
+in different enough contexts not to be the occasion for much confusion.
+In this thesis we mean mostly this semantic denotation rather than the previous runtime execution,
+unless explicitly specified otherwise.\footnote{
+As we'll see, % TODO \ref?
+this meaning is also related to \emph{abstract interpretation},
+though the latter usually denotes compile-time analyses
+from the source program without runtime information
+to lossy approximations thereof above it in terms of types and such,
+rather than runtime correspondances from a detailed level below that of the source program
+to the level of semantics the source program
+(plus other runtime information such as environment, continuation, etc.).
+}
+We say that a hypoprogram \emph{implements} a hyperprogram, and
+that the hyperprogram is implemented by the hypoprogram,
+or is the interpretation of the hypoprogram, or that
+we can \emph{interpret} (a state of) the hypoprogram
+as having for meaning (a corresponding state of) the hyperprogram.
 
-These are three independent dimensions:
-one can go ``meta'' by going ``ante'' and not ``hypo'' nor ``back'', or any other way around.
-One may go both ``ante'' and ``hypo''.
-Or one make combine several steps of ``ante'' and ``post''
-with a different number of steps of ``hypo'' and ``hyper''
-and of ``back'' and ``fore'',
+Conversely, we call \bydef{implementation} the process of
+taking a high-level (state of the) \emph{hyperprogram} and computing a corresponding
+low-level (state of the) \emph{hypoprogram}.
+As we will see, this also matches the common use and understanding of the term “implementation”.
+
+This dimension of metaprogramming we will call \bydef{implementative}.\footnote{
+We rejected “interpretive”, “abstractive”, or “semantic”, which fit somehow
+but cause too much confusion with related but different concepts in computer science,
+or “vertical” which works well with the first dimension above
+but not when taking the third into account.
+}
+Note how for this dimension we choose the word for the “reification” process
+going from base to meta, because “implementation” more precisely suggests what this dimension is about
+than “interpretation” that while correct leaves too much to interpretation and imagination.
+This contravariance will reappear many times in this thesis.
+
+\subsection{Control}
+
+Our third dimension of “meta” in software is when a program, the metaprogram,
+surveys and controls at runtime the behavior of another program, the base program.
+Many \emph{Meta-Object Protocols} and \emph{Meta-Level Architectures}
+have been proposed in the past\TODOcite{}
+and even though these terms haven't been en vogue since the early 1990s,
+today's software is ripe with many such kinds of controlling meta-objects,
+though under other names, without a unified architecture, and
+with less dynamic control than in the old language-based meta-object systems:
+graphical control panels, configuration or settings menu,
+language servers, interactive debuggers, tracers, loggers, monitors, consoles,
+virtualization managers, user-level filesystems, data buses, middleware, etc.
+Configuration files and command-line options that are checked at startup by the program itself
+can be considered a degenerate case where a notionally distinct one-shot controller metaprogram
+was transcluded in the program itself, for lack of better infrastructure to achieve the same purpose
+within the context of distributing “executable files” to the end-user on current operating systems.
+
+To describe this phenomenon, I propose that
+the (English) prefixes \emph{fore} (front) and \emph{back} (back) be used.
+If the fore-program is what occupies the front stage that users want to interact with,
+the back-program is all the supporting work that happens in the back stage
+that most users do not usually want to have to deal with,
+yet that pull the invisible threads that control the puppets that the users do interact with.\footnote{
+  I rejected the \emph{piso} / \emph{empro} (Greek for back and fore directions),
+    \emph{plati} / \emph{prosopo} (Greek for a body's back and face) or
+    as wholly unknown and unsuggestive to English speakers.
+  I also rejected \emph{retro} / \emph{prae} (Latin for back and fore directions),
+    and \emph{para} / \emph{pro} (Greek prefixes for the back and fore of a scene in theater),
+    because these prefixes have conflicting connotations as otherwise used in English.
+  Finally, I rejected \emph{inner} / \emph{outer} or the Greek \emph{endo} / \emph{exo}
+    as suggesting too much of a static, essential, irreplaceable relationship between the two,
+    when the relationship between backprogram and foreprogram is intended as very dynamic in general;
+    maybe they could be used if we ever need a name for a static variant of control.
+  }
+
+We will call \bydef{control} the association from a \bydef{foreprogram} (base program)
+to the \bydef{backprogram} (metaprogram) that controls it.
+Conversely, we will call \bydef{manifestation} the correspondance from a backprogram
+to the foreprogram that it controls.
+We will say that a backprogram \bydef{controls} a foreprogram, and
+that the foreprogram \bydef{manifests} the backprogram.
+% TODO replace front / back => manifest / control
+
+This dimension of metaprogramming we will call \bydef{controlling}.\footnote{
+  We rejected “contextual” to qualify this dimension.
+  There was no proper name for a dimension to complement “horizontal” and “vertical”
+  and “depth” didn't quite work.
+}
+
+\subsection{Three Independent Dimensions}
+
+Generation, Implementation and Control are three independent dimensions
+that one may go “meta” about a program:
+One may go “meta” by going “ante” and neither “hypo” nor “back”;
+One may go both “ante” and “hypo” but not “back”; etc.
+
+One may also combine several steps of “ante” and “post”
+with a different number of steps of “hypo” and “hyper”
+and of “back” and “fore”,
 and build three dimensional circuits along all three axes.
-We will be careful to specify precisely what we mean when we speak of ``metaprograms''.
+When considering such transformations, it might not even make sense to distinguish
+a particular program as “meta” rather than “base”: that status only makes sense
+relationship to another program in the given transformation circuit,
+and changes in a different relationship.
+
+We will be careful to specify precisely what we mean
+when we speak of “metaprograms” and “base programs”.
+Actually, in the rest of this thesis we will avoid the terms “meta” and “base”
+and instead systematically specify “ante”, “post”, “hypo”, “hyper”, “back” and “fore” as appropriate.
+We will similarly avoid the nouns “reflection” and “reification”
+to use the nouns “generation” and “quotation”, “interpretation” and “implementation”
+or “control” and “manifestation” as appropriate.
+Similarly we will avoid the verbs “reflect” and “reify”
+to use verbs “generate” and “quote”, “interpret” and “implement”,
+or “control” and “manifest” as appropriate.
 
 %% See also https://english.stackexchange.com/questions/56472/x-y-z-horizontal-vertical-and
-We could call the ante vs post axis ``evaluative'', ``temporal'', or ``horizontal'',
-the hypo vs hyper axis ``abstractive'', ``semantical'', or ``vertical'',
-and the back vs fore axis ``control'', ``contextual'', or ``depth''.
-Indeed the first axis, \emph{ante} vs \emph{post}, is about
-control stages of evaluation in time,
-as computation dynamically takes place,
-which is often represented along a horizontal axis.
-Meanwhile the second axis, \emph{hypo} vs \emph{hyper}, is about
-zooming in and out of levels of semantic abstraction,
-as computation is statically frozen,
-which is often represented along a vertical axis.
-And the third axis, \emph{fore} vs \emph{back}, is about
-narrowing or widening the dynamic context of evaluation,
-of effects that are excluded or included from the computation.
-We will try to stick to using the terms
-abstractive reflection vs evaluative reflection vs control reflection.
+We will represent the first dimension of generation horizontally,
+with \emph{ante} to \emph{post} going from left to right,
+as is common when representing stages of evaluation in time.
 
-Note that these three axes do not precisely match any of the distinctions between
-``computational'', ``structural'' or ``behavioral'' reflection
+We will represent the second dimension of implementation vertically,
+with \emph{hypo} to \emph{hyper} going from bottom to top,
+as matches the notion that concrete implementations with more details are lower-level
+than more abstract interpretations with fewer details that are higher-level.
+
+Finally we will represent the third dimension of control as notional depth,
+with \emph{back} being distant from the reader and \emph{fore} closer to him,
+as matches the notion that the backstage is hidden behind the front stage.
+
+Note that these three axes do not precisely match any of the notions of
+“computational”, “procedural”, “structural” or “behavioral” reflection
 sometimes seen in the literature\TODOcite{}.
-We couldn't see a definition that multiple authors agree on,
+We couldn't see a definition of these notions that multiple authors agree on,
 nor a formalization that would give them an objective meaning.
-% Indirectly related to the ``spatial'' and ``temporal'' dimensions of reflection
+% Indirectly related to the “spatial” and “temporal” dimensions of reflection
 % in \cite{Tanter03partialbehavioral}.
 
+Also note that since we introduce in this thesis the concept of these three dimensions of “meta”,
+other works in the field of reflection should not be expected to use a compatible nomenclature at all.
+We will consistently use the nomenclature in this thesis.
+The above definitions are only authoritative in the current thesis,
+and while we will take care to use them consistently,
+readers should be careful when matching our terms with the same terms or different terms
+as used by other authors.
 
-\subsection{Metaprogramming as a social activity}
+\subsection{Metaprogramming as a Social Activity}
 
 Now of course, the most common case for metaprogramming
 is syntactic abstraction:
@@ -483,136 +811,77 @@ at a suitably high level of abstraction;
 simultaneously, an \emph{ante}-program defines how this \emph{hyper}-program
 is to be translated into a \emph{hypo}-program in the lower-level language.
 The resulting \emph{post}-program is what will actually be run by the end-users.
+Furthermore, some effects can be factored out into \emph{back}-programs to keep the
+\emph{fore}-programs simpler but also easier to distribute and upgrade.
 
 Note how to every \emph{ante} there is a \emph{post} and
 to every \emph{hypo} there is a \emph{hyper}.
-In the end, metaprogramming does not move programs in one direction
-so much as \emph{factor} them differently, along two dimensions:
-Without metaprogramming, these two dimensions are often left implicit,
+In the end, metaprogramming is not about “moving” programs in one direction
+so much as \emph{factoring} program development, along three dimensions:
+Without metaprogramming, these dimensions are often left implicit,
 confused or interspersed together,
 for instance using unsafe and inefficient naive interpreters,
 often fraught with dangerous inadvertent puns.
-Using metaprogramming, the two dimensions can be clearly distinguished,
-labor can be divided along well-defined lines,
+Using metaprogramming, the three dimensions can be clearly distinguished,
+labor can be divided along well-defined surfaces,
 and it becomes possible to reason about code while abstracting away
 each side from the other.
 
 Metaprogramming therefore has an important social role:
-it enables more efficient division of labor
-while enabling production of more robust and more elaborate programs.
-Its division of labor enables specialization of tasks
-depending on each developer's comparative advantage,
-whether at writing or reasoning about domain-specific hyperprograms
-or at writing or reasoning about anteprograms to
-generate hypoprograms from those hyperprograms.
+it enables more efficient \emph{division of labor},
+and thereby more affordable production of more robust and more elaborate programs.
+Its division of labor enables better specialization of tasks
+in an otherwise increasingly complex world.
+It allows each developer to cultivate and leverage their comparative advantage,
+whether at understanding a domain in which to write or reason about domain-specific hyperprograms,
+or at growing expertise about anteprograms that
+can more efficiently generate hypoprograms for those hyperprograms,
+or at creating or managing backprograms that alleviate the need for other programmers to manage
+some aspects of computations so they can focus on simpler foreprograms.
 
+\subsection{The Difficult Direction}
 
-\subsection{Nomenclature of Reflective Functions}
-\label{ss:Nomenclature of Reflective Functions}
+The “reflecting” direction of meta-computation,
+whether it means “generating”, “interpreting” or “manifesting”,
+is usually well-defined, straightforward, possible and easy in any existing computing system:
+the processors that do it are readily available
+without any special care given to implement “reflection”.
+Your existing compiler, your existing runtime, your existing configuration manager,
+already support it.
 
-The computer science tradition, after Mitch Wand and Daniel Friedman\cite{WF86}
-uses the word ``reify'' to denote the transformation
-from a meta-level code entity to a base-level data representation,
-and ``reflect'' the opposite transformation.
-They are mutual inverse, though ``reify'' may be defined only
-up to some choice between many equivalent representations.
+Moreover, many manuals, tutorials, books, articles, essays, explain how to write
+your own compiler for your language,
+your own program execution runtime,
+or to a point your own virtualization or configuration engine
+— all in ways that will be fully compatible and interoperable with the system-provided equivalent,
+without having to resort to any magic trick or unsupported system feature.
 
-Note that in his seminal thesis\cite{ProceduralReflectionPL},
-Brian Cantwell Smith did use the word ``reify'' this way;
-but he would use ``absorb'' instead of ``reflect''
-in the rare cases that a word was needed;
-and used ``reflect'' to describe the general configuration
-in which code and data are connected, both ways.
-Indeed, in his model of ``procedural reflection''
-in a language with mutable data structures,
-any reified data structure describing meta-level entities
-were to be ``causally connected'' with said entities,
-such that a modification to either would be instantaneously reflected
-into a modification to the other one.
+However, “reifying” is the operation that is seldom supported, or only in very limited ways.
+It is a lot of work to quote a program, with no common convention for program representation,
+no common library to draw upon to manipulate programs except invoking
+the usual compiler the hard way on the entire program.
+The implementation of a program state is usually completely opaque,
+with unreliable ways to inspect and modify the low-level state
+that void any implementation warranty when used.
+And the notion of controlling meta-object is mostly absent from common language design
+and operating system architecture, except for very ad hoc tools.
 
-We will generally adopt the traditional nomenclature of Wand and Friedman,
-but will refine it as follows when distinguishing our three dimensions of ``meta'':
+Moreover, even if you implement this “reifying” the hard way,
+which you will mostly have to do without documentation on how to do it,
+your code will in no way interoperate with system-provided tools,
+unless you spend a lot of time reverse-engineering how things are done,
+and even then the result will be fragile as the system evolves.
+You will have to reimplement the entire system
+(possibly as a “virtual” variant on top of the existing system), or
+learn and embrace the internals of the current system (if published and accessible at all)
+to achieve “reification” in a way such that users can modularly reify small bits of programs
+without each having to reify the entire system.
 
-\begin{itemize}
-\item We will use the verb \bydef{perform} to denote the function
-  from an anterior entity $a$ in an \emph{ante}-system
-  to an posterior entity $p$ in a \emph{post}-system that realizes its effects.
-  The function and by extension the object $p$ resulting from applying it
-  will be called a ``performance''.
-
-\item We will use the verb \bydef{simulate} to denote the function
-  from an posterior entity $p$ in a \emph{post}-system
-  to an anterior entity $a$ in an \emph{ante}-system that allows to play it
-  (or fake playing it) at a different time.
-  The function and by extension the object $r$ resulting from applying it
-  will be called a ``simulation''.
-
-\item We will use the verb \bydef{interpret} to denote the function
-  from a concrete entity $c$ in a \emph{hypo}-system
-  to an abstract entity $a$ in a \emph{hyper}-system that constitutes its meaning.
-  The function and by extension the object $a$ resulting from applying it
-  will be called an ``interpretation''.
-
-\item We will use the verb \bydef{implement} to denote the function
-  from an abstract entity $a$ in a \emph{hyper}-system
-  to a concrete entity $c$ in a \emph{hypo}-system that describes it.
-  The function and by extension the object $c$ resulting from applying it
-  will be called an ``implementation''.
-
-\item We will use the verb \bydef{front} to denote the function
-  from an background entity $b$ in an \emph{back}-system
-  to an foreground entity $f$ in a \emph{fore}-system of which it controls the effects.
-  The function and by extension the object $f$ resulting from applying it
-  will be called a ``front''.
-
-\item We will use the verb \bydef{back} to denote the function
-  from a foreground entity $f$ in a \emph{fore}-system
-  to a background entity $b$ in an \emph{back}-system that fulfills its requests for effects.
-  The function and by extension the object $b$ resulting from applying it
-  will be called a ``back''.
-
-\end{itemize}
-
-The word ``reflect'' depending on context can mean ``interpret'' or ``perform'' or ``front''.
-The word ``reify'' depending on context can mean ``implement'' or ``simulate'' or ``back''.
-
-Note that ``reflecting'', whether ``interpreting'' or ``performing'' or ``fronting''
-is well-defined, straightforward, possible and easy in any computing system:
-by writing a simple interpreter, one can always translate
-a data structure into another data structure or into actual effects;
-that's the very basis of any programming ---
-though system support is required to make it efficient
-or to allow safe cooperation of multiple parties on a common project.
-``Reifying'' on the hand, whether ``implementing'' or ``simulating'' or ``backing'',
-cannot generally be done without support from the system
---- short of expensively rewriting the \emph{entire} system
-as a ``virtual'' variant on top of the existing one to add the feature,
-then living entirely within that slower less efficient ``virtualized'' subsystem.
-
-It is important to agree on well-defined words for the phenomena at stake
-to avoid confusion.
-The above definitions however, are only authoritative in the current thesis,
-and readers should be wary to ascertain what definitions are used
-when they read other papers and software libraries involving ``reflectoin''.\footnote{
-  For instance, the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
-  uses ``reify'' and ``reflect'' according to conventions at odds with ours,
-  following a nomenclature used
-  by Chung-chieh chan and Oleg Kiselyov\cite{ccshan-oleg-implicit-configurations}.
-  Indeed, Chan and Kiselyov consider that numbers and data objects
-  are abstract whereas types are concrete,
-  and that reify then goes from objects to types and reflect from types to object.
-  That point of view would have had validity in the context of a program's types
-  being performances of data objects in an ante-program,
-  as was often implicitly the point of view in previous articles describing
-  how to encode integers in the Haskell type system.
-  However, in this case, they manage thanks to a clever use of continuation-passing style
-  to encode these functions directly in the program itself,
-  rather than have to perform them an ante-program.
-  And inside the program, types are clearly abstractions of objects
-  and not the other way around.
-  A clearer distinction between ante/post and hypo/hyper would have avoided this confusion.
-}
-
+The challenge in designing a “reflective” architecture will thus be to all for \emph{modular}
+reification of code — quotation, implementation, control —
+in ways that can be modularly reflected back — generated, interpreted, manifested —
+such that developers can safely divide labor in smaller components
+without each having to reimplement a complete reflective system.
 
 \section{Our Contribution}
 
@@ -627,27 +896,38 @@ in at least following ways:
   where previous works remained largely informal or semi-formal,
   at best formally describing a single reflective system.
 \item
+  We explicitly distinguish those three dimensions of metaprogramming above,
+  considered independently from any the notion of self-reference.
+\item
+  We seek a modular architecture that enables division of labor along
+  finer component divisions thanks to these three dimensions of metaprogramming.
+\item
   Our formalism is not aimed at describing a single system
   that would happen to be reflective;
-  instead, it describes a universal framework that applies to all systems;
-  most systems described are not ``reflective'' as such.
+  instead, it describes a universal framework for metaprogramming,
+  that applies to all systems.
 \item
-  Reflection emerges as fixed points are sought.
-  Such fixed points naturally emerge when building general meta-systems
+  Most of the systems we describe using our formalism are not “reflective” as such,
+  as they involve no self-reference at any point.
+  However the overall system we describe is itself necessarily reflective
+  as a consequence of being universal.
+\item
+  Reflection thus naturally emerges as we seek fixed points,
+  which naturally appear when building general meta systems
   that reason about other systems
-  (but neither more nor less so than any meta-system).
+  (but neither more nor less so than any meta system).
 \item
-  We apply the notion of reflection to entire computations.
-  In a concurrent system, reflection applies to
-  agents, processes, threads, virtual machines,
-  or other active entities that compute and have evolving state;
-  while it also trivially applies to
-  objects, data structures, types,
-  or passive entities that do not compute and do not have state,
-  that is not it's primary feature.
+  We apply the notions of reflection to modules of computations,
+  well delimited along each of the axes of metaprogramming:
+  a computation after (post) a certain point, above (hyper) a certain level,
+  in front (fore) of given scene.
+  We do not specifically seek notions of reflection that apply to
+  “the” computation (all-encompassing without reified context),
+  to individual objects (too small-grained for our approach),
+  or anything else in between.
 \item
   As part of our categorical approach,
-  our formalization of reification notably captures not just state
+  our formalization of reification notably captures not just states
   but also transitions between states, with their side-effects.
 \end{itemize}
 
@@ -656,15 +936,15 @@ in at least following ways:
 In the first part of our thesis, we present a general-purpose formal theory
 to describe the operational semantics of various computing systems,
 and relations of implementation between them.
-This theory as such is but a restatement of well-known techniques;
-however, we introduce the key concept of \bydef{Observability},
-by which the abstract state of a system can be recovered
+This theory as such is largely but a restatement of well-known techniques;
+however, it allows us to introduce the key concept of \bydef{Observability},
+thanks to which the abstract state of a system can be recovered
 from the concrete state of its implementation.
 
 In the second part of our thesis, we present a protocol to describe
 and manipulate implementations as \bydef{first-class} entities at runtime.
 This protocol can be seen as the computational content
-that can be extracted from the previous theory.
+that can be extracted from the previous logical theory.
 We discuss how to reinterpret compilation,
 static type analysis or aspect-oriented programming
 in the context of this protocol.
@@ -690,13 +970,3 @@ user interface shell, operating system, or
 distributed and virtualized application manager.
 It may be considered as a reenactment in a more formal setting
 of the reflective towers from the 1980s.
-
-\NOP{
-  TODO: Rename our partial functions along those verbs --
-post<-ante: perform => derive from (stem from, originate from)
-ante<-post: simulate => generate
-hyper<-hypo: interpret => abstract (summarize, )
-hypo<-hyper: implement => concretize (refine, )
-back<-fore: back => control (direct, manage, oversee, guide, supervise, superintend, manipulate, puppeteer, support ...)
-fore<-back: fore => portray (represent, perform for, act for, manifest, embody, incarnate ...)
-}

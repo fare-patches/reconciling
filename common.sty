@@ -3,12 +3,16 @@
 % is one of LaTeX and PDF-LaTeX (as opposed to HeVeA)
 
 %\usepackage[T1]{fontenc} % disables vector fonts! Particularly bad with PDF.
-\usepackage[utf8x]{inputenc}
+%\usepackage[mathletters]{ucs}
+%\newcommand{\DeclareUnicodeCharacter}[1]{}
+\usepackage[utf8]{inputenc}
 \usepackage{aeguill} % makes do instead
 \usepackage{amsmath,amstext,amssymb}
 \usepackage{ifpdf}
 \usepackage{fare,faretex}
 \usepackage{textgreek}
+\usepackage{newunicodechar}
+
 
 %\usepackage[french, english]{babel} % Babel
 %\selectlanguage{english}
@@ -86,21 +90,44 @@
 %\begin{lrbox}{\dashedarrowbox}$\DashedArrow[->,densely dotted,line width=.8pt]$\end{lrbox}
 %\DeclareUnicodeCharacter{8674}{\usebox{\dashedarrowbox}} % We can't call \DashedArrow in verbatim, but we can use the box.
 
-\DeclareUnicodeCharacter{8674}{\ensuremath{\dashrightarrow}} % ⇢ from amssymb
+%\DeclareUnicodeCharacter{8674}{\ensuremath{\dashrightarrow}} % ⇢ from amssymb
+\newunicodechar{⇢}{\ensuremath{\dashrightarrow}}
 
 % U+2907 Rightwards double arrow from bar.
 \usepackage{stmaryrd}
 \DeclareUnicodeCharacter{10503}{\ensuremath{\Mapsto}} % ⤇ from stmaryrd
+\newunicodechar{⤇}{\ensuremath{\Mapsto}}
 
 \DeclareUnicodeCharacter{8603}{\ensuremath{\nrightarrow}} % ↛ from stmaryrd
+\newunicodechar{↛}{\ensuremath{\nrightarrow}}
 
 \DeclareUnicodeCharacter{737}{\ensuremath{{}^{\mathrm{\tt l}}}} % ˡ
+\newunicodechar{ˡ}{\ensuremath{{}^{\mathrm{\tt l}}}}
 
 \DeclareUnicodeCharacter{8345}{\ensuremath{{}_{\mathrm{\tt n}}}} % ₙ
+\newunicodechar{ₙ}{\ensuremath{{}_{\mathrm{\tt n}}}}
+
+\newunicodechar{⇒}{\ensuremath{\Longrightarrow}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∘}{\ensuremath{\circ}}
+\newunicodechar{∙}{\ensuremath{\bullet}}
+\newunicodechar{⊔}{\ensuremath{\sqcup}}
+\newunicodechar{⊎}{\ensuremath{\uplus}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{≡}{\ensuremath{\equiv}}
+\newunicodechar{ʳ}{\ensuremath{{}^{\mathrm{\tt r}}}}
+\newunicodechar{₀}{\ensuremath{{}_{\mathrm{\tt 0}}}}
+\newunicodechar{₂}{\ensuremath{{}_{\mathrm{\tt 2}}}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{⊆}{\ensuremath{\subseteq}}
 
 \newcommand{\XXth}{XX${}^{th}$}
 
 \DeclareUnicodeCharacter{951}{\ensuremath{{\eta}}} % η
+\newunicodechar{η}{\ensuremath{{\eta}}}
 
 \newcommand{\XXXXXxxEDITxxBELOWxxXXXXX}{%
 {~}\\\noindent\TODO{XXXXXXXXXXXXXXXXXXXXXXXXXX EDIT BELOW XXXXXXXXXXXXXXXXXXXXXXXXXX}\\{}\par\noindent}
