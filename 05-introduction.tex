@@ -574,7 +574,7 @@ some variant of \emph{goneo}, \emph{matro}, \emph{patro} / \emph{paedo}, \emph{p
 also for requiring too much explanation,
 \emph{dino}/\emph{lamvano} (Greek for give/receive) for being too obscure,
 and \emph{stoma}/\emph{procto} (Greek for mouth/anus) that nicely clarify the flow of information
-but introduces a disturbing scatological metaphor when composing metaprogramming stages.
+but induce a disturbing scatological metaphor when composing metaprogramming stages.
 }
 
 Thus, we will call \bydef{anteprogram} the metaprogram that generates code,
@@ -610,6 +610,17 @@ with related but different concepts in computer science,
 or “horizontal” which works well with the second dimension below
 but not when taking the third into account.
 }
+
+We will not discuss this dimension much in the following thesis,
+not because it is insignificant, but because there is already
+a quite large and very active body of literature on the topic,
+from compilers to macros and everything else.
+This dimension of metaprogramming is well-understood
+and we do not have much in terms of new lights to provide on it.
+Thus, we will readily assume all affordances of the modern generative metaprogramming,
+use them in the system we build, and make them available to programmers using it,
+even though most programming environments only allow limited forms of such metaprogramming
+to regular programmers, and most programmers fail to use any.
 
 \subsection{Implementation}
 
@@ -693,6 +704,11 @@ going from base to meta, because “implementation” more precisely suggests wh
 than “interpretation” that while correct leaves too much to interpretation and imagination.
 This contravariance will reappear many times in this thesis.
 
+While countless publications touch the topic of Implementation,
+none seems to have a general theory of what Implementation is or should be.
+The first two parts of this thesis will be dedicated to exploring a universal theory of
+this second dimension of metaprogramming, \emph{Implementation}.
+
 \subsection{Control}
 
 Our third dimension of “meta” in software is when a program, the metaprogram,
@@ -742,6 +758,14 @@ This dimension of metaprogramming we will call \bydef{controlling}.\footnote{
   There was no proper name for a dimension to complement “horizontal” and “vertical”
   and “depth” didn't quite work.
 }
+
+While many publications describe specific control gadgets,
+the topic of a general architecture for runtime control mechanisms seems largely abandoned
+since the demise in the mid-1990s of various object systems sporting meta-object protocols;
+and even these systems were isolated general-purpose but system-specific experiments
+that didn't attempt a universal theory of Runtime Control.
+The last two parts of this thesis will be dedicated to exploring a universal theory of
+this third dimension of metaprogramming, \emph{Control}.
 
 \subsection{Three Independent Dimensions}
 

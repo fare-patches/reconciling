@@ -27,7 +27,7 @@ from compilation and static type analysis to aspect-oriented programming and ref
 
 Third, I present potential applications of these formalism and protocol
 to specify, verify, generalize, compose, or otherwise reinterpret many existing techniques.
-\bydef{Migration}, whereby a implementation is replaced by another one
+Notably, \bydef{Migration}, whereby a implementation is replaced by another one
 while the computation is running, can express
 process migration, garbage collection, zero copy routing,
 dynamic configuration or JIT compilation.
@@ -38,9 +38,10 @@ at all levels of abstraction, which applies to debugging, logging, access contro
 concurrency control, robustness, orthogonal persistence, and more.
 
 Fourth and last, I explore a reflective architecture,
-in which software is systematically organized around the use of the previous protocol.
+in which software is systematically organized around the use of the previous protocols.
 Every computation has an explicitly associated semantic tower at runtime;
-dynamic changes to this tower are controlled by a meta-computation we dub its background controller.
+dynamic changes to this tower are migrations controlled by a meta-computation we dub
+its background controller.
 Software is then written, distributed and evolved not in terms of applications each embodying
 an entire tower of semantics, but in terms of smaller components
 that interact through the reflective protocols.

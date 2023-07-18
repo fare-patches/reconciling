@@ -1,30 +1,60 @@
 % Résumé de la thèse
 % TODO: match the abstract in 01-abstract.tex
 
-% XXX
-Prenant un point de vue dynamique sur le génie logiciel,
-nous proposons une approche formelle
-	à l'utilisation de techniques réflexives
-	dans la construction de systèmes distribués.
-Dans une première partie,
-	nous présentons une théorie formelle
-	dans laquelle nous décrivons les systèmes réflexifs,
-	avec laquelle nous discutons l'intérêt de ces systèmes.
-Dans une deuxième partie,
-	nous utilisons le cadre précédemment développé
-	pour déduire des propriétés architecturales
-	des systèmes de calcul en général
-	et des systèmes réflexifs en particulier,
-	pour lesquels nous proposons un modèle de développement.
-Dans une troisième partie,
-	nous montrons comment amorcer
-		à partir d'outils de développement largement répandus
-		une infrastructure réflexive auto-suffisante
-		conforme à notre modèle théorique.
-Dans une dernière partie,
-	nous montrons comment utiliser une infrastructure réflexive
-	pour construire des systèmes répartis,
-	avec des exemples utilisant notre système.
-Nous espérons susciter ainsi de l'intérêt
-	pour un paradigme de développement trop négligé
-	et trop peu compris.
+Je propose une approche pour réconcilier sémantique et réflexivité
+dans la conception de systèmes informatiques,
+deux sujets souvent considérés comme mutuellement exclusifs.
+Mon approche distingue trois dimensions du méta-calcul~:
+au-delà de la dimension ante/post bien connue de l'évaluation par étapes et de la génération de code,
+j'identifie une dimension hypo/hyper d'implémentation et de raffinement sémantique,
+et une dimension arrière/avant de contrôle des effets d'exécution.
+Ma thèse est divisée en quatre parties.
+
+Primo, je fais un usage élémentaire de la théorie des catégories (aucune connaissance préalable requise)
+pour unifier des formalismes habituels pour la sémantique des logiciels.
+Je peux alors spécifier une notion d'\bydef{Implémentation}
+comme correspondance partielle entre un calcul abstrait à implémenter
+et un calcul concret l'implémentant.
+J'étudie les propriétés composables courantes que les implémentations peuvent avoir~;
+ceux-ci incluent notamment une propriété clé mais souvent négligée que je baptise \bydef{Observabilité},
+par laquelle un état du calcul abstrait peut être récupéré
+à partir de l'état interrompu du calcul concret l'implémentant.
+
+Secundo, j'utilise la correspondance de Curry-Howard pour extraire systématiquement
+du formalisme précédent un protocole pour manipuler les implémentations
+en tant qu'entités \bydef{de première classe} au moment de l'exécution.
+Ce protocole permet notamment de naviguer de haut en bas dans la tour sémantique d'un calcul
+et d'effectuer un zoom avant ou arrière sur les niveaux d'abstraction pendant l'exécution du calcul.
+Je discute ensuite de la manière d'utiliser ce protocole
+pour réinterpréter des sujets classiques impliquant l'implémentation,
+de la compilation et de l'analyse de type statique à la programmation orientée aspect
+et à la refactorisation .
+
+Tertio, je présente des applications potentielles de ces formalismes et protocoles
+pour spécifier, vérifier, généraliser, composer ou autrement réinterpréter
+de nombreuses techniques existantes.
+Notamment, la \bydef{Migration}, où une implémentation est remplacée par une autre
+pendant que le calcul est en cours, peut exprimer
+migration de processus, récupération de place, routage sans copie,
+configuration dynamique ou compilation JIT.
+Le concept catégorique de Transformation Naturelle,
+par lequel une implémentation peut être naturellement transformée en une autre,
+offre une approche pour rendre l'\bydef{Instrumentation de Code} uniformément disponible
+à tous les niveaux d'abstraction, ce qui s'applique
+au débogage, à la journalisation, au contrôle d'accès,
+au contrôle de la concurrence, de la robustesse, de la persistance orthogonale, etc.
+
+Quarto et in fine, j'explore une architecture réflexive,
+dans lequel les logiciels sont systématiquement organisés autour de
+l'utilisation des protocoles précédents.
+Chaque calcul a une tour sémantique explicitement associée au moment de l'exécution~;
+les changements dynamiques de cette tour sont des migrations contrôlées
+par un méta-calcul que nous appelons son contrôleur d'arrière-plan.
+Le logiciel est alors écrit, distribué et évolué
+non pas en termes d'applications incarnant chacune une tour entière de sémantique,
+mais en termes de composants plus petits qui interagissent à travers les protocoles réflexifs.
+Cette architecture peut s'appliquer à tout type de plate-forme de développement,
+shell d'interface utilisateur, système d'exploitation ou
+gestionnaire d'applications distribuées et virtualisées.
+Je discute des avantages potentiels de cette architecture en termes de
+performances, fonctionnalités, robustesse et organisation sociale.
