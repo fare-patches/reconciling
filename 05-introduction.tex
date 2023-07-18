@@ -301,7 +301,7 @@ when the programming language supports it natively:
 not only is the implementation of reflection much faster then,
 but it is also less fragile as the programming language evolves.
 
-\subsection{Some history}
+\subsection{Some History}
 
 Reflection is the instrumental device relied upon
 by the the very foundational works of
@@ -605,7 +605,7 @@ To obtain an anteprogram that generates the postprogram, we will quote it.
 % performance / perform / simulation / simulate  =>  generation / generate / quotation / quote
 
 This dimension of metaprogramming we will call \bydef{generative}.\footnote{
-We rejected “evaluative” or “temporal” which fit somehow but cause too much confusion
+I rejected “evaluative” or “temporal” which fit somehow but cause too much confusion
 with related but different concepts in computer science,
 or “horizontal” which works well with the second dimension below
 but not when taking the third into account.
@@ -694,7 +694,7 @@ low-level (state of the) \emph{hypoprogram}.
 As we will see, this also matches the common use and understanding of the term “implementation”.
 
 This dimension of metaprogramming we will call \bydef{implementative}.\footnote{
-We rejected “interpretive”, “abstractive”, or “semantic”, which fit somehow
+I rejected “interpretive”, “abstractive”, or “semantic”, which fit somehow
 but cause too much confusion with related but different concepts in computer science,
 or “vertical” which works well with the first dimension above
 but not when taking the third into account.
@@ -754,7 +754,7 @@ that the foreprogram \bydef{manifests} the backprogram.
 % TODO replace front / back => manifest / control
 
 This dimension of metaprogramming we will call \bydef{controlling}.\footnote{
-  We rejected “contextual” to qualify this dimension.
+  I rejected “contextual” to qualify this dimension.
   There was no proper name for a dimension to complement “horizontal” and “vertical”
   and “depth” didn't quite work.
 }
@@ -804,11 +804,20 @@ with \emph{hypo} to \emph{hyper} going from bottom to top,
 as matches the notion that concrete implementations with more details are lower-level
 than more abstract interpretations with fewer details that are higher-level.
 
-Finally we will represent the third dimension of control as notional depth,
+And we will represent the third dimension of control as notional depth,
 with \emph{back} being distant from the reader and \emph{fore} closer to him,
-as matches the notion that the backstage is hidden behind the front stage.
+as matches the notion that the backstage is hidden from spectators behind the front stage.
 
-Note that these three axes do not precisely match any of the notions of
+Note that beside common convention, there is a good reason why the relationship
+between “meta” and “base” system indeed goes in the direction we specified
+and not the other way around:
+in each case, the “base” system is closer to what the end-user sees,
+it expresses fewer details that “reflection” from “meta” to “base” forgets
+and that the “reification” from “base” to “meta” has to reconstitute
+often involving some arbitrary choices or programming context
+that the end-user never sees nor cares about.
+
+Also note that these three axes do not precisely match any of the notions of
 “computational”, “procedural”, “structural” or “behavioral” reflection
 sometimes seen in the literature\TODOcite{}.
 We couldn't see a definition of these notions that multiple authors agree on,
@@ -816,7 +825,7 @@ nor a formalization that would give them an objective meaning.
 % Indirectly related to the “spatial” and “temporal” dimensions of reflection
 % in \cite{Tanter03partialbehavioral}.
 
-Also note that since we introduce in this thesis the concept of these three dimensions of “meta”,
+Finally note that since we introduce in this thesis the concept of these three dimensions of “meta”,
 other works in the field of reflection should not be expected to use a compatible nomenclature at all.
 We will consistently use the nomenclature in this thesis.
 The above definitions are only authoritative in the current thesis,
