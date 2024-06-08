@@ -2694,8 +2694,8 @@ Libraries are collections of code (functions, variables, classes, etc.)
 that can be statically linked into a program at the time it is compiled,
 or can be dynamically linked into it at the time it is started and initialized, before it runs.
 Importantly, the semantics of a library is imported into that of the program
-before it actually runs,
-and becomes part and parcel of said semantics from then on.
+before it actually starts running,
+and becomes part and parcel of said semantics of the running program from then on.
 You cannot unlink a library then relink a different version after the program has started running:
 its effects are pervasive in the entire computation and intimately affect its meaning.
 
@@ -2717,7 +2717,7 @@ where the semantics of the metacomputation does not change the semantics of the 
 The semantics of the base computation are included in the metacomputation,
 rather than the other way around as in the case of libraries.
 Therefore, a same computation can run with very different metacomputations,
-but only with nearly identical libraries.
+whereas it can only run with nearly identical libraries.
 Of course, if you adjust the scope of your semantic specification
 to include not just some base computation but also some of its metacomputations,
 then indeed these metacomputations and the libraries they use
@@ -2731,20 +2731,23 @@ Because (by hypothesis) it does not change the base computation's semantics,
 a metacomputation can be modified at runtime ---
 there will be no observable change as far as the specified aspects are concerned,
 yet may be arbitrary changes for other aspects.
+Thus, if picture processing is defined in terms of background computations,
+metacomputations can define new picture formats or update old ones at runtime,
+and all activities will be able to use to use the updated functionality,
+even activities that were compiled and started before the functionality was invented,
+much less made available as part of a metacomputation.
 This is unlike libraries, that must be fixed
 at compile-time (for static libraries) or load-time (for dynamic libraries).
-Thus, if picture processing is defined in terms of background computations,
-picture formats can be defined or updated at runtime, and
-all activities will be able to use to use the new formats,
-even activities that were compiled and started before the new formats were defined.
-And unlike delegating to a server, this does not require an expensive RPC roundtrip
-for every operation down to drawing a pixel, but can be compiled to code
-just as efficient as if a library had been used --- because indeed,
-a library will be used underneath by the back-computation, and
-requests to it will be properly inlined before runtime;
-but as far as the fore-computation is concerned,
+
+And unlike delegating to a server, metacomputations do not require
+an expensive RPC roundtrip for every operation down to drawing a pixel,
+but can be compiled to code just as efficient as if a library had been used
+--- because indeed, a library will be used underneath by the back-computation,
+and requests to it will be properly inlined before runtime.
+Yet as far as the fore-computation is concerned,
 the images remain opaque objects handled through the back-computation,
 and they can be observed as such.
+
 The back-computation can even change the representation of the underlying objects on the fly
 and the fore-computation will be none the wiser:
 for instance, the back-computation could adopt a better compression algorithm for all pictures,
@@ -2754,17 +2757,30 @@ A library can only see what is in its scope, and the arguments explicitly provid
 and doesn't have access to capabilities not specifically granted to it
 (although in unsafe languages such as C or C++ this latter guarantee might not mean anything at all;
 even using safer languages such as C\# or Java, actually private capabilities
-require taking many extra steps to secure the global class scope and restrict access to the reflection API).
+require taking many extra steps to secure the global class scope
+and restrict access to the reflection API).
 However, once it has access to some capabilities, the library can otherwise do pretty much anything
 with whatever information it has access to
 (within its language's specified type constraints if any).
 A metacomputation can see all the semantics of the base computation at all levels of scoping;
 however it cannot change anything about their specified semantics;
-it can only refine theses given semantics.
-It can make use of any and all of the security capabilities that the base computation possesses,
+it can only refine its own behavior given these semantics.
+A metacomputation can make use of any and all of the security capabilities
+that the base computation possesses,
 but can only use them in the very same ways
 that the base computation will use them during its execution
 whichever metacomputation is being used.
+
+Of course, the metacomputation can in turn and probably will
+delegate some of its own behavior to libraries and servers:
+ultimately the image handling operations will rely on suitable operations
+from some graphic format libraries.
+When it calls those libraries and servers, the metacomputation will only provide them
+with restricted capabilities so they cannot in turn abuse the users
+for whom they are providing services.
+The metacomputation may even lend those servers (or their own metacomputations)
+some capabilities of its own that the base computation does not possess,
+that will e.g. enable logging or metering for services it implement.
 
 A library strictly follows the control flow of the caller
 (inasmuch as it is specified ---
@@ -2786,7 +2802,7 @@ None of these concepts is supposed to replace the others.
 Together they offer multiple distinct dimensions along which to factor code, divide labor and specialize skills.
 
 
-\subsection{3D Slicing}
+\subsection{3D Slicing of Software into Components}
 
 Factoring a computation along three previously neglected dimensions of reflection
 opens new way of organizing software.
@@ -2857,15 +2873,14 @@ developing software in smaller pieces,
 there will always be a market for people
 who take many such pieces and assemble them together for end-users.
 Most end-users don't care to do the assembly by themselves,
-and don't have the skills to do it even if they did;
+and don't have the skills to do it even if they cared;
 they want to focus on whichever tasks they are good at.
-Therefore, Software distributors will carefully select and configure coherent sets of components,
-and polish the interfaces with some consistent distinguishing design.
+Therefore, Software distributors will carefully select, configure and \bydef{integrate}
+components into coherent sets,
+polishing the interfaces with some consistent distinguishing design.
 Application developers may deliver end-user devices that are locked down for security purposes.
 Game designers will bring together comprehensive experiences
 out of complete configurations of components.
 Software development will be less monolithic than it currently is,
 yet inasmuch as there is market demand for one-stop-shops in software,
 there will still be people providing that smooth experience to end-users.
-
-
