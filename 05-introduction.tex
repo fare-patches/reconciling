@@ -4,15 +4,19 @@
 \addcontentsline{toc}{chapter}{Preface}
 %\markboth{Preface}{Preface}
 
-\textbf{You are reading a draft of my undefended PhD thesis.
+You are reading a draft of my undefended PhD thesis.
   Indeed this thesis is \emph{not} currently in a state
-  that is defensible as an academic contribution.}
+  that is defensible as an academic contribution.
 
 It is notably lacking
-(a) some application, theorem or proof that would be both original and non-trivial, \emph{and}
-(b) more in-depth discussions of related works and bibliographical references.
+\begin{itemize}
+\item some application, theorem or proof that would be both original and non-trivial
+(though we did write a formal specification in Agda of the novel properties we define), \emph{and}
+\item more in-depth discussions of related works and bibliographical references
+(though we do provide some discussions of related works).
+\end{itemize}
 
-Instead, this thesis offers an original \emph{point of view}
+Instead, the main contribution of thesis is an original \emph{point of view}
 that generalizes known techniques in \emph{a posteriori} trivial ways,
 and suggests an original way of architecting software development
 that remains so far unimplemented.
@@ -29,13 +33,16 @@ clarifying and extending the original ideas,
 and rewriting the latter parts from scratch.
 
 During this rewrite, important changes compared to previously circulated early drafts include:
-(1) Using category theory to generalize an initial work on rewrite systems with no side-effects.
-(2) Over time, changing the nomenclature for some concepts so that
+\begin{itemize}
+\item Using category theory to generalize an initial work on rewrite systems
+with internal state changes only but without external side-effects.
+\item Over time, changing the nomenclature for some concepts so that
 “soundness” and “observability” are now the respective names for
 properties previously dubbed “safety” and “soundness” in early drafts.
-(3) Also, distinguishing the three independent axes of reflection, and the according nomenclature
+\item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”.
-(4) Identifying code instrumentations as the opposites of natural transformations.
+\item Identifying code instrumentations as the opposites of natural transformations.
+\end{itemize}
 
 I gave talks based on this work at the BostonHaskell meeting of May 2016
 \myurl{https://youtu.be/heU8NyX5Hus},
@@ -50,7 +57,7 @@ I also wrote a very informal blog using swiftian storytelling to expound
 many of the ideas underlying this thesis: \emph{Houyhnhnm Computing}
 \myurl{https://ngnghm.github.io}
 (the blog name is pronounced like “Hunam Computing”,
-the protagonist name like “Ann”).
+its name after its protagonist like “Ann”).
 
 A recent draft of this thesis should be available at
 \myurl{http://fare.tunes.org/tmp/phd/thesis.pdf}
@@ -112,7 +119,7 @@ However, one powerful way that software is kept simple enough
 for developers to be able to handle at all, a small piece at a time,
 is to decompose it into \bydef{semantic towers}\TODOcite{}, %% ??? Racket? What before it?
 wherein each layer is the implementation of
-some more abstract computation using some more concrete computation.
+some more abstract level of computation using some more concrete level of computation.
 
 Hence, a typical program implements
 a user-visible application (a more abstract computation)
@@ -121,7 +128,7 @@ The compiler for that programming language implements that language
 (now seen as the more abstract computation)
 in terms of a virtual machine
 (a yet more concrete computation).
-Then a lower layer (interpreter, JIT compiler, or compiler backend pass)
+Then a lower level (interpreter, JIT compiler, or compiler backend pass)
 expresses this virtual machine (in turn seen as an abstract computation)
 in terms of a somewhat portable view of the hardware as provided by the operating system
 (here seen as a concrete computation).
@@ -136,18 +143,19 @@ are actually made of smaller instructions seen by the actual hardware digital ci
 These digital circuits are implemented as transistors in terms of analog electrical circuits.
 The analog electrical circuits are implemented in terms of quantum mechanics.
 This quantum mechanics might be implemented by God in terms of his own digital physics computer
-à la Ed Fredkin\TODOcite{}, though any access to that layer of abstraction
+à la Ed Fredkin\TODOcite{}, though any access to that level of abstraction
 would be out of reach of mere humans.
-Many more abstraction layers may exist above, below, or in the middle,
+Many more abstraction levels may exist above, below, or in the middle,
 that were omitted in the list above,
 yet may be usefully added when to analyze some phenomenon:
-each observation is best done at a suitable layer of the semantic tower —
+each observation is best done at a suitable level of the semantic tower —
 one with the relevant details you care about, yet without the noise of details you don't,
-with a wider point of view than layers below, yet with a finer resolution than the layers above.
+with a wider point of view than levels below, yet with a finer resolution than the levels above.
 
 Viewing software in terms of such decompositions and recompositions
-into layers of abstractions allows developers to only have to focus on one layer at a time,
-using a programming language adapted to said layer of semantics.
+into layers of abstractions allows developers to only have to focus on
+one layer at a time,
+using a programming language adapted to describe said layer of semantics.
 Within each tower, they can further divide their computations in terms of smaller entities,
 whether they are functions and variables,
 instructions and memory addresses,
@@ -158,8 +166,8 @@ or fields and particles.
 \subsection{Mentally Navigating the Towers}
 
 It is said that
-good developers can mentally zoom in and out of these levels of abstraction.
-As they do, they understand that none of these levels possibly contradicts the others,
+good developers can mentally zoom in and out of these layers of abstraction.
+As they do, they understand that none of these layers possibly contradicts the others,
 since they are distinct but coherent views on a same overall computation.
 Thus, they can imagine the behavior of their systems at the level of abstraction
 that befits the issue at hand, be it a user-visible application feature (or bug),
@@ -169,7 +177,7 @@ a virtual machine, the processor in user-mode or in system-mode, etc.
 
 It is also said that
 the most interesting mathematical theorems establish a correspondence between
-two different structures.
+two different structures. % \TODOcite{}
 With these theorems, mathematicians can then consider those distinct structures
 as multiple points of view on a same underlying object;
 then, at least in theory, they can freely switch from one point of view to the other.
@@ -246,14 +254,15 @@ therefore, their efforts at exploring semantics usually stop at explaining
 how their systems are or could be implemented, with no regards for semantics or invariants.
 
 Yet, this thesis proposes a general model for reflection that is resolutely rooted in semantics.
-The first part is dedicated purely to the semantics of implementations.
-The second part builds on the first to extract a runtime protocol that allows for reflection.
+The first part is dedicated purely to the semantics of implementations,
+with no particular regard for reflection.
+The second part builds on the first to extract a protocol that implements runtime reflection.
 The third part explores what semantically meaningful operations
 are enabled or facilitated by this protocol.
-The fourth part describes a reflective architecture to take advantage of the protocol.
+The fourth part describes a reflective architecture that takes advantage of the protocol.
 
 But beyond what this thesis proposes, the hope is
-to reconcile the two subfields of semantics and reflection:
+to reconcile the two subfields of Semantics and Reflection:
 they need not be alien to each other;
 and they must cease to be,
 for both are required in large enough systems.
@@ -272,8 +281,9 @@ can look at “itself” as if in a mirror.
 More formally, Reflection is the use of self-reference, fixed points, or “strange loops”
 in formal systems, allowing for meta-reasoning or meta-computing about “themselves” —
 and often about any other (logical or computational) formal system, in a universal way.
-We may speak of Reflection when discussing of meta-reasoning or meta-computing
-in a universal system, even when no self-reference or loop has been introduced (yet)
+We may speak of Reflection when discussing the meta-reasoning or meta-computing capabilities
+of a formal system (often but not necessarily a universal system in some category of such systems),
+even when no self-reference or loop has been introduced (yet)
 besides the loop implicit in using formal systems to reason about other formal systems.
 
 Note that formal systems encompass both logical systems and computational systems;
@@ -287,16 +297,17 @@ and logical systems are used to reason about computer programs.
 
 A universal meta-computing system, is thus one where programs and programmers
 can see code as data, and data as code.
-A little bit of theory\cite{Turing1936}
-shows that in any sufficiently expressive \emph{base} computing system
+A little bit of theory\cite{Goedel1931,Turing1936}
+shows that in any sufficiently expressive \emph{base} formal system
 (where any system capable of expressing simple arithmetics suffices),
 it is always possible to go from data to code
 at the cost of writing an interpreter for the data,
 and to go from code to data at the cost of doing everything in said interpreter.
 Any system capable of expressing simple arithmetic functions
 can therefore be seen as a universal \emph{meta} computing system.
-However, the approach consisting in using such an interpreter and using only it
-can be extremely costly, and reflection is much better done
+However, the approach consisting in using such an interpreter for all computations one ever uses
+can be extremely costly to the user and/or the implementer of the interpreter,
+and reflection is much better done
 when the programming language supports it natively:
 not only is the implementation of reflection much faster then,
 but it is also less fragile as the programming language evolves.
@@ -318,7 +329,7 @@ but all major Programming Language platforms
 feature \emph{some} support for reflection at both runtime and compile-time:
 not just “scripting languages” based on interpreters
 for which it is relatively cheap to “open” the internals to enable reflective features;
-not only popular compiler platforms like C++, .NET, or Java,
+not only popular compiler platforms like C++, .NET, or Java, % \TODOcite{}
 that couldn't escape the practical necessity of such features;
 but even languages with “formal” background like ML or Haskell,
 whose authors may have initially tried to denigrate and avoid reflection
@@ -337,10 +348,12 @@ In illustrative diagrams, the \emph{meta} system is often pictured
 \emph{above} the \emph{base} system, according to the metaphor
 of a God or superior being overseeing his creatures and interfering as needs be.
 
-Now, etymologically, \emph{meta} is a Greek word that means “after”, “above” or “beyond”.
+Now, etymologically, \emph{meta} is a Greek word that means “after”;
 But in the \XXth{} century, it has come to be widely used among scientists and poets
 in English and other languages as a prefix to mean something different:
-discourse \emph{about} a topic.
+discourse \emph{about} a topic,
+from a wider system \emph{above} or \emph{beyond} the one being discussed,
+as some envisioned Godly kingdom is to the Earthly kingdom where humans live.
 
 This use has its origin with “Metaphysics”\TODOcite{}, a collection of books by Aristotle,
 that when his complete works were first compiled, were published
@@ -354,7 +367,8 @@ Indeed, in “Metaphysics”, Aristotle discussed various topics of philosophy
 that didn't fit in any known, named domain:
 he started with what he called \emph{first philosophy},
 which in modern terms we might call \emph{the foundations of philosophy},
-principles on which the rest of philosophy rests,
+principles on which the rest of philosophy rests
+(which might thus be better seen as \emph{below})
 and went on discussing the nature of the sciences, of reality, of “being” itself.
 
 Now for people who studied Philosophy, and who kept reading “Metaphysics” (in translated versions)
@@ -369,9 +383,16 @@ Since then, meta-\Qt{X} came to be used to mean anything science or activity \em
 especially (but not only) when it involves a lot of \Qt{X}, whatever \Qt{X} may be.
 A metalogical variable is a logical variable in a model of logic;
 a meta-discussion is a discussion about a discussion, etc.
-This use was made famous by Douglas Hofstadter's works
-\emph{Gödel, Escher, Bach} and \emph{Metamagical Themas}\TODOcite{},
-and by computer scientists who deal with such situations all the time.
+
+The word “metaprogramming” was made popular by John C. Lilly in his book
+\emph{Programming and Metaprogramming in the Human Biocomputer}\TODOcite{1967}
+where the term denoted how brains can to a point alter their regular programming.
+It was introduced specifically in Computer Science to mean software generation by Charles Simonyi
+in his influential thesis \emph{Meta-Programming: A Software Production Method}\TODOcite{1977}.
+Finally, the general use of the prefix “meta” was made popular to a wider public
+including Computer Scientists and beyond by Douglas Hofstadter's Pulitzer-award-winning works
+\emph{Gödel, Escher, Bach} \cite{GEB79} and \emph{Metamagical Themas}\TODOcite{}.
+
 
 \subsection{Representation}
 
@@ -501,7 +522,6 @@ and try to extract an actual meta-level value of an integer, so it can inline th
 operations, would consider the type as a second-class base-level phenomenon to be reified into
 a first-value integer value at its meta-level. Reification and reflection would then also go
 the opposite direction than the Haskell library above.
-
 Finally, “reification” etymologically means turning a sometimes vague concept into a actual thing,
 and it isn't always obvious whether the meta-level abstractions even when first-class values
 are more “things” than the concrete base-level phenomena even when second-class.
@@ -518,10 +538,11 @@ and instead clearly distinguishing between three different kinds of situations.
 \section{Three Dimensions of Meta-Computation}
 \label{s:Three Dimensions of Meta-Computation}
 
-For the purposes of this thesis, we will distinguish three very different kinds of meta-computations,
-that don't seem to have been explicitly distinguished in existing literature.
-This distinction will clarify the relationship between software elements
-when many programmers might otherwise be confused when “reflection” or “meta” are involved.
+In this thesis we introduce a distinction between three very different kinds of meta-computations.
+This distinction doesn't seem to have been made explicit in existing literature;
+yet it will clarify the relationship between software elements
+when many programmers might otherwise be confused when “reflection” or “meta” are involved,
+where previous usages may have been ambiguous, confusing, or conflicting with one another.
 
 \subsection{Generation}
 
@@ -533,7 +554,7 @@ new code, either more “source” code in the same language or a different one,
 or “object” code in a usually lower-level language closer to execution by the hardware.
 
 The prototypical such metaprograms are compilers, that transform source code into object code.
-Lisp macros, C preprocessor macros, C++ templates, Haskell type-level programming,
+Lisp macros, C preprocessor macros, C++ templates, Haskell type-level programming, JIT compilers,
 all kinds of code generators, code reformatters, transpilers, preprocessors and expanders,
 are more such metaprograms.
 Interpreters, that take a source program as input and evaluate it, are also such metaprograms:
@@ -544,10 +565,11 @@ or as a somewhat more elaborate bytecode for more advanced interpreters.
 
 The important way that the metaprogram is “meta” is that
   it runs \emph{before} the base program it processes,
-  in an earlier stage within a sequence or more generally hierarchy of staged evaluations.\footnote{
+  in an earlier stage within a sequence or more generally hierarchy of
+  \emph{staged} evaluations.\footnote{ % \TODOcite{staging}
     Though for a very trivial and thin notion of “before” in the case of an naive interpreter.
   }
-This is ironic, since in Greek, meta means \emph{after},
+This is ironic, since in Greek, $\mu\epsilon\tau\alpha$ (meta) means \emph{after},
   which is the opposite of before.
 To describe this phenomenon, I thus propose that
   the (Latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.\footnote{
@@ -577,24 +599,25 @@ and \emph{stoma}/\emph{procto} (Greek for mouth/anus) that nicely clarify the fl
 but induce a disturbing scatological metaphor when composing metaprogramming stages.
 }
 
-Thus, we will call \bydef{anteprogram} the metaprogram that generates code,
-and \bydef{postprogram} the code that is generated, the evaluation of which comes later.
+Thus, we will call \bydef{anteprogram} a metaprogram that generates code,
+and \bydef{postprogram} the code that is thus generated, the evaluation of which comes later.
 When the metaprogram analyzes code of the base program rather than generates it,
 we will still say \emph{anteprogram} for the metaprogram and \emph{postprogram} for the base program,
-considering that the metaprogram is still in this same evaluation space
+considering that the metaprogram still runs at an evaluation time
 that exists before that of the base program.
 
 We will call \bydef{generation}
 the process of computing a \emph{postprogram} from an \emph{anteprogram}.
-Conversely we will call \bydef{quotation} the process of computing an \emph{anteprogram}
-that (trivially) generates a given \emph{postprogram}.\footnote{
-The usual notion of quotation, as per the Lisp special form \Qt{quote}
+Conversely we will call \bydef{kwotation} the process of computing an \emph{anteprogram}
+that (trivially) generates a given \emph{postprogram},
+with minimal evaluation (if well defined).\footnote{
+The usual notion of \emph{quotation}, as per the Lisp special form \Qt{quote}
 is a syntactic process that works at compile-time on what is already a
 meta-level representation of a base program to yield a meta-meta-level representation
 of a meta-program generating that base-program.
 A corresponding reification function that works at runtime on a base-level value
-to yield a meta-level representation is called \Qt{kwote} is old Lisp lore,
-so if we wanted to stick closely to established usage, we might have to call
+to yield a meta-level representation is called \Qt{kwote} in old Lisp lore,
+so if we wanted to stick closely to established usage, we have to call
 \emph{kwotation} the process of computing an anteprogram from a postprogram.
 }
 In the common case that evaluating an anteprogram outputs a postprogram,
@@ -832,6 +855,60 @@ The above definitions are only authoritative in the current thesis,
 and while we will take care to use them consistently,
 readers should be careful when matching our terms with the same terms or different terms
 as used by other authors.
+
+In case the reader is ever confused as to which direction is from “meta” to “base” or “base” to “meta”
+in each of these distinct axes of “meta-computation”, the general rule is that
+there is loss of information (syntax, details of representation) when going from meta to base,
+whereas there is increase of information (those same details) when going from base to meta.
+For instance, function names typically only exist in the meta (“ante”) system in which source code exists
+from which base (“post”) functions are compiled;
+addresses only exist in the in the meta (“hypo”) system that implements the object graph
+of a graph-reduction virtual machine
+(model for a strongly typed language, whether its types are static or dynamic);
+and GUI engine handles and server connection information that underlie an abstract GUI element
+only exist in the meta (“back”) object controller not in the base “fore” object being controlled.
+
+There are cases that look like the base system has more information than the meta system,
+such as the mental representation of some person's actions in the real world having fewer details
+than suffice to describe all the precise effects and after-effects of said person's actual actions.
+But looking closer, we realize that although the person's mental model of the world has
+but a minuscule fraction of the details of the real world, it actually contains more
+than all the information about the imprecise action that is enacted from it
+in a typical ante-post relationship; meanwhile, this action is imprecise and its actual
+precise effects in the real world after also happen in a richer universe
+in a typical hyper-hypo relationship.
+What from afar looks like a simple meta-base relationship,
+once examined through the light of our distinction between three axes of reflection,
+is actually the composition of a meta-base (ante-post) relationship
+and a base-meta (hyper-hypo) relationship.
+
+\subsection{Information Loss from Meta to Base}
+
+In case the reader is ever confused as to which direction is from “meta” to “base” or “base” to “meta”
+in each of these distinct axes of “meta-computation”, the general rule is that
+there is loss of information (syntax, details of representation) when going from meta to base,
+whereas there is increase of information (those same details) when going from base to meta.
+For instance, function names typically only exist in the meta (“ante”) system in which source code exists
+from which base (“post”) functions are compiled;
+addresses only exist in the in the meta (“hypo”) system that implements the object graph
+of a graph-reduction virtual machine
+(model for a strongly typed language, whether its types are static or dynamic);
+and GUI engine handles and server connection information that underlie an abstract GUI element
+only exist in the meta (“back”) object controller not in the base “fore” object being controlled.
+
+There are cases that look like the base system has more information than the meta system,
+such as the mental representation of some person's actions in the real world having fewer details
+than suffice to describe all the precise effects and after-effects of said person's actual actions.
+But looking closer, we realize that although the person's mental model of the world has
+but a minuscule fraction of the details of the real world, it actually contains more
+than all the information about the imprecise action that is enacted from it
+in a typical ante-post relationship; meanwhile, this action is imprecise and its actual
+precise effects in the real world after also happen in a richer universe
+in a typical hyper-hypo relationship.
+What from afar looks like a simple meta-base relationship,
+once examined through the light of our distinction between three axes of reflection,
+is actually the composition of a meta-base (ante-post) relationship
+and a base-meta (hyper-hypo) relationship.
 
 \subsection{Metaprogramming as a Social Activity}
 
