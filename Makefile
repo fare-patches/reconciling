@@ -132,13 +132,13 @@ build/out.tex: $(wildcard *.lisp)
 	# the Nix package for ps2epsi fails to find its utility file. Working around that
 	# [ -f build/ps2epsi ] || ( a=$$(dirname $$(dirname $$(readlink $$(which ps2epsi)))) ; cp $$a/lib/ps2epsi.ps $$a/bin/ps2epsi build/ )
 	PATH=$$PWD/build:$$PATH \
-	$(CL) -sm fare-phd/build
+	$(CL) -Q -sm fare-phd/build
 
 figures: build/out.tex
 	$(MAKE) all-figures
 
 all-figures: build/out.tex
-#	$(CL) -S "$$PWD:" -sm fare-phd/picture-conversion
+	$(CL) -Q -S "$$PWD:" -sm fare-phd/picture-conversion
 
 thesis.x: ps
 	view.sh build/thesis.ps

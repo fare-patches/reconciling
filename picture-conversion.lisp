@@ -45,12 +45,13 @@
              (<= (safe-file-write-date fig) (safe-file-write-date png)))
      (run/i `(latex ,(f "tex") (<& -)) :show t)
      (run/i `(dvips ,(f "dvi")) :show t)
-     ;;(run/i `(ps2eps "-B" "-g" "-f" ,(f "ps")))
-     (run/i `(ps2epsi ,(f "ps")) :show t)
      (delete-file-if-exists (f "eps"))
-     (fix-bounding-box (f "epsi") (f "eps"))
-     (run/i `(epstopdf ,(f "eps")) :show t))
-   (destructuring-bind (x0 y0 x1 y1) (cdr (file-bounding-box (f "eps"))))
+     (run/i `(ps2eps ,(f "ps")) :show t)
+     (delete-file-if-exists (f "fixbb.eps"))
+     ;; gs -q -dNOPAUSE -dBATCH -dALLOWPSTRANSPARENCY -sDEVICE=bbox foo.ps 2>&1
+     (fix-bounding-box (f "eps") (f "fixbb.eps"))
+     (run/i `(epstopdf ,(f "fixbb.eps") ,(f "pdf")) :show t))
+   (destructuring-bind (x0 y0 x1 y1) (cdr (file-bounding-box (f "fixbb.eps"))))
    (let ((geometry (format nil "~Dx~D"
                            (* 8 (+ 1 (- x1 x0)))
                            (* 8 (+ 1 (- y1 y0)))))))
