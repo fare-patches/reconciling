@@ -105,6 +105,20 @@
     source-level values: an early instance of the safe-point problem.}
 }
 
+@InProceedings{Smith1984,
+  author={Brian Cantwell Smith},
+  title={Reflection and Semantics in {Lisp}},
+  booktitle={Proceedings of the 11th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages},
+  pages={23--35},
+  publisher={ACM},
+  year={1984},
+  doi={10.1145/800017.800513},
+  url={https://ics.uci.edu/~jajones/INF102-S18/readings/17_Smith84.pdf},
+  note={Develops procedural reflection in {3-Lisp}.
+        A program can inspect and manipulate aspects of its own evaluation
+        by moving between levels of a tower of interpreters.}
+}
+
 @InProceedings{He1986,
   author={Jifeng He and C. A. R. Hoare and Jeff W. Sanders},
   title={Data Refinement Refined},
@@ -142,6 +156,21 @@
   note={Appendix argues that under naive mapping accounts
     every open physical system implements every finite automaton:
     the triviality challenge for theories of implementation.}
+}
+
+@Article{Wand1988,
+  author={Mitchell Wand and Daniel P. Friedman},
+  title={The Mystery of the Tower Revealed: A Nonreflective Description of the Reflective Tower},
+  journal={Lisp and Symbolic Computation},
+  volume={1},
+  number={1},
+  pages={11--37},
+  year={1988},
+  doi={10.1007/BF01806174},
+  url={https://www.lirmm.fr/~dony/enseig/MR/notes-etudes/mystery-tower-revealed.pdf},
+  note={Gives a semantics for the reflective tower in a nonreflective metalanguage.
+        Explains how a finite computation can make use of a potentially infinite tower.
+        An earlier version appeared as Indiana University Computer Science Technical Report 196, June 1986.}
 }
 
 @Misc{Bawden1989,
@@ -206,15 +235,45 @@
     history and prophecy variables; the key completeness result.}
 }
 
-@Book{Morgan1994,
-  author={Carroll Morgan},
-  title={Programming from Specifications},
-  edition={2nd},
-  publisher={Prentice Hall},
-  year={1994},
-  url={https://www.cs.ox.ac.uk/publications/books/PfS/},
-  note={Textbook presentation of the refinement calculus;
-    first edition 1990. Author provides a free PDF.}
+@InProceedings{Holzle1992,
+  author={Urs Hölzle and Craig Chambers and David Ungar},
+  title={Debugging Optimized Code with Dynamic Deoptimization},
+  booktitle={Proceedings of the ACM SIGPLAN Conference on Programming Language Design and Implementation},
+  pages={32--43},
+  publisher={ACM},
+  year={1992},
+  doi={10.1145/143095.143114},
+  url={https://bibliography.selflanguage.org/_static/dynamic-deoptimization.pdf},
+  note={The {Self} debugger reconstructs source-level activations from optimized code,
+        including activations whose calls were inlined.
+        A concrete example of recovering abstract state to change a running implementation.}
+}
+
+@InProceedings{Tenma1992,
+  author={Takao Tenma and Yasuhiko Yokote and Mario Tokoro},
+  title={Implementing Persistent Objects in the {Apertos} Operating System},
+  booktitle={Proceedings of the Second International Workshop on Object Orientation in Operating Systems},
+  publisher={IEEE},
+  year={1992},
+  doi={10.1109/IWOOOS.1992.252997},
+  url={https://www.academia.edu/32784962/Implementing_persistent_objects_in_the_Apertos_operating_system},
+  note={Implements persistence by migrating objects between metaspaces.
+        A direct precedent for treating persistence as an instance of migration
+        in a reflective operating system.}
+}
+
+@InProceedings{Yokote1992,
+  author={Yasuhiko Yokote},
+  title={The {Apertos} Reflective Operating System: The Concept and Its Implementation},
+  booktitle={Proceedings of the Seventh Annual Conference on Object-Oriented Programming Systems, Languages, and Applications},
+  pages={414--434},
+  publisher={ACM},
+  year={1992},
+  doi={10.1145/141937.141970},
+  url={https://www.academia.edu/111682463/The_Apertos_reflective_operating_system},
+  note={Separates objects from the metaobjects that provide their execution environments.
+        Section 2.3 describes migration between metaspaces as a way to change
+        the services and implementation strategies governing an object.}
 }
 
 @Article{Lamport1994,
@@ -230,6 +289,33 @@
   url={https://lamport.azurewebsites.net/pubs/lamport-actions.pdf},
   note={TLA: implementation is logical implication
     after hiding internal state.}
+}
+
+@Book{Morgan1994,
+  author={Carroll Morgan},
+  title={Programming from Specifications},
+  edition={2nd},
+  publisher={Prentice Hall},
+  year={1994},
+  url={https://www.cs.ox.ac.uk/publications/books/PfS/},
+  note={Textbook presentation of the refinement calculus;
+    first edition 1990. Author provides a free PDF.}
+}
+
+@InProceedings{Bershad1995,
+  author={Brian N. Bershad and Stefan Savage and Przemysław Pardyak and
+          Emin Gün Sirer and Marc E. Fiuczynski and David Becker and
+          Craig Chambers and Susan Eggers},
+  title={Extensibility, Safety and Performance in the {SPIN} Operating System},
+  booktitle={Proceedings of the Fifteenth ACM Symposium on Operating Systems Principles},
+  pages={267--284},
+  publisher={ACM},
+  year={1995},
+  doi={10.1145/224056.224077},
+  url={https://www.cs.cmu.edu/~dga/15-712/S11/papers/Bershad95.pdf},
+  note={Combines language safety, controlled linking and event dispatch
+        to let applications extend operating system services in the kernel address space.
+        Demonstrates how logical protection boundaries can survive physical colocation.}
 }
 
 @Article{Chalmers1996,
@@ -273,6 +359,20 @@
   location={Aalborg, Denmark},
   doi={10.1007/BFb0055109},
   note={Recasts full abstraction as a criterion for secure compilation.}
+}
+
+@InProceedings{Bracha2004,
+  author={Gilad Bracha and David Ungar},
+  title={Mirrors: Design Principles for Meta-level Facilities of Object-Oriented Programming Languages},
+  booktitle={Proceedings of the 19th Annual ACM SIGPLAN Conference on Object-Oriented Programming, Systems, Languages, and Applications},
+  pages={331--344},
+  publisher={ACM},
+  year={2004},
+  doi={10.1145/1028976.1029004},
+  url={https://bracha.org/mirrors.pdf},
+  note={Argues for encapsulation, stratification and ontological correspondence
+        in reflective interfaces. Separating mirrors from the objects they reflect
+        permits independent deployment of reflective facilities.}
 }
 
 @InProceedings{Clarkson2008,
@@ -391,6 +491,53 @@
   note={Iris; supports logically atomic specifications.}
 }
 
+@Article{Amin2018,
+  author={Nada Amin and Tiark Rompf},
+  title={Collapsing Towers of Interpreters},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={2},
+  number={POPL},
+  articleno={52},
+  pages={52:1--52:33},
+  year={2018},
+  doi={10.1145/3158140},
+  url={https://namin.seas.harvard.edu/pubs/popl-collapsing-towers.pdf},
+  note={Uses staging and stage polymorphism to specialize a tower of interpreters
+        into a single pass. Illustrates how evaluation stages can eliminate
+        the runtime overhead of multiple implementation layers.}
+}
+
+@InProceedings{DElia2018,
+  author={Daniele Cono D'Elia and Camil Demetrescu},
+  title={On-Stack Replacement, Distilled},
+  booktitle={Proceedings of the 39th ACM SIGPLAN Conference on Programming Language Design and Implementation},
+  pages={166--180},
+  publisher={ACM},
+  year={2018},
+  month=jun,
+  location={Philadelphia, PA, USA},
+  doi={10.1145/3192366.3192396},
+  url={https://www.diag.uniroma1.it/~delia/papers/pldi18.pdf},
+  note={Formalizes on-stack replacement:
+        switching implementations of a running computation,
+        by reconstructing live values at corresponding program points.
+        Develops a compositional approach to generating the state transformations.}
+}
+
+@Article{Flueckiger2018,
+  author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
+  title={Correctness of Speculative Optimizations with Dynamic Deoptimization},
+  journal={Proceedings of the ACM on Programming Languages},
+  year={2018},
+  month=jan,
+  volume={2},
+  number={POPL},
+  eid={49},
+  doi={10.1145/3158137},
+  note={Formal deoptimization points mapping optimized state back
+    to source state: close to Rideau's observability, for JITs.}
+}
+
 @InProceedings{Rideau2018Climbing,
   author={François-René Rideau},
   title={Climbing Up the Semantic Tower — at Runtime},
@@ -413,32 +560,27 @@
     venue and availability not verified.}
 }
 
-@Article{Fluckiger2018,
-  author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
-  title={Correctness of Speculative Optimizations with Dynamic Deoptimization},
-  journal={Proceedings of the ACM on Programming Languages},
-  year={2018},
-  month=jan,
-  volume={2},
-  number={POPL},
-  eid={49},
-  doi={10.1145/3158137},
-  note={Formal deoptimization points mapping optimized state back
-    to source state: close to Rideau's observability, for JITs.}
-}
-
-@InProceedings{DElia2018,
-  author={Daniele Cono D'Elia and Camil Demetrescu},
-  title={On-Stack Replacement, Distilled},
-  booktitle={Proceedings of the 39th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI 2018)},
-  publisher={ACM},
-  year={2018},
+@InProceedings{Abate2019,
+  author={Carmine Abate and Roberto Blanco and Deepak Garg and
+          Cătălin Hrițcu and Marco Patrignani and Jérémy Thibault},
+  title={Journey Beyond Full Abstraction: Exploring Robust Property Preservation for Secure Compilation},
+  booktitle={32nd IEEE Computer Security Foundations Symposium (CSF)},
+  pages={256--271},
+  publisher={IEEE},
+  year={2019},
   month=jun,
-  pages={166--180},
-  location={Philadelphia, PA, USA},
-  doi={10.1145/3192366.3192396},
-  note={Formalizes on-stack replacement:
-    switching implementations of a running computation.}
+  location={Hoboken, NJ, USA},
+  doi={10.1109/CSF.2019.00025},
+  url={https://arxiv.org/pdf/1807.04603},
+  note={Develops a hierarchy of secure compilation criteria based on
+        robust preservation of trace properties, hyperproperties and relational hyperproperties.
+        Provides equivalent property-free characterizations in terms of
+        the existence of source contexts reproducing target behaviors,
+        and establishes implications and separations between these criteria
+        and full abstraction.
+        In the extended version, Appendix C.1.1, Definitions C.1 and C.2 and Theorem C.3
+        relate preservation of all robust trace properties to the existence,
+        for each target trace, of a source context that can reproduce it.}
 }
 
 @InProceedings{Kocher2019,
@@ -456,19 +598,15 @@
     outside the abstract model: refinement correctness is not secrecy.}
 }
 
-@InProceedings{Abate2019,
-  author={Carmine Abate and Roberto Blanco and Deepak Garg and Cătălin Hriţcu and Marco Patrignani and Jérémy Thibault},
-  title={Journey Beyond Full Abstraction: Exploring Robust Property Preservation for Secure Compilation},
-  booktitle={2019 IEEE 32nd Computer Security Foundations Symposium (CSF)},
-  publisher={IEEE},
+@PhdThesis{Lyerly2019,
+  author={Robert F. Lyerly},
+  title={{Popcorn Linux}: A Compiler and Runtime for Execution Migration Between Heterogeneous-{ISA} Architectures},
+  school={Virginia Polytechnic Institute and State University},
   year={2019},
-  month=jun,
-  pages={256--271},
-  location={Hoboken, NJ, USA},
-  doi={10.1109/CSF.2019.00025},
-  url={https://arxiv.org/abs/1807.04603},
-  note={Hierarchy of secure-compilation criteria by robustly preserved
-    property class; places full abstraction relative to hyperproperties.}
+  url={https://vtechworks.lib.vt.edu/bitstream/handle/10919/100599/Lyerly_RF_D_2019.pdf},
+  note={Describes a compiler toolchain and runtime that transfer live execution
+        between processors with different instruction sets.
+        A concrete comparison for the desktop-to-laptop migration in the opening story.}
 }
 
 @Article{Jung2020,
@@ -504,4 +642,19 @@
   url={https://arxiv.org/abs/2006.03841},
   note={Leakage contracts make explicit which concrete observations
     an attacker gets: the security-side observable boundary.}
+}
+
+@InProceedings{Ghemawat2023,
+  author={Sanjay Ghemawat and Robert Grandl and Srdjan Petrovic and Michael Whittaker and
+          Parveen Patel and Ivan Posva and Amin Vahdat},
+  title={Towards Modern Development of Cloud Applications},
+  booktitle={Proceedings of the 19th Workshop on Hot Topics in Operating Systems},
+  pages={110--117},
+  publisher={ACM},
+  year={2023},
+  doi={10.1145/3593856.3595909},
+  url={https://serviceweaver.dev/assets/docs/hotos23_vision_paper.pdf},
+  note={The {Service Weaver} programming model lets developers express logical
+        component boundaries independently of deployment across processes.
+        Colocated components can communicate by local calls.}
 }

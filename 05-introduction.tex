@@ -579,11 +579,15 @@ because of how the usage for \emph{meta} conflicted with common usage for metapr
 which would only increase confusion.
 I also rejected \emph{proto} (Greek for “first”, a prefix commonly used in such situation)
 because the closest opposite would be \emph{deutero} (Greek for “second”),
-which is not very well-known, and causes cognitive dissonance in a sequence
+or \emph{eschato} (Greek for “last”),
+neither of which is well-known, and both of which cause cognitive dissonance in a sequence
 of more than one metaprogramming stages.
 I rejected \emph{pre}/\emph{post} because preprogramming sounds too close to preprocessing
 which is related but more restricted, and \emph{pre} is also too close to \emph{prae}
 which was a candidate for another dimension; so all in all more confusions to have to explain away.
+I rejected \emph{protero}/\emph{hystero} (Greek for earlier/later),
+though semantically apt, because neither is familiar
+and the latter may sound hysterical.
 I rejected \emph{paleo}/\emph{neo} (Greek for ancient/new) that refer to evolution in time,
 \emph{argo}/\emph{teleo} (Greek for start/end) that are too unfamiliar and have absolute connotations
 that don't resonate nicely with composition of metaprograms,
@@ -595,7 +599,7 @@ analogy with genotype and phenotype but would require more explaining,
 some variant of \emph{goneo}, \emph{matro}, \emph{patro} / \emph{paedo}, \emph{pedo}, \emph{tekno}, \emph{oo} (Greek for parent, mother, father / child, child, son, egg)
 also for requiring too much explanation,
 \emph{dino}/\emph{lamvano} (Greek for give/receive) for being too obscure,
-and \emph{stoma}/\emph{procto} (Greek for mouth/anus) that nicely clarify the flow of information
+and \emph{stomato}/\emph{procto} (Greek for mouth/anus) that nicely clarify the flow of information
 but induce a disturbing scatological metaphor when composing metaprogramming stages.
 }
 
@@ -667,7 +671,7 @@ To describe this phenomenon, I propose that
   the (Greek) prefixes \emph{hypo} (below) and \emph{hyper} (above) be used.\footnote{
     I would have prefered be consistent in using either all Latin or all Greek prefixes,
     but the common use of meta conflicts with Greek in the first case.
-    The somewhat common use of the prefix \emph{sub} to denote temporal inclusion
+    The somewhat common use of the prefix \emph{sub} to denote temporal or spatial inclusion
     in a subprogram or subroutine precludes the choice
     of the latin \emph{super} and \emph{sub} as prefixes.
     I could have proposed \emph{ana} (up) and \emph{cata} (down)
@@ -680,8 +684,15 @@ To describe this phenomenon, I propose that
     Other prefixes were rejected for requiring too much explanation,
     including \emph{rhizo}/\emph{clado} (Greek for roots/branches)
     which actually work quite well in many ways including the foundational and branching aspects,
-    or \emph{steato}/\emph{ligno} (Greek for fat/slim)
-    which alludes to the increasing amount of details in implementations,
+    or \emph{hadro}/\emph{lepto} (Greek for coarse/fine),
+    which nicely capture the respective granularities of computations
+    but might suggest an unfortunate excursion into particle physics,
+    or \emph{chondro}/\emph{ligno} (Greek for fat/slim)
+    which however could refer to either the size of the details
+    or the inversely proportional size of the implementation
+    (besides, \emph{ligno-} means wood in English,
+    while Greek readers might be reminded of Laurel and Hardy),
+    (and ligno- refers to wood in English),
     or \emph{symbolo}/\emph{hermeneu} (Greek for symbol/explanation)
     which is literally true but too obscure.
   }
@@ -751,29 +762,31 @@ was transcluded in the program itself, for lack of better infrastructure to achi
 within the context of distributing “executable files” to the end-user on current operating systems.
 
 To describe this phenomenon, I propose that
-the (English) prefixes \emph{fore} (front) and \emph{back} (back) be used.
-If the fore-program is what occupies the front stage that users want to interact with,
+the (English) prefixes \emph{front} and \emph{back} be used.
+If the front-program is what occupies the front stage that users want to interact with,
 the back-program is all the supporting work that happens in the back stage
 that most users do not usually want to have to deal with,
 yet that pull the invisible threads that control the puppets that the users do interact with.\footnote{
-  I rejected the \emph{piso} / \emph{empro} (Greek for back and fore directions),
-    \emph{plati} / \emph{prosopo} (Greek for a body's back and face) or
+  I rejected \emph{back}/\emph{fore} because \emph{fore} can also suggests temporal precedence.
+  I rejected \emph{piso}/\emph{empro} (Greek for back and front directions),
+    \emph{plati}/\emph{prosopo} (Greek for a body's back and face) or
     as wholly unknown and unsuggestive to English speakers.
-  I also rejected \emph{retro} / \emph{prae} (Latin for back and fore directions),
-    and \emph{para} / \emph{pro} (Greek prefixes for the back and fore of a scene in theater),
-    because these prefixes have conflicting connotations as otherwise used in English.
-  Finally, I rejected \emph{inner} / \emph{outer} or the Greek \emph{endo} / \emph{exo}
+  I also rejected \emph{retro}/\emph{prae} (Latin for back and front directions),
+    and \emph{para}/\emph{pro} (Greek prefixes for the back and front of a scene in theater),
+    because these prefixes have conflicting connotations as otherwise used in English
+    (and prae- can also suggest temporal precedence).
+  Finally, I rejected \emph{inner}/\emph{outer} or the Greek \emph{endo}/\emph{exo}
     as suggesting too much of a static, essential, irreplaceable relationship between the two,
-    when the relationship between backprogram and foreprogram is intended as very dynamic in general;
+    when the relationship between backprogram and frontprogram is intended as very dynamic in general;
     maybe they could be used if we ever need a name for a static variant of control.
   }
 
-We will call \bydef{control} the association from a \bydef{foreprogram} (base program)
+We will call \bydef{control} the association from a \bydef{frontprogram} (base program)
 to the \bydef{backprogram} (metaprogram) that controls it.
 Conversely, we will call \bydef{manifestation} the correspondance from a backprogram
-to the foreprogram that it controls.
-We will say that a backprogram \bydef{controls} a foreprogram, and
-that the foreprogram \bydef{manifests} the backprogram.
+to the frontprogram that it controls.
+We will say that a backprogram \bydef{controls} a frontprogram, and
+that the frontprogram \bydef{manifests} the backprogram.
 % TODO replace front / back => manifest / control
 
 This dimension of metaprogramming we will call \bydef{controlling}.\footnote{
@@ -799,7 +812,7 @@ One may go both “ante” and “hypo” but not “back”; etc.
 
 One may also combine several steps of “ante” and “post”
 with a different number of steps of “hypo” and “hyper”
-and of “back” and “fore”,
+and of “back” and “front”,
 and build three dimensional circuits along all three axes.
 When considering such transformations, it might not even make sense to distinguish
 a particular program as “meta” rather than “base”: that status only makes sense
@@ -828,7 +841,7 @@ as matches the notion that concrete implementations with more details are lower-
 than more abstract interpretations with fewer details that are higher-level.
 
 And we will represent the third dimension of control as notional depth,
-with \emph{back} being distant from the reader and \emph{fore} closer to him,
+with \emph{back} being distant from the reader and \emph{front} closer to him,
 as matches the notion that the backstage is hidden from spectators behind the front stage.
 
 Note that beside common convention, there is a good reason why the relationship
@@ -866,7 +879,7 @@ addresses only exist in the in the meta (“hypo”) system that implements the 
 of a graph-reduction virtual machine
 (model for a strongly typed language, whether its types are static or dynamic);
 and GUI engine handles and server connection information that underlie an abstract GUI element
-only exist in the meta (“back”) object controller not in the base “fore” object being controlled.
+only exist in the meta (“back”) object controller not in the base “front” object being controlled.
 
 There are cases that look like the base system has more information than the meta system,
 such as the mental representation of some person's actions in the real world having fewer details
@@ -894,7 +907,7 @@ addresses only exist in the in the meta (“hypo”) system that implements the 
 of a graph-reduction virtual machine
 (model for a strongly typed language, whether its types are static or dynamic);
 and GUI engine handles and server connection information that underlie an abstract GUI element
-only exist in the meta (“back”) object controller not in the base “fore” object being controlled.
+only exist in the meta (“back”) object controller not in the base “front” object being controlled.
 
 There are cases that look like the base system has more information than the meta system,
 such as the mental representation of some person's actions in the real world having fewer details
@@ -922,7 +935,7 @@ simultaneously, an \emph{ante}-program defines how this \emph{hyper}-program
 is to be translated into a \emph{hypo}-program in the lower-level language.
 The resulting \emph{post}-program is what will actually be run by the end-users.
 Furthermore, some effects can be factored out into \emph{back}-programs to keep the
-\emph{fore}-programs simpler but also easier to distribute and upgrade.
+\emph{front}-programs simpler but also easier to distribute and upgrade.
 
 Note how to every \emph{ante} there is a \emph{post} and
 to every \emph{hypo} there is a \emph{hyper}.
@@ -947,7 +960,7 @@ whether at understanding a domain in which to write or reason about domain-speci
 or at growing expertise about anteprograms that
 can more efficiently generate hypoprograms for those hyperprograms,
 or at creating or managing backprograms that alleviate the need for other programmers to manage
-some aspects of computations so they can focus on simpler foreprograms.
+some aspects of computations so they can focus on simpler frontprograms.
 
 \subsection{The Difficult Direction}
 
@@ -1030,7 +1043,7 @@ in at least following ways:
   We apply the notions of reflection to modules of computations,
   well delimited along each of the axes of metaprogramming:
   a computation after (post) a certain point, above (hyper) a certain level,
-  in front (fore) of given scene.
+  in front (front) of given scene.
   We do not specifically seek notions of reflection that apply to
   “the” computation (all-encompassing without reified context),
   to individual objects (too small-grained for our approach),
