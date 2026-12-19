@@ -46,7 +46,6 @@ The TeX side needs TeX Live with `tikz` (PGF), `hyperref`, `url`,
 `aeguill`, `textgreek`, `stmaryrd`, `marvosym` and `breakurl`,
 and `pdflatex` (or `dvips` and `ps2pdf` for `make pdf-dvips`).
 SLaTeX (part of Racket) is optional; it is only used by a disabled appendix.
-Compiling to HTML additionally needs `hevea`.
 
 
 Compile
@@ -56,7 +55,6 @@ Compile
 	make dvi
 	make ps
 	make pdf	# build/thesis.pdf, with pdflatex (`make pdf-dvips` for the dvips route)
-	make html
 
 
 Use
@@ -67,7 +65,6 @@ view with:
 	xdvi thesis.dvi
 	gv thesis.ps
 	acroread thesis.pdf
-	$BROWSER thesis.html
 
 print with:
 
@@ -108,7 +105,6 @@ Before you build anything, you must import my own stuff in this directory with:
 Then, you can:
 
 	make thesis.pdf
-	make thesis.html
 
 See `Makefile` for building mechanisms.
 
@@ -130,33 +126,6 @@ TO DO
 
 * Write code that runs!
 
-* One way would be to keep using PSTricks.
-  The main problem is to get the bounding box right to prevent cropping.
-  The Right Way(tm) would be to build an abstract interpreter in Lisp.
-  But this is very difficult, and we might as well use cl-pdf.
-  Maybe use an imagen-like going-through-raster way of finding the BBox
-  (calibrating through a special rectangle of known color),
-  all the while keeping a vector output. (Use ps2eps.)
-  Another problem is to make sure that we can use fonts and symbols
-  without having to insert a new copy of PDF font data each time.
-
-* If finding the bounding box from Lisp is too tricky, one way could be
-  to migrate from PSTricks to cl-pdf, then use pdftops to get EPSF then PNG.
-
-* I've been told to try pdftricks (in CTAN), that works a bit like imagen,
-  but it fails because of BBox problems.
-	http://www.river-valley.com/download/pdftricks-1.15.tar.gz
-
-* Finally, we could use an imagen-like mechanism to extract
-  a hi-res raster image from each figure, whence both the PDF
-  and a PNG bitmap for hevea would be generated.
-
-* Because all the image format conversions are costly,
-  implement a dependency system in Lisp,
-  with a side lisp database (serialized through write/read)
-  of what file was created from what sources.
-  This also allows to get rid of the slow global imagen.
-
 * Copping out of this mess: instead of trying to make urls clickable,
   we use ps2pdf, and add a clickable web symbol before the breakable url.
   This technique requires a hack to avoid the hyperref-adulterated \url.
@@ -171,6 +140,9 @@ TO DO
 
 Done
 ----
+
+* Figures are drawn with TikZ from diagram-db.lisp, so the PDF builds
+  directly with pdflatex: no PSTricks, bounding boxes or image conversion.
 
 * Get PDF to grok both clickable urls and PSTricks figures at the same time!
 

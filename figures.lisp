@@ -1,6 +1,4 @@
 ;;; Generate build/version.tex and build/out.tex, the files LaTeX needs.
-;;; Unlike fare-phd/build, this needs neither inferior-shell nor the
-;;; picture conversion used for HTML, only the diagram backend.
 (uiop:define-package :fare-phd/figures
   (:use :common-lisp :uiop :fare-phd/diagram-db :fare-phd/tikz-diagrams)
   (:export #:main))
