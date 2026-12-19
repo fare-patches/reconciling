@@ -1,7 +1,7 @@
 %%%% Abstract of the PhD thesis %%%%
 
 I propose an approach to reconciling semantics and reflection
-in the design of computing systems, two topic often considered mutually exclusive.
+in the design of computing systems, two topics often considered mutually exclusive.
 My approach distinguishes between three axes of reflection:
 beyond the well-known ante/post axis of staged evaluation and code-generation,
 I identify a hypo/hyper axis of semantic implementation and refinement,
@@ -17,22 +17,23 @@ I study common composable properties that implementations may have;
 these notably include a key yet often neglected property that I dub \bydef{Observability},
 by which a state of the abstract computation can be recovered
 from the interrupted state of concrete computation implementing it.
+These properties and their composition have been mechanized in Cubical Agda.
 
 Second, I use the Curry-Howard Correspondence to systematically extract from the previous formalism
 a protocol to manipulate implementations as \bydef{first-class} entities at runtime.
-This protocol notably allows to navigate up and down the semantic tower of a computation
+This protocol notably allows one to navigate up and down the semantic tower of a computation
 and zoom in or out of levels of abstraction while the computation is running.
 I then discuss how to use this protocol to reinterpret classic topics involving implementation,
 from compilation and static type analysis to aspect-oriented programming and refactoring.
 
 Third, I present potential applications of these formalism and protocol
 to specify, verify, generalize, compose, or otherwise reinterpret many existing techniques.
-Notably, \bydef{Migration}, whereby a implementation is replaced by another one
+Notably, \bydef{Migration}, whereby an implementation is replaced by another one
 while the computation is running, can express
 process migration, garbage collection, zero copy routing,
 dynamic configuration or JIT compilation.
 The categorical concept of Natural Transformation,
-whereby a implementation can be naturally transformed into another,
+whereby an implementation can be naturally transformed into another,
 offers an approach to making \bydef{Code Instrumentation} uniformly available
 at all levels of abstraction, which applies to debugging, logging, access control,
 concurrency control, robustness, orthogonal persistence, and more.

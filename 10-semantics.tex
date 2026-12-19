@@ -455,7 +455,7 @@ of Abstract Interpretation and (Concrete) Implementation:
   In the case of a (Concrete) Implementation, the opposite partial functor of interpretation
   does not usually have an adjunct (partial) functor,
   unless there is a \emph{canonical} way (up to equivalence)
-  to implement an abstract computation using an concrete computation.
+  to implement an abstract computation using a concrete computation.
   When this adjunct exists, it defines a compiler for the implementation.
 \end{itemize}
 
@@ -2031,8 +2031,8 @@ and only write the simpler:
 
 Now, most of the properties and conjunction of properties we previously discussed
 are \bydef{composable}:
-if $\Inv\Phi$ is a implementation of $A$ with $M$ that has all properties in a conjunction, and
-$\Inv\Psi$ is a implementation of $M$ with $C$ that has the same properties,
+if $\Inv\Phi$ is an implementation of $A$ with $M$ that has all properties in a conjunction, and
+$\Inv\Psi$ is an implementation of $M$ with $C$ that has the same properties,
 then $\Inv\Phi\circ\Inv\Psi$ is an implementation of $A$ with $C$ that also has those properties.
 Therefore, Computations, equipped with additional features like progress or length, where appropriate,
 also constitute a (somewhat different) Category,
@@ -2091,7 +2091,7 @@ Now, there is a completely different way of looking at the very same diagram:
 instead of starting from
 an existing abstract computation $A$ and concrete computation $C$
 and adding an intermediate computation $M$ in the middle,
-we can start from an programmable abstract computation $A$
+we can start from a programmable abstract computation $A$
 (i.e. language, or configurable application),
 and a concrete computation $C$
 and add a program $P$ \emph{on top}:
@@ -2251,7 +2251,7 @@ If these transitions depend on external input,
 the selection is externally controlled by an outside process;
 if the transitions do not depend on external input,
 the selection is internally controlled
-by a algorithm inside the implementation itself.
+by an algorithm inside the implementation itself.
 
 This models the fact that at every moment that the computation $A$ is being implemented
 by one of the sub-implementations $\Inv{\Phi_x}$ in the sum, that sub-implementation
