@@ -1356,9 +1356,11 @@ In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
 
-Dead-end freedom implies co-liveness, \emph{assuming that $C^0$ preserves observation and termination},
-i.e. that if $c$ is observable (respectively terminates) and there is an arrow from $c$ to $c'$
-in the non-advancing subset $C^0$ of $C$, then $c'$ is also observable (respectively terminates).
+Dead-end freedom implies co-liveness, \emph{assuming that $C^0$ reflects observation},
+i.e. that if there is an arrow from $c'$ to $c''$
+in the non-advancing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
+Note the direction: observability is carried back from the target of the arrow to its source,
+not forward as in the diagram of section~\ref{ss:Advancing}.
 Indeed, consider the premises of the contraposition of co-liveness.
 If there is an advancing abstract arrow from $a$ to $a'''$,
 and if $c$ to $c'$ is advancing, then we use dead-end freedom to deduce $c''$ and $a''$;
