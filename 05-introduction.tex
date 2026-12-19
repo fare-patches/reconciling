@@ -42,7 +42,7 @@ properties previously dubbed “safety” and “soundness” in early drafts.
 \item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”.
 \item Identifying code instrumentations as the opposites of natural transformations.
-\item Later, while formalizing these properties in Cubical Agda,
+\item Later, while mechanizing these properties in Cubical Agda~\cite{Towers2026},
 fixing the definitions of liveness and bounded liveness,
 which used to require the observation to be on the run itself,
 so that the properties could not be applied again to their own conclusions;
@@ -541,18 +541,20 @@ and instead introduce and use unambiguous terms that work
 wherever a “meta” system and a “base” system are involved, with or without “self-reference”,
 and instead clearly distinguishing between three different kinds of situations.
 
-\section{Three Dimensions of Meta-Computation}
-\label{s:Three Dimensions of Meta-Computation}
+\section{Three Axes of Reflection}
+\label{s:Three Axes of Reflection}
 
 In this thesis we introduce a distinction between three very different kinds of meta-computations.
 This distinction doesn't seem to have been made explicit in existing literature;
 yet it will clarify the relationship between software elements
 when many programmers might otherwise be confused when “reflection” or “meta” are involved,
 where previous usages may have been ambiguous, confusing, or conflicting with one another.
+We call them the three axes of reflection:
+evaluation stages, implementation layers and control planes~\cite{Rideau2026Creators}.
 
-\subsection{Generation}
+\subsection{Evaluation Stages}
 
-Our first dimension of “meta” in software is when a program,
+Our first axis of “meta” in software is when a program,
 the metaprogram, manipulates the code of another program, the base program,
 or group of programs: reading, injesting, analyzing source code into internal representations,
 modifying and transforming those representations, and often in the end generating
@@ -580,7 +582,7 @@ This is ironic, since in Greek, $\mu\epsilon\tau\alpha$ (meta) means \emph{after
 To describe this phenomenon, I thus propose that
   the (Latin) prefixes \emph{ante} (before) and \emph{post} (after) be used.\footnote{
 I strongly rejected the pair \emph{prin}/\emph{meta} or \emph{pro}/\emph{meta}
-(Greek for before/after) as prefixes for this dimension of metaprogramming,
+(Greek for before/after) as prefixes for this axis of reflection,
 because of how the usage for \emph{meta} conflicted with common usage for metaprogramming,
 which would only increase confusion.
 I also rejected \emph{proto} (Greek for “first”, a prefix commonly used in such situation)
@@ -590,7 +592,7 @@ neither of which is well-known, and both of which cause cognitive dissonance in 
 of more than one metaprogramming stages.
 I rejected \emph{pre}/\emph{post} because preprogramming sounds too close to preprocessing
 which is related but more restricted, and \emph{pre} is also too close to \emph{prae}
-which was a candidate for another dimension; so all in all more confusions to have to explain away.
+which was a candidate for another axis; so all in all more confusions to have to explain away.
 I rejected \emph{protero}/\emph{hystero} (Greek for earlier/later),
 though semantically apt, because neither is familiar
 and the latter may sound hysterical.
@@ -598,7 +600,7 @@ I rejected \emph{paleo}/\emph{neo} (Greek for ancient/new) that refer to evoluti
 \emph{argo}/\emph{teleo} (Greek for start/end) that are too unfamiliar and have absolute connotations
 that don't resonate nicely with composition of metaprograms,
 \emph{ana}/\emph{kata} (Greek for up/down) that correspond more
-to our second dimension of metaprogramming below,
+to our second axis of reflection below,
 \emph{geno}/\emph{pheno} (Greek for producing/showing) that do match the biological
 analogy with genotype and phenotype but would require more explaining,
 \emph{gene}/\emph{here} (Latin for genitor and heir) or
@@ -609,17 +611,17 @@ and \emph{stomato}/\emph{procto} (Greek for mouth/anus) that nicely clarify the 
 but induce a disturbing scatological metaphor when composing metaprogramming stages.
 }
 
-Thus, we will call \bydef{anteprogram} a metaprogram that generates code,
-and \bydef{postprogram} the code that is thus generated, the evaluation of which comes later.
+Thus, we will call \bydef{ante-program} a metaprogram that generates code,
+and \bydef{post-program} the code that is thus generated, the evaluation of which comes later.
 When the metaprogram analyzes code of the base program rather than generates it,
-we will still say \emph{anteprogram} for the metaprogram and \emph{postprogram} for the base program,
+we will still say \emph{ante-program} for the metaprogram and \emph{post-program} for the base program,
 considering that the metaprogram still runs at an evaluation time
 that exists before that of the base program.
 
 We will call \bydef{generation}
-the process of computing a \emph{postprogram} from an \emph{anteprogram}.
-Conversely we will call \bydef{kwotation} the process of computing an \emph{anteprogram}
-that (trivially) generates a given \emph{postprogram},
+the process of computing a \emph{post-program} from an \emph{ante-program}.
+Conversely we will call \bydef{kwotation} the process of computing an \emph{ante-program}
+that (trivially) generates a given \emph{post-program},
 with minimal evaluation (if well defined).\footnote{
 The usual notion of \emph{quotation}, as per the Lisp special form \Qt{quote}
 is a syntactic process that works at compile-time on what is already a
@@ -628,36 +630,36 @@ of a meta-program generating that base-program.
 A corresponding reification function that works at runtime on a base-level value
 to yield a meta-level representation is called \Qt{kwote} in old Lisp lore,
 so if we wanted to stick closely to established usage, we have to call
-\emph{kwotation} the process of computing an anteprogram from a postprogram.
+\emph{kwotation} the process of computing an ante-program from a post-program.
 }
-In the common case that evaluating an anteprogram outputs a postprogram,
-we will say that the anteprogram \bydef{generates} the postprogram,
-and that the postprogram is generated by the anteprogram.
-To obtain an anteprogram that generates the postprogram, we will quote it.
+In the common case that evaluating an ante-program outputs a post-program,
+we will say that the ante-program \bydef{generates} the post-program,
+and that the post-program is generated by the ante-program.
+To obtain an ante-program that generates the post-program, we will quote it.
 % TODO replace:
 % performance / perform / simulation / simulate  =>  generation / generate / quotation / quote
 
-This dimension of metaprogramming we will call \bydef{generative}.\footnote{
+This axis of reflection we will call \bydef{generative}.\footnote{
 I rejected “evaluative” or “temporal” which fit somehow but cause too much confusion
 with related but different concepts in computer science,
-or “horizontal” which works well with the second dimension below
+or “horizontal” which works well with the second axis below
 but not when taking the third into account.
 }
 
-We will not discuss this dimension much in the following thesis,
+We will not discuss this axis much in the following thesis,
 not because it is insignificant, but because there is already
 a quite large and very active body of literature on the topic,
 from compilers to macros and everything else.
-This dimension of metaprogramming is well-understood
+This axis of reflection is well-understood
 and we do not have much in terms of new lights to provide on it.
 Thus, we will readily assume all affordances of the modern generative metaprogramming,
 use them in the system we build, and make them available to programmers using it,
 even though most programming environments only allow limited forms of such metaprogramming
 to regular programmers, and most programmers fail to use any.
 
-\subsection{Implementation}
+\subsection{Implementation Layers}
 
-Our second dimension of “meta” in software is when a program, the metaprogram,
+Our second axis of “meta” in software is when a program, the metaprogram,
 precisely implements at runtime the semantics of another program, the base program.
 The metaprogram may handle all kinds of additional lower-level implementation details, such as
 the allocation of various base-level objects and variables
@@ -703,13 +705,13 @@ To describe this phenomenon, I propose that
     which is literally true but too obscure.
   }
 
-We call \bydef{interpretation} the process of taking a low-level (state of the) \bydef{hypoprogram}
-and computing the high-level (state of the) \bydef{hyperprogram} that it
+We call \bydef{interpretation} the process of taking a low-level (state of the) \bydef{hypo-program}
+and computing the high-level (state of the) \bydef{hyper-program} that it
 \bydef{implements}, \emph{represents}, \emph{denotes}, \emph{means}, or otherwise corresponds to.
 As Cantwell Smith notes\cite{ProceduralReflectionPL},
 this is well-established meaning of the word \emph{interpretation}
 though one different from the also well-established meaning used previously when discussing
-interpreters as anteprograms. The two meanings while related are different enough
+interpreters as ante-programs. The two meanings while related are different enough
 in different enough contexts not to be the occasion for much confusion.
 In this thesis we mean mostly this semantic denotation rather than the previous runtime execution,
 unless explicitly specified otherwise.\footnote{
@@ -722,36 +724,36 @@ rather than runtime correspondances from a detailed level below that of the sour
 to the level of semantics the source program
 (plus other runtime information such as environment, continuation, etc.).
 }
-We say that a hypoprogram \emph{implements} a hyperprogram, and
-that the hyperprogram is implemented by the hypoprogram,
-or is the interpretation of the hypoprogram, or that
-we can \emph{interpret} (a state of) the hypoprogram
-as having for meaning (a corresponding state of) the hyperprogram.
+We say that a hypo-program \emph{implements} a hyper-program, and
+that the hyper-program is implemented by the hypo-program,
+or is the interpretation of the hypo-program, or that
+we can \emph{interpret} (a state of) the hypo-program
+as having for meaning (a corresponding state of) the hyper-program.
 
 Conversely, we call \bydef{implementation} the process of
-taking a high-level (state of the) \emph{hyperprogram} and computing a corresponding
-low-level (state of the) \emph{hypoprogram}.
+taking a high-level (state of the) \emph{hyper-program} and computing a corresponding
+low-level (state of the) \emph{hypo-program}.
 As we will see, this also matches the common use and understanding of the term “implementation”.
 
-This dimension of metaprogramming we will call \bydef{implementative}.\footnote{
+This axis of reflection we will call \bydef{implementative}.\footnote{
 I rejected “interpretive”, “abstractive”, or “semantic”, which fit somehow
 but cause too much confusion with related but different concepts in computer science,
-or “vertical” which works well with the first dimension above
+or “vertical” which works well with the first axis above
 but not when taking the third into account.
 }
-Note how for this dimension we choose the word for the “reification” process
-going from base to meta, because “implementation” more precisely suggests what this dimension is about
+Note how for this axis we choose the word for the “reification” process
+going from base to meta, because “implementation” more precisely suggests what this axis is about
 than “interpretation” that while correct leaves too much to interpretation and imagination.
 This contravariance will reappear many times in this thesis.
 
 While countless publications touch the topic of Implementation,
 none seems to have a general theory of what Implementation is or should be.
 The first two parts of this thesis will be dedicated to exploring a universal theory of
-this second dimension of metaprogramming, \emph{Implementation}.
+this second axis of reflection, \emph{Implementation}.
 
-\subsection{Control}
+\subsection{Control Planes}
 
-Our third dimension of “meta” in software is when a program, the metaprogram,
+Our third axis of “meta” in software is when a program, the metaprogram,
 surveys and controls at runtime the behavior of another program, the base program.
 Many \emph{Meta-Object Protocols} and \emph{Meta-Level Architectures}
 have been proposed in the past\TODOcite{}
@@ -783,21 +785,21 @@ yet that pull the invisible threads that control the puppets that the users do i
     (and prae- can also suggest temporal precedence).
   Finally, I rejected \emph{inner}/\emph{outer} or the Greek \emph{endo}/\emph{exo}
     as suggesting too much of a static, essential, irreplaceable relationship between the two,
-    when the relationship between backprogram and frontprogram is intended as very dynamic in general;
+    when the relationship between back-program and front-program is intended as very dynamic in general;
     maybe they could be used if we ever need a name for a static variant of control.
   }
 
-We will call \bydef{control} the association from a \bydef{frontprogram} (base program)
-to the \bydef{backprogram} (metaprogram) that controls it.
-Conversely, we will call \bydef{manifestation} the correspondance from a backprogram
-to the frontprogram that it controls.
-We will say that a backprogram \bydef{controls} a frontprogram, and
-that the frontprogram \bydef{manifests} the backprogram.
+We will call \bydef{control} the association from a \bydef{front-program} (base program)
+to the \bydef{back-program} (metaprogram) that controls it.
+Conversely, we will call \bydef{manifestation} the correspondance from a back-program
+to the front-program that it controls.
+We will say that a back-program \bydef{controls} a front-program, and
+that the front-program \bydef{manifests} the back-program.
 % TODO replace front / back => manifest / control
 
-This dimension of metaprogramming we will call \bydef{controlling}.\footnote{
-  I rejected “contextual” to qualify this dimension.
-  There was no proper name for a dimension to complement “horizontal” and “vertical”
+This axis of reflection we will call \bydef{controlling}.\footnote{
+  I rejected “contextual” to qualify this axis.
+  There was no proper name for an axis to complement “horizontal” and “vertical”
   and “depth” didn't quite work.
 }
 
@@ -807,11 +809,11 @@ since the demise in the mid-1990s of various object systems sporting meta-object
 and even these systems were isolated general-purpose but system-specific experiments
 that didn't attempt a universal theory of Runtime Control.
 The last two parts of this thesis will be dedicated to exploring a universal theory of
-this third dimension of metaprogramming, \emph{Control}.
+this third axis of reflection, \emph{Control}.
 
-\subsection{Three Independent Dimensions}
+\subsection{Three Independent Axes}
 
-Generation, Implementation and Control are three independent dimensions
+Generation, Implementation and Control are three independent axes
 that one may go “meta” about a program:
 One may go “meta” by going “ante” and neither “hypo” nor “back”;
 One may go both “ante” and “hypo” but not “back”; etc.
@@ -824,11 +826,19 @@ When considering such transformations, it might not even make sense to distingui
 a particular program as “meta” rather than “base”: that status only makes sense
 relationship to another program in the given transformation circuit,
 and changes in a different relationship.
+The same prefixes apply to running computations as well as to programs:
+we will speak of ante-computations and post-computations,
+hypo-computations and hyper-computations,
+back-computations and front-computations.
+And there is no fixed end to any of these axes:
+the antemost, hypomost or backmost computation of a system
+can always be given a further ante-computation, hypo-computation or back-computation on demand.
+It's creators all the way first, turtles all the way down, and puppeteers all the way back.
 
 We will be careful to specify precisely what we mean
 when we speak of “metaprograms” and “base programs”.
 Actually, in the rest of this thesis we will avoid the terms “meta” and “base”
-and instead systematically specify “ante”, “post”, “hypo”, “hyper”, “back” and “fore” as appropriate.
+and instead systematically specify “ante”, “post”, “hypo”, “hyper”, “back” and “front” as appropriate.
 We will similarly avoid the nouns “reflection” and “reification”
 to use the nouns “generation” and “quotation”, “interpretation” and “implementation”
 or “control” and “manifestation” as appropriate.
@@ -837,16 +847,16 @@ to use verbs “generate” and “quote”, “interpret” and “implement”
 or “control” and “manifest” as appropriate.
 
 %% See also https://english.stackexchange.com/questions/56472/x-y-z-horizontal-vertical-and
-We will represent the first dimension of generation horizontally,
+We will represent the first axis of generation horizontally,
 with \emph{ante} to \emph{post} going from left to right,
 as is common when representing stages of evaluation in time.
 
-We will represent the second dimension of implementation vertically,
+We will represent the second axis of implementation vertically,
 with \emph{hypo} to \emph{hyper} going from bottom to top,
 as matches the notion that concrete implementations with more details are lower-level
 than more abstract interpretations with fewer details that are higher-level.
 
-And we will represent the third dimension of control as notional depth,
+And we will represent the third axis of control as notional depth,
 with \emph{back} being distant from the reader and \emph{front} closer to him,
 as matches the notion that the backstage is hidden from spectators behind the front stage.
 
@@ -867,7 +877,7 @@ nor a formalization that would give them an objective meaning.
 % Indirectly related to the “spatial” and “temporal” dimensions of reflection
 % in \cite{Tanter03partialbehavioral}.
 
-Finally note that since we introduce in this thesis the concept of these three dimensions of “meta”,
+Finally note that since we introduce in this thesis the concept of these three axes of “meta”,
 other works in the field of reflection should not be expected to use a compatible nomenclature at all.
 We will consistently use the nomenclature in this thesis.
 The above definitions are only authoritative in the current thesis,
@@ -962,11 +972,11 @@ and thereby more affordable production of more robust and more elaborate program
 Its division of labor enables better specialization of tasks
 in an otherwise increasingly complex world.
 It allows each developer to cultivate and leverage their comparative advantage,
-whether at understanding a domain in which to write or reason about domain-specific hyperprograms,
-or at growing expertise about anteprograms that
-can more efficiently generate hypoprograms for those hyperprograms,
-or at creating or managing backprograms that alleviate the need for other programmers to manage
-some aspects of computations so they can focus on simpler frontprograms.
+whether at understanding a domain in which to write or reason about domain-specific hyper-programs,
+or at growing expertise about ante-programs that
+can more efficiently generate hypo-programs for those hyper-programs,
+or at creating or managing back-programs that alleviate the need for other programmers to manage
+some aspects of computations so they can focus on simpler front-programs.
 
 \subsection{The Difficult Direction}
 

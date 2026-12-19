@@ -635,10 +635,10 @@ filter, transform, analyze, synthetize, create, destroy, replace these effects.
 The controller can also connect, disconnect and reconnect the computation's inputs and outputs.
 All this control happens while the computation is running,
 and without the computation itself being able to know that any of it is happening:
-to the fore-computation, these are all interactions with the ``outside world'';
+to the front-computation, these are all interactions with the ``outside world'';
 the controlling back-computation can arbitrarily define what this outside world is,
-as long as it never interferes with the fore-computation's ``inside world'' is
-in ways contrary to the fore-computation's specified meaning.
+as long as it never interferes with the front-computation's ``inside world'' is
+in ways contrary to the front-computation's specified meaning.
 
 Thus, a computation may ``just'' specify that some information is displayed,
 and the controller will arrange for a window to be popped up,
@@ -878,7 +878,7 @@ they can use the selected data for arbitrary computations,
 and store the results into arbitrary variables or data structures, not just a common clipboard;
 they may consult the history of the selected data, or watch the data continuously as it changes,
 instead of merely extracting its current value.
-The fore-computation doesn't have to do anything about it,
+The front-computation doesn't have to do anything about it,
 except properly organize its data
 so that the external back-computations may reliably search it.
 
@@ -922,7 +922,7 @@ that can be used to compose programs together.
 Unlike the typical parent processes of traditional systems,
 the back-computations of a reflective architecture
 can control more than the initial configuration of applications.
-They can at all time control the entire behavior of the fore-computation being evaluated.
+They can at all time control the entire behavior of the front-computation being evaluated.
 In particular, side-effects as well as inputs and outputs
 are typed and can be injected or captured.
 Virtualization is a routine operation available to all users,
@@ -987,7 +987,7 @@ on top of a functional programming core, which is a big improvement.
 But a language that further supports reflection would make it possible
 to move these servers completely
 to a separate back-computation that controls the computation you interact with;
-thus the fore-computation can be written as a simple program,
+thus the front-computation can be written as a simple program,
 with a very simple semantics, easy to reason about,
 without any pollution by the server and its complex and possibly incompatible semantics;
 yet it is possible to tell it to invoke exported functions
@@ -1031,11 +1031,11 @@ to control the behavior of programs or groups of programs in a structured way.
 How does a reflective architecture deal with transience, reconnection
 and unreliability at lower levels of the system?
 It abstracts the issues away by introducing a clear distinction
-between fore-computation and back-computation:
-the fore-computation is written in an algebra that can assume these problems are solved,
+between front-computation and back-computation:
+the front-computation is written in an algebra that can assume these problems are solved,
 with persistent naming and dynamic reconnection both implicitly achieved;
 the back-computation takes care of these issues.
-Local reasoning on small simple programs (whether at the fore or in the back)
+Local reasoning on small simple programs (whether in the front or in the back)
 keeps the overall complexity of the system in check while ensuring robustness.
 
 
@@ -1070,9 +1070,9 @@ cheaper, faster and/or more energy-efficient resources are available.
 And there again, a more declarative approach allows back-computations
 to automatically pick a better strategy adapted to the dynamic program context.
 
-In the end, factoring the code in terms of fore-computation and back-computation
+In the end, factoring the code in terms of front-computation and back-computation
 is an essential tool for division of programming labor:
-The fore-computation developer can focus on expressing pertinent aspects
+The front-computation developer can focus on expressing pertinent aspects
 of the computation semantics;
 he can write smaller programs that are
 simpler, easier to reason about, easier to compose;
@@ -1206,11 +1206,11 @@ within a context that binds the high-level side-effects that it must or must not
 Note that the controller is itself a computation that is constrained by the access rights
 and computation obligations that it may or may not possess
 besides those associated to the computation it controls.
-For instance, the controller might have access to a logging service not seen by the fore-computation,
-but not to the files used by the fore-computation
-(except inasmuch as it may access them as part of implementing the fore-computation).
+For instance, the controller might have access to a logging service not seen by the front-computation,
+but not to the files used by the front-computation
+(except inasmuch as it may access them as part of implementing the front-computation).
 Or the controller might have full access to some filesystem,
-and may be implementing the semantics of file access for the fore-computation.
+and may be implementing the semantics of file access for the front-computation.
 
 How much access a controller does or doesn't have,
 what effects remain implicit and what effects become explicit,
@@ -1246,7 +1246,7 @@ its handler, though it may remain implicit in any given back-computation that do
 The back-computation that handles a given kind of implicit communication
 can specify how that communication is implemented.
 This implementation can be stateful in ways that the implicit communication isn't:
-for instance, whereas the fore-computation may have a constant implicit communication channel,
+for instance, whereas the front-computation may have a constant implicit communication channel,
 the back-computation may back it have a variable explicit communication channel;
 the implicit communication channel could be ``the current audio-video output'',
 and the explicit communication channel that backs it can be at one time the user's cell phone,
@@ -1700,7 +1700,7 @@ tweak persistence parameters,
 modify the data processing pipeline,
 etc.
 Whenever some configuration change invalidates some generated code,
-the back-computation stops the fore-computation in an observable state,
+the back-computation stops the front-computation in an observable state,
 then the old code is replaced or even updated in place
 (if all code users are migrated at the same time)
 with newly generated or modified code,
@@ -1806,7 +1806,7 @@ This is much more easily done when said code is written in a
 pure lazy functional language like Haskell\TODOcite{};
 but it is possible even in messier programming languages,
 as long as the programs remain short or that the side-effects are somehow contained;
-and separating code into fore-computation and back-computation,
+and separating code into front-computation and back-computation,
 hyper-computation and hypo-computation, etc.,
 is precisely a way to keep the relevant software components short
 and to control their side-effects.
@@ -2217,7 +2217,7 @@ A reflective architecture based on first-class implementations can increase robu
 by enabling well-defined separations of concerns that are not possible without them:
 the separations between hyper-computation and hypo-computation,
 between post-computation and ante-computation,
-between fore-computation and back-computation.
+between front-computation and back-computation.
 
 Each of these separations can indeed increase \emph{semantic intensity}.
 On the one hand, they can reduce overall code complexity for a given set of features,
@@ -2279,7 +2279,7 @@ it also enables features that specifically contribute to Robustness
 --- once you paid the entry cost of using the architecture.
 
 A reflective architecture offers the ability to navigate the semantics of software
-at multiple composable levels of abstraction along the hypo/hyper dimension
+at multiple composable levels of abstraction along the hypo/hyper axis
 and to instrument code with logging, debugging, access control, etc.,
 all \emph{at the level of abstraction that each user cares about},
 and thus with minimal overhead in terms of complexity of use.
@@ -2294,7 +2294,7 @@ by requiring all the ``language'' implementation at each level to abide by some 
 declarative protocol from which the other abilities can be deduced in a generic way.
 
 A reflective architecture also offers the ability to dynamically control the effects of software
-at multiple composable depths along the fore/back dimension,
+at multiple composable depths along the back/front axis,
 once again \emph{at the depth of control that each user cares about}.
 Users can thus dynamically
 disconnect and reconnect computations from the services they depend on,
@@ -2329,7 +2329,7 @@ with a completely different, non modular, language.
 % XXX TODO: Have a section in previous chapter about ante/post computations.
 % Cite Lisp and Racket. JIT. etc.
 More classically, a reflective architecture offers the ability to generate programs
-at multiple composable stages of evaluation along the ante/post dimension,
+at multiple composable stages of evaluation along the ante/post axis,
 as always \emph{at the level of staging that users care about}.
 Users can thus dynamically issue queries that will be properly typechecked and compiled,
 interact with the code and modify it,
@@ -2580,10 +2580,10 @@ Depending on the variant of $\varepsilon$,
 the controller may also have implicit access to
 the lexical or dynamic environments and other components of the virtual machine state,
 and use them when choosing a witness;
-from the point of view of the fore-computation, it behaves like an oracle,
+from the point of view of the front-computation, it behaves like an oracle,
 that can be cooperative or adversarial or have whatever purpose of its own.
 
-Access to more information about the fore-computation means that
+Access to more information about the front-computation means that
 the controller can potentially do be configured to do a better job in a wider variety of contexts.
 Access to less information means that the controller has tighter security properties
 and cannot be compromised to do things it shouldn't do.
@@ -2675,7 +2675,7 @@ and can be dynamically migrated
 while the computation keeps running and without modifying it.
 Thus for instance, the controller could be handling a text terminal,
 and be replaced by a controller handling a mobile phone,
-then a PC console, and the fore-computation would be none the wiser.
+then a PC console, and the front-computation would be none the wiser.
 Migration is not generally possible using traditional effect handlers.
 To achieve it, the handlers, in addition to having basic safe point and migration primitives,
 would have to preserve the full abstraction offered by the declared effects:
@@ -2744,12 +2744,12 @@ an expensive RPC roundtrip for every operation down to drawing a pixel,
 but can be compiled to code just as efficient as if a library had been used
 --- because indeed, a library will be used underneath by the back-computation,
 and requests to it will be properly inlined before runtime.
-Yet as far as the fore-computation is concerned,
+Yet as far as the front-computation is concerned,
 the images remain opaque objects handled through the back-computation,
 and they can be observed as such.
 
 The back-computation can even change the representation of the underlying objects on the fly
-and the fore-computation will be none the wiser:
+and the front-computation will be none the wiser:
 for instance, the back-computation could adopt a better compression algorithm for all pictures,
 or cache variants scaled at various reference resolutions.
 

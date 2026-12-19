@@ -620,6 +620,8 @@ This chapter is mostly an extension
 of the formal parts of our 1999 article
 “Formalizing the Notion of Implementation” \cite{RideauFNI99},
 and a generalization of its concept to computations with I/O.
+Most of these properties have since been mechanized in Cubical Agda~\cite{Towers2026},
+which led to several corrections, noted below.
 
 \section{Definitional Properties}
 
@@ -1198,7 +1200,7 @@ Because the conclusion has the same shape as the hypothesis,
 with $c_0'$, $a'$ and $c_m$ in place of $c_0$, $a$ and $c$,
 liveness can be applied again from there,
 and yields an infinite sequence of abstract advances along any infinite concrete run.
-Earlier versions of this definition, including in \cite{RideauFNI99},
+Earlier versions of this definition, including in \cite{RideauClimbing2018},
 required the observable starting state to be the start of the run itself,
 whereas their conclusion only provides an observable state that the run went past,
 so the property could not be applied again to its own conclusion.
@@ -1356,25 +1358,39 @@ In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
 
-Dead-end freedom implies co-liveness, \emph{assuming that $C^0$ reflects observation},
+Dead-end freedom alone does not imply co-liveness:
+when the meaning $a$ of $c$ is terminal, dead-end freedom says nothing,
+yet a concrete transition from $c$ may still reach a terminal state that is not observable.
+Co-liveness instead follows from observability and advance preservation (see below),
+\emph{assuming that $C^0$ reflects observation},
 i.e. that if there is an arrow from $c'$ to $c''$
 in the non-advancing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
 Note the direction: observability is carried back from the target of the arrow to its source,
 not forward as in the diagram of section~\ref{ss:Advancing}.
-Indeed, consider the premises of the contraposition of co-liveness.
-If there is an advancing abstract arrow from $a$ to $a'''$,
-and if $c$ to $c'$ is advancing, then we use dead-end freedom to deduce $c''$ and $a''$;
-either the arrow $g$ from $c'$ to $c''$ is advancing, and QED,
-or it's in $C^0$ and then $c'$ is observable like $c''$, and also QED.
+Indeed, consider a concrete evaluation from an observable state $c$
+that terminates at a state $c'$.
+Observability yields a non-advancing arrow from $c'$ to an observable state $c''$,
+so $c'$ is observable, with some meaning $a'$, since $C^0$ reflects observation.
+If advancing were possible from $a'$, then advance preservation
+would yield an advancing arrow from $c'$, contradicting termination;
+so $a'$ is terminal too.
+Reflection of observation alone does not suffice:
+observability is still needed to obtain an observation from which to reason backward.
 
 The diagram for dead-end freedom is complex and ugly,
-yet it has the advantage of fitting in a single diagram a sufficient condition for co-liveness,
-that still has an intuitive interpretation.
+yet it still has an intuitive interpretation.
 Now, we can simplify things a bit by separating the concerns in two:
 \emph{advance preservation} for the case where $c' = c$ and we require advancing
 (the diagram above removing $c'$),
 and \emph{observability} for the case $c'$ is arbitrary and we do not require advancing
 (the diagram above removing $a'''$, the curved arrow, and the remaining $A^+$ restriction).
+These two properties imply dead-end freedom only under an additional hypothesis.
+After observability recovers an observation from the end of an arbitrary concrete transition,
+either the abstract computation has already advanced, and we are done,
+or advancing must still be possible from the recovered meaning,
+so that advance preservation applies.
+The hypothesis excludes the third possibility:
+a non-advancing transition that silently disables the last possible abstract advance.
 
 
 \subsubsection{Advance Preservation}
@@ -1427,7 +1443,8 @@ Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
 We saw above that, combined with advance preservation,
-it implies dead-end freedom that implies co-liveness.
+it implies co-liveness when non-advancing arrows reflect observation,
+and dead-end freedom when non-advancing arrows cannot disable abstract advance.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
