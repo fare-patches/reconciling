@@ -1,0 +1,885 @@
+% Bibliography of works cited in the thesis.
+% Conventions: field={value}, keys Name2099, a meaningful note for each entry,
+% sorted by year then key. Works not cited yet go in extra.bib.
+
+@Article{Godel1931,
+  author={Kurt G\"odel},
+  title={{\"U}ber formal unentscheidbare {S}\"atze der {\em {P}rincipia {M}athematica} und {V}erwandter {S}ysteme, {I}.},
+  journal={Monatshefte f\"ur Mathematik und Physik},
+  volume={38},
+  pages={173--198},
+  year={1931},
+  note={
+    The incompleteness theorems, which encode formulas as numbers: an early
+    instance of code as data.}}
+
+@Article{Turing1936,
+  author={Alan Turing},
+  title={On Computable Numbers, with an Application to the {E}ntscheidungsproblem},
+  journal={Proceedings of the {L}ondon {M}athematical {S}ociety},
+  volume={45},
+  pages={161--228},
+  year={1936},
+  note={
+    Defines computable numbers with machines, including a universal machine that
+    runs the description of another.}}
+
+@Article{McCarthy1960,
+  author={John McCarthy},
+  title={Recursive Functions of Symbolic Expressions and their Computation by Machine (Part {I})},
+  journal={Communications of the ACM},
+  year={1960},
+  month=apr,
+  note={
+    Introduces LISP, whose programs are data that LISP programs can manipulate.}}
+
+@TechReport{Eastlake1969,
+  author={Eastlake, D. and Greenblatt, R. and Holloway, J. and Knight, T. and Nelson, S.},
+  title={{ITS} 1.5 {R}eference {M}anual},
+  number={161a},
+  institution={MIT AI Lab},
+  type={Memo},
+  year={1969},
+  month=jul,
+  url={ftp://publications.ai.mit.edu/ai-publications/0-499/AIM-161A.ps},
+  note={
+    Reference manual of the Incompatible Timesharing System at MIT, whose
+    PCLSRing mechanism is an early instance of observability.}}
+
+@InProceedings{Milner1971,
+  author={Robin Milner},
+  title={An Algebraic Definition of Simulation Between Programs},
+  booktitle={Proceedings of the 2nd International Joint Conference on Artificial Intelligence (IJCAI 1971)},
+  pages={481--489},
+  location={London, UK},
+  year={1971},
+  month=sep,
+  url={https://purl.stanford.edu/pt852hh7476},
+  note={
+    First precise definition of one program simulating another; ancestor of
+    simulation and bisimulation. URL is the free scan of the Stanford AI Memo
+    AIM-142 version (February 1971).}}
+
+@Article{Hoare1972,
+  author={C. A. R. Hoare},
+  title={Proof of Correctness of Data Representations},
+  journal={Acta Informatica},
+  volume={1},
+  number={4},
+  pages={271--281},
+  year={1972},
+  doi={10.1007/BF00289507},
+  note={
+    Abstraction functions: a concrete data structure implements an abstract one
+    if operations commute with the abstraction map. The abstraction function is
+    defined only on representations that satisfy an invariant: the earliest form
+    of partiality in the upward direction.}}
+
+@InProceedings{Cousot1977,
+  author={Patrick Cousot and Radhia Cousot},
+  editor={Robert M. Graham and Michael A. Harrison and Ravi Sethi},
+  title={Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints},
+  booktitle={Conference Record of the Fourth ACM Symposium on Principles of Programming Languages (POPL 1977)},
+  pages={238--252},
+  publisher={ACM},
+  location={Los Angeles, California},
+  year={1977},
+  month=jan,
+  doi={10.1145/512950.512973},
+  note={
+    Abstraction and concretization as a Galois connection. Partiality is
+    absorbed by the lattice structure rather than modeled directly.}}
+
+@PhdThesis{Back1978,
+  author={Ralph-Johan Back},
+  title={On the Correctness of Refinement Steps in Program Development},
+  number={A-1978-4},
+  school={University of Helsinki, Department of Computer Science},
+  type={PhD thesis},
+  year={1978},
+  note={
+    Origin of the refinement calculus: refinement as a partial order on programs
+    and specifications.}}
+
+@Book{Hofstadter1979,
+  author={Douglas Hofstadter},
+  title={{G\"odel, Escher, Bach}: An {E}ternal {G}olden {B}raid},
+  publisher={Basic Books},
+  year={1979},
+  isbn={0-394-74502-7},
+  note={
+    Popularized self-reference, strange loops and levels of description among
+    computer scientists and beyond.}}
+
+@Article{Hennessy1982,
+  author={John Hennessy},
+  title={Symbolic Debugging of Optimized Code},
+  journal={ACM Transactions on Programming Languages and Systems},
+  volume={4},
+  number={3},
+  pages={323--344},
+  year={1982},
+  month=jul,
+  doi={10.1145/357172.357173},
+  note={
+    When a debugger stopped in optimized code can report correct source-level
+    values: an early instance of the safe-point problem.}}
+
+@PhdThesis{Smith1982,
+  author={Brian Cantwell Smith},
+  title={{P}rocedural {R}eflection in {P}rogramming {L}anguages},
+  school={MIT},
+  year={1982},
+  month=jan,
+  note={
+    Introduces procedural reflection and the reflective tower, with the 3-Lisp
+    language.}}
+
+@Book{Shapiro1983,
+  author={Ehud Y. Shapiro},
+  title={Algorithmic Program Debugging},
+  publisher={MIT Press},
+  year={1983},
+  note={
+    Formalizes program synthesis as debugging the empty program.}}
+
+@InProceedings{Friedman1984,
+  author={Friedman, Daniel P. and Wand, Mitchell},
+  title={Reification: Reflection without Metaphysics},
+  booktitle={Proceedings of the 1984 ACM Symposium on LISP and Functional Programming},
+  series={LFP '84},
+  pages={348–355},
+  publisher={Association for Computing Machinery},
+  address={New York, NY, USA},
+  location={Austin, Texas, USA},
+  year={1984},
+  isbn={0897911423},
+  doi={10.1145/800055.802051},
+  url={https://doi.org/10.1145/800055.802051},
+  note={
+    Explains reflection through explicit operators of reification and
+    reflection, without the metaphysics of a reflective tower.}}
+
+@InProceedings{Smith1984,
+  author={Brian Cantwell Smith},
+  title={Reflection and Semantics in {Lisp}},
+  booktitle={Proceedings of the 11th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages},
+  pages={23--35},
+  publisher={ACM},
+  year={1984},
+  doi={10.1145/800017.800513},
+  url={https://ics.uci.edu/~jajones/INF102-S18/readings/17_Smith84.pdf},
+  note={
+    Develops procedural reflection in {3-Lisp}. A program can inspect and
+    manipulate aspects of its own evaluation by moving between levels of a tower
+    of interpreters.}}
+
+@InProceedings{He1986,
+  author={Jifeng He and C. A. R. Hoare and Jeff W. Sanders},
+  editor={Bernard Robinet and Reinhard Wilhelm},
+  title={Data Refinement Refined},
+  booktitle={ESOP 86: European Symposium on Programming},
+  series={Lecture Notes in Computer Science},
+  volume={213},
+  pages={187--196},
+  publisher={Springer},
+  location={Saarbrücken, Germany},
+  year={1986},
+  doi={10.1007/3-540-16442-1_14},
+  note={
+    Forward and backward simulations are jointly complete for data refinement;
+    abstraction functions alone are not. Generalizes data refinement from
+    functions to relations; the authors note that the results extend to compiler
+    correctness.}}
+
+@InProceedings{Wand1986,
+  author={Mitchell Wand and Daniel Friedman},
+  title={The {M}ystery of the {T}ower {R}evealed: A {N}on-{R}eflective {D}escription of the {R}eflective {T}ower},
+  booktitle={Proceedings of the 1986 {C}onference on {L}isp and {F}unctional {P}rogramming},
+  pages={298--307},
+  year={1986},
+  month=aug,
+  url={https://dl.acm.org/doi/10.1145/319838.319871},
+  note={
+    Conference version of the non-reflective semantics of the reflective tower;
+    see also the journal version.}}
+
+@TechReport{Lamport1988,
+  author={Leslie Lamport},
+  title={{A} {S}imple {A}pproach to {S}pecifying {C}oncurrent {S}ystems},
+  number={SRC-015},
+  institution={Digital},
+  year={1988},
+  note={
+    Specifies concurrent systems by safety and liveness properties. Lamport's
+    safety corresponds to our soundness.}}
+
+@Book{Putnam1988,
+  author={Hilary Putnam},
+  title={Representation and Reality},
+  publisher={MIT Press},
+  address={Cambridge, MA},
+  year={1988},
+  note={
+    Appendix argues that under naive mapping accounts every open physical system
+    implements every finite automaton: the triviality challenge for theories of
+    implementation.}}
+
+@Article{Robinson1988,
+  author={Edmund Robinson and Giuseppe Rosolini},
+  title={Categories of Partial Maps},
+  journal={Information and Computation},
+  volume={79},
+  number={2},
+  pages={95--130},
+  year={1988},
+  note={
+    A partial map is a span whose left leg is a monomorphism, belonging to a
+    chosen class. The standard answer to why implementations are spans.}}
+
+@Article{Wand1988,
+  author={Mitchell Wand and Daniel P. Friedman},
+  title={The Mystery of the Tower Revealed: A Nonreflective Description of the Reflective Tower},
+  journal={Lisp and Symbolic Computation},
+  volume={1},
+  number={1},
+  pages={11--37},
+  year={1988},
+  doi={10.1007/BF01806174},
+  url={https://www.lirmm.fr/~dony/enseig/MR/notes-etudes/mystery-tower-revealed.pdf},
+  note={
+    Gives a semantics for the reflective tower in a nonreflective metalanguage.
+    Explains how a finite computation can make use of a potentially infinite
+    tower. An earlier version appeared as Indiana University Computer Science
+    Technical Report 196, June 1986.}}
+
+@Misc{Bawden1989,
+  author={Alan Bawden},
+  title={{PCLSR}ing: Keeping Process State Modular},
+  year={1989},
+  url={https://fare.tunes.org/tmp/emergent/pclsr.htm},
+  note={
+    ITS mechanism for backing a process up to a clean, observable state; cited
+    by Rideau as an ad hoc precursor of observability.}}
+
+@Book{Milner1989,
+  author={Robin Milner},
+  title={Communication and Concurrency},
+  publisher={Prentice Hall},
+  year={1989},
+  isbn={0131150073},
+  note={
+    Standard reference for weak bisimulation, where internal τ-steps are
+    unobservable.}}
+
+@TechReport{He1990,
+  author={Jifeng He and C. A. R. Hoare},
+  title={Data Refinement in a Categorical Setting},
+  number={PRG-90},
+  institution={Oxford University Computing Laboratory, Programming Research Group},
+  type={Technical Monograph},
+  year={1990},
+  month=nov,
+  url={https://www.cs.ox.ac.uk/files/3413/PRG90.pdf},
+  note={
+    Data refinement by natural transformation and by simulation. The closest
+    precedent for treating implementations categorically; check what it already
+    covers before claiming novelty.}}
+
+@Article{Herlihy1990,
+  author={Maurice P. Herlihy and Jeannette M. Wing},
+  title={Linearizability: A Correctness Condition for Concurrent Objects},
+  journal={ACM Transactions on Programming Languages and Systems},
+  volume={12},
+  number={3},
+  pages={463--492},
+  year={1990},
+  month=jul,
+  doi={10.1145/78969.78972},
+  url={https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf},
+  note={
+    Linearization points: the classic explicit boundary between abstractly
+    meaningful and meaningless concrete states.}}
+
+@Article{Wadler1990,
+  author={Philip Wadler},
+  title={Deforestation: transforming programs to eliminate trees},
+  journal={Theoretical Computer Science},
+  volume={73},
+  number={2},
+  pages={231 - 248},
+  year={1990},
+  url={http://homepages.inf.ed.ac.uk/wadler/papers/deforest/deforest.ps},
+  issn={0304-3975},
+  note={
+    Program transformation that eliminates intermediate data structures such as
+    trees.}}
+
+@Article{Abadi1991,
+  author={Martín Abadi and Leslie Lamport},
+  title={The Existence of Refinement Mappings},
+  journal={Theoretical Computer Science},
+  volume={82},
+  number={2},
+  pages={253--284},
+  year={1991},
+  month=may,
+  doi={10.1016/0304-3975(91)90224-P},
+  url={https://lamport.azurewebsites.net/pubs/abadi-existence.pdf},
+  note={
+    Refinement mappings are complete only with history and prophecy variables;
+    the key completeness result. Internal steps map to stuttering steps: a
+    totalizing alternative to leaving mid-step states without abstract meaning.}}
+
+@InProceedings{Hannan1992,
+  author={John Hannan and Frank Pfenning},
+  title={Compiler Verification in {LF}},
+  booktitle={Proceedings, Seventh Annual IEEE Symposium on Logic in Computer Science},
+  pages={407--418},
+  publisher={IEEE Computer Society Press},
+  address={Santa Cruz, California},
+  year={1992},
+  month=jun,
+  note={
+    Verifies a compiler in the logical framework LF. Uses soundness in our
+    sense.}}
+
+@InProceedings{Holzle1992,
+  author={Urs Hölzle and Craig Chambers and David Ungar},
+  title={Debugging Optimized Code with Dynamic Deoptimization},
+  booktitle={Proceedings of the ACM SIGPLAN Conference on Programming Language Design and Implementation},
+  pages={32--43},
+  publisher={ACM},
+  year={1992},
+  doi={10.1145/143095.143114},
+  url={https://bibliography.selflanguage.org/_static/dynamic-deoptimization.pdf},
+  note={
+    The {Self} debugger reconstructs source-level activations from optimized
+    code, including activations whose calls were inlined. A concrete example of
+    recovering abstract state to change a running implementation.}}
+
+@InProceedings{Tenma1992,
+  author={Takao Tenma and Yasuhiko Yokote and Mario Tokoro},
+  title={Implementing Persistent Objects in the {Apertos} Operating System},
+  booktitle={Proceedings of the Second International Workshop on Object Orientation in Operating Systems},
+  publisher={IEEE},
+  year={1992},
+  doi={10.1109/IWOOOS.1992.252997},
+  url={https://www.academia.edu/32784962/Implementing_persistent_objects_in_the_Apertos_operating_system},
+  note={
+    Implements persistence by migrating objects between metaspaces. A direct
+    precedent for treating persistence as an instance of migration in a
+    reflective operating system.}}
+
+@InProceedings{Yokote1992,
+  author={Yasuhiko Yokote},
+  title={The {Apertos} Reflective Operating System: The Concept and Its Implementation},
+  booktitle={Proceedings of the Seventh Annual Conference on Object-Oriented Programming Systems, Languages, and Applications},
+  pages={414--434},
+  publisher={ACM},
+  year={1992},
+  doi={10.1145/141937.141970},
+  url={https://www.academia.edu/111682463/The_Apertos_reflective_operating_system},
+  note={
+    Separates objects from the metaobjects that provide their execution
+    environments. Section 2.3 describes migration between metaspaces as a way to
+    change the services and implementation strategies governing an object.}}
+
+@Misc{Armstrong1993,
+  author={Joe Armstrong and Robert Virding and Claes Wikström and Mike Williams},
+  title={Concurrent Programming in {ERLANG}},
+  year={1993},
+  note={
+    Erlang handles failure by killing and restarting processes, an exception
+    among traditional systems.}}
+
+@InProceedings{Liedtke1993,
+  author={Jochen Liedtke},
+  title={A Persistent System In Real Use: Experiences Of The First 13 Years},
+  booktitle={Proceedings of the International Workshop on Object-Orientation in Operating Systems ({IWOOOS})},
+  year={1993},
+  url={citeseer.nj.nec.com/liedtke93persistent.html},
+  note={
+    Experience from the persistent Eumel and L3 systems: orthogonal persistence
+    in real use since the late 1970s.}}
+
+@Article{Lamport1994,
+  author={Leslie Lamport},
+  title={The Temporal Logic of Actions},
+  journal={ACM Transactions on Programming Languages and Systems},
+  volume={16},
+  number={3},
+  pages={872--923},
+  year={1994},
+  month=may,
+  doi={10.1145/177492.177726},
+  url={https://lamport.azurewebsites.net/pubs/lamport-actions.pdf},
+  note={
+    TLA: implementation is logical implication after hiding internal state.}}
+
+@TechReport{Lamport1994Processes,
+  author={Leslie Lamport},
+  title={{P}rocesses are in the {E}ye of the {B}eholder},
+  institution={Digital},
+  year={1994},
+  bogonumber={SRC-1994-???},
+  note={
+    Argues that how a system is decomposed into processes is a matter of point
+    of view, not of the system itself.}}
+
+@InProceedings{Bershad1995,
+  author={Brian N. Bershad and Stefan Savage and Przemysław Pardyak and Emin Gün Sirer and Marc E. Fiuczynski and David Becker and Craig Chambers and Susan Eggers},
+  title={Extensibility, Safety and Performance in the {SPIN} Operating System},
+  booktitle={Proceedings of the Fifteenth ACM Symposium on Operating Systems Principles},
+  pages={267--284},
+  publisher={ACM},
+  year={1995},
+  doi={10.1145/224056.224077},
+  url={https://www.cs.cmu.edu/~dga/15-712/S11/papers/Bershad95.pdf},
+  note={
+    Combines language safety, controlled linking and event dispatch to let
+    applications extend operating system services in the kernel address space.
+    Demonstrates how logical protection boundaries can survive physical
+    colocation.}}
+
+@Misc{Goerigk1995,
+  author={Wolfgang Goerigk},
+  title={{O}n the {C}orrectness of {C}ompilers and {C}ompiler {I}mplementations},
+  year={1995},
+  note={
+    Compiler correctness in the Verifix project, where our soundness is called
+    partial correctness.}}
+
+@Article{Lynch1995,
+  author={Nancy Lynch and Frits Vaandrager},
+  title={Forward and Backward Simulations, Part {I}: Untimed Systems},
+  journal={Information and Computation},
+  volume={121},
+  number={2},
+  pages={214--233},
+  year={1995},
+  month=sep,
+  doi={10.1006/inco.1995.1134},
+  note={
+    A unified account of refinements, forward and backward simulations, and
+    history and prophecy relations, with soundness and completeness results.}}
+
+@Article{Chalmers1996,
+  author={David J. Chalmers},
+  title={Does a Rock Implement Every Finite-State Automaton?},
+  journal={Synthese},
+  volume={108},
+  number={3},
+  pages={309--333},
+  year={1996},
+  doi={10.1007/BF00413692},
+  url={https://consc.net/papers/rock.html},
+  note={
+    Answers Putnam by requiring implementation mappings to respect
+    counterfactual and causal structure.}}
+
+@TechReport{Lamport1996,
+  author={Leslie Lamport},
+  title={{R}efinement in {S}tate-{B}ased {F}ormalisms},
+  number={SRC-1996-001},
+  institution={Digital},
+  year={1996},
+  note={
+    Refinement between state-based specifications, as an implementation relation
+    between systems.}}
+
+@Article{Makkai1996,
+  author={Michael Makkai},
+  title={Avoiding the axiom of choice in general category theory},
+  journal={Journal of Pure and Applied Algebra},
+  volume={108},
+  number={2},
+  pages={109--173},
+  year={1996},
+  doi={10.1016/0022-4049(95)00029-1},
+  note={
+    Introduces anafunctors, so as to avoid the axiom of choice in category
+    theory.}}
+
+@Article{vanGlabbeek1996,
+  author={Rob J. van Glabbeek and W. Peter Weijland},
+  title={Branching Time and Abstraction in Bisimulation Semantics},
+  journal={Journal of the ACM},
+  volume={43},
+  number={3},
+  pages={555--600},
+  year={1996},
+  month=may,
+  doi={10.1145/233551.233556},
+  note={
+    Branching bisimulation: intermediate states across τ-steps must preserve
+    branching potential.}}
+
+@InProceedings{Kiczales1997,
+  author={Gregor Kiczales and John Lamping and Anurag Mendhekar and Chris Maeda and Cristina Videira Lopes and Jean-Marc Loingtier and John Irwin.},
+  title={{A}spect-{O}riented {P}rogramming},
+  booktitle={proceedings of the European Conference on Object-Oriented Programming (ECOOP)},
+  series={LNCS},
+  number={1241},
+  publisher={Springer-Verlag},
+  year={1997},
+  month=jun,
+  country={Finland},
+  note={
+    Introduces aspect-oriented programming: concerns that cut across a program
+    are written separately and woven into it.}}
+
+@Book{BackvonWright1998,
+  author={Ralph-Johan Back and Joakim von Wright},
+  title={Refinement Calculus: A Systematic Introduction},
+  series={Graduate Texts in Computer Science},
+  publisher={Springer},
+  year={1998},
+  doi={10.1007/978-1-4612-1674-2},
+  note={
+    Systematic presentation of the refinement calculus on lattice theory and
+    higher-order logic.}}
+
+@PhdThesis{DeVolder1998,
+  author={Kris De Volder},
+  title={{T}ype-{O}riented {L}ogic {M}eta {P}rogramming},
+  school={Vrije Universiteit Brussel},
+  year={1998},
+  month=aug,
+  note={
+    Writes code generators as logic programs over types: an instance of
+    ante-programs written in a logic programming framework.}}
+
+@Book{MacLane1998,
+  author={Saunders Mac Lane},
+  title={Categories for the Working Mathematician},
+  series={Graduate Texts in Mathematics},
+  edition={2nd},
+  volume={5},
+  publisher={Springer},
+  year={1998},
+  doi={10.1007/978-1-4757-4721-8},
+  note={
+    Standard reference for faithful and full functors and slice categories.}}
+
+@InCollection{Abadi1999,
+  author={Abadi, Mart{\'\i}n},
+  title={Protection in programming-language translations},
+  booktitle={Secure Internet programming},
+  pages={19--34},
+  publisher={Springer},
+  year={1999},
+  note={
+    Recasts full abstraction as a criterion for secure translation of programs;
+    the book chapter version.}}
+
+@TechReport{Rideau1999,
+  author={Fran{\c{c}}ois-Ren{{\'e}} Rideau},
+  title={Formalizing the Notion of Implementation, as Illustrated with Concurrent Garbage Collection},
+  institution={France Telecom R\&D},
+  type={Rapport de recherche \`a para\^itre},
+  year={1999},
+  note={
+    Unpublished first formalization of implementations as inverses of partial
+    functors, illustrated with concurrent garbage collection. Observability
+    first appears there, under the name of soundness.}}
+
+@Article{Cockett2002,
+  author={J. Robin B. Cockett and Stephen Lack},
+  title={Restriction Categories {I}: Categories of Partial Maps},
+  journal={Theoretical Computer Science},
+  volume={270},
+  number={1--2},
+  pages={223--259},
+  year={2002},
+  doi={10.1016/S0304-3975(00)00382-0},
+  note={
+    Axiomatizes partiality algebraically, by a restriction operator giving each
+    map the idempotent of its domain of definition, and shows the result
+    equivalent to categories of partial maps.}}
+
+@Article{Japaridze2003,
+  author={Giorgi Japaridze},
+  title={Introduction to computability logic},
+  journal={Annals of Pure and Applied Logic},
+  volume={123},
+  number={1},
+  pages={1 - 99},
+  year={2003},
+  doi={http://dx.doi.org/10.1016/S0168-0072(03)00023-X},
+  url={http://www.sciencedirect.com/science/article/pii/S016800720300023X},
+  issn={0168-0072},
+  note={
+    Introduces computability logic, a formalism of interactive computational
+    problems based on game semantics.}}
+
+@InProceedings{Bracha2004,
+  author={Gilad Bracha and David Ungar},
+  title={Mirrors: Design Principles for Meta-level Facilities of Object-Oriented Programming Languages},
+  booktitle={Proceedings of the 19th Annual ACM SIGPLAN Conference on Object-Oriented Programming, Systems, Languages, and Applications},
+  pages={331--344},
+  publisher={ACM},
+  year={2004},
+  doi={10.1145/1028976.1029004},
+  url={https://bracha.org/mirrors.pdf},
+  note={
+    Argues for encapsulation, stratification and ontological correspondence in
+    reflective interfaces. Separating mirrors from the objects they reflect
+    permits independent deployment of reflective facilities.}}
+
+@TechReport{Kiselyov2004,
+  author={Oleg Kiselyov and Chung{-}chieh Shan},
+  title={Functional pearl: implicit configurations-or, type classes reflect the values of types},
+  number={TR-15-04},
+  institution={Harvard University, Division of Engineering and Applied Sciences},
+  year={2004},
+  note={
+    Reflects run-time values into types in Haskell; the basis of the
+    Data.Reflection library. An example of the confusing uses of the words reify
+    and reflect.}}
+
+@InProceedings{Klein2009,
+  author={Gerwin Klein and Kevin Elphinstone and Gernot Heiser and June Andronick and David Cock and Philip Derrin and Dhammika Elkaduwe and Kai Engelhardt and Rafal Kolanski and Michael Norrish and Thomas Sewell and Harvey Tuch and Simon Winwood},
+  title={{seL4}: Formal Verification of an {OS} Kernel},
+  booktitle={Proceedings of the ACM SIGOPS 22nd Symposium on Operating Systems Principles (SOSP 2009)},
+  pages={207--220},
+  publisher={ACM},
+  location={Big Sky, MT, USA},
+  year={2009},
+  month=oct,
+  doi={10.1145/1629575.1629596},
+  note={
+    Large-scale refinement proof; explicit preemption points as observable
+    boundaries.}}
+
+@Article{Leroy2009,
+  author={Xavier Leroy},
+  title={Formal Verification of a Realistic Compiler},
+  journal={Communications of the ACM},
+  volume={52},
+  number={7},
+  pages={107--115},
+  year={2009},
+  month=jul,
+  doi={10.1145/1538788.1538814},
+  url={https://xavierleroy.org/publi/compcert-CACM.pdf},
+  note={
+    CompCert: simulation-based compiler correctness, preserving trace properties
+    but not hyperproperties. Simulation diagrams allow stuttering under a
+    decreasing measure. The implementation relation is proved once, at compile
+    time, and is not available to the running program.}}
+
+@InProceedings{Dearle2010,
+  author={Dearle, Alan and Kirby, Graham N. C. and Morrison, Ron},
+  title={Orthogonal Persistence Revisited},
+  booktitle={Proceedings of the Second International Conference on Object Databases},
+  series={ICOODB'09},
+  pages={1--22},
+  publisher={Springer-Verlag},
+  address={Berlin, Heidelberg},
+  location={Zurich, Switzerland},
+  year={2010},
+  isbn={3-642-14680-5, 978-3-642-14680-0},
+  url={http://dl.acm.org/citation.cfm?id=1883713.1883714},
+  note={
+    Reviews orthogonal persistence, whereby all data persists without
+    programmers having to say so.}}
+
+@InProceedings{Gabriel2012,
+  author={Gabriel, Richard P.},
+  title={The Structure of a Programming Language Revolution},
+  booktitle={Proceedings of the ACM International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software},
+  series={Onward! 2012},
+  pages={195--214},
+  publisher={ACM},
+  address={New York, NY, USA},
+  location={Tucson, Arizona, USA},
+  year={2012},
+  isbn={978-1-4503-1562-3},
+  doi={10.1145/2384592.2384611},
+  url={http://doi.acm.org/10.1145/2384592.2384611},
+  note={
+    Argues that computing went through a paradigm shift from thinking in terms
+    of systems to thinking in terms of languages.}}
+
+@Article{Roberts2012,
+  author={David Michael Roberts},
+  title={Internal categories, anafunctors and localisations},
+  journal={Theory and Applications of Categories},
+  volume={26},
+  number={29},
+  pages={788--829},
+  year={2012},
+  note={
+    Recalls anafunctors as spans whose leg over the source is surjective on
+    objects and fully faithful (p. 789).}}
+
+@InProceedings{Carbonneaux2014,
+  author={Quentin Carbonneaux and Jan Hoffmann and Tahina Ramananandro and Zhong Shao},
+  title={End-to-End Verification of Stack-Space Bounds for {C} Programs},
+  booktitle={Proceedings of the 35th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI 2014)},
+  publisher={ACM},
+  year={2014},
+  month=jun,
+  doi={10.1145/2594291.2594301},
+  note={
+    Verified compilers usually guarantee only executions that do not exhaust
+    resources. This work bounds stack usage at the source level, so that the
+    guarantee covers the machine code: resource exhaustion handled as an
+    addition, not a foundation.}}
+
+@InProceedings{Gu2015,
+  author={Ronghui Gu and Jérémie Koenig and Tahina Ramananandro and Zhong Shao and Xiongnan (Newman) Wu and Shu-Chun Weng and Haozhong Zhang and Yu Guo},
+  editor={Sriram K. Rajamani and David Walker},
+  title={Deep Specifications and Certified Abstraction Layers},
+  booktitle={Proceedings of the 42nd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2015)},
+  pages={595--608},
+  publisher={ACM},
+  location={Mumbai, India},
+  year={2015},
+  month=jan,
+  doi={10.1145/2676726.2676975},
+  note={
+    CertiKOS: systems as stacks of layer interfaces related by contextual
+    refinement; close to a semantic tower. A general theory of towers of
+    implementations, for verification: the layers are composed at proof time and
+    collapsed into one binary, with no runtime access to the intermediate
+    abstract states.}}
+
+@Article{Burns2016,
+  author={Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John},
+  title={{B}org, {O}mega, and {K}ubernetes},
+  journal={Commun. ACM},
+  volume={59},
+  number={5},
+  pages={50--57},
+  publisher={ACM},
+  address={New York, NY, USA},
+  year={2016},
+  month=apr,
+  doi={10.1145/2890784},
+  url={http://doi.acm.org/10.1145/2890784},
+  issn={0001-0782},
+  issue_date={May 2016},
+  note={
+    Google's container management systems, which manage computations at the
+    granularity of virtual computers in a distributed system.}}
+
+@Article{Petricek2017,
+  author={Petricek, Tomas},
+  title={Miscomputation in software: Learning to live with errors},
+  journal={The Art, Science, and Engineering of Programming},
+  volume={1},
+  number={2},
+  year={2017},
+  url={http://tomasp.net/academic/papers/failures/},
+  note={
+    Argues for programs that expect errors as normal occurrences, rather than
+    exclude them.}}
+
+@Article{Amin2018,
+  author={Nada Amin and Tiark Rompf},
+  title={Collapsing Towers of Interpreters},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={2},
+  number={POPL},
+  pages={52:1--52:33},
+  year={2018},
+  doi={10.1145/3158140},
+  url={https://namin.seas.harvard.edu/pubs/popl-collapsing-towers.pdf},
+  articleno={52},
+  note={
+    Uses staging and stage polymorphism to specialize a tower of interpreters
+    into a single pass. Illustrates how evaluation stages can eliminate the
+    runtime overhead of multiple implementation layers.}}
+
+@InProceedings{DElia2018,
+  author={Daniele Cono D'Elia and Camil Demetrescu},
+  title={On-Stack Replacement, Distilled},
+  booktitle={Proceedings of the 39th ACM SIGPLAN Conference on Programming Language Design and Implementation},
+  pages={166--180},
+  publisher={ACM},
+  location={Philadelphia, PA, USA},
+  year={2018},
+  month=jun,
+  doi={10.1145/3192366.3192396},
+  url={https://www.diag.uniroma1.it/~delia/papers/pldi18.pdf},
+  note={
+    Formalizes on-stack replacement: switching implementations of a running
+    computation, by reconstructing live values at corresponding program points.
+    Develops a compositional approach to generating the state transformations.}}
+
+@Article{Flueckiger2018,
+  author={Olivier Flückiger and Gabriel Scherer and Ming-Ho Yee and Aviral Goel and Amal Ahmed and Jan Vitek},
+  title={Correctness of Speculative Optimizations with Dynamic Deoptimization},
+  journal={Proceedings of the ACM on Programming Languages},
+  volume={2},
+  number={POPL},
+  year={2018},
+  month=jan,
+  doi={10.1145/3158137},
+  eid={49},
+  note={
+    Formal deoptimization points mapping optimized state back to source state:
+    close to Rideau's observability, for JITs.}}
+
+@InProceedings{Rideau2018Climbing,
+  author={François-René Rideau},
+  title={Climbing Up the Semantic Tower — at Runtime},
+  booktitle={Off the Beaten Track (OBT 2018), co-located with POPL 2018},
+  location={Los Angeles, CA, USA},
+  year={2018},
+  month=jan,
+  url={https://arxiv.org/pdf/2606.04034},
+  note={
+    Implementation as a partial functor from concrete to abstract via observable
+    safe points; soundness is functoriality. Extracts a runtime reflection
+    protocol from proofs of completeness, liveness and observability.}}
+
+@PhdThesis{Lyerly2019,
+  author={Robert F. Lyerly},
+  title={{Popcorn Linux}: A Compiler and Runtime for Execution Migration Between Heterogeneous-{ISA} Architectures},
+  school={Virginia Polytechnic Institute and State University},
+  year={2019},
+  url={https://vtechworks.lib.vt.edu/bitstream/handle/10919/100599/Lyerly_RF_D_2019.pdf},
+  note={
+    Describes a compiler toolchain and runtime that transfer live execution
+    between processors with different instruction sets. A concrete comparison
+    for the desktop-to-laptop migration in the opening story.}}
+
+@InProceedings{Ghemawat2023,
+  author={Sanjay Ghemawat and Robert Grandl and Srdjan Petrovic and Michael Whittaker and Parveen Patel and Ivan Posva and Amin Vahdat},
+  title={Towards Modern Development of Cloud Applications},
+  booktitle={Proceedings of the 19th Workshop on Hot Topics in Operating Systems},
+  pages={110--117},
+  publisher={ACM},
+  year={2023},
+  doi={10.1145/3593856.3595909},
+  url={https://serviceweaver.dev/assets/docs/hotos23_vision_paper.pdf},
+  note={
+    The {Service Weaver} programming model lets developers express logical
+    component boundaries independently of deployment across processes. Colocated
+    components can communicate by local calls.}}
+
+@Misc{Rideau2026,
+  author={François-René Rideau},
+  title={Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing},
+  year={2026},
+  month=dec,
+  eprint={2612.24412},
+  archiveprefix={arXiv},
+  primaryclass={cs.PL},
+  url={https://arxiv.org/abs/2612.24412},
+  note={
+    First formal publication on the three axes of reflection, generalized
+    migration and a reflective architecture based on back-computations, as
+    lifted from my unpublished thesis. Submitted to the Substrates 2027
+    workshop.}}
+
+@Misc{Rideau2026Towers,
+  author={Fran{\c{c}}ois-Ren\'e Rideau},
+  title={Towers: implementations as spans of categories, in {C}ubical {A}gda},
+  year={2026},
+  note={
+    Mechanization in Cubical Agda of the theory of implementations of chapter 3,
+    with implementations as spans of categories.}}

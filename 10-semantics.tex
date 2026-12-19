@@ -196,7 +196,7 @@ we will call this the Russell-Whitehead correspondence.
 The two correspondences have a very similar flavor and are obviously related,
 but it is not immediately clear how.
 We suspect that they can both be expressed as views of the same phenomenon
-in Game Semantics\cite{JAPARIDZE20031}:
+in Game Semantics\cite{Japaridze2003}:
 In Game Semantics,
 each proposition describes a game between two opponents,
 who respectively try to prove and disprove the proposition:
@@ -338,7 +338,7 @@ are specifically designed to model computations.
 The subset of transitions with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
 without gain (or loss) of information.
-Refinements are then implementations between such systems \cite{LamportRefinement}.
+Refinements are then implementations between such systems \cite{Lamport1996}.
 %%% XXXXX TODO: expand on refinements?
 %%% Also https://en.wikipedia.org/wiki/Vienna_Development_Method
 
@@ -611,7 +611,7 @@ sometimes, several different decompositions of the same computation
 as a concurrent computation can be useful each to prove an appropriate property.
 We'll see examples of that in sections
 \ref{ss:Concurrent Computations} and \ref{ss:Garbage Collection} below.
-As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
+As says Lamport, processes are in the eye of the beholder~\cite{Lamport1994Processes}.
 
 
 \chapter{Properties of Implementations}
@@ -619,9 +619,9 @@ As says Lamport, processes are in the eye of the beholder~\cite{PAITEOTB}.
 
 This chapter is mostly an extension
 of the formal parts of our 1999 article
-“Formalizing the Notion of Implementation” \cite{RideauFNI99},
+“Formalizing the Notion of Implementation” \cite{Rideau1999},
 and a generalization of its concept to computations with I/O.
-Most of these properties have since been mechanized in Cubical Agda~\cite{Towers2026},
+Most of these properties have since been mechanized in Cubical Agda~\cite{Rideau2026Towers},
 which led to several corrections, noted below.
 The names of properties in this chapter are the same as in that mechanization.
 There, a computation is a category whose objects are \emph{states}
@@ -863,14 +863,14 @@ we will indeed require that all diagrams involving composition of transitions sh
 For an arbitrary span of functors $A \leftarrow O \rightarrow C$,
 functoriality of both legs is given,
 and soundness is the requirement that $j$ embed the states of $O$ into those of $C$
-and be fully faithful~\cite{Towers2026}:
+and be fully faithful~\cite{Rideau2026Towers}:
 no concrete transition between observable states is omitted,
 and no two transitions or states are confused.
 Requiring only that the witnesses of observation of a same concrete state
 agree on its abstract meaning would still allow duplicate witnesses;
 the embedding excludes them.
 A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
-% TODO compare precisely with the 1999 definition of \cite{RideauFNI99}
+% TODO compare precisely with the 1999 definition of \cite{Rideau1999}
 % under these hypotheses before claiming equivalence.
 \item
 All the answers computed thanks to the implementation are correct.
@@ -931,9 +931,9 @@ When designing mission-critical systems,
 	under intended use conditions.
 
 This notion of soundness is well established under this name
-	in computational logical~\cite{PfenningH92}.
-	It has been called “safety” by Lamport~\cite{LamportSpecify}.
-	Goerigk called it “partial correctness”~\cite{VerifixHonnef95},
+	in computational logical~\cite{Hannan1992}.
+	It has been called “safety” by Lamport~\cite{Lamport1988}.
+	Goerigk called it “partial correctness”~\cite{Goerigk1995},
 	where “partial” corresponds to the fact that
 	$\Phi$ is a partial function rather than a total function.
 	Hoare's abstraction functions~\cite{Hoare1972} are the total special case,
@@ -1093,7 +1093,7 @@ of \emph{simple} transitions:
 every simple abstract transition from the meaning of $c$
 must be implemented by a simple concrete transition from $c$.
 This is how completeness is used together with observability below,
-and how it is stated in our mechanization~\cite{Towers2026}.
+and how it is stated in our mechanization~\cite{Rideau2026Towers}.
 The property defined by the diagram above, \emph{completeness for all transitions},
 is the case where every transition counts as simple;
 for given simplicity tests, the two are incomparable:
@@ -1175,7 +1175,7 @@ such as performed by a moving garbage collector, a re-optimization or a deoptimi
 or by a runtime that prepares a computation for migration.
 
 Given totality, local totality is equivalent to
-completeness together with convertibility~\cite{Towers2026}.
+completeness together with convertibility~\cite{Rideau2026Towers}.
 Indeed, local totality applied to an identity transition is convertibility,
 and applied to a representative chosen by totality yields completeness;
 conversely, to implement an abstract transition between two given representatives,
@@ -1348,7 +1348,7 @@ Because the conclusion has the same shape as the hypothesis,
 with $c_0'$, $a'$ and $c_m$ in place of $c_0$, $a$ and $c$,
 liveness can be applied again from there,
 and yields an infinite sequence of abstract progress steps along any infinite concrete run.
-Earlier versions of this definition, including in \cite{RideauClimbing2018},
+Earlier versions of this definition, including in \cite{Rideau2018Climbing},
 required the observable starting state to be the start of the run itself,
 whereas their conclusion only provides an observable state that the run went past,
 so the property could not be applied again to its own conclusion.
@@ -1362,7 +1362,7 @@ as when composing implementations by matching their observations exactly,
 liveness is not composable, for bounded intervals as well as infinite runs:
 two live implementations may keep observing states one step apart,
 so that after the first one they never observe a common state,
-and their composite is not live~\cite{Towers2026}.
+and their composite is not live~\cite{Rideau2026Towers}.
 If we look at temporal logic statements on transitions,
 liveness ensures preservation of increasing “must eventually” statements by $\Inv\Phi$:
 if after sufficient progress, the state of the abstract computation
@@ -1487,7 +1487,7 @@ This is not lock-step simulation, which, as in CompCert~\cite{Leroy2009},
 would require atomicity on both sides, one concrete step for each abstract step.
 Nor is it step completeness, whereby each designated abstract step
 is implemented by a concrete transition of arbitrary length,
-from a given representative~\cite{Towers2026}.
+from a given representative~\cite{Rideau2026Towers}.
 Strong Step Preservation implies Strong Liveness.
 
 Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
@@ -1604,7 +1604,7 @@ It is also close to the requirement of branching bisimulation
 that intermediate states preserve the branching potential of the computation~\cite{vanGlabbeek1996}.
 % TODO cite deadlock freedom.
 
-Termination soundness and dead-end freedom are independent~\cite{Towers2026}.
+Termination soundness and dead-end freedom are independent~\cite{Rideau2026Towers}.
 On the one hand, when the abstract state is terminal, dead-end freedom holds vacuously,
 yet a concrete transition may reach an invisible terminal state,
 violating termination soundness.
@@ -1721,10 +1721,10 @@ having been studied in the past,
 and believe we discovered its importance in our 1999 article
 “Formalizing the Notion of Implementation,
 as Illustrated with Concurrent Garbage Collection”
-\cite{RideauFNI99} (unpublished),
+\cite{Rideau1999} (unpublished),
 where we originally dubiously dubbed it “soundness”
 --- and called “safety” what we now call soundness,
-after Lamport~\cite{LamportSpecify}).
+after Lamport~\cite{Lamport1988}).
 This property of “observability” corresponds closely to a reachability objective
 (sometimes called “safety” in blockchain applications, but not to be confused
 with the safety properties of Lamport, which correspond to our soundness)
@@ -1735,9 +1735,9 @@ regardless of what the other players do
 % \cite{} Alacris?
 
 However, a specific variant of this property was famously discovered
-by the MIT hackers who developed ITS in the 1960s \cite{ITS15},
+by the MIT hackers who developed ITS in the 1960s \cite{Eastlake1969},
 and dubbed it “PCLSRing” (pee-cee-luser-ing);
-this discovery was described by Alan Bawden in his 1989 report \cite{PCLSRing}:
+this discovery was described by Alan Bawden in his 1989 report \cite{Bawden1989}:
 a process could stop another process and observe its state,
 and the observed process would never be in the middle of a system call;
 any ongoing system call would be either completed, or restarted,
@@ -1839,7 +1839,7 @@ at which source-level values can be correctly reported~\cite{Hennessy1982};
 the Self debugger reconstructs source-level activations
 from optimized code by dynamic deoptimization~\cite{Holzle1992},
 and deoptimization points have been formalized for speculative JIT compilers~\cite{Flueckiger2018}.
-PCLSRing backs a process up to a clean observable state~\cite{PCLSRing};
+PCLSRing backs a process up to a clean observable state~\cite{Bawden1989};
 garbage collectors and runtimes synchronize threads at safe points;
 linearization points designate the concrete states
 at which a concurrent object has an abstract meaning~\cite{Herlihy1990}.
@@ -1970,7 +1970,7 @@ is done for execution purpose only or mainly.
 
 All in all, Observability is an essential notion for implementations,
 that involves the very essence of what to implement is about.
-It was the main contribution of our 1999 article\cite{RideauFNI99}.
+It was the main contribution of our 1999 article\cite{Rideau1999}.
 
 
 %% TODO: maybe make this section its own chapter???
@@ -2364,7 +2364,7 @@ without involving externally observable input or output.
 \subsubsection{Observability as a Synchronization Primitive}
 
 In the paper in which we originally proposed
-the current formalization of implementation\cite{RideauFNI99},
+the current formalization of implementation\cite{Rideau1999},
 we explained how the computational interpretation of
 the observability property was as a synchronization primitive,
 and how it could be used to model essential phenomena
@@ -2442,8 +2442,8 @@ precise accounting,
 or any other global operation that depends on
 the high-level invariants of the system being preserved.
 The software implementation of such synchronization to a safe point
-dates back at least to the 1960s with ITS \cite{ITS15}
-and its “PCLSRing” \cite{PCLSRing}.
+dates back at least to the 1960s with ITS \cite{Eastlake1969}
+and its “PCLSRing” \cite{Bawden1989}.
 When running any kind of user-provided code,
 synchronizing to a safe point can also be a matter of security:
 if code meant to run while safety invariants are satisfied

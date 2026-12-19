@@ -195,7 +195,7 @@ then it can indeed be used as the template to
 generate migration procedures that are correct by construction.
 The many steps can to be merged,
 the intermediate representations as e.g. syntax trees
-can be deforested away\cite{Wadler1990-deforestation},
+can be deforested away\cite{Wadler1990},
 remaining virtually conceptualized,
 but never actually realized.
 The diagram for optimized migration is as follows:
@@ -552,7 +552,7 @@ they will want to share with friends on a big screen
 videos, music or games that they were previously consuming alone
 on a small screen;
 etc.
-Yet most traditional systems (with exceptions like Erlang\cite{Erlang})
+Yet most traditional systems (with exceptions like Erlang\cite{Armstrong1993})
 make it extremely hard to retrofit any kind of migration
 onto computations that weren't specifically designed to be migrated,
 and thus force enormous future costs on all successful software.
@@ -1173,7 +1173,7 @@ to worry about the persistence of some data,
 they should only have to care about its structure and meaning,
 while the system will implicitly ensure the persistence of all data objects for them.
 Orthogonal persistence is when users don't need to specify anything
-for all data objects to persist\cite{Dearle:2009:OPR:1883713.1883714}. %% \TODOcite{}
+for all data objects to persist\cite{Dearle2010}. %% \TODOcite{}
 Users and programmers might have to explicitly specify or alternate settings for persistence
 (or, sometimes, non-persistence), where performance, robustness or confidentiality matters.
 By default, though, all data is persisted without any user or programmer intervention.
@@ -1291,7 +1291,7 @@ who keep using the same underlying programming model of manual persistence.
 \subsection{The Cost of Orthogonal Persistence}
 
 Many systems have successfully implemented Orthogonal Persistence
-since as far back as the late 1970s\cite{Eumel93, Dearle:2009:OPR:1883713.1883714}.
+since as far back as the late 1970s\cite{Liedtke1993,Dearle2010}.
 Yet the feature never made it to mainstream operating systems and programming languages.
 It is interesting to speculate on the reasons they failed to reach wider use.
 
@@ -1476,9 +1476,9 @@ not just Orthogonal Persistence, but also a whole lot of other features.
 
 Erlang and its derivatives are somewhat unique in supporting
 a particularly robust style of programming,
-where failure is ubiquitously expected as a normal thing to occur \cite{failures2017},
+where failure is ubiquitously expected as a normal thing to occur \cite{Petricek2017},
 and handling these failures by killing and restarting actors
-is supported deep inside the language and its standard libraries\cite{Erlang}.
+is supported deep inside the language and its standard libraries\cite{Armstrong1993}.
 
 \subsection{The Actor Model and its Fragility}
 
@@ -1575,7 +1575,7 @@ and that the system should as matter of course be able to easily recover from th
 --- which it does by having supervisors monitor the status of some other actors,
 detect when they fail, and then thoroughly kill them and restart them.
 To elucidate the depth of the paradigm shift in this approach to software,
-see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{failures2017}.
+see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{Petricek2017}.
 
 One key mechanism to achieving this very robust style of actor programming,
 that distinguishes Erlang from about every other implementation of the actor model,

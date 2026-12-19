@@ -490,7 +490,7 @@ But these existing implementations use such techniques in an ad-hoc way,
 more as ``magic'' features than as part of a general theoretical framework.
 In the case of some implementations,
 an extensive lore about using such techniques exists
-\cite{OnLisp}, % Paul Graham's ``On Lisp''
+\cite{Graham1993}, % Paul Graham's ``On Lisp''
 whereas in the case of some techniques,
 an extensive scientific literature exists.
 \TODO{find proper citations on partial evaluation,
@@ -1085,9 +1085,9 @@ from the point of view of the abstract system being implemented by the system,
 all synchronization, locking et al. has been moved on the system side
 and is mostly invisible to the user, barring latency and hanging problems.
 \item
-The implementers of the operating system ITS \cite{ITS15}
+The implementers of the operating system ITS \cite{Eastlake1969}
 had already invented in the 1960's a design that was much improved
-as compared to systems built afterwards: PCLSRing \cite{PCLSRing}.
+as compared to systems built afterwards: PCLSRing \cite{Bawden1989}.
 Whenever a process was interrupted,
 the system was to roll-back or roll-forward any pending system call,
 so that the process would be in a meaningful state
@@ -1133,7 +1133,7 @@ but that is low-level to the programmers who use the system\xfootnote{.}
 {
 A case in point is the failure and removal
 of the thread stop and suspend primitives
-from the Java 1.2 language \cite{JavaThreadPrimitiveDeprecation}:
+from the Java 1.2 language \cite{SunMicrosystems1999}:
 these primitives were proved useless because though a thread you
 interrupted would be in an observable state
 with respect to the Java language's semantics,
@@ -1143,7 +1143,7 @@ The ``solution'' proposed by Java designers was
 to not use any interruption primitive,
 but for application developers to manually use locking and polling.
 Hence, even though some Java implementations themselves used very advanced
-tricks to implement observability internally \cite{SMLI-TR-98-70}
+tricks to implement observability internally \cite{Agesen1998}
 with respect to Java's semantics,
 these mechanisms were not available for programmers to enforce
 their own application-dependent semantics.
@@ -1195,7 +1195,7 @@ A more complicated but more efficient efficient technique
 	so its jump out into the monitor
 		instead of continuing execution as usual;
 Ogesen used such technique for synchronizing the GC
-	in the EVM implementation of Java~\cite{SMLI-TR-98-70}.
+	in the EVM implementation of Java~\cite{Agesen1998}.
 These techniques have different tradeoffs regarding
 	spending of space and time, cache coherency issues,
 	development complexity, etc.,
@@ -1219,17 +1219,16 @@ arbitrary source language and arbitrary target language
 in a concurrent setting.
 
 Many have completely formalized and verified compilers
-\cite{GuttmanWand95,Pusch_TPiH1996,PfenningH92,Curzon93FINALTR,
-	VerifixBoppard98}
+\cite{Guttman1995,Pusch1996,Hannan1992,Curzon1993,Goerigk1998}
 but only for single-threaded centralized programming models,
 in ways that do not generalize obviously to specification
 	of arbitrary parallel or distributed programs.
-Araujo~\cite{gasm97-pdp} discusses correctness of a parallel implementation
+Araujo~\cite{Araujo1997} discusses correctness of a parallel implementation
 	of Prolog, but in a monotonous logic setting
 	where he needs not bother with atomicity,
 	which is precisely the main problem of concurrent implementations.
 Lamport has developed notions of atomicity and implementation
-	for concurrent systems~\cite{LamportIPC,LamportRefinement},
+	for concurrent systems~\cite{Lamport1986,Lamport1996},
 but his single-universe formalism isn't immediately suitable
 	to specify higher-order systems,
 	even less metaprogramming or compilation.
@@ -1432,7 +1431,7 @@ focuses on finding a program that fits the given specification
 (going from abstract to concrete).
 
 Abstract Interpretation,
-or equivalently static typing \cite{CousotPOPL97},
+or equivalently static typing \cite{Cousot1997},
 is usually used to prove some properties about programs,
 or to eliminate whole categories of bugs.
 In traditional settings,
@@ -1608,7 +1607,7 @@ After a failure, a consistent state for the data must be recovered,
 and even when loss of recent modifications is allowed
 (see Optimistic Evaluation below in section \ref{ssec:Optimistic Evaluation}),
 the loss should be contained and not corrupt innocent other data.
-\cite{Eumel93}
+\cite{Liedtke1993}
 Our framework for studying the properties of implementations in general
 and fault tolerance in particular allows
 to capture the essence of the ACID test of databases.
@@ -1679,7 +1678,7 @@ Indeed, desktop computers equipped with popular operating systems crash daily,
 and even servers may crash once in a while because of a power failure,
 a hardware malfunction, a low-probability software bug,
 or leakage of some software-managed resource.
-It has been remarked \cite{TRAM} that
+It has been remarked \cite{Nelson2000} that
 together with disk-based transaction protocol,
 the addition of a simple battery-backed ``Transactional RAM'' (TRAM)
 to hold transaction journals could considerably enhance the latency
@@ -1741,7 +1740,7 @@ and processes may start computing based on this modification.
 But if a fault occurs, we'll realize that the underlying implementation
 $\Psi$ isn't really as advanced as the user
 may have thought it was\footnote{
-Jochen Liedtke \cite{Eumel93} tells that
+Jochen Liedtke \cite{Liedtke1993} tells that
 this has actually been used as a feature:
 on a computer running the persistent system Eumel,
 considering the five minutes of average latency
@@ -1793,7 +1792,7 @@ This leads us to how observability can be considered a synchronization principle
 \section{Garbage Collection}
 \label{ssec:GC}
 
-Garbage collection~\cite{GCFAQ,UPGCTR}, or ``GC'',
+Garbage collection~\cite{Chase1996,Wilson1992}, or ``GC'',
 is a technique used for automatic memory management
 when implementing typed high-level languages
 whose programming model involves a dynamically evolving graph of objects.
@@ -1943,7 +1942,7 @@ In a concurrent system, this means that all threads
 may be stopped in an observable state, hence,
 observability of mutator threads with respect to the heap invariants,
 as discussed in our section above (\ref{ssec:Concurrent Implementations})
-on Concurrent Implementations \cite{RScheme,SMLI-TR-98-70,RideauFNI99}.
+on Concurrent Implementations \cite{RScheme,Agesen1998,Rideau1999}.
 Observability thus appears as an essential property of implementations
 so as to soundly combine multiple concurrent activities.
 Note that if the GC invariants are weak enough,
@@ -2304,7 +2303,7 @@ metaprograms may look ``inside'' the functions being processed,
 whereas their functional arguments remain opaque to higher-order functions.
 To illustrate this point, here is a list of general ideas for metaprograms,
 each with a simple type.
-This list was taken from our earlier article \cite{RideauMPFAS99}.
+This list was taken from our earlier article \cite{Rideau1999Metaprogramming}.
 Note that other taxonomies than the below
 have been proposed for metaprograms \cite{taxonomymeta},
 based on XXX
@@ -2442,12 +2441,12 @@ Compiler-building tools.
 \section{Internal Extension}
 
 \TODO{
-Incremental building of DSLs. \cite{ShiversLL96}
+Incremental building of DSLs. \cite{Shivers1996}
 
 Object systems built as internal extensions
-to LISP \cite{AMOP}, FORTH \cite{Mops}.
+to LISP \cite{Bobrow1991}, FORTH \cite{Mops}.
 
-Paul Graham's On Lisp \cite{OnLisp}.
+Paul Graham's On Lisp \cite{Graham1993}.
 CLOS, MEXP, Screamer, etc.
 
 FORTH: Mops, OpenBoot; low-level and non-standard.
@@ -2480,7 +2479,7 @@ however, we do not claim that ``reflection'' is enough
 to ever reach the end of such a process;
 we only suggest that it may be necessary early on.
 
-John Harrison ... in systems of formal logic \cite{harrison-reflection}.
+John Harrison ... in systems of formal logic \cite{Harrison1995}.
 Lev Balishev \cite{Balishev-Provability-and-Reflection}.
 
 Linear logic as combinators for monadic computing systems.
@@ -2496,7 +2495,7 @@ The issue of source code reification.
 KWOTE.
 
 Internal semantic reification of functional objects
-\cite{RideauRNDLC99}.
+\cite{Rideau1999Reflection}.
 Must loose one restriction among the following...
 Be actually lower-level than advertised, and/or include non-determinism.
 
@@ -2523,7 +2522,7 @@ A semi-formal discussion of reflection
 and its relationship with source codpe availability
 can be found in our 1999 paper
 ``Metaprogramming and Free Availability of Sources''
-\cite{RideauMPFAS99}.}
+\cite{Rideau1999Metaprogramming}.}
 
 Same reflective self-reference viewed at various meta levels:
 base, meta, meta-meta;
@@ -2555,14 +2554,14 @@ eval in current local env?
 
 Self-Observation, Self-Modification
 incompatibility between correctness, completion, and determinism
-\cite{RideauRNDLC99}.
+\cite{Rideau1999Reflection}.
 }
 
 \section{Procedural Reflection}
 
 \TODO{
 Tower model: 3Lisp, etc.
-Graph model: PLISP \cite{PLISP9x}
+Graph model: PLISP \cite{Kaer1998}
 }
 
 Maintenance and partiality.
@@ -2647,7 +2646,7 @@ Does not exist yet.
 
 \TODO{Fcite Curry
 }
-self-fulfilling completeness of reflective systems \cite{RideauRNDLC99}
+self-fulfilling completeness of reflective systems \cite{Rideau1999Reflection}
 \TODO{
 XXX contact specialist of computability about that
 }
@@ -2655,7 +2654,7 @@ XXX contact specialist of computability about that
 \section{Beyond Computability}
 
 \TODO{
-\cite{RideauMPFAS99}
+\cite{Rideau1999Metaprogramming}
 
 Peter Wegner...
 
@@ -2691,7 +2690,7 @@ Such models could be checked, albeit at a some non-negligible cost,
 against real-life software development practices in various companies,
 from a software engineering point of view.
 }
-Matthias Felleisen \cite{eppl91}
+Matthias Felleisen \cite{Felleisen1991}
 
 The possibility of implementing Haskell in C, and conversely,
 does not the least imply that both languages be of equivalent expressive power.
@@ -2821,10 +2820,10 @@ How to express side effects???
 reification principle: ``if you can enclose it, you can reify it''.
 }
 
-%\nocite{BM79}
-%\nocite{ACL2}
-%\nocite{Metaconnaissance}
-%\nocite{CMTN88}
+%\nocite{Boyer1979}
+%\nocite{Kaufmann1997}
+%\nocite{Pitrat1990}
+%\nocite{Howe1988}
 %\nocite{SPIKE_Reflection}
 %\nocite{}
 \TODO{
@@ -3709,7 +3708,7 @@ et sont déjà largement connues,
 pourquoi ont-elles suscité si peu d'intérêt
 relativement aux autres techniques~?
 %
-Dans un article précédemment publié \cite{RideauMPFAS99},
+Dans un article précédemment publié \cite{Rideau1999Metaprogramming},
 nous avons établi qu'un facteur politique
 jouait fortement contre l'investissement dans ces techniques:
 la P.I., ``Propriété Intellectuelle'', qui,

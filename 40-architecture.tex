@@ -1273,14 +1273,14 @@ by changing their back-computation that handles this aspect of their configurati
 
 \subsection{Requirement for Migration}
 
-%% \cite{abadi1999protection}
-%% \cite{Longley96logicalfull}
+%% \cite{Abadi1999}
+%% \cite{Longley1996}
 
 For migration to be possible and meaningful,
 computations must all have a clear opaque bottom:
 (1) it must be perfectly clear what the bottom is; and
 (2) the bottom must be totally opaque, such programs above cannot see below.
-This requirement is known semi-formally as \emph{Full Abstraction} \cite{abadi1999protection}.
+This requirement is known semi-formally as \emph{Full Abstraction} \cite{Abadi1999}.
 
 The reason for the requirement of a full abstraction is that
 in presence of migration, what's ``below'' can change at runtime;
@@ -1315,7 +1315,7 @@ the implementation indeed fulfills the high-level contract for the objects
 without exposing any backdoor, then indeed these primitives enabled the developer
 to write full abstractions.
 
-Computability Logic\cite{JAPARIDZE20031} is a general purpose formalism based on Game Semantics,
+Computability Logic\cite{Japaridze2003} is a general purpose formalism based on Game Semantics,
 that generalizes at the same time classical logic, linear logic, and constructive logic.
 It distinguishes several kinds of quantifiers that other formalisms don't,
 including a notion of \emph{blind} quantifiers wherein the strategies under the quantifier
@@ -1381,8 +1381,8 @@ but (at least at this time) not for migration at runtime.
 
 \subsection{Full Abstraction as Security}
 
-%%% \cite{abadi1999protection}
-%%% \cite{Longley96logicalfull}
+%%% \cite{Abadi1999}
+%%% \cite{Longley1996}
 
 Every violation of some abstraction \emph{is} a security risk
 and every security risk \emph{is} violation of some abstraction:
@@ -1754,7 +1754,7 @@ A static implementation could not adapt to a variable execution context
 from user to user, machine to machine, day to day, hour to hour, minute by minute.
 Note that this is what the Borg scheduler or Kubernetes scheduler do
 at the level of granularity of virtual computers
-within a distributed system\cite{Burns:2016:BOK:2930840.2890784},.
+within a distributed system\cite{Burns2016},.
 We argue that the same principle can be generalized and automatized
 at a finer level of granularity.
 
@@ -2056,7 +2056,7 @@ And of course, Robustness and Fragility.
 
 This tradition is notably at odds with the currently mainstream way
 of thinking of computing in terms of
-programming languages\cite{Gabriel:2012:SPL:2384592.2384611, }.
+programming languages\cite{Gabriel2012}.
 % in recent popular books by Nassim Nicholas Taleb ???
 % http://donellameadows.org/archives/dancing-with-systems/ ????? Not really, yet?
 % http://www.systemdynamics.org/what-is-s/
@@ -2168,7 +2168,7 @@ Yet it is possible to think rationally about such choices to make better choices
 What more, even ``making choices at random'' presupposes a random distribution,
 and thus a framing of the questions that matter.
 Framing the questions in a different way,
-based on a different \bydef{paradigm} \cite{Gabriel:2012:SPL:2384592.2384611},
+based on a different \bydef{paradigm} \cite{Gabriel2012},
 can lead to very different distribution of questions and of ``random'' answers.
 He who controls what questions are considered relevant may have more influence on the outcome
 than those who make the individual decisions based on the paradigm.

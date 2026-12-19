@@ -130,20 +130,20 @@ Only, the scripture $y=\Qt{($\phi$ $x$)}$ above is misleading at best
 \subsection{Background History}
 
 While partial functions are of common use in recursion theory
-\cite{CoriLascar,Smullyan:RTMM93},
-and have been cleanly expressed in formal systems \cite{Definedness},
+\cite{Cori1993,Smullyan1993},
+and have been cleanly expressed in formal systems \cite{Feferman1995},
 non-deterministic functions as such have been mostly ignored,
 to the point that the word ``function'' is generally understood
 only for deterministic functions.
 
 We can trace back the explicit formal use of {\nondet}
 in a programming language to John McCarthy's
-ambiguity operator \cite{McCarthy-basis},
+ambiguity operator \cite{McCarthy1963},
 although it looks like people involved in
-Algorithmic Information Theory \cite{LiVitanyi}
+Algorithmic Information Theory \cite{Li1998}
 have long studied {\nondetic} Turing-Machines and suches.
 An interesting review of the use of {\nondet} in algebraic frameworks
-was made by Meldal and Walicki \cite{MeldalWalicki95}.
+was made by Meldal and Walicki \cite{Meldal1995}.
 
 As far as actual computational systems go,
 it looks like there is a taboo against breaking
@@ -156,7 +156,7 @@ since traditional monoprocessors are intrinsically deterministic.
 However, non-determinism does appear
 	in even the most formalized programming language standards,
 where for instance, the order of evaluation of arguments is not specified
-	\cite{R5RS}, \cite{ANSIC}.
+	\cite{Kelsey1998}, \cite{ANSIC}.
 However, languages challenging the usual
 	imperative, functional, or ``object-oriented''
 	single-threaded programming paradigms
@@ -164,14 +164,14 @@ have developed an approach to {\nondet} as being a fact of life.
 So is it with the Logic Programming paradigm
 	as found in languages such as Prolog, Oz, Mercury,
 	or in the portable CommonLISP extension Screamer
-	\cite{Screamer-PEINCL}.
+	\cite{Siskind1993}.
 So is it with Rewrite Logic \cite{Kirchner,Meseguer}.
 So is it with asynchronous programming,
-	in distributed systems \cite{PICT, Jocaml}
+	in distributed systems \cite{PICT,Jocaml}
 	or even just interrupt-based input/output.
 \TODO{ Dijkstra's THE \cite{Dijkstra-THE} ???}
 
-In a previous paper \cite{RideauRNDLC99},
+In a previous paper \cite{Rideau1999Reflection},
 we studied how partial functions and non-determinism
 were essential concepts in the study of reflective systems.
 

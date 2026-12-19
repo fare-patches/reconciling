@@ -47,6 +47,10 @@ The repository is self-contained: the style files and bibliography that
 used to come from `fare/texstuff/`, and the rules that used to come from
 `fare/Rules.make`, are included.
 
+The bibliography is in `thesis.bib`, which holds exactly the works cited,
+each with a meaningful note, keyed `Name2099` and sorted by year then key.
+Works not cited yet are in `extra.bib`: move an entry over when citing it.
+
 
 Dependencies
 ------------

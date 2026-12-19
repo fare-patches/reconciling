@@ -42,7 +42,7 @@ properties previously dubbed “safety” and “soundness” in early drafts.
 \item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”.
 \item Identifying code instrumentations as the opposites of natural transformations.
-\item Later, while mechanizing these properties in Cubical Agda~\cite{Towers2026},
+\item Later, while mechanizing these properties in Cubical Agda~\cite{Rideau2026Towers},
 fixing the definitions of liveness and bounded liveness,
 which used to require the observation to be on the run itself,
 so that the properties could not be applied again to their own conclusions;
@@ -303,7 +303,7 @@ and logical systems are used to reason about computer programs.
 
 A universal meta-computing system, is thus one where programs and programmers
 can see code as data, and data as code.
-A little bit of theory\cite{Goedel1931,Turing1936}
+A little bit of theory\cite{Godel1931,Turing1936}
 shows that in any sufficiently expressive \emph{base} formal system
 (where any system capable of expressing simple arithmetics suffices),
 it is always possible to go from data to code
@@ -322,12 +322,12 @@ but it is also less fragile as the programming language evolves.
 
 Reflection is the instrumental device relied upon
 by the very foundational works of
-Kurt Gödel\cite{Goedel1931} and Alan Turing\cite{Turing1936},
+Kurt Gödel\cite{Godel1931} and Alan Turing\cite{Turing1936},
 that started both modern logic and modern computer science in the 1930s.
-In the 1960s, John McCarthy's LISP programming language\cite{McCarthy-recursive}
+In the 1960s, John McCarthy's LISP programming language\cite{McCarthy1960}
 led to the discovery of simple and cheap ways of
 manipulating and evaluating program representations.
-Brian Cantwell Smith's 1982 thesis\cite{ProceduralReflectionPL}
+Brian Cantwell Smith's 1982 thesis\cite{Smith1982}
 made explicit the thinking \emph{about} reflection in Programming Languages.
 
 These days, not only Lisp dialects,
@@ -397,7 +397,7 @@ It was introduced specifically in Computer Science to mean software generation b
 in his influential thesis \emph{Meta-Programming: A Software Production Method}\TODOcite{1977}.
 Finally, the general use of the prefix “meta” was made popular to a wider public
 including Computer Scientists and beyond by Douglas Hofstadter's Pulitzer-award-winning works
-\emph{Gödel, Escher, Bach} \cite{GEB79} and \emph{Metamagical Themas}\TODOcite{}.
+\emph{Gödel, Escher, Bach} \cite{Hofstadter1979} and \emph{Metamagical Themas}\TODOcite{}.
 
 
 \subsection{Representation}
@@ -461,7 +461,7 @@ when $b$ is a first-class value and no further context is necessary to go from r
 Reflection is the phenomenon of self-reference within a system of the system itself,
 that then plays the role both of meta system and base system.
 There can be reflection without explicit representation,
-as Brian Cantwell Smith insists in his seminal thesis\cite{ProceduralReflectionPL}:
+as Brian Cantwell Smith insists in his seminal thesis\cite{Smith1982}:
 a system may behave in ways that refer to its own behavior,
 without involving a representation of that behavior as well-defined first-class “symbolic” entity
 that is explicitly manipulated by the system.
@@ -485,7 +485,7 @@ but the verb \emph{absorb} is used for that (and also for somewhat different use
 Further, Cantwell Smith layers each layer of meta computation notionally \emph{above}
 the base layer that it reflects — a convention followed by much of subsequent literature\TODOcite{}.
 
-Wand and Friedman \cite{WF84,WF86} in their efforts to clarify Cantwell Smith's work,
+Wand and Friedman \cite{Friedman1984,Wand1986} in their efforts to clarify Cantwell Smith's work,
 define the verbs \emph{reify} and \emph{reflect} as inverses:
 A program may \emph{reify} the state of its base-level computation,
 including second-class information such as environment and continuation,
@@ -505,7 +505,7 @@ Now, which is reification and which is reflection is neither obvious nor context
 and the same pair of functions can sometimes be viewed both ways.
 
 Consider the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
-following Kiselyov and Shan\cite{ccshan-oleg-implicit-configurations}.
+following Kiselyov and Shan\cite{Kiselyov2004}.
 Kiselyov and Shan seem to themselves follow the Wand and Friedman nomenclature for reify and reflect
 (though they do not cite them), with the point of view that
 type-level programming is some compile-time meta-level for generating
@@ -550,7 +550,7 @@ yet it will clarify the relationship between software elements
 when many programmers might otherwise be confused when “reflection” or “meta” are involved,
 where previous usages may have been ambiguous, confusing, or conflicting with one another.
 We call them the three axes of reflection:
-evaluation stages, implementation layers and control planes~\cite{Rideau2026Creators}.
+evaluation stages, implementation layers and control planes~\cite{Rideau2026}.
 
 \subsection{Evaluation Stages}
 \label{ss:Evaluation Stages}
@@ -709,7 +709,7 @@ To describe this phenomenon, I propose that
 We call \bydef{interpretation} the process of taking a low-level (state of the) \bydef{hypo-program}
 and computing the high-level (state of the) \bydef{hyper-program} that it
 \bydef{implements}, \emph{represents}, \emph{denotes}, \emph{means}, or otherwise corresponds to.
-As Cantwell Smith notes\cite{ProceduralReflectionPL},
+As Cantwell Smith notes\cite{Smith1982},
 this is well-established meaning of the word \emph{interpretation}
 though one different from the also well-established meaning used previously when discussing
 interpreters as ante-programs. The two meanings while related are different enough
@@ -876,7 +876,7 @@ sometimes seen in the literature\TODOcite{}.
 We couldn't see a definition of these notions that multiple authors agree on,
 nor a formalization that would give them an objective meaning.
 % Indirectly related to the “spatial” and “temporal” dimensions of reflection
-% in \cite{Tanter03partialbehavioral}.
+% in \cite{Tanter2003}.
 
 Finally note that since we introduce in this thesis the concept of these three axes of “meta”,
 other works in the field of reflection should not be expected to use a compatible nomenclature at all.

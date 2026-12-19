@@ -78,7 +78,7 @@ implicit arguments  that can usually be omitted and inferred from the context.
 Also note that in the actual Agda library \Qt{categories},
 the \Qt{State} type is actually called \Qt{Obj} (and its level \Qt{o}),
 following the mathematical terminology of objects and morphisms;
-in the Cubical Agda library used by our mechanization~\cite{Towers2026},
+in the Cubical Agda library used by our mechanization~\cite{Rideau2026Towers},
 they are \Qt{ob} and \Qt{Hom[\_,\_]}.
 
 The Agda definition also includes logical laws,
@@ -1609,7 +1609,7 @@ arbitrarily elaborate static flow analysis of the program behavior.
 % TODO: see Tabareau at FOAL 2011, which relates AOP and 2-categories
 
 An interesting case of multiple programming
-with multiple abstraction levels is {\AOP} \cite{AOP1997},
+with multiple abstraction levels is {\AOP} \cite{Kiczales1997},
 where the multiple levels are used not for software analysis,
 but for software synthesis.
 
@@ -1691,7 +1691,7 @@ except at the meta-level (the ante-stage, in our nomenclature):
 the aspect weaver is a constraint solving logic metaprogram.
 And indeed, custom {\AOP} systems can be built quite effectively
 by writing ante-programs in a suitable
-logic programming framework \cite{DeVolder98}.
+logic programming framework \cite{DeVolder1998}.
 What our approach suggests is a way that aspect constraints can be formalized,
 to enable reasoning about correctness proofs
 for logical properties of aspect-oriented programs.
@@ -1730,7 +1730,7 @@ That's $U_1$, $A$ in the diagram,
 but of course, there is no limit to how many levels and sub-levels
 could be considered instead,
 and $A$ is a false top because no finitely describable system
-can encode all the true logical properties of the computation\cite{Goedel1931}.
+can encode all the true logical properties of the computation\cite{Godel1931}.
 
 Below are lower levels of abstractions,
 that add more details that the programmer doesn't usually care about
@@ -1930,7 +1930,7 @@ And that's $D$.
 When writing a new program ``from scratch'',
 then $S$ is initially the empty program
 --- Ehud Shapiro indeed formalized the idea of synthesizing programs
-as \emph{debugging the empty program} \cite{Algorithmic-Program-Debugging}.
+as \emph{debugging the empty program} \cite{Shapiro1983}.
 But when developing a program, at most points,
 $S$ is a previous iteration of the program and $S'$ the next,
 where $D$ itself is approximated in a series of iterations

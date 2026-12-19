@@ -65,7 +65,7 @@ links: build.dir
 
 #common: contents.tex bibliography.tex abstract.tex resume.tex
 COMMONTEX = build/fareframe.sty build/faretex.sty build/fare.sty \
-	build/fare.bib build/out.tex
+	build/thesis.bib build/out.tex
 ENGLISHTEX = thesis.tex \
 	00-front.tex 01-abstract.tex 02-resume.tex 03-contents.tex \
 	05-introduction.tex 10-semantics.tex 20-protocol.tex \
