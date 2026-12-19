@@ -908,7 +908,7 @@ to the concrete computation;
 \bydef{liveness} and its many variants are properties that tell
 how progress in the concrete computation guarantees progress
 in the abstract computation.
-\bydef{co-liveness} and its many variants are properties that tell
+\bydef{termination soundness} and its many variants are properties that tell
 how termination in the concrete computation guarantees termination
 in the abstract computation.
 We will use them as benchmarks to illustrate how our formalism
@@ -1091,9 +1091,8 @@ whereby the abstract user can specify an abstract arrow as a “direction” in 
 and the concrete computation must be able to compute “in that direction”,
 but need not stop exactly at the tip of that arrow:
 instead the concrete computation may go “past” this tip as it keeps computing,
-and only stop some time after;
-how far it stops after the target may be controlled by a subset $A^s$ of $A$
-in which that extra step is constrained to remain.
+and only stop some time after,
+by an overshoot that is not otherwise constrained.
 The corresponding diagram is as follows:
 \thfig{\prefixCompleteness}
 
@@ -1103,7 +1102,10 @@ the upper implementation is observable,
 and the lower implementation is complete for the simple transitions
 by which the upper implementation recovers an observation:
 the lower overshoot is brought back to an upper observable state,
-and the requested prefix survives in the composite.
+and the requested prefix survives in the composite:
+\thfig{\prefixCompletenessComposition}
+Only the recovery suffix from $m''$ to $m'''$ needs to be simple;
+neither overshoot does.
 Without upper observability, composition can fail even when both implementations are total,
 since the lower implementation may overshoot to a state that is unobservable above.
 
@@ -1206,7 +1208,13 @@ whereas their conclusion only provides an observable state that the run went pas
 so the property could not be applied again to its own conclusion.
 For a stronger property where observable states do lie on the run, see Strong Liveness below.
 
-Liveness is a composable property.
+Liveness composes when implementations are stacked with staggered observations,
+the lower implementation providing progress in the middle computation
+according to a criterion that the upper implementation accepts.
+Requiring the observations of the two implementations to coincide
+can lose progress, on finite intervals as well as on infinite runs:
+the two implementations may each keep observing states one step apart,
+yet never observe a common state after the first one~\cite{Towers2026}.
 If we look at temporal logic statements on transitions,
 liveness ensures preservation of increasing “must eventually” statements by $\Inv\Phi$:
 if after sufficient progress, the state of the abstract computation
@@ -1242,7 +1250,11 @@ both before and after, so that the property can be applied again from $c_0'$ and
 (NB: in the subadditive case, we have to modify the sentence above so that
 $l_a$ is universally quantified rather than existentially quantified.)
 
-Bounded liveness is composable, given matching notions of length.
+Bounded liveness composes likewise, with staggered observations,
+choosing for the lower implementation an output length
+that meets the input length required by the upper implementation.
+The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
+not to the lag from $c_0$ to $c$.
 Bounded liveness implies liveness where progressing corresponds to
 an arrow having strictly positive length.
 
@@ -1263,7 +1275,9 @@ when $C$ is a sequential (single threaded) computation,
 where you prove that the implementation will spontaneously
 reach observable “safe points” at which e.g. garbage collection may happen.
 
-Strong Liveness is a composable property.
+Strong Liveness composes with exact matches of observations,
+given a progress criterion for the middle computation shared by both implementations,
+and it implies Liveness.
 On the other hand, Strong Liveness will not usually be preserved when considering
 the product of two computations (i.e. running two or more computations in parallel),
 whereas Liveness will.
@@ -1284,7 +1298,13 @@ contains an observable arrow the meaning of which has length at least $l_a$.
 Bounded Strong Liveness assumes that the concrete computation's arrows are finitely generated
 by a set of \bydef{atomic} arrows.
 
-Bounded Strong Liveness is a composable property and trivially implies Strong Liveness.
+Two readings of the bound must be distinguished:
+counting the progressing transitions of a segment,
+or measuring the length of their composite.
+Since progressing transitions compose,
+a segment may also be presented as a single transition,
+in which case only its two endpoints are candidates for the observation.
+Bounded Strong Liveness implies Strong Liveness.
 
 
 \subsubsection{(Bounded) Strong Step Preservation}
@@ -1294,30 +1314,32 @@ Bounded Strong Liveness is a composable property and trivially implies Strong Li
 assuming that we have notions of “atomic” computations for $A$ as well as for $C$,
 and requiring that the arrow from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
 This is useful for straightforward implementations of “virtual machines”.
-Strong Step Preservation is a composable property and trivially implies Strong Liveness.
+Strong Step Preservation implies Strong Liveness.
 
 Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
 with a static time bound.
-Bounded Strong Step Preservation is a composable property and trivially implies
+Bounded Strong Step Preservation implies
 Strong Step Preservation and Bounded Strong Liveness.
+Unlike the other properties of this section, these two have not been mechanized,
+and we have not established under which hypotheses they compose.
 
 
-\subsection{Co-Liveness and its variants}
+\subsection{Termination Soundness and its variants}
 
 \subsubsection{Yet another family of properties}
 
 Liveness and its variants provided guarantees that the abstract computation makes progress
 when the concrete computation makes progress;
-co-liveness provides guarantees that the abstract computation terminates
+termination soundness provides guarantees that the abstract computation terminates
 when the concrete computation terminates.
-Co-liveness complements liveness:
+Termination soundness complements liveness:
 liveness says that concrete computations are relevant when they keep making progress;
-co-liveness says that concrete computations are relevant when they stop making progress.
+termination soundness says that concrete computations are relevant when they stop making progress.
 
 
-\subsubsection{Co-Liveness}
+\subsubsection{Termination Soundness}
 
-We'll call \bydef{Co-Liveness} the property according to which
+We'll call \bydef{Termination Soundness} (called \emph{co-liveness} in earlier drafts) the property according to which
 if a concrete evaluation terminates, then it is observable,
 and its meaning also terminates in the abstract computation.
 
@@ -1325,15 +1347,15 @@ Here, terminates means that there are no progressing arrows starting from where 
 A concrete evaluation here is any concrete arrow starting from an observable node.
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
-for co-liveness as defined above.
-However, the (equivalent) contraposition of co-liveness could almost be a simple diagram:
+for termination soundness as defined above.
+However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
 it says that if there is a progressing abstract arrow from the meaning of a concrete node,
 then a progressing concrete arrow starting from that node
 must either have progressing arrows that continue it, or it must be observable.
 If we devised some way of representing negation, or at least negation of a simple existential,
 or disjunction, or higher-order diagrams, we could represent the property and/or its contraposition.
 But we will leave devising such a graphical representations as an exercise for the reader.
-Instead, we will find variants of co-liveness that do possess simple yet interesting diagrams
+Instead, we will find variants of termination soundness that do possess simple yet interesting diagrams
 in our formalism.
 
 
@@ -1358,10 +1380,10 @@ In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
 
-Dead-end freedom alone does not imply co-liveness:
+Dead-end freedom alone does not imply termination soundness:
 when the meaning $a$ of $c$ is terminal, dead-end freedom says nothing,
 yet a concrete transition from $c$ may still reach a terminal state that is not observable.
-Co-liveness instead follows from observability and progress preservation (see below),
+Termination soundness instead follows from observability and progress preservation (see below),
 \emph{assuming that $C^0$ reflects observation},
 i.e. that if there is an arrow from $c'$ to $c''$
 in the non-progressing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
@@ -1425,18 +1447,30 @@ Progress preservation as such isn't composable, because
 if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
 then you can make progress in $C$ thanks to the implementation in $D$,
 but that isn't enough to guarantee progress in $A$.
-Considering the subset of observable states as part of the invariant to preserve,
-as $A,O$-progress preservation composed with $O,O'$-progress preservation,
-solves the problem of reaching an observable endpoint, but not that of the choice of transition.
+There are two independent obstructions.
+First, the lower implementation may make progress in $C$
+to a state that the upper implementation does not observe,
+skipping over the state it does observe.
+Second, even when every state of $C$ is observable,
+the lower implementation may choose a different transition than the upper one.
 For instance, suppose the middle computation $C$ can make progress from a state either to $b$,
-with a meaning that makes progress in $A$, or to $b'$, with a meaning that does not;
-every state of $C$ being observable.
+with a meaning that makes progress in $A$, or to $b'$, with a meaning that does not.
 The upper implementation preserves progress, choosing $b$;
 the lower implementation also preserves progress, choosing $b'$;
 yet the composite makes no progress in $A$.
-Composition holds if, in addition, the upper implementation reflects progress:
+
+Either of two hypotheses suffices for composition.
+One is that the lower implementation is complete for progressing transitions:
+it then realizes exactly the transition chosen by the upper implementation.
+The other is that the upper implementation also reflects progress,
 every progressing transition of $C$ between observable states
-means a progressing transition of $A$.
+meaning a progressing transition of $A$,
+and that the lower implementation preserves progress
+to states that the upper implementation observes.
+Whichever transition the lower implementation chooses
+then lifts to the upper implementation
+(in our setting, where observable states form a full subcategory),
+and its meaning makes progress.
 
 
 \subsection{Observability}
@@ -1453,7 +1487,7 @@ Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
 We saw above that, combined with progress preservation,
-it implies co-liveness when non-progressing arrows reflect observation,
+it implies termination soundness when non-progressing arrows reflect observation,
 and dead-end freedom when non-progressing arrows cannot disable abstract progress.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
@@ -1508,7 +1542,7 @@ which limits the analogy).
 
 Note however that the notion of progress used with Observability
 is often different from the notion of progress used in other contexts
-(e.g. as used for Liveness or Co-Liveness):
+(e.g. as used for Liveness or Termination Soundness):
 often, when considering Liveness, a wide view of state and I/O is considered,
 where any change to any aspect of the computation is considered as progressing;
 by contrast, often, when considering Observability,

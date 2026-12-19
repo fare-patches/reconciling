@@ -119,7 +119,7 @@ to the language of their choice:
 what matters is that the computational content of
 the functions in our protocol will remain the same:
 one function returns the domain of an arrow,
-another function advances a computation, etc.
+another function makes a computation progress, etc.
 Thus, our initial specification will have made it possible
 to identify a coherent set of functions
 that can be used together to express things not previously possible.
@@ -333,7 +333,7 @@ it would be that meta-language's regular function type \Qt{x -> y}.
 Notice also how the signature for \Qt{run} says nothing about
 when that function stops.
 It may return immediately without effecting any transition
-and without advancing in any way.
+and without making progress in any way.
 It may never return, vainly trying to complete a computation
 that loops forever and never stops.
 It may return an intermediate step, stopping after a while for whatever reason.
@@ -341,88 +341,78 @@ Or it may run the computation to completion until it returns with a result.
 While the informal contract of the function may be to
 run until either the program completes or some meaningful interruption happens,
 the current type does not say anything;
-a model of what advancing, completing or interrupting means
+a model of what making progress, completing or interrupting means
 is necessary to improve on that type.
 
 
-\subsubsection{Advancing Protocol}
+\subsubsection{Progress Protocol}
 
 We can express progress in running the computation
-with some notion of advancing, as per section \ref{ss:Progress}.
-We can formalize this notion with functions that can decide
-whether an arrow is advancing or non-advancing,
-and whether a node is done or not-done, where it is done
-if and only if there is no advancing arrow with it as domain:
+with some notion of progress, as per section \ref{ss:Progress}.
+We can formalize this notion with a function that can decide
+whether an arrow makes progress or stutters:
 
 \begin{agda}
-  advancing? : ∀ {A B} (A ⇒ B) → Bool
-  done? : (A : Node) → Bool
+  isProgress? : ∀ {A B} (A ⇒ B) → Bool
 \end{agda}
 
-For reasoning, we can define the following predicates:
+For reasoning, we can define the following predicates,
+where a node is \Qt{Enabled} if some progress is possible from it,
+and \Qt{Terminal} if none is:
 
 \begin{agda}
-  advancing : ∀ {A B} (A ⇒ B) → Set a
-  advancing f = (advancing? f ≡ true)
-  not-advancing : ∀ {A B} (A ⇒ B) → Set a
-  not-advancing f = (advancing? f ≡ false)
-  done : ∀ {A B} (A ⇒ B) → Set a
-  done f = (done? f ≡ true)
-  not-done : ∀ {A B} (A ⇒ B) → Set a
-  not-done f = (done? f ≡ true)
+  isProgress : ∀ {A B} (A ⇒ B) → Set a
+  isProgress f = (isProgress? f ≡ true)
+  isStuttering : ∀ {A B} (A ⇒ B) → Set a
+  isStuttering f = ¬ (isProgress f)
+  Enabled : Node → Set (n ⊔ a)
+  Enabled A = ∃₂ (λ {B : Node} (f : A ⇒ B) → isProgress f)
+  Terminal : Node → Set (n ⊔ a)
+  Terminal A = ¬ (Enabled A)
 \end{agda}
 
-The following laws hold for \Qt{advancing}:
+The following laws hold for \Qt{isProgress}:
 
 \begin{agda}
-  advancing-absorbsˡ : ∀ {A B} {f : A ⇒ B} advancing f
-                        {C} {g : C ⇒ A} → advancing (f ∘ g)
-  advancing-absorbsʳ : ∀ {A B} {f : A ⇒ B} advancing f
-                        {C} {g : B ⇒ C} → advancing (g ∘ f)
-  identity-not-advancing : ∀ {A} → ¬ (advancing (id A))
+  transˡ : ∀ {A B C} (f : A ⇒ B) (g : B ⇒ C) → isProgress g → isProgress (g ∘ f)
+  transʳ : ∀ {A B C} (f : A ⇒ B) (g : B ⇒ C) → isProgress f → isProgress (g ∘ f)
+  idIsNotProgress : ∀ {A} → ¬ (isProgress (id {A}))
 \end{agda}
 
-And the following law relates \Qt{advancing} and \Qt{done}:
-
-\begin{agda}
-  done-iff-cannot-advance :
-     ∀ {A} (done A) ↔ ∀ {B} (ar : A ⇒ B) → (not-advancing ar)
-\end{agda}
-
-Then we can specify the functions \Qt{step} and \Qt{advance} as follows,
-where \Qt{step} (wherever it is defined) deterministically advances one step,
-whereas \Qt{advance} (wherever provided) non-deterministically advances some unspecified amount,
+Then we can specify the functions \Qt{step} and \Qt{progress} as follows,
+where \Qt{step} (wherever it is defined) deterministically makes one step of progress,
+whereas \Qt{progress} (wherever provided) non-deterministically makes some unspecified amount of progress,
 depending on the particulars of the implementation, on interruptions, etc.,
 which side-effects are represented using the meta-language arrow \Qt{⇢}:
 
 \begin{agda}
   step : (A : Node) →
-    ∃₂ (λ {B : Node} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
-  advance : (A : Node) ⇢
-    ∃₂ (λ {B : Node} (ar : A ⇒ B) → (done A) ⊎ (advancing ar))
+    ∃₂ (λ {B : Node} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
+  progress : (A : Node) ⇢
+    ∃₂ (λ {B : Node} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
 \end{agda}
 
 The simplified API function in a non-dependent setting
-would make advancing and done runtime predicates returning a boolean,
+would make progress and terminality runtime predicates returning a boolean,
 and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
-  &advancing? : Arrow → Bool
-  &done? : Node → Bool
+  &isProgress? : Arrow → Bool
+  &isTerminal? : Node → Bool
   &step : Node → Arrow
-  &advance : Node ⇢ Arrow
+  &progress : Node ⇢ Arrow
 \end{agda}
 
 
 \subsubsection{Evaluation}
 
-Given the notions of advancing and done above,
+Given the notions of progress and terminal states above,
 we can define a function with the following type,
-that will keep running and advancing the computation
-until it completes and reaches a state where it is done:
+that will keep running the computation and making progress
+until it completes and reaches a terminal state:
 
 \begin{agda}
-  eval : (A : Node) ⇢ ∃₂ (λ {B : Node} (ar : A ⇒ B) → done B)
+  eval : (A : Node) ⇢ ∃₂ (λ {B : Node} (f : A ⇒ B) → Terminal B)
 \end{agda}
 
 The extracted API function would simply have the following type:
@@ -431,7 +421,7 @@ The extracted API function would simply have the following type:
   &eval : Node ⇢ Arrow
 \end{agda}
 
-Note how \Qt{\&run}, \Qt{\&advance} and \Qt{\&eval} have the same type:
+Note how \Qt{\&run}, \Qt{\&progress} and \Qt{\&eval} have the same type:
 without dependent types, the three cannot be distinguished at compile-time
 merely from their signature;
 what distinguishes them is the logical guarantees about the result they return;
@@ -649,11 +639,11 @@ the corresponding functions would be:
 \begin{agda}
   !run : State ⇢ State
   !step : State ⇢ State
-  !advance : State ⇢ State
+  !progress : State ⇢ State
   !eval : State ⇢ State
 \end{agda}
 
-The previous functions \Qt{\&run}, \Qt{\&step}, \Qt{\&advance}, \Qt{\&eval}
+The previous functions \Qt{\&run}, \Qt{\&step}, \Qt{\&progress}, \Qt{\&eval}
 could then be seen as instrumented variants that do not effect the changes
 but capture them into an arrow with some variant of \Qt{instrument},
 only simulating the computation.
@@ -719,20 +709,20 @@ given what's in black, i.e. the abstract node $a$,
 we can deduce what's in blue, i.e. the concrete node $c$,
 with the constraint that $a = \Phi(c)$.
 In Agda, we can formalize it as
-a total function \Qt{totally-implement-∙} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
+a total function \Qt{splitTotal} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
 with an additional law:
 
 \begin{agda}
-  totally-implement-∙ : Abstract.Node → Concrete.Node
-  totally-implement-∙-left-inverse-of-interpret :
+  splitTotal : Abstract.Node → Concrete.Node
+  splitTotalInterprets :
     ∀ {a : Abstract.Node} {c : Concrete.Node}
-    (totally-implement-∙ a = c) → (c interpret.↦ a)
+    (splitTotal a = c) → (c interpret.↦ a)
 \end{agda}
 
 It can be extracted as follows, dropping the corresponding law:
 
 \begin{agda}
-  &totally-implement-∙ : &Abstract.Node → &Concrete.Node
+  &splitTotal : &Abstract.Node → &Concrete.Node
 \end{agda}
 
 But it suggests that even without totality, you probably want a partial function:
@@ -776,25 +766,25 @@ given what's in black, i.e. a concrete node $c$ that interprets into abstract no
 and an abstract arrow $f$ from $a$ to some $a'$,
 we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some node $c'$,
 with the constraint that $f = \Phi(g)$.
-In other words, we have total function \Qt{completely-implement-⇒} from
+In other words, we have total function \Qt{completeAll} from
 \Qt{Concrete.Node} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
 
 \begin{agda}
-  completely-implement-⇒ :
+  completeAll :
     ∀ (c : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} (a Abstract.⇒ a') →
       ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
-  completely-implement-⇒-left-inverse-of-interpret :
+  completeAllInterprets :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f completely-implement-⇒.⤇ g) → (g interpret.⤇ f)
+      (f completeAll.⤇ g) → (g interpret.⤇ f)
 \end{agda}
 
 Omitting proofs and implicit arguments that can be deduced from the explicit ones,
 it can be extracted more simply as:
 
 \begin{agda}
-  &completely-implement-⇒ : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+  &completeAll : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 
@@ -848,41 +838,41 @@ can also have weaker variants ending with \Qt{↛} or \Qt{⇢},
 that we'll omit.
 
 \begin{agda}
-  fully-implement-⇒ :
+  splitLocallyTotal :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
       (c Concrete.⇒ c'))
-  fully-implement-⇒-left-inverse-of-interpret :
+  splitLocallyTotalInterprets :
     ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
       {c interpret.↦ a} {c' interpret.↦ a'}
       {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f fully.↦ g) → (g interpret.⤇ f)
+      (f splitLocallyTotal.↦ g) → (g interpret.⤇ f)
 
-  &fully-implement-⇒ :
+  &splitLocallyTotal :
     &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
 We now see how we could deduce Completeness from Strong Completeness,
 the conjunction of Local Totality and Totality.
 The computational content of it would be equivalent
-to defining \Qt{\&completely-implement-⇒} as follows:
+to defining \Qt{\&completeAll} as follows:
 
 \begin{agda}
-  &completely-implement-⇒ c f =
-    let c' = &totally-implement-∙ (&codomain f) in &fully-implement-⇒ c c' f
+  &completeAll c f =
+    let c' = &splitTotal (&codomain f) in &splitLocallyTotal c c' f
 \end{agda}
 
 And then we see that if there are any
 non-deterministic choices in implementation,
 this will be very inefficient when the choices made
-for \Qt{c' = (\&totally-implement-∙ (\&codomain f))}
+for \Qt{c' = (\&splitTotal (\&codomain f))}
 don't match those made for \Qt{c},
-whereas an efficient implementation of \Qt{\&completely-implement-⇒}
+whereas an efficient implementation of \Qt{\&completeAll}
 could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
 determine the choices made in \Qt{c'}.
 Implementing Completeness via Strong Completeness is over-constraining \Qt{c'}
 without taking into account the information in \Qt{c} and \Qt{f};
-and \Qt{\&totally-implement-∙} can be much more expensive than implementing \Qt{f}
+and \Qt{\&splitTotal} can be much more expensive than implementing \Qt{f}
 by following steps from a previously computed implementation \Qt{c}.
 
 
@@ -894,22 +884,25 @@ Recall the diagram:
 \thfig{\liveness}
 
 A direct formalization goes something like this,
-assuming an appropriate definition for \Qt{StrictMonotonicFunction}:
+assuming an appropriate definition for \Qt{StrictMonotonicFunction},
+where \Qt{r.upTo m} is the composite of the first \Qt{m} transitions of the run \Qt{r},
+and where the observation \Qt{c₀} lags behind the start \Qt{c} of the run by \Qt{d},
+as the new observation \Qt{c₀'} lags behind \Qt{r m} by \Qt{e}:
 
 \begin{agda}
   liveness :
-    ∀ {c : StrictMonotonicFunction ℕ.< Concrete.advancing}
-      {a : Abstract.Node} {c₀ : Concrete.Node}
-      {0 c.↦ c₀} {c₀ interpret.↦ a}
-      ∃₂ (λ (c' c'' : Concrete.Node) →
-      ∃₂ (λ (n : ℕ) (n c.↦ cₙ) →
-      ∃₂ (λ (f : c Concrete.⇒ c') (g : c' Concrete.⇒ cₙ) →
+    ∀ {a : Abstract.Node} {c₀ c : Concrete.Node} {c₀ interpret.↦ a}
+      (d : c₀ Concrete.⇒ c)
+      {r : StrictMonotonicFunction ℕ.< Concrete.isProgress} {0 r.↦ c} →
+      ∃₂ (λ (m : ℕ) (c₀' : Concrete.Node) →
+      ∃₂ (λ (k : c₀ Concrete.⇒ c₀') (e : c₀' Concrete.⇒ r m) →
       ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
-      ∃ (λ (c' interpret.↦ a') →
-      (f interpret.⤇ h))))))
+      ∃ (λ (c₀' interpret.↦ a') →
+      (k interpret.⤇ h) × Abstract.isProgress h ×
+      (e Concrete.∘ k ≡ r.upTo m Concrete.∘ d)))))
 \end{agda}
 
-Now, positting an infinite sequence of advancing concrete steps isn't very constructive;
+Now, positing an infinite sequence of progressing concrete steps isn't very constructive;
 in other words, its computational contents aren't very usable:
 first, no one is going to actually provide an infinite sequence of transitions as reified input;
 second, unless in practice there's a small enough bound on \Qt{n},
@@ -918,39 +911,39 @@ Still the property being weak is a good criterion to reject as less-than-general
 implementations that do \emph{not} possess the property.
 
 However, a more useful point of view is to realize that
-this infinite sequence of advancing concrete steps is to be understood
+this infinite sequence of progressing concrete steps is to be understood
 not as reified progress that the meta-level can coldly reason about,
 but reflected progress that the meta-level is experiencing in all its side-effectful glory:
 something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{→}.
 Formally, it would look like that, where the dashed arrow is analogous to
-that of \Qt{advance} in subsection \ref{sss:Running Computations}:
+that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
-  advance-abstract-computation :
+  live :
     ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a} ⇢
       ∃₂ (λ (c' c'' : Concrete.Node) →
-      ∃₂ (λ (f : c Concrete.advance.↦ c') (g : c' Concrete.⇒ c'') →
+      ∃₂ (λ (f : c Concrete.progress.↦ c') (g : c' Concrete.⇒ c'') →
       ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
       ∃ (λ (f interpret.⤇ h) →
-      a Abstract.advance.↦ a'))))
+      Abstract.isProgress h))))
 \end{agda}
 
-The formula above just says that you can achieve an abstract advance from \Qt{a}
+The formula above just says that you can achieve abstract progress from \Qt{a}
 (the final term of the dependent product)
 by a meta-level computation (the first, dashed, arrow, after the hypotheses)
 starting from a concrete implementation of the abstract computation.
 The extracted interface is then simply as follows,
-a way to emulate the abstract computation's \Qt{\&Abstract.\&advance}
+a way to emulate the abstract computation's \Qt{\&Abstract.\&progress}
 just by acting on the concrete computation:
 
 \begin{agda}
-  &advance-abstract-computation : &Concrete.Node ⇢ &Concrete.Arrow
+  &live : &Concrete.Node ⇢ &Concrete.Arrow
 \end{agda}
 
 The implicit contract (lost during extraction) being that
-the result implements an advance in the concrete computation
+the result implements progress in the concrete computation
 that goes past (a concrete arrow that interprets as)
-an advance in the abstract computation.
+progress in the abstract computation.
 
 \subsubsection{Variants of Liveness}
 
@@ -962,23 +955,19 @@ than we're interested in putting for that purpose,
 and we're leaving it as an exercise to the reader:
 you need to equip your operational semantics with some kind of additive measure
 and/or set of atomic computation arrows, and assert
-that an adequate advance in the abstract computation can be achieved
-through a sufficient advance in the concrete computation.
+that adequate progress in the abstract computation can be achieved
+through sufficient progress in the concrete computation.
 Interestingly, though, when you extract the computational content of these properties,
 you still get the same type after erasing the logical part of the contract:
 
 \begin{agda}
-  &advance-abstract-computation-in-bounded-time :
-    &Concrete.Node ⇢ &Concrete.Arrow
-  &advance-abstract-computation-to-observable-point :
-    &Concrete.Node ⇢ &Concrete.Arrow
-  &advance-abstract-computation-to-observable-point-in-bounded-time :
-    &Concrete.Node ⇢ &Concrete.Arrow
-  &step-abstract-computation-in-bounded-time :
-    &Concrete.Node ⇢ &Concrete.Arrow
+  &boundedLive : &Concrete.Node ⇢ &Concrete.Arrow
+  &stronglyLive : &Concrete.Node ⇢ &Concrete.Arrow
+  &boundedStronglyLive : &Concrete.Node ⇢ &Concrete.Arrow
+  &boundedStrongStepPreserving : &Concrete.Node ⇢ &Concrete.Arrow
 \end{agda}
 
-It's just that your advance variants have slightly different requirements and guarantees
+It's just that these variants have slightly different requirements and guarantees
 attached to both the abstract and concrete computations under consideration,
 with respect to real-time bounds, coherence, synchronization.
 For all its weakness, the virtue of Liveness is to embody
@@ -986,42 +975,42 @@ the common spirit of these many properties, their common computational content,
 precisely without imposing any overly specific guarantee.
 
 
-\subsection{Co-Liveness Protocol}
+\subsection{Termination Soundness Protocol}
 
-Co-liveness was not expressible as a diagram in our simple language of diagrams,
+Termination soundness was not expressible as a diagram in our simple language of diagrams,
 because that language cannot directly deal with
 either negation or logical disjunction,
-and therefore couldn't express either the done predicate
-or its relationship with advancing.
+and therefore couldn't express either the predicate of being terminal
+or its relationship with progress.
 (That language of diagrams could of course be extended
 to support one kind of logical ``or'' or another,
 but that's a different issue).
 The logical language of Agda has no such limitation, and
-it can express co-liveness simply as follows,
-where \Qt{done} is the same as in subsection \ref{sss:Running Computations}:
+it can express termination soundness simply as follows,
+where \Qt{Terminal} is the same as in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
-  done-means-done :
+  terminationSound :
     ∀ (c c' : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
-    (c Concrete.⇒ c') Concrete.done c →
-    ∃₂ (λ (a' : Abstract.Node) {c' interpret.↦ a'} → Abstract.done a')
+    (c Concrete.⇒ c') → Concrete.Terminal c' →
+    ∃₂ (λ (a' : Abstract.Node) {c' interpret.↦ a'} → Abstract.Terminal a')
 \end{agda}
 
 Here is a case where there is no computational contents to extract:
-co-liveness is a promise made that a logical constraint is respected,
+termination soundness is a promise made that a logical constraint is respected,
 which leaves nothing to express when you drop logical constraints.
-It just means that the function \Qt{\&Concrete.\&done},
+It just means that the function \Qt{\&Concrete.\&isTerminal?},
 when it returns \Qt{true} on a node that results from running the computation,
 ensures that that node has an observable meaning
-for which \Qt{\&Abstract.\&done} also returns \Qt{true}
-(and itself satisfies the specification for being \Qt{done}).
+for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
+(and itself satisfies the specification for being \Qt{Terminal}).
 
 %\TODO{more...}
 
 \subsubsection{Progress Preservation}
 
 We'll skip dead-end freedom, which was a conceptual stepping stone
-from co-liveness to observability but on its own
+from termination soundness to observability but on its own
 is a bit too complex to formalize, and its computational contents
 accordingly awkward to use.
 Instead, we will directly extract the computational contents
@@ -1033,24 +1022,24 @@ The diagram for progress preservation was as follows:
 It can be formalized as follows:
 
 \begin{agda}
-  advance-abstract-computation-if-possible :
+  progressPreserving :
     ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
-    {a' : Abstract.Node} {f : a Abstract.⇒ a'} (Abstract.advancing f) →
+    {a' : Abstract.Node} {f : a Abstract.⇒ a'} (Abstract.isProgress f) →
     ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
     ∃₂ (λ {c'' interpret.↦ a''} {h : a Abstract.⇒ a''} →
     ∃ (λ {g interpret.⤇ h} →
-    Abstract.advancing h)))
+    Abstract.isProgress h)))
 \end{agda}
 
 But in the end, the extraction has the same type as for liveness:
 given a concrete node for which the abstract computation isn't done,
 return a concrete arrow from that node that has an abstract meaning
-that is advancing the abstract computation.
+that makes progress in the abstract computation.
 As usual the subtle difference in meaning is left implicit
 in the poorer extraction target type system.
 
 \begin{agda}
-  &advance-abstract-computation-if-possible : &Concrete.Node → &Concrete.Arrow
+  &progressPreserving : &Concrete.Node → &Concrete.Arrow
 \end{agda}
 
 
@@ -1063,30 +1052,30 @@ has the following diagram:
 It can be formalized as follows:
 
 \begin{agda}
-  observe :
+  observable :
     ∀ {c : Concrete.Node} {a : Abstract.Node} {c interpret.↦ a}
     (c' : Concrete.Node) {f : c Concrete.⇒ c'} →
-    ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
+    ∃₂ (λ (c'' : Concrete.Node) (g : c' Concrete.⇒ c'') →
     ∃₂ (λ (a'' : Abstract.Node) {h : a Abstract.⇒ a''} →
-    ∃ (λ (not-advancing g) →
+    ∃ (λ (Concrete.isStuttering g) →
     (g Concrete.∘ f) interpret.⤇ h)))
 \end{agda}
 
 Its computational contents can then be reduced to the following:
 
 \begin{agda}
-  &observe : &Concrete.Node → &Concrete.Arrow
+  &observable : &Concrete.Node → &Concrete.Arrow
 \end{agda}
 
 The function takes a concrete node \Qt{c'}
-and returns a non-advancing transition arrow \Qt{g}
+and returns a stuttering transition arrow \Qt{g}
 from \Qt{c'} to an observable state \Qt{c'{}'}.
 
 Note how we're not passing any of \Qt{c} or \Qt{a} or \Qt{f} as parameters,
 or returning any of \Qt{a'{}'} or \Qt{h}, anymore than the correctness proofs:
 we assume that they are part of the prerequisite logical constraints
 excised during the extraction.
-Indeed, in practice we assume that the protocol function \Qt{\&observe}
+Indeed, in practice we assume that the protocol function \Qt{\&observable}
 will only be called on a node \Qt{c'} that is indeed
 the interrupted intermediate state of a computation;
 and we assume the returned values are correct.
@@ -1095,7 +1084,7 @@ We can then define the following utility functions:
 
 \begin{agda}
   &observe.∙ : &Concrete.Node → &Concrete.Node
-  &observe.∙ c = (&Concrete.&codomain (&observe c))
+  &observe.∙ c = (&Concrete.&codomain (&observable c))
 
   &observe.⇒ : &Concrete.Arrow → &Concrete.Arrow
   &observe.⇒ f = (&observe.∙ (&Concrete.&codomain f)) &Concrete.∘ f
@@ -1105,7 +1094,7 @@ We can then define the following utility functions:
 \Qt{\&observe.⇒} takes a concrete arrow \Qt{f} from an observable node \Qt{c}
 to an arbitrary node \Qt{c'}, and returns
 an arrow from \Qt{c} to an observable state \Qt{c'{}'}
-that is the composition of a non-advancing transition arrow \Qt{g} with \Qt{f}.
+that is the composition of a stuttering transition arrow \Qt{g} with \Qt{f}.
 
 \subsection{Variants of Observability}
 
@@ -1115,7 +1104,7 @@ Bounded Observability, or Strong Observability.
 Formalizing them logically will require a lot of additional formalism,
 such as a definition of correct program,
 or a notion of length for concrete computations,
-and some specific notion of advancing
+and some specific notion of progress
 that may differ from that used in other contexts.
 We leave this formalization as an exercise to the reader who cares.
 In the end, all these logical variants involve passing as extra arguments
@@ -1126,7 +1115,7 @@ all these these extra arguments and results disappear,
 and the function signature remains:
 
 \begin{agda}
-  &observe-variant : &Concrete.Node → &Concrete.Arrow
+  &observableVariant : &Concrete.Node → &Concrete.Arrow
 \end{agda}
 
 In the end, all these variants of Observability correspond to
@@ -1167,12 +1156,12 @@ from the concrete ones:
 
 \begin{agda}
   &Abstract.&perform.∙ : &Abstract.Node → State
-  &Abstract.&perform.∙ a = &Concrete.&perform.∙ (&represent.∙ a)
+  &Abstract.&perform.∙ a = &Concrete.&perform.∙ (&splitTotal a)
 
   &Abstract.&perform.⇒ : &Abstract.Arrow → State ⇢ State
-  &Abstract.&perform.⇒ a s =
-    let c = (&represent.∙ s) in
-      &Concrete.&perform.⇒ (&represent.⇒ c s) c
+  &Abstract.&perform.⇒ f s =
+    let c = (&Concrete.&simulate.∙ s) in
+      &Concrete.&perform.⇒ (&completeAll c f) s
 
   &Abstract.&simulate.∙ : State → &Abstract.Node
   &Abstract.&simulate.∙ s = &interpret.∙ (&Concrete.&simulate.∙ s)
@@ -1187,15 +1176,15 @@ Then we can lift the \Qt{\&run} and sibling functions:
 \begin{agda}
   &Abstract.&run : &Abstract.Node ⇢ &Abstract.Arrow
   &Abstract.&run a =
-    &interpret.⇒ (&observe.⇒ (&Concrete.&run (&represent.∙ a)))
+    &interpret.⇒ (&observe.⇒ (&Concrete.&run (&splitTotal a)))
 
   &Abstract.&step : &Abstract.Node ⇢ &Abstract.Arrow
   &Abstract.&step a =
-    &interpret.⇒ (&advance-abstract-computation-one-step-in-bounded-time (&represent.∙ a))
+    &interpret.⇒ (&boundedStrongStepPreserving (&splitTotal a))
 
-  &Abstract.&advance : &Abstract.Node ⇢ &Abstract.Arrow
-  &Abstract.&advance a =
-    &interpret.⇒ (&observe.⇒ (&advance-abstract-computation (&represent.∙ a)))
+  &Abstract.&progress : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&progress a =
+    &interpret.⇒ (&observe.⇒ (&live (&splitTotal a)))
 
   &Abstract.&eval : &Abstract.Node ⇢ &Abstract.Arrow
   &Abstract.&eval s =
@@ -1208,7 +1197,7 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
 
 \begin{agda}
   !observe : State ⇢ State
-    !observe = &Concrete.&perform.⇒ (&observe (&Concrete.&simulate.∙ s)) s
+  !observe s = &Concrete.&perform.⇒ (&observable (&Concrete.&simulate.∙ s)) s
 
   &Abstract.!run : State ⇢ State
   &Abstract.!run s = !observe (&Concrete.!run s)
@@ -1216,13 +1205,13 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
   &Abstract.!step : State ⇢ State
   &Abstract.!step s =
     &Concrete.&perform
-      (&step-abstract-computation-in-bounded-time (&Concrete.&simulate.∙ s)) s
+      (&boundedStrongStepPreserving (&Concrete.&simulate.∙ s)) s
 
-  &Abstract.!advance : State ⇢ State
-  &Abstract.!advance s = (&advance-abstract-computation
+  &Abstract.!progress : State ⇢ State
+  &Abstract.!progress s =
     !observe
       (&Concrete.&perform
-        (&advance-abstract-computation (&Concrete.&simulate.∙ s)) s)
+        (&live (&Concrete.&simulate.∙ s)) s)
 
   &Abstract.!eval : State ⇢ State
   &Abstract.!eval s = &Concrete.!eval s
@@ -1440,7 +1429,7 @@ equivalent to the meaning source program, and
 \emph{rewrite} the program into one that can be most efficiently translated
 to machine code that the computer can actually run.
 From the point of view of the compiler specification,
-these rewrites can be seen as non-advancing arrows
+these rewrites can be seen as stuttering arrows
 mutually relating all starting nodes
 in each equivalence class of the computation:
 the compiler may pick any of these semantic-preserving ``optimization'' rewrites
