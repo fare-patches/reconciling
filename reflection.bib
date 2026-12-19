@@ -37,7 +37,9 @@
   doi={10.1007/BF00289507},
   note={Abstraction functions:
     a concrete data structure implements an abstract one
-    if operations commute with the abstraction map.}
+    if operations commute with the abstraction map.
+    The abstraction function is defined only on representations that satisfy an invariant:
+    the earliest form of partiality in the upward direction.}
 }
 
 @Article{Lipton1975,
@@ -52,6 +54,23 @@
   doi={10.1145/361227.361234},
   note={Conditions under which sequences of concrete steps
     may be treated as one atomic abstract step.}
+}
+
+@InProceedings{Cousot1977,
+  author={Patrick Cousot and Radhia Cousot},
+  title={Abstract Interpretation: A Unified Lattice Model for Static Analysis
+         of Programs by Construction or Approximation of Fixpoints},
+  booktitle={Conference Record of the Fourth ACM Symposium
+             on Principles of Programming Languages (POPL 1977)},
+  editor={Robert M. Graham and Michael A. Harrison and Ravi Sethi},
+  publisher={ACM},
+  year={1977},
+  month=jan,
+  pages={238--252},
+  location={Los Angeles, California},
+  doi={10.1145/512950.512973},
+  note={Abstraction and concretization as a Galois connection.
+    Partiality is absorbed by the lattice structure rather than modeled directly.}
 }
 
 @Article{Milner1977,
@@ -132,7 +151,9 @@
   location={Saarbrücken, Germany},
   doi={10.1007/3-540-16442-1_14},
   note={Forward and backward simulations are jointly complete
-    for data refinement; abstraction functions alone are not.}
+    for data refinement; abstraction functions alone are not.
+    Generalizes data refinement from functions to relations;
+    the authors note that the results extend to compiler correctness.}
 }
 
 @Article{Morris1987,
@@ -157,6 +178,19 @@
     every open physical system implements every finite automaton:
     the triviality challenge for theories of implementation.}
 }
+
+@Article{Robinson1988,
+  author={Edmund Robinson and Giuseppe Rosolini},
+  title={Categories of Partial Maps},
+  journal={Information and Computation},
+  year={1988},
+  volume={79},
+  number={2},
+  pages={95--130},
+  note={A partial map is a span whose left leg is a monomorphism, belonging to a chosen class.
+    The standard answer to why implementations are spans.}
+}
+% Robinson1988: DOI not found; DBLP confirms volume, number and pages.
 
 @Article{Wand1988,
   author={Mitchell Wand and Daniel P. Friedman},
@@ -206,6 +240,20 @@
     where internal τ-steps are unobservable.}
 }
 
+@TechReport{He1990,
+  author={Jifeng He and C. A. R. Hoare},
+  title={Data Refinement in a Categorical Setting},
+  institution={Oxford University Computing Laboratory, Programming Research Group},
+  type={Technical Monograph},
+  number={PRG-90},
+  year={1990},
+  month=nov,
+  url={https://www.cs.ox.ac.uk/files/3413/PRG90.pdf},
+  note={Data refinement by natural transformation and by simulation.
+    The closest precedent for treating implementations categorically;
+    check what it already covers before claiming novelty.}
+}
+
 @Article{Herlihy1990,
   author={Maurice P. Herlihy and Jeannette M. Wing},
   title={Linearizability: A Correctness Condition for Concurrent Objects},
@@ -231,8 +279,11 @@
   pages={253--284},
   doi={10.1016/0304-3975(91)90224-P},
   url={https://lamport.azurewebsites.net/pubs/abadi-existence.pdf},
+  month=may,
   note={Refinement mappings are complete only with
-    history and prophecy variables; the key completeness result.}
+    history and prophecy variables; the key completeness result.
+    Internal steps map to stuttering steps:
+    a totalizing alternative to leaving mid-step states without abstract meaning.}
 }
 
 @InProceedings{Holzle1992,
@@ -318,6 +369,20 @@
         Demonstrates how logical protection boundaries can survive physical colocation.}
 }
 
+@Article{Lynch1995,
+  author={Nancy Lynch and Frits Vaandrager},
+  title={Forward and Backward Simulations, Part {I}: Untimed Systems},
+  journal={Information and Computation},
+  year={1995},
+  month=sep,
+  volume={121},
+  number={2},
+  pages={214--233},
+  doi={10.1006/inco.1995.1134},
+  note={A unified account of refinements, forward and backward simulations,
+    and history and prophecy relations, with soundness and completeness results.}
+}
+
 @Article{Chalmers1996,
   author={David J. Chalmers},
   title={Does a Rock Implement Every Finite-State Automaton?},
@@ -359,6 +424,43 @@
   location={Aalborg, Denmark},
   doi={10.1007/BFb0055109},
   note={Recasts full abstraction as a criterion for secure compilation.}
+}
+
+@Book{BackvonWright1998,
+  author={Ralph-Johan Back and Joakim von Wright},
+  title={Refinement Calculus: A Systematic Introduction},
+  series={Graduate Texts in Computer Science},
+  publisher={Springer},
+  year={1998},
+  doi={10.1007/978-1-4612-1674-2},
+  note={Systematic presentation of the refinement calculus
+    on lattice theory and higher-order logic.}
+}
+
+@Book{MacLane1998,
+  author={Saunders Mac Lane},
+  title={Categories for the Working Mathematician},
+  edition={2nd},
+  series={Graduate Texts in Mathematics},
+  volume={5},
+  publisher={Springer},
+  year={1998},
+  doi={10.1007/978-1-4757-4721-8},
+  note={Standard reference for faithful and full functors and slice categories.}
+}
+
+@Article{Cockett2002,
+  author={J. Robin B. Cockett and Stephen Lack},
+  title={Restriction Categories {I}: Categories of Partial Maps},
+  journal={Theoretical Computer Science},
+  year={2002},
+  volume={270},
+  number={1--2},
+  pages={223--259},
+  doi={10.1016/S0304-3975(00)00382-0},
+  note={Axiomatizes partiality algebraically, by a restriction operator
+    giving each map the idempotent of its domain of definition,
+    and shows the result equivalent to categories of partial maps.}
 }
 
 @InProceedings{Bracha2004,
@@ -415,7 +517,10 @@
   doi={10.1145/1538788.1538814},
   url={https://xavierleroy.org/publi/compcert-CACM.pdf},
   note={CompCert: simulation-based compiler correctness,
-    preserving trace properties but not hyperproperties.}
+    preserving trace properties but not hyperproperties.
+    Simulation diagrams allow stuttering under a decreasing measure.
+    The implementation relation is proved once, at compile time,
+    and is not available to the running program.}
 }
 
 @Article{Clarkson2010,
@@ -430,6 +535,21 @@
   url={https://www.cs.cornell.edu/fbs/publications/Hyperproperties.pdf},
   note={Expanded journal version of the CSF 2008 paper.}
 }
+
+@InProceedings{Carbonneaux2014,
+  author={Quentin Carbonneaux and Jan Hoffmann and Tahina Ramananandro and Zhong Shao},
+  title={End-to-End Verification of Stack-Space Bounds for {C} Programs},
+  booktitle={Proceedings of the 35th ACM SIGPLAN Conference
+             on Programming Language Design and Implementation (PLDI 2014)},
+  publisher={ACM},
+  year={2014},
+  month=jun,
+  doi={10.1145/2594291.2594301},
+  note={Verified compilers usually guarantee only executions that do not exhaust resources.
+    This work bounds stack usage at the source level, so that the guarantee covers
+    the machine code: resource exhaustion handled as an addition, not a foundation.}
+}
+% Carbonneaux2014: pages not found.
 
 @InProceedings{Clarkson2014,
   author={Michael R. Clarkson and Bernd Finkbeiner and Masoud Koleini and Kristopher K. Micinski and Markus N. Rabe and César Sánchez},
@@ -473,8 +593,12 @@
   pages={595--608},
   location={Mumbai, India},
   doi={10.1145/2676726.2676975},
+  editor={Sriram K. Rajamani and David Walker},
   note={CertiKOS: systems as stacks of layer interfaces
-    related by contextual refinement; close to a semantic tower.}
+    related by contextual refinement; close to a semantic tower.
+    A general theory of towers of implementations, for verification:
+    the layers are composed at proof time and collapsed into one binary,
+    with no runtime access to the intermediate abstract states.}
 }
 
 @InProceedings{Jung2015,

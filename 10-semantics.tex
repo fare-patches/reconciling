@@ -384,7 +384,7 @@ is equivalent to abstraction interpretation.
 \label{ss:Abstract Interpretation}
 
 Our notion of Implementation is directly related
-to Abstract Interpretation \cite{CouCou77};
+to Abstract Interpretation \cite{Cousot1977};
 in fact, in a way they are categorical opposite:
 i.e. they are very same phenomenon,
 but considered from the opposite direction,
@@ -733,6 +733,10 @@ The pair $(\phi, j)$ is a span of functors;
 when $j$ is moreover surjective on objects,
 it is an anafunctor from $C$ to $A$ in the sense of Makkai~\cite{Makkai1996},
 see also Roberts~\cite{Roberts2012}.
+A span whose leg into $C$ is a monomorphism is the standard presentation
+of a partial map from $C$ to $A$~\cite{Robinson1988},
+whose structure restriction categories axiomatize~\cite{Cockett2002};
+He and Hoare already studied data refinement in a categorical setting~\cite{He1990}.
 The logical \emph{introduction rule} for such a diagram would look like this:
 
 \thfig{\implementationxIII}
@@ -880,6 +884,8 @@ An implementation with fixed-precision integers that silent wraps
 	and may yield wrong results when initial conditions
 	imply too large numbers during computation.
 Note that soundness does not mandate termination.
+Verified compilers likewise only guarantee executions that do not exhaust resources,
+unless resource bounds are established separately~\cite{Carbonneaux2014}.
 It only mandates that in case of termination or legal observation,
 	the implementation must yield a correct result.
 It is always sound (according to this definition)
@@ -1055,8 +1061,11 @@ with two differences:
 transitions are morphisms identified by their effects, rather than single steps;
 and the concrete transition may be arbitrarily long,
 with no requirement that the two computations proceed in lock step.
-% TODO compare with data refinement and its forward and backward simulations (He1986),
-% the refinement calculus (Back1978, Morgan1994), and certified layers (Gu2015).
+Data refinement relates abstract and concrete computations
+by forward and backward simulations, which are together complete~\cite{He1986,Lynch1995};
+the refinement calculus orders programs and specifications by refinement~\cite{Back1978,BackvonWright1998};
+and certified abstraction layers compose such refinements into towers of implementations,
+at proof time only~\cite{Gu2015}.
 
 \subsubsection{Totality}
 
@@ -1104,8 +1113,7 @@ must be reversible inside the system.
 
 
 Local totality is the fullness of $\phi$ as a functor
-(not to be confused with the fullness of the inclusion $j$, which soundness requires).
-% TODO cite Mac Lane for full functors.
+(not to be confused with the fullness of the inclusion $j$, which soundness requires)~\cite{MacLane1998}.
 
 \subsubsection{Convertibility}
 
