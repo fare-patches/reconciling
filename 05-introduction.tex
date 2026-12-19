@@ -42,7 +42,7 @@ properties previously dubbed “safety” and “soundness” in early drafts.
 \item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”.
 \item Identifying code instrumentations as the opposites of natural transformations.
-\item Later, while mechanizing these properties in Cubical Agda~\cite{Towers2026},
+\item Later, while mechanizing these properties in Cubical Agda~\cite{Rideau2026Towers},
 fixing the definitions of liveness and bounded liveness,
 which used to require the observation to be on the run itself,
 so that the properties could not be applied again to their own conclusions;
@@ -123,7 +123,7 @@ more than any one developer can hold in his mind,
 much less possibly understand.
 However, one powerful way that software is kept simple enough
 for developers to be able to handle at all, a small piece at a time,
-is to decompose it into \bydef{semantic towers}\TODOcite{}, %% ??? Racket? What before it?
+is to decompose it into \bydef{semantic towers}~\cite{Smith1984,Wand1988,Amin2018}, %% ??? Racket? What before it?
 wherein each layer is the implementation of
 some more abstract level of computation using some more concrete level of computation.
 
@@ -149,7 +149,7 @@ are actually made of smaller instructions seen by the actual hardware digital ci
 These digital circuits are implemented as transistors in terms of analog electrical circuits.
 The analog electrical circuits are implemented in terms of quantum mechanics.
 This quantum mechanics might be implemented by God in terms of his own digital physics computer
-à la Ed Fredkin\TODOcite{}, though any access to that level of abstraction
+à la Ed Fredkin~\cite{Fredkin1990}, though any access to that level of abstraction
 would be out of reach of mere humans.
 Many more abstraction levels may exist above, below, or in the middle,
 that were omitted in the list above,
@@ -207,7 +207,7 @@ but often developers still have to deal mentally with a lot of abstraction level
 at which they receive scant feedback from such runtimes.
 Developers have to develop models of the software in their brain,
 that (pending any significant improvement to the capacities of the human brain)
-remain limited to a increasingly small portion of the software written
+remain limited to an increasingly small portion of the software written
 as software gets more sophisticated.
 
 
@@ -303,7 +303,7 @@ and logical systems are used to reason about computer programs.
 
 A universal meta-computing system, is thus one where programs and programmers
 can see code as data, and data as code.
-A little bit of theory\cite{Goedel1931,Turing1936}
+A little bit of theory\cite{Godel1931,Turing1936}
 shows that in any sufficiently expressive \emph{base} formal system
 (where any system capable of expressing simple arithmetics suffices),
 it is always possible to go from data to code
@@ -322,12 +322,12 @@ but it is also less fragile as the programming language evolves.
 
 Reflection is the instrumental device relied upon
 by the very foundational works of
-Kurt Gödel\cite{Goedel1931} and Alan Turing\cite{Turing1936},
-that started both modern logic and modern computer science in the 1930s.
-In the 1960s, John McCarthy's LISP programming language\cite{McCarthy-recursive}
+Kurt Gödel\cite{Godel1931} and Alan Turing\cite{Turing1936},
+that in the 1930s founded the theory of computation, and with it computer science.
+Around 1960, John McCarthy's LISP programming language\cite{McCarthy1960}
 led to the discovery of simple and cheap ways of
 manipulating and evaluating program representations.
-Brian Cantwell Smith's 1982 thesis\cite{ProceduralReflectionPL}
+Brian Cantwell Smith's 1982 thesis\cite{Smith1982}
 made explicit the thinking \emph{about} reflection in Programming Languages.
 
 These days, not only Lisp dialects,
@@ -340,7 +340,7 @@ that couldn't escape the practical necessity of such features;
 but even languages with “formal” background like ML or Haskell,
 whose authors may have initially tried to denigrate and avoid reflection
 as a dangerous source of paradoxes
-(that just like Bertrand Russell a century earlier\TODOcite{PrincipiaMathematica}
+(that just like Bertrand Russell decades earlier~\cite{Whitehead1910}
 they tried to exclude using types).
 
 
@@ -354,14 +354,16 @@ In illustrative diagrams, the \emph{meta} system is often pictured
 \emph{above} the \emph{base} system, according to the metaphor
 of a God or superior being overseeing his creatures and interfering as needs be.
 
-Now, etymologically, \emph{meta} is a Greek word that means “after”;
+Now, etymologically, \emph{meta} is a Greek word that means “after”
+(as well as “beyond”, “among”, “with”,
+and, in compounds such as “metamorphosis”, change);
 But in the \XXth{} century, it has come to be widely used among scientists and poets
 in English and other languages as a prefix to mean something different:
 discourse \emph{about} a topic,
 from a wider system \emph{above} or \emph{beyond} the one being discussed,
 as some envisioned Godly kingdom is to the Earthly kingdom where humans live.
 
-This use has its origin with “Metaphysics”\TODOcite{}, a collection of books by Aristotle,
+This use has its origin with “Metaphysics”, a collection of books by Aristotle,
 that when his complete works were first compiled, were published
 \emph{after} his treatise on nature — “Physics” in Greek.
 The relation of Metaphysics to Physics was thus that of a textual sequence:
@@ -391,13 +393,15 @@ A metalogical variable is a logical variable in a model of logic;
 a meta-discussion is a discussion about a discussion, etc.
 
 The word “metaprogramming” was made popular by John C. Lilly in his book
-\emph{Programming and Metaprogramming in the Human Biocomputer}\TODOcite{1967}
+\emph{Programming and Metaprogramming in the Human Biocomputer}~\cite{Lilly1968}
 where the term denoted how brains can to a point alter their regular programming.
-It was introduced specifically in Computer Science to mean software generation by Charles Simonyi
-in his influential thesis \emph{Meta-Programming: A Software Production Method}\TODOcite{1977}.
+It was introduced in Computer Science by Charles Simonyi,
+to name a method of software production organized around a meta-programmer
+who designs a program and directs its writing by other programmers,
+in his influential thesis \emph{Meta-Programming: A Software Production Method}~\cite{Simonyi1977}.
 Finally, the general use of the prefix “meta” was made popular to a wider public
-including Computer Scientists and beyond by Douglas Hofstadter's Pulitzer-award-winning works
-\emph{Gödel, Escher, Bach} \cite{GEB79} and \emph{Metamagical Themas}\TODOcite{}.
+including Computer Scientists and beyond by Douglas Hofstadter's Pulitzer-winning \emph{Gödel, Escher, Bach}~\cite{Hofstadter1979}
+and his later \emph{Metamagical Themas}~\cite{Hofstadter1985}.
 
 
 \subsection{Representation}
@@ -461,7 +465,7 @@ when $b$ is a first-class value and no further context is necessary to go from r
 Reflection is the phenomenon of self-reference within a system of the system itself,
 that then plays the role both of meta system and base system.
 There can be reflection without explicit representation,
-as Brian Cantwell Smith insists in his seminal thesis\cite{ProceduralReflectionPL}:
+as Brian Cantwell Smith insists in his seminal thesis\cite{Smith1982}:
 a system may behave in ways that refer to its own behavior,
 without involving a representation of that behavior as well-defined first-class “symbolic” entity
 that is explicitly manipulated by the system.
@@ -483,9 +487,9 @@ are then “causally connected”.
 Cantwell Smith does not exactly have a word for the opposite of \emph{reify},
 but the verb \emph{absorb} is used for that (and also for somewhat different uses).
 Further, Cantwell Smith layers each layer of meta computation notionally \emph{above}
-the base layer that it reflects — a convention followed by much of subsequent literature\TODOcite{}.
+the base layer that it reflects — a convention followed by much of subsequent literature~\cite{Friedman1984,Maes1987,Kiczales1991}.
 
-Wand and Friedman \cite{WF84,WF86} in their efforts to clarify Cantwell Smith's work,
+Wand and Friedman \cite{Friedman1984,Wand1986} in their efforts to clarify Cantwell Smith's work,
 define the verbs \emph{reify} and \emph{reflect} as inverses:
 A program may \emph{reify} the state of its base-level computation,
 including second-class information such as environment and continuation,
@@ -505,7 +509,7 @@ Now, which is reification and which is reflection is neither obvious nor context
 and the same pair of functions can sometimes be viewed both ways.
 
 Consider the popular Haskell library \Qt{Data.Reflection} written by Edward Kmett,
-following Kiselyov and Shan\cite{ccshan-oleg-implicit-configurations}.
+following Kiselyov and Shan\cite{Kiselyov2004}.
 Kiselyov and Shan seem to themselves follow the Wand and Friedman nomenclature for reify and reflect
 (though they do not cite them), with the point of view that
 type-level programming is some compile-time meta-level for generating
@@ -516,7 +520,8 @@ whereas their reify functions go from runtime values to types
 Examples provided include a compile-time type-level representation of integers and runtime integers,
 or similarly for lists of integers, or for any Storable value.
 
-Now, another use of reflection\TODOcite{} may have several meta-level each add
+Now, another use of reflection % TODO cite
+may have several meta-level each add
 increasingly concrete implementation details to previous more abstract computations.
 In such points of view, each meta-level is more concrete, each base-level more abstract,
 and types are even more abstract.
@@ -528,7 +533,7 @@ and try to extract an actual meta-level value of an integer, so it can inline th
 operations, would consider the type as a second-class base-level phenomenon to be reified into
 a first-value integer value at its meta-level. Reification and reflection would then also go
 the opposite direction than the Haskell library above.
-Finally, “reification” etymologically means turning a sometimes vague concept into a actual thing,
+Finally, “reification” etymologically means turning a sometimes vague concept into an actual thing,
 and it isn't always obvious whether the meta-level abstractions even when first-class values
 are more “things” than the concrete base-level phenomena even when second-class.
 Meanwhile, “reflection” through a mirror suggests that a system is looking at itself,
@@ -550,7 +555,7 @@ yet it will clarify the relationship between software elements
 when many programmers might otherwise be confused when “reflection” or “meta” are involved,
 where previous usages may have been ambiguous, confusing, or conflicting with one another.
 We call them the three axes of reflection:
-evaluation stages, implementation layers and control planes~\cite{Rideau2026Creators}.
+evaluation stages, implementation layers and control planes~\cite{Rideau2026}.
 
 \subsection{Evaluation Stages}
 \label{ss:Evaluation Stages}
@@ -576,7 +581,7 @@ The important way that the metaprogram is “meta” is that
   it runs \emph{before} the base program it processes,
   in an earlier stage within a sequence or more generally hierarchy of
   \emph{staged} evaluations.\footnote{ % \TODOcite{staging}
-    Though for a very trivial and thin notion of “before” in the case of an naive interpreter.
+    Though for a very trivial and thin notion of “before” in the case of a naive interpreter.
   }
 This is ironic, since in Greek, $\mu\epsilon\tau\alpha$ (meta) means \emph{after},
   which is the opposite of before.
@@ -709,7 +714,7 @@ To describe this phenomenon, I propose that
 We call \bydef{interpretation} the process of taking a low-level (state of the) \bydef{hypo-program}
 and computing the high-level (state of the) \bydef{hyper-program} that it
 \bydef{implements}, \emph{represents}, \emph{denotes}, \emph{means}, or otherwise corresponds to.
-As Cantwell Smith notes\cite{ProceduralReflectionPL},
+As Cantwell Smith notes\cite{Smith1982},
 this is well-established meaning of the word \emph{interpretation}
 though one different from the also well-established meaning used previously when discussing
 interpreters as ante-programs. The two meanings while related are different enough
@@ -757,7 +762,7 @@ this second axis of reflection, \emph{Implementation}.
 Our third axis of “meta” in software is when a program, the metaprogram,
 surveys and controls at runtime the behavior of another program, the base program.
 Many \emph{Meta-Object Protocols} and \emph{Meta-Level Architectures}
-have been proposed in the past\TODOcite{}
+have been proposed in the past~\cite{Maes1987,Kiczales1991}
 and even though these terms haven't been en vogue since the early 1990s,
 today's software is ripe with many such kinds of controlling meta-objects,
 though under other names, without a unified architecture, and
@@ -872,11 +877,11 @@ that the end-user never sees nor cares about.
 
 Also note that these three axes do not precisely match any of the notions of
 “computational”, “procedural”, “structural” or “behavioral” reflection
-sometimes seen in the literature\TODOcite{}.
+sometimes seen in the literature~\cite{Smith1982,Maes1987,Tanter2003}.
 We couldn't see a definition of these notions that multiple authors agree on,
 nor a formalization that would give them an objective meaning.
 % Indirectly related to the “spatial” and “temporal” dimensions of reflection
-% in \cite{Tanter03partialbehavioral}.
+% in \cite{Tanter2003}.
 
 Finally note that since we introduce in this thesis the concept of these three axes of “meta”,
 other works in the field of reflection should not be expected to use a compatible nomenclature at all.

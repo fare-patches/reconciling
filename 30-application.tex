@@ -11,7 +11,7 @@
 The main innovation of our protocol for using first-class implementations
 was runtime evaluative reflection,
 the non-trivial part of which is
-the \Qt{simulate} functions (both on nodes and on arrows).
+the \Qt{simulate} functions (both on states and on transitions).
 Now what good is a simulation of a concrete computation state for?
 Most obviously, interpreting it up into an abstract computation state.
 And what good is an abstract computation state for?
@@ -73,7 +73,7 @@ followed by running the implementation $K$:
 
 \begin{agda}
   &migrate : ∀ {A C K : Computation} {Φ : Implementation A C}
-    {Ψ : Implementation A K} C.Node ⇢ K.Node
+    {Ψ : Implementation A K} C.State ⇢ K.State
   &migrate = Ψ.&run ∘ Ψ.&implement-∙ ∘ Φ.&interpret.∙ ∘ Φ.&observe.∙
 \end{agda}
 
@@ -195,7 +195,7 @@ then it can indeed be used as the template to
 generate migration procedures that are correct by construction.
 The many steps can to be merged,
 the intermediate representations as e.g. syntax trees
-can be deforested away\cite{Wadler1990-deforestation},
+can be deforested away\cite{Wadler1990},
 remaining virtually conceptualized,
 but never actually realized.
 The diagram for optimized migration is as follows:
@@ -214,7 +214,7 @@ is a (deterministic, but partial) function,
 $\Inv\Psi$ on the other hand,
 as the inverse of a function that is not (known to be) injective,
 is non-deterministic:
-there may be many ways to implement a node or arrow in $A$
+there may be many ways to implement a state or transition in $A$
 with one in $K$ that are consistent with
 inversing the partial application $\Psi$.
 association of one element to another by a function,
@@ -252,8 +252,8 @@ or at least find them distasteful or disconcerting,
 because they display arrows in different categories $C$ and $K$
 at the ``same'' level.
 What more, the latter diagram also mixes at the same level
-not a arrow, morphism or function,
-but an association between nodes of two different categories:
+not an arrow (morphism) or function,
+but an association between objects of two different categories:
 
 How can that be reconciled with the desire of
 having at the same level entities of the same nature?
@@ -285,7 +285,7 @@ Moreover, the transition from $c'',\Phi$ to $k,\Psi$
 indeed implements the migration $M$ and is at the same level
 as the transitions from $c$ to $c'$ to $c''$ or from $k$ to $k'$.
 Indeed, association by a partial and non-deterministic function
-is of the same nature as the transition function $run$ (or $advance$),
+is of the same nature as the transition function $run$ (or $progress$),
 a process also itself partial and non-deterministic.
 Therefore, those who find the mixing of heterogeneous entities objectionable
 may simply factor out the problematic level
@@ -305,7 +305,7 @@ whereas other changes might slightly modify the representation.
 \subsection{Example: Garbage Collection}
 \label{ss:Garbage Collection}
 
-A case at hand is incremental garbage collection (GC)\TODOcite{citation needed}:
+A case at hand is incremental garbage collection (GC)~\cite{Baker1977,Wilson1992}:
 consider an abstract computation the state of which includes
 a directed graph of objects pointing at each other;
 consider a slightly more concrete computation where
@@ -411,7 +411,7 @@ In the case of distributed system, migration of mobile activities
 from one host to another, on a same or different architecture.
 The migrated activities can scale from a single process jumping
 moving between a handheld device and a desktop computer,
-to an large set of coordinated servers moving between data centers
+to a large set of coordinated servers moving between data centers
 on different continents.
 
 \subsubsection{Garbage Collection}
@@ -461,7 +461,7 @@ for general data types, depending on the actually observed access patterns
 and the actually observed types of various data elements.
 This can be seen as migrating code from some inefficient
 or invalidated setting to a new setting
-that allows speedier or type-correct setting\TODOcite{Psyco}.
+that allows speedier or type-correct setting~\cite{Rigo2004}.
 
 \subsubsection{Database schema upgrade}
 
@@ -552,7 +552,7 @@ they will want to share with friends on a big screen
 videos, music or games that they were previously consuming alone
 on a small screen;
 etc.
-Yet most traditional systems (with exceptions like Erlang\cite{Erlang})
+Yet most traditional systems (with exceptions like Erlang\cite{Armstrong1993})
 make it extremely hard to retrofit any kind of migration
 onto computations that weren't specifically designed to be migrated,
 and thus force enormous future costs on all successful software.
@@ -735,15 +735,15 @@ that are inverse of \emph{partial} functors
 (that in category theory can be viewed as spans or as profunctors).
 Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
 then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
-a family of arrows that satisfy two requirements.
-The natural transformation must associate to every abstract node $a$ in $A$
+a family of morphisms that satisfy two requirements.
+The natural transformation must associate to every abstract state $a$ in $A$
 a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
 Or more precisely, since $\Inv\Phi$ is non-deterministic,
 for every $c$ such that $\Phi(c) = a$,
 there exists $d$ in $C$ such that $\Psi(d) = a$ (we write $d = η_{a,c}(c)$), and
 there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   Note how the quantifier for $d$ is existential and not universal.
-  Indeed, if $\Phi$ adds some state constraining arrows such that
+  Indeed, if $\Phi$ adds some state constraining transitions such that
   the state of the domain must be prefix to the state of the codomain
   (i.e. there is a functor from $C$ to that state category),
   amd if $\Psi$ similarly adds another state that may or may not be orthogonal to that of $\Phi$,
@@ -769,13 +769,13 @@ there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
 
   An object in $C^{op} → Set$ to each object $c$ in $C$ associates a Set (a truth value),
   (i.e. is that $c$ an implementation of $a$?), in other words,
-  it's a initial cut of $C$ as defined by a decreasing predicate,
+  it's an initial cut of $C$ as defined by a decreasing predicate,
   such that if $c$ is in (is mapped to a non-empty set),
-  then any $c'$ that has an arrow to $c$ in $C$ is also in.
+  then any $c'$ that has a transition to $c$ in $C$ is also in.
   A morphism in $C^{op} → Set$ from an initial cut $x$ to another $y$ means that $y$ includes $x$
   (hence the op, so that indeed the variance is correct).
 }
-Components must be such that for every arrow $f : a → a'$ in $A$, we have:
+Components must be such that for every transition $f : a → a'$ in $A$, we have:
 $$η_{a'} ∘ \Inv\Phi(f) ⊆ \Inv\Psi(f) ∘ η_a$$
 More precisely if $g : c → c'$ and $\Phi(g) = f$
 there exists $h : d → d'$ with $\Psi(h) = f$, such that
@@ -807,18 +807,18 @@ but with these natural transformations,
 we actually follow the implementation arrows ``down'' from abstract to concrete
 then apply the inverse of a natural transformation
 between two such downward implementation profunctors.
-Thus in the ``cone'' $a,c,d$ the common origin is the abstract node $a$
-and the two distinct images are the concrete nodes $c$ and $d$ (via distinct implementations).
+Thus in the ``cone'' $a,c,d$ the common origin is the abstract state $a$
+and the two distinct images are the concrete states $c$ and $d$ (via distinct implementations).
 The instrumentation is the inverse of the natural transformation,
 because it is ``natural'' (in a category theory sense)
 to lose the information from the instrumentation and retrieve the uninstrumented program;
 but it is not (usually) natural to add that information.
 
-A trivial example would be to consider a system with one node and an infinite loop,
+A trivial example would be to consider a system with one state and an infinite loop,
 and an instrumentation that counts the number of times the system went through the loop.
 If the count is part of the concrete state, then
-the instrumented system distinguishes nodes by count;
-yet they all map to the same abstract node.
+the instrumented system distinguishes states by count;
+yet they all map to the same abstract state.
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
 
@@ -864,7 +864,7 @@ within slightly different constraints.
 \subsection{Tracing and Logging}
 
 Tracing and logging are instrumentation techniques whereby some ``events'' are recognized,
-either nodes or arrows in the operational semantics, upon which
+either states or transitions in the operational semantics, upon which
 the instrumentation adds additional code that displays a summary of the event to the developer,
 or stores it in a log file for further analysis.
 An event is typically a function being called with some arguments, or
@@ -966,7 +966,7 @@ a model of the space of computation state and how to index or query it,
 and a specification of how each step affects the model.
 Then, instead of having Omniscient Debugging just for the low-level virtual machine
 several levels of abstraction below one's application,
-one could achieve it a exactly the level of abstraction that one cares for.
+one could achieve it at exactly the level of abstraction that one cares for.
 
 
 \subsection{Profiling}
@@ -1039,7 +1039,7 @@ In the context of this \bydef{Access Control},
 system calls are not limited to calls into ``the'' operating system kernel,
 but can be an arbitrary interface between a ``user'' space and a ``system'' space,
 as delimited by the developer to distinguish between what is under the control
-of an relatively untrusted user, and what is fully under control of the ``system''.
+of a relatively untrusted user, and what is fully under control of the ``system''.
 
 As usual, writing one set of access control tools once makes them available
 at all levels of abstraction.
@@ -1173,7 +1173,7 @@ to worry about the persistence of some data,
 they should only have to care about its structure and meaning,
 while the system will implicitly ensure the persistence of all data objects for them.
 Orthogonal persistence is when users don't need to specify anything
-for all data objects to persist\cite{Dearle:2009:OPR:1883713.1883714}. %% \TODOcite{}
+for all data objects to persist\cite{Dearle2010}. %% \TODOcite{}
 Users and programmers might have to explicitly specify or alternate settings for persistence
 (or, sometimes, non-persistence), where performance, robustness or confidentiality matters.
 By default, though, all data is persisted without any user or programmer intervention.
@@ -1275,7 +1275,7 @@ to save and restore or send and receive them to waste 30\% of total program code
 not taking into account checking, converting, or recovering data.
 It is unclear that the situation has substantively improved since;
 meanwhile, parser and unparser issues account for
-a large number of security advisories.\TODOcite{momot2016seven}
+a large number of security advisories~\cite{Momot2016}.
 What more, users must still constantly worry about saving their data,
 then retrieving their data, or safely sharing it between their many devices.
 
@@ -1291,7 +1291,7 @@ who keep using the same underlying programming model of manual persistence.
 \subsection{The Cost of Orthogonal Persistence}
 
 Many systems have successfully implemented Orthogonal Persistence
-since as far back as the late 1970s\cite{Eumel93, Dearle:2009:OPR:1883713.1883714}.
+since as far back as the late 1970s\cite{Liedtke1993,Dearle2010}.
 Yet the feature never made it to mainstream operating systems and programming languages.
 It is interesting to speculate on the reasons they failed to reach wider use.
 
@@ -1476,13 +1476,13 @@ not just Orthogonal Persistence, but also a whole lot of other features.
 
 Erlang and its derivatives are somewhat unique in supporting
 a particularly robust style of programming,
-where failure is ubiquitously expected as a normal thing to occur \cite{failures2017},
+where failure is ubiquitously expected as a normal thing to occur \cite{Petricek2017},
 and handling these failures by killing and restarting actors
-is supported deep inside the language and its standard libraries\cite{Erlang}.
+is supported deep inside the language and its standard libraries\cite{Armstrong1993}.
 
 \subsection{The Actor Model and its Fragility}
 
-Over the decades since it was introduced in 1973 \TODOcite{},
+Over the decades since it was introduced in 1973~\cite{Hewitt1973},
 the actor programming model has been implemented in many languages,
 and most modern languages possess libraries that offer some variant of it:
 in this model, computation happens concurrently in independent entities called ``actors'',
@@ -1541,7 +1541,7 @@ its execution may hit a software bug;
 it may hit a hardware bug;
 it may be hit by cosmic rays or outer forces;
 it may fall victim to some "wrench" thrown by software like Chaos Monkey
-\TODOcite{https://blog.codinghorror.com/working-with-the-chaos-monkey/}
+\cite{Basiri2016}
 that deliberately introduces random failures into the system to ensure that
 robustness issues are found and addressed earlier rather than later;
 it may be targetted by some denial-of-service attack;
@@ -1557,7 +1557,7 @@ This is an improvement, but a limited improvement at a high price that few care 
 
 And yet, among all the systems that implement the actor model, one stands out,
 that remarkably manages to solve these fragility issues where most others fail:
-Erlang \TODOcite{}.
+Erlang~\cite{Armstrong1993,Armstrong2003}.
 
 \subsection{Robust Actors: Erlang}
 
@@ -1567,7 +1567,7 @@ Each actor is specified in terms of a pure functional applicative language,
 where the only side-effects are message-passing and spawning new actors.
 
 However, unlike other implementations of the actor model,
-Erlang (and its derivatives like Elixir or LFE, Efene, Joxa\TODOcite{})
+Erlang (and its derivatives like Elixir or LFE, Efene, Joxa)
 allows programmers to build extremely robust actor systems.
 Its approach to robustness is to start from the assumption that
 exceptions, errors, failures and mistakes \emph{will} happen,
@@ -1575,7 +1575,7 @@ and that the system should as matter of course be able to easily recover from th
 --- which it does by having supervisors monitor the status of some other actors,
 detect when they fail, and then thoroughly kill them and restart them.
 To elucidate the depth of the paradigm shift in this approach to software,
-see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{failures2017}.
+see notably the 2017 paper on \emph{miscomputations} by Tomas Petricek \cite{Petricek2017}.
 
 One key mechanism to achieving this very robust style of actor programming,
 that distinguishes Erlang from about every other implementation of the actor model,
@@ -1935,7 +1935,7 @@ that permits recovery of the state at specified abstraction level, if possible l
 
 For lower-level implementations, and especially where most points are safe by default,
 the state recovery can conceivably be done based on off-code debugging annotations
-in the style of the DWARF\TODOcite{} format.
+in the style of the DWARF~\cite{DWARF2017} format.
 Notably, for performance reasons, tight loops and highly used code
 might eschew any polling for interrupts;
 when an interrupt is received, the off-code annotations can be used
