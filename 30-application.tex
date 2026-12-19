@@ -305,7 +305,7 @@ whereas other changes might slightly modify the representation.
 \subsection{Example: Garbage Collection}
 \label{ss:Garbage Collection}
 
-A case at hand is incremental garbage collection (GC)\TODOcite{citation needed}:
+A case at hand is incremental garbage collection (GC)~\cite{Baker1977,Wilson1992}:
 consider an abstract computation the state of which includes
 a directed graph of objects pointing at each other;
 consider a slightly more concrete computation where
@@ -461,7 +461,7 @@ for general data types, depending on the actually observed access patterns
 and the actually observed types of various data elements.
 This can be seen as migrating code from some inefficient
 or invalidated setting to a new setting
-that allows speedier or type-correct setting\TODOcite{Psyco}.
+that allows speedier or type-correct setting~\cite{Rigo2004}.
 
 \subsubsection{Database schema upgrade}
 
@@ -1275,7 +1275,7 @@ to save and restore or send and receive them to waste 30\% of total program code
 not taking into account checking, converting, or recovering data.
 It is unclear that the situation has substantively improved since;
 meanwhile, parser and unparser issues account for
-a large number of security advisories.\TODOcite{momot2016seven}
+a large number of security advisories~\cite{Momot2016}.
 What more, users must still constantly worry about saving their data,
 then retrieving their data, or safely sharing it between their many devices.
 
@@ -1482,7 +1482,7 @@ is supported deep inside the language and its standard libraries\cite{Armstrong1
 
 \subsection{The Actor Model and its Fragility}
 
-Over the decades since it was introduced in 1973 \TODOcite{},
+Over the decades since it was introduced in 1973~\cite{Hewitt1973},
 the actor programming model has been implemented in many languages,
 and most modern languages possess libraries that offer some variant of it:
 in this model, computation happens concurrently in independent entities called ``actors'',
@@ -1541,7 +1541,7 @@ its execution may hit a software bug;
 it may hit a hardware bug;
 it may be hit by cosmic rays or outer forces;
 it may fall victim to some "wrench" thrown by software like Chaos Monkey
-\TODOcite{https://blog.codinghorror.com/working-with-the-chaos-monkey/}
+\cite{Basiri2016}
 that deliberately introduces random failures into the system to ensure that
 robustness issues are found and addressed earlier rather than later;
 it may be targetted by some denial-of-service attack;
@@ -1557,7 +1557,7 @@ This is an improvement, but a limited improvement at a high price that few care 
 
 And yet, among all the systems that implement the actor model, one stands out,
 that remarkably manages to solve these fragility issues where most others fail:
-Erlang \TODOcite{}.
+Erlang~\cite{Armstrong1993,Armstrong2003}.
 
 \subsection{Robust Actors: Erlang}
 
@@ -1567,7 +1567,7 @@ Each actor is specified in terms of a pure functional applicative language,
 where the only side-effects are message-passing and spawning new actors.
 
 However, unlike other implementations of the actor model,
-Erlang (and its derivatives like Elixir or LFE, Efene, Joxa\TODOcite{})
+Erlang (and its derivatives like Elixir or LFE, Efene, Joxa)
 allows programmers to build extremely robust actor systems.
 Its approach to robustness is to start from the assumption that
 exceptions, errors, failures and mistakes \emph{will} happen,
@@ -1935,7 +1935,7 @@ that permits recovery of the state at specified abstraction level, if possible l
 
 For lower-level implementations, and especially where most points are safe by default,
 the state recovery can conceivably be done based on off-code debugging annotations
-in the style of the DWARF\TODOcite{} format.
+in the style of the DWARF~\cite{DWARF2017} format.
 Notably, for performance reasons, tight loops and highly used code
 might eschew any polling for interrupts;
 when an interrupt is received, the off-code annotations can be used

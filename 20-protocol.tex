@@ -15,7 +15,7 @@ we extract a runtime protocol to interact with such implementations at runtime.
 This illustrates how theoretical considerations
 can have direct practical applications.
 The extraction is type-directed,
-as per the Curry-Howard isomorphism\TODOcite{Curry-Howard}:
+as per the Curry-Howard isomorphism~\cite{Curry1958,Howard1980}:
 the protocol is the \emph{computational content} of the properties we presented.
 
 First, we formalize these properties in a dependently-typed system.
@@ -98,7 +98,7 @@ as additional parameter fields containing proofs of the required properties:
 From specifications, we can \bydef{extract} programs
 that embody their \bydef{computational content},
 by erasing proofs and types that are not relevant at runtime.
-While Coq has popularized automated program extraction\TODOcite{Coq program extraction}
+While Coq has popularized automated program extraction~\cite{Letouzey2002}
 based on formal rules,
 we will manually and informally extract an API
 from the previous specification of implementation properties.
@@ -329,7 +329,7 @@ is therefore the notion of evaluative reflection,
 which we'll explore in the next section (\ref{ss:Evaluative Reflection}).
 In Haskell, for instance, \Qt{x ⇢ y} could be extracted as
 the Kleisli transitions \Qt{x -> m y} for some suitable monad \Qt{m},
-typically the \Qt{IO} monad. \TODOcite{Kleisli transitions}
+typically the \Qt{IO} monad~\cite{Moggi1991}.
 In a meta-language with unrestricted side-effects, such as an ML dialect,
 it would be that meta-language's regular function type \Qt{x -> y}.
 
@@ -1503,9 +1503,9 @@ to realizing a real-world solution
 to distinguishing zipper tabs
 instead of an elaborate robot with digital AI vision software
 to recognize them then pick them
-when improving the robotized manufacture of zippers). \TODOcite{}
+when improving the robotized manufacture of zippers). % TODO cite
 Ideally (from the point of view of the programmer),
-he could just use one instruction ``DWIM'' \TODOcite{jargon} and,
+he could just use one instruction ``DWIM''~\cite{Raymond1996} and,
 taking into account the context, the compiler could be able to rewrite that
 into a program that best solves his issue.
 
@@ -1526,7 +1526,7 @@ and the compiled programs then happen to match the intent of the programmer;
 then a latter compiler is able to recognize the UB,
 and rewrites programs in ways that defeat the intent of the programmer,
 which can introduce computer crashes, data loss, data corruption,
-or security vulnerabilities.\TODOcite{}
+or security vulnerabilities~\cite{Wang2013}.
 
 And of course, humans can fail to properly understand
 any of those computation categories at all,
@@ -1563,7 +1563,7 @@ are necessarily mapped to the identity transition for that type
 and all states reachable from said state
 are therefore also mapped to the same type.
 This property, known as \emph{subject reduction},
-is a basic soundness property for static type systems.\TODOcite{}
+is a basic soundness property for static type systems~\cite{Milner1978,Wright1994}.
 
 We can thus visualize compilation of a typed language
 as per the following diagram:
@@ -1686,7 +1686,7 @@ AOP can thus be formalized using our framework.
 Within that framework, the aspects $a_1 \ldots a_n$ appear as
 constraints on the specified hypo-program $c$;
 and weaving the aspects appears as a problem in
-Constraint Logic Programming \TODOcite{},
+Constraint Logic Programming~\cite{Jaffar1987},
 except at the meta-level (the ante-stage, in our nomenclature):
 the aspect weaver is a constraint solving logic metaprogram.
 And indeed, custom {\AOP} systems can be built quite effectively
@@ -1750,7 +1750,7 @@ not just into hardware instructions,
 not just into VHDL specifications or silicon masks,
 but into equations describing electric potentials,
 or the behavior of quantum particles, or superstrings,
-or hypothetical entities computing digital physics \TODOcite{}.
+or hypothetical entities computing digital physics~\cite{Fredkin1990}.
 
 Note that programmers can select not just between the levels $U_n$
 of formal understanding of the language by the compiler, but also

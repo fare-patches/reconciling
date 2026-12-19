@@ -469,8 +469,8 @@ or rather, its state keeps making progress while its semantics remain constant
 and/or are refined monotonically.
 
 The Unix equivalent of a controller would be a process that controls another
-using the \Qt{ptrace} system call,\TODOcite{}
-such as a debugger, or a virtual machine monitor (like \Qt{qemu} \TODOcite{}), etc.
+using the \Qt{ptrace} system call,
+such as a debugger, or a virtual machine monitor (like \Qt{qemu}~\cite{Bellard2005}), etc.
 
 
 \subsection{A new dimension of metaprogramming}
@@ -1299,14 +1299,14 @@ Some languages such as Haskell or ML
 use strong static typing with parametric polymorphism
 to make it possible to express full abstraction over some classes or modules,
 wherein clients of those classes or modules cannot observe the implementation
-of the class or module (short of using some special reflection API).\TODOcite{}
+of the class or module (short of using some special reflection API)~\cite{Reynolds1983,Wadler1989}.
 The \emph{parametricity} of type-abstraction ensures full abstraction
 of the definition of a Haskell type class or ML module over the underlying implementation
 of its parameters.
 On the other hand, an instance of a Haskell type class or ML module will statically bind
 the parameter at compile-time and it cannot be changed at runtime.
 
-Racket offers chaperones and impersonators\TODOcite{} % https://www.scholars.northwestern.edu/en/publications/chaperones-and-impersonators-run-time-support-for-reasonable-inte-2
+Racket offers chaperones and impersonators~\cite{Strickland2012} % https://www.scholars.northwestern.edu/en/publications/chaperones-and-impersonators-run-time-support-for-reasonable-inte-2
 as reflective primitives on top of which language abstractions
 can be defined the details of which are opaque to clients at runtime.
 Assuming the implementation indeed dynamically prevents users of these objects
@@ -1335,11 +1335,11 @@ to peer into the innards of the ``abstraction''.
 
 Languages like Common Lisp offer primitives to redefine classes at runtime,
 change the classes of existing objects,
-or simply re-bind functions associated to a symbol.\TODOcite{}
+or simply re-bind functions associated to a symbol~\cite{Steele1990}.
 Yet other languages, such as Erlang, enable and encourage a style where
 messages are exchanged between mutually isolated processes and
 some of these processes can be wholly replaced at runtime
-without other processes being affected.\TODOcite{}
+without other processes being affected~\cite{Armstrong2003}.
 Correct programs that access functionality through the indirection of provided constructs
 can indeed benefit from the implementation behind those constructs being migrated at runtime.
 However, these languages \emph{require} the users of these constructs
@@ -1402,7 +1402,7 @@ the abstractions they were provided with are not leaky (or have professionals te
 Recognizing that any program that interacts with users or other systems
 uses a language be it implicitly,
 and that this language must provide a full abstraction or be a security risk,
-is the basis for Language-Theoretic Security\TODOcite{}:
+is the basis for Language-Theoretic Security~\cite{Sassaman2011}:
 this research domain encourages identifying what language each interaction uses,
 and making sure that these language is appropriately restricted,
 that parsers and printers are strict enough that inputs and outputs are sanitized,
@@ -1543,7 +1543,7 @@ that corresponds to migration events.
 With this migration-time come a lot of optimization opportunities.
 From the point of view of software implementation techniques,
 these migration-time optimizations
-can be seen as a generalization of the now well-established JIT compilation\TODOcite{}.
+can be seen as a generalization of the now well-established JIT compilation~\cite{Aycock2003}.
 
 When migration happens, a lot may be known about the state of the computation,
 that is not known at compile-time and therefore cannot be used
@@ -1803,7 +1803,7 @@ than possible with either ahead-of-time compilation or runtime interpretation.
 Of course, simplifying code away requires that the compiler should be able
 to detect that some code is indeed unused.
 This is much more easily done when said code is written in a
-pure lazy functional language like Haskell\TODOcite{};
+pure lazy functional language like Haskell~\cite{Hudak2007};
 but it is possible even in messier programming languages,
 as long as the programs remain short or that the side-effects are somehow contained;
 and separating code into front-computation and back-computation,
@@ -2037,7 +2037,7 @@ that most people are not trained to possess and develop.
 Yet there is a long tradition of thinking about systems,
 back to the Spanish Scholastics, to historians and economists,
 to biologists, physicists and computer scientists,
-experts in business management or ecosystems. \TODOcite{}
+experts in business management or ecosystems. % TODO cite
 Relevant concepts include feedback, positive or negative,
 leading to evolutionary arms races and stable equilibria;
 costs and benefits;
@@ -2093,7 +2093,8 @@ yet still increases costs, because there are more of these smaller tasks,
 that these additional tasks introduce extra communication costs between components,
 extra coordination costs between developers,
 extra rigidity that prevents adaptation when the world changes.
-We argued somewhere else \TODOcite{}
+We argued somewhere else % TODO cite
+
 that this was the case for microkernel architectures,
 that by needlessly dividing kernels into runtime components
 communicating through the microkernel with limited protocols,
@@ -2148,7 +2149,7 @@ not to require such cooperation;
 and also how these two concerns can sometimes be at odds,
 as some methods might be detrimental in one way and beneficial in the other).
 
-For instance, the expression problem \TODOcite{Wadler, Felleisen & al.}
+For instance, the expression problem~\cite{Wadler1998,Krishnamurthi1998}
 challenges programming languages with the task of allowing the extension of existing programs,
 to either allow the handling of more data structures by the same functions,
 or the processing of the same data structures by more functions,
@@ -2157,7 +2158,7 @@ This challenge is only relevant because indeed programs have to evolve,
 sometimes to handle more cases,
 sometimes handle more elaborate computations on the same kinds of data.
 The two complementary classic approaches to solving this expression problem,
-ad hoc polymorphism and parametric polymorphism \TODOcite{Strachey},
+ad hoc polymorphism and parametric polymorphism~\cite{Strachey2000},
 are each more or less relevant depending on which kind of evolution happens more frequently
 --- and combining the two of them nicely is relevant when future software evolution
 will not predictably always be of the same one of those two kinds.
@@ -2483,7 +2484,7 @@ while the other aspects are managed by other components connected
 to the component at hand via reflection.
 
 No such component delivery platform currently exists,
-but the closest is probably Emacs packages \TODOcite{}:
+but the closest is probably Emacs packages:
 the editor is extensible using the programming language Emacs Lisp,
 and ``packages'' may define arbitrary new functionality,
 that depends on other packages, and may share state through variables,
@@ -2592,7 +2593,7 @@ is akin to the traditional case of making a request to a server in a separate pr
 But the whole point of controllers is that they are not limited to such service calls,
 and may instead be specialized to the activity at hand, use and keep private information.
 
-One may use actors \TODOcite{} and capabilities \TODOcite{}
+One may use actors~\cite{Hewitt1973} and capabilities~\cite{Dennis1966,Miller2006}
 to model which activity has access to what information,
 which is interesting not only for security purposes,
 but also for architectural design.
@@ -2656,8 +2657,8 @@ to hold a (chain of) effect handlers capable of returning values without side-ef
 
 % TODO: re-read these papers and have better things to say.
 Other related works, in a statically typed setting, include
-instances of a Haskell \bydef{monad} (and particularly a ``free monad'') \TODOcite{},
-ore more recently, handlers for ``extensible effects'' \TODOcite{}.
+instances of a Haskell \bydef{monad} (and particularly a ``free monad'')~\cite{Swierstra2008},
+ore more recently, handlers for ``extensible effects''~\cite{Kiselyov2013}.
 Using monad typeclasses in general,
 computations can be divided between regular ``pure'' computations
 and computations that have extra effects,

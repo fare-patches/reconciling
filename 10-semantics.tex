@@ -175,7 +175,7 @@ to a category whose action category is itself in a trivial way.
 Note that our interpretation of computations as categories
 is distinct from the Curry-Howard correspondence, and possibly the opposite.
 
-In the recently very popular and wildly successful Curry-Howard correspondence\TODOcite{},
+In the recently very popular and wildly successful Curry-Howard correspondence~\cite{Curry1958,Howard1980},
 an object in a category is a type of computational values
 or equivalently the logical proposition stating that the type is not empty;
 and a morphism is a total function from one type to another or equivalently
@@ -187,7 +187,7 @@ whereby an object in a category is a state of a computation,
 or equivalently the proposition stating that some computation can reach a valid end state;
 and a morphism is a transition, a trace that shows how one state can lead to the other.
 Since Bertrand Russell's and Alfred North Whitehead's foundational
-\booktitle{Principia Mathematica}\TODOcite{}
+\booktitle{Principia Mathematica}~\cite{Whitehead1910}
 can be seen as using this approach to equating a proof
 to a trace of what can be obviously seen as a non-deterministic computation
 (though they did not call it that, for their work pre-dates computer science),
@@ -221,7 +221,7 @@ Here are some familiar paradigms and how they map into our presentation.
 
 \subsection{Labelled transition systems}
 
-Our categories directly include labelled state-transition systems.\TODOcite{}
+Our categories directly include labelled state-transition systems~\cite{Milner1989}.
 We identify a labelled transition system as a category
 where the objects are the states of the system,
 and the morphisms are the labelled transitions from one state to another.
@@ -286,15 +286,15 @@ will be that the obvious labelling diagrams should commute.
 
 Variants of labelled transition systems
 that can similarly be viewed as categories include
-Term Rewriting Systems or Rewriting Logic\TODOcite{},
-Hidden Algebra\TODOcite{}, % Goguen et al.
-Abstract State Machines\TODOcite{},
+Term Rewriting Systems or Rewriting Logic~\cite{Baader1998,Meseguer1992},
+Hidden Algebra~\cite{Goguen2000},
+Abstract State Machines~\cite{Borger2003},
 and small-step operational semantics.
 
 
 \subsection{Operational semantics}
 
-There are many flavors of operational semantics\TODOcite{},
+There are many flavors of operational semantics~\cite{Plotkin2004},
 but they can all be viewed as categories.
 
 Most obviously, small-step semantics or reduction semantics can be viewed as
@@ -331,9 +331,9 @@ A Modal Logic system can be viewed as a category.
 States can be considered as state of knowledge of the system,
 and transitions as modal events that cause the system to change
 and the knowledge about the system to be updated accordingly.
-Temporal logic \TODOcite{} can use quantifiers to discuss possible futures of a state.
-Linear logic \TODOcite{} can model non-monotonous knowledge evolution.
-Hoare logic \TODOcite{}, and more elaborate variants such as Dynamic Logic \TODOcite{}
+Temporal logic~\cite{Pnueli1977} can use quantifiers to discuss possible futures of a state.
+Linear logic~\cite{Girard1987} can model non-monotonous knowledge evolution.
+Hoare logic~\cite{Hoare1969}, and more elaborate variants such as Dynamic Logic~\cite{Harel2000}
 are specifically designed to model computations.
 The subset of transitions with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
@@ -351,13 +351,13 @@ the category is a partial order,
 where $a \leq b$ iff $b$ is a valid future or specialization for $a$.
 This applies for systems where the state is completely internalized within
 the set of states and there is no need to distinguish I/O effects using transitions.
-\TODOcite{}
+% TODO cite
 
 
 \subsection{Denotational Semantics}
 \label{ss:Denotational Semantics}
 
-Our approach directly models common uses of denotational semantics\TODOcite{}.
+Our approach directly models common uses of denotational semantics~\cite{Scott1971}.
 
 One common use, the definitional interpreter, is to consider
 the mapping of some source code to a known domain of computations,
@@ -568,8 +568,7 @@ and not a subcomputation.
 A family of computations can be made to run in parallel.
 When the computations run independently, the resulting computation
 consists in the usual cartesian product of the family of computations,
-considered as categories.
-\TODOcite{MEIJE}
+considered as categories~\cite{Austry1984}.
 
 Expressing interaction between computations running in parallel
 can be expressed in two complementary ways.
@@ -1860,9 +1859,9 @@ it is not a separate property, but observability of the implementation
 restricted to the subcomputation of correct programs.
 
 Unhappily, some programming languages
-(such as the widely used C programming language \TODOcite{})
+(such as the widely used C programming language~\cite{Kernighan1978})
 make it easy to inadvertently
-stumble upon “undefined behavior” \TODOcite{John Regehr ?},
+stumble upon “undefined behavior”~\cite{Wang2013},
 at which point typical implementations will go wrong,
 and it is not possible to recover a meaningful abstract observable state
 anymore from the computation ---
@@ -1890,7 +1889,7 @@ bounded observability composes together with completeness,
 the budget of the composite being the sum of two distinct budgets:
 that of the lower implementation for its own recovery,
 and that for implementing the recovery suffix of the upper implementation.
-\TODOcite{ xref section on concurrent GC}
+Concurrent garbage collection is a case in point (see section~\ref{ss:Garbage Collection}).
 
 
 % TODO related work for bounded observability: interrupt and preemption latency,
@@ -2063,7 +2062,7 @@ where at each slice, the computation (considered up to non-progressing rewrites)
 is being implemented with a somewhat lower-level computation.
 These passes together constitute a tower of implementations
 the composition of which implements the abstract program with the concrete machine.
-“Nanopass” compilers\TODOcite{nanopass compiler}
+“Nanopass” compilers~\cite{Sarkar2004}
 emphasize the process by decomposing the same overall semantics in more passes;
 adding more passes allows to zoom in on specific details of the implementation,
 making it easier to write individual passes and to reason about them.
@@ -2450,7 +2449,7 @@ if code meant to run while safety invariants are satisfied
 is actually allowed to run when they are broken,
 it can result in catastrophic behavior.
 See for instance how the recent attack on the ethereum DAO
-cost tens of millions of dollars in damages. \TODOcite{the ethereum DAO bug}
+cost tens of millions of dollars in damages~\cite{Atzei2017}.
 
 Observability is a formal way to reason about this issue
 and to address it in a systematic and modular fashion.
