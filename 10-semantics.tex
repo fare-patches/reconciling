@@ -24,20 +24,21 @@ or even any configuration running on substrates other than electronic devices,
 such as mechanical devices, analog devices, quantum devices or biological devices.
 
 We identify a computation with its operational semantics:
-a category whose objects (nodes) are the possible states of the system,
-and whose morphisms (arrows) are valid labelled transitions
-between states of the computation.
+a category whose objects are the possible \emph{states} of the system,
+and whose morphisms are its valid \emph{transitions},
+identified by their effects.
 %We give in appendix \ref{appendix:Formalisms}
 %a short but sufficient description of the formalisms we use,
 %including the little we use of Category Theory.
 
-So as to avoid confusion with other meanings of the word “object”
-in computer science, % (some of which we may use later on),
-we will herein mostly use the layman terms “node” and “arrow”
-instead of the terms more commonly used by category theorists,
-“object” and “morphism” (or “homomorphism”).
-We still call “functor” an application from one category to another
-that preserves the composition of arrows.
+Readers new to category theory may picture a category as a graph,
+with nodes (here, objects) and arrows (here, morphisms) between them,
+and an associative composition of consecutive arrows.
+In this thesis, we speak of \emph{objects} and \emph{morphisms} for categories in general,
+and of \emph{states} and \emph{transitions} for the categories that are computations;
+we use “object” in its other computer science meanings only where the context is clear.
+We call “functor” a map from one category to another
+that preserves identities and the composition of morphisms.
 
 We require no prior knowledge of category theory,
 and remain elementary throughout.
@@ -47,19 +48,19 @@ and remain elementary throughout.
 \label{ss:Computations as Categories}
 
 When viewing computations as categories,
-nodes express the internal state of the system;
-arrows between two nodes express computation paths
+states express the internal state of the system;
+transitions between two states express computation paths
 that lead from one state to the other.
 Side-effects and other interactions with the external world (if any)
-are encoded in these arrows,
-and distinct arrows will represent distinct interactions,
-whereas indistinguishable interactions will be represented by identical arrows.
+are encoded in these transitions,
+and distinct transitions will represent distinct interactions,
+whereas indistinguishable interactions will be represented by identical transitions.
 
 At the level of abstraction offered by typical computer hardware,
 computations constitute a category where
-a node is a record of the state of each
+a state is a record of the state of each
 CPU register, memory bank, or peripheral;
-arrows are transitions between states, with I/O.
+transitions are changes of state, with I/O.
 More abstract systems could be described in terms of a virtual machine
 with a data heap, a control stack, and program code;
 or in terms of environment, store, and continuation;
@@ -68,12 +69,12 @@ or in terms of whatever concepts suit the system at hand.
 We will use diagrams such as the following one
 to describe assertions about operational semantics.
 For instance, in the following diagram,
-we describe three nodes $x$, $y$ and $z$ in a category $S$:
+we describe three states $x$, $y$ and $z$ in a category $S$:
 
 \thfig{\operationalSemantics}
 
-There is an unnamed transition from $x$ to $y$ with an arrow in $S$,
-and a transition from $y$ to $z$, where the arrow is member of a subset $S_e$ of $S$,
+There is an unnamed transition from $x$ to $y$ in $S$,
+and a transition from $y$ to $z$ that is a member of a subset $S_e$ of $S$,
 and has an effect $f$:
 presumably, $S_e$ is a subset of $S$ that allows certain kinds of side-effects,
 and the label $f$ represents one of these side-effects.
@@ -113,9 +114,9 @@ is a total function from a \emph{subset} of $C$ to $A$.
 See % below \ref{appendix:Formalisms} or
 next chapter \ref{ch:Implementations} for details.
 
-Computations and interpretations are themselves the nodes and arrows
+Computations and interpretations are themselves the objects and morphisms
 of a larger category, the \bydef{category of computations}.
-Implementations are the arrows of the \bydef{opposite}, dual, category.
+Implementations are the morphisms of the \bydef{opposite}, dual, category.
 Viewed as functions, they would in general be
 non-deterministic partial functions (i.e. relations),
 mapping abstract computations to the many concrete computations that may implement them.
@@ -135,11 +136,11 @@ The formalization these interactions can be done in two ways.
 One approach is to \bydef{internalize} these interactions into the category,
 by encoding that which is being modified
 (messages received or sent, resources used, etc.)
-as part of the internal state represented by a node.
+as part of the internal state.
 The opposite approach is to \bydef{externalize} such state
-by collapsing together nodes that only differ in terms of such interactions,
+by collapsing together states that only differ in terms of such interactions,
 and only distinguishing these interactions (if at all)
-through the arrows that represent distinct interactions.
+through the transitions that represent distinct interactions.
 From a categorical point of view, internalizing interactions is more concrete:
 and there is an obvious forgetful functor from
 the more concrete view with internal state to the more abstract view
@@ -147,9 +148,9 @@ with external side-effects only.
 
 When modelling interactions, it is sometimes useful to consider
 a separate category, called the \bydef{action category},
-the arrows of which represent all the possible interactions that one may care about.
-This action category often has only one node (it is a \bydef{monoid});
-but it can also have several nodes, each representing a distinguishable “mode”
+the morphisms of which represent all the possible interactions that one may care about.
+This action category often has only one object (it is a \bydef{monoid});
+but it can also have several objects, each representing a distinguishable “mode”
 in which the system might operate, that might change during computation.
 
 A computation is then specified as a category of states and state transitions,
@@ -175,16 +176,16 @@ Note that our interpretation of computations as categories
 is distinct from the Curry-Howard correspondence, and possibly the opposite.
 
 In the recently very popular and wildly successful Curry-Howard correspondence\TODOcite{},
-a node in a category is a type of computational objects
+an object in a category is a type of computational values
 or equivalently the logical proposition stating that the type is not empty;
-and an arrow is a total function from one type to another or equivalently
+and a morphism is a total function from one type to another or equivalently
 an implication proof of one proposition given the other.
 This is a very powerful paradigm with a lot of applications.
 
 Our approach, however, relies on a different correspondence,
-whereby a node in a category is a state of a computation,
+whereby an object in a category is a state of a computation,
 or equivalently the proposition stating that some computation can reach a valid end state;
-and an arrow is a trace that shows how one state can lead to the other.
+and a morphism is a transition, a trace that shows how one state can lead to the other.
 Since Bertrand Russell's and Alfred North Whitehead's foundational
 \booktitle{Principia Mathematica}\TODOcite{}
 can be seen as using this approach to equating a proof
@@ -222,8 +223,8 @@ Here are some familiar paradigms and how they map into our presentation.
 
 Our categories directly include labelled state-transition systems.\TODOcite{}
 We identify a labelled transition system as a category
-where the nodes are the states of the system,
-and the arrows are the labelled transitions from one state to another.
+where the objects are the states of the system,
+and the morphisms are the labelled transitions from one state to another.
 The labels may represent observable side-effects that happen
 when running the state-transition system.
 
@@ -262,7 +263,7 @@ whereas implementations do not have to satisfy theirs.
 On the one hand, a computation can have many more transitions than the computation it simulates,
 whereas for an implementation cannot, as that would be considered
 the concrete computation lying about what the abstract computation can do.
-In an extreme case, a computation with one node and arrows of every label from itself to itself
+In an extreme case, a computation with one state and transitions of every label from itself to itself
 can trivially simulate any other computation;
 but it cannot implement anything but a superset of itself
 except with an empty (and useless) implementation that has no observable state.
@@ -275,7 +276,7 @@ we dubbed Completeness (see subsection \ref{ss:Completeness}).
 
 In our categorical setting, labels can be expressed as
 a \bydef{labelling} functor from the category $S$ to a monoid $\Lambda$ of labels.
-(A monoid is category with only one node and usually many arrows.)
+(A monoid is a category with only one object and usually many morphisms.)
 Labelled transition systems typically use a free monoid,
 one generated by the atomic labels without any simplification rule.
 The subcategory of transitions with a null label can be distinguished
@@ -298,9 +299,9 @@ but they can all be viewed as categories.
 
 Most obviously, small-step semantics or reduction semantics can be viewed as
 labelled state-transition systems, and hence as categories, as above.
-A node or state of the category corresponds to
+A state (an object of the category) corresponds to
 a record of a term being reduced and any accompanying reduction context.
-An arrow or transition is a reduction.
+A transition (a morphism of the category) is a reduction.
 If there is any side-effect, it is represented as a label of this transition.
 In the absence of side-effects, the labelling functor is trivial and can be omitted.
 The set of atomic steps constitutes a generator of the category
@@ -316,10 +317,10 @@ In the case that the order in which to descend the structure is not specified
 by the big-step semantics, either an order can be chosen,
 or transitions with an empty label can be introduced for each of the possible orders.
 
-Alternatively, big-step semantics can be viewed as a category with very few arrows,
+Alternatively, big-step semantics can be viewed as a category with very few transitions,
 only those that go from expression to fully reduced value.
 Our categorical approach can also work in this case;
-however such categories have fewer arrows, and are thus
+however such categories have fewer transitions, and are thus
 easier to use as abstract systems to be implemented, and
 harder to use as concrete systems to implement other systems.
 
@@ -327,14 +328,14 @@ harder to use as concrete systems to implement other systems.
 \subsection{Modal Logic}
 
 A Modal Logic system can be viewed as a category.
-Nodes can be considered as state of knowledge of the system,
-and arrows as modal events that cause the system to change
+States can be considered as state of knowledge of the system,
+and transitions as modal events that cause the system to change
 and the knowledge about the system to be updated accordingly.
 Temporal logic \TODOcite{} can use quantifiers to discuss possible futures of a state.
 Linear logic \TODOcite{} can model non-monotonous knowledge evolution.
 Hoare logic \TODOcite{}, and more elaborate variants such as Dynamic Logic \TODOcite{}
 are specifically designed to model computations.
-The subset of arrows with trivial modality represent
+The subset of transitions with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
 without gain (or loss) of information.
 Refinements are then implementations between such systems \cite{LamportRefinement}.
@@ -349,7 +350,7 @@ and identify morphisms with common start and end objects,
 the category is a partial order,
 where $a \leq b$ iff $b$ is a valid future or specialization for $a$.
 This applies for systems where the state is completely internalized within
-the node-set and there is no need to distinguish I/O effects using arrows.
+the set of states and there is no need to distinguish I/O effects using transitions.
 \TODOcite{}
 
 
@@ -369,8 +370,8 @@ in some well-known operational semantics,
 for instance, terms of the lambda calculus or bytecode of some virtual machine,
 with an evaluation context that is either implicitly empty or to be given as a parameter.
 This definitional mapping can be seen as an implementation either way (see next chapter),
-and be made functorial by definition, with arrows being decreed among source objects
-if and only if they exist among the target objects.
+and be made functorial by definition, with transitions being decreed among source states
+if and only if they exist among the target states.
 It effectively identifies the source domain to
 a full subcategory (i.e. a subset) of the target domain.
 Thereafter, all study of the source computation
@@ -432,7 +433,7 @@ of Abstract Interpretation and (Concrete) Implementation:
 \item
   An Abstract Interpretation usually focuses on denotational semantics,
   and the end of an analysis often yields types in an approximation lattice
-  (wherein the arrows embody the inclusion of sets of values and effects),
+  (wherein the transitions embody the inclusion of sets of values and effects),
   or even in a discrete category (where said sets are mutually disjoint).
   Not all source terms or intermediate products of analysis are well-typed,
   hence the functor being partial.
@@ -491,8 +492,8 @@ Typically $j$ is assimilated to the identify function.
 
 A subcomputation is “full” if the embedding is “full”
 in the usual categorical meaning:
-all the arrows between two reached nodes are also reached.
-A full subcomputation is characterized by the subset of nodes it contains.
+all the transitions between two reached states are also reached.
+A full subcomputation is characterized by the subset of states it contains.
 Then the identity function is also a trivial injective \emph{partial} functor
 from the supercomputation to the subcomputation
 (being total on a subset of the supercomputation, namely the subcomputation).
@@ -513,7 +514,7 @@ and all their state transitions;
 those of the specific program are an obvious subset.
 Of course, any given state only represents a single program at a time
 (or many programs that are thereupon equivalent at that point in the computation);
-in other words, when you pick a node in that category, you've chosen a specific program
+in other words, when you pick a state in that category, you've chosen a specific program
 (or equivalence class of programs).
 
 Similarly, given a language, a larger language, containing more programs,
@@ -521,7 +522,7 @@ will be a supercomputation, whereas a more restricted language,
 containing fewer programs, will be a full subcomputation.
 
 Hypotheses about the execution environment
-can be modeled by restricting the arrows in a supercomputation
+can be modeled by restricting the transitions in a supercomputation
 (e.g. some erroneous transitions are assumed never to happen).
 We already saw that \bydef{internal} computations,
 those without any input/output,
@@ -548,9 +549,9 @@ this formalization is voluntarily large,
 so as to allow to express mappings between computations
 of various different abstraction levels.
 
-Note that whether adding arrows to a computation to achieve a supercomputation,
-or removing arrows from a computation to achieve a subcomputation,
-it is not just individual arrows, but a coherent set of arrows
+Note that whether adding transitions to a computation to achieve a supercomputation,
+or removing transitions from a computation to achieve a subcomputation,
+it is not just individual transitions, but a coherent set of transitions
 that must be added or removed,
 so that the resulting set is closed via composition and indeed constitutes a category.
 A proper way to do that is to consider generators of the computations at hand
@@ -573,13 +574,13 @@ considered as categories.
 Expressing interaction between computations running in parallel
 can be expressed in two complementary ways.
 In the first approach to expressing interaction,
-we start from computations that do not include any arrows for I/O,
+we start from computations that do not include any transitions for I/O,
 an extend their cartesian product
-with arrows that express internal communication
+with transitions that express internal communication
 by simultaneously modifying the state of several computations.
-Arrows that do not involve such communication
-are called local transitions or communication-free arrows.
-Arrows added to the computation are non-local transitions or communication arrows.
+Transitions that do not involve such communication
+are called local transitions or communication-free transitions.
+Transitions added to the computation are non-local transitions or communication transitions.
 In the second approach, we start from computations
 that each communicate with its outside world,
 and restrict their cartesian product
@@ -594,7 +595,7 @@ with no interactions in either computation
 to identify to interactions on the other.
 
 A concurrent computation is a computation thus achieved
-by modifying or constraining the arrows of a cartesian product.
+by modifying or constraining the transitions of a cartesian product.
 The computations in the cartesian product are the components or processes.
 
 Note that being a concurrent computation
@@ -604,7 +605,7 @@ that depends on the way it is built or viewed
 as the modification of a cartesian product.
 Indeed, up to isomorphism,
 any computation could be butchered into components in arbitrarily many ways,
-with ad-hoc arrows being added or removed to fit the desired computation.
+with ad-hoc transitions being added or removed to fit the desired computation.
 Most such decompositions into components are useless;
 sometimes, several different decompositions of the same computation
 as a concurrent computation can be useful each to prove an appropriate property.
@@ -624,8 +625,7 @@ Most of these properties have since been mechanized in Cubical Agda~\cite{Towers
 which led to several corrections, noted below.
 The names of properties in this chapter are the same as in that mechanization.
 There, a computation is a category whose objects are \emph{states}
-(here also called nodes) and whose morphisms are \emph{transitions}
-(here also called arrows), identified by their effects;
+and whose morphisms are \emph{transitions}, identified by their effects;
 states need not form a set, and transitions need not be generated by atomic steps.
 An implementation of $A$ with $C$ is a span of functors $A \leftarrow O \rightarrow C$,
 the partial functor $\Phi$ of this chapter being the case
@@ -718,12 +718,12 @@ where the dashed line indicates partiality:
 
 \thfig{\implementationxI}
 
-In traditional category theory, arrows usually represent total functors.
+In traditional category diagrams, arrows usually represent total functors.
 Thus we have to draw the following diagram to represent the same thing,
 where $O$ is the full subcategory of $C$ the elements of which are
 “observable” by having a meaning in $A$,
 $j$ is the canonical inclusion of $O$ in $C$
-(the arrow fin signifies that $j$ is injective),
+(the arrow tail signifies that $j$ is injective),
 and $\phi$ is a total functor from $O$ to $A$:
 
 \thfig{\implementationxII}
@@ -760,14 +760,14 @@ we omit to explicitly distinguish $o$ as a separate entity.
 We similarly also only speak of $\Phi$ or $\Inv\Phi$, and
 leave $\phi$ and $j$ implicit unless when specifically needed in formulas.
 
-Given a node $c$ of $C$ we say that it is \bydef{observable}
+Given a state $c$ of $C$ we say that it is \bydef{observable}
 when there exists an element $o$ of $O$ that is equal to $c$;
 otherwise we say that $c$ is not observable.
-We similarly extend the notion of being observable to arrows of $C$.
-$O$ being a full subcategory of $C$, an arrow is observable if and only if
-its domain and co-domain (starting and ending nodes) are both observable.
-When an observable arrow in $C$ can be decomposed as the product of two arrows,
-then the node where those two arrows meet is called
+We similarly extend the notion of being observable to transitions of $C$.
+$O$ being a full subcategory of $C$, a transition is observable if and only if
+its domain and co-domain (starting and ending states) are both observable.
+When an observable transition in $C$ can be decomposed as the product of two transitions,
+then the state where those two transitions meet is called
 an \bydef{intermediate} computation state,
 like $c'$ in the diagram below:
 
@@ -840,8 +840,8 @@ must be preserved by $\phi$.
 \item
 In categorical terms, this is summarized by saying that
 $\phi$ must be a (covariant) functor.
-Actually, \emph{functoriality} also implies preservation of arrow composition;
-we will indeed require that all diagrams involving arrow composition shall commute.
+Actually, \emph{functoriality} also implies preservation of composition of transitions;
+we will indeed require that all diagrams involving composition of transitions shall commute.
 \item
 All the answers computed thanks to the implementation are correct.
 \end{itemize}
@@ -949,7 +949,7 @@ back to the abstract computation.
 We believe it is vastly underrated --- and pinpointing its importance
 might be the single major contribution of this thesis.
 Observability generalizes the notion of \emph{safe point},
-as a node from which an abstract meaning can be recovered
+as a state from which an abstract meaning can be recovered
 from a concrete computation.
 All who develop of concurrent implementations of programming languages
 have to deal with one or multiple such notions.
@@ -1073,7 +1073,7 @@ at proof time only~\cite{Gu2015}.
 \thfig{\totality}
 
 This property “just” means that $\phi$ is surjective,
-when considered as an application from node to node.
+when considered as a map from states to states.
 In other words, any given abstract computation state $a$
 can be implemented as a concrete computation state $c$.
 
@@ -1082,10 +1082,10 @@ a compiler can handle all cases specified in the abstract language,
 or to show that the deficit in cases that can't be handled is confined
 to a few well-specified cases.
 
-You could consider a variant of totality that works on any arrow,
+You could consider a variant of totality that works on any transition,
 and given $a$ and $a'$ finds both $c$ and $c'$.
 But then, $c$ could never be guaranteed to be what you want,
-and $c'$ could never be guaranteed to be a useful node from which to continue computation
+and $c'$ could never be guaranteed to be a useful state from which to continue computation
 --- unless you are willing to depend on further properties to provide such guarantees.
 But at that point, you are better off requiring from the implementation
 both totality and local totality (see Convertibility below).
@@ -1096,17 +1096,17 @@ both totality and local totality (see Convertibility below).
 \subsubsection{Local Totality}
 
 \bydef{Local Totality} (called \emph{fullness} in earlier drafts)
-is being able to implement all arrows between implementable nodes.
+is being able to implement all transitions between implementable states.
 This means that $\phi$ is a full functor,
-i.e. it is surjective when restricted to arrows between any two objects.
+i.e. it is surjective when restricted to transitions between any two objects.
 The corresponding diagram is as follows:
 \thfig{\localTotality}
 
 The implementation preserves the full richness of the abstract computation,
 so that many properties can be transferred from one computation to the other.
 
-However, local totality is computationally expensive, since it requires arrows
-between any two concrete representations of arrow-related abstract states,
+However, local totality is computationally expensive, since it requires transitions
+between any two concrete representations of abstract states related by a transition,
 and in particular any two concrete representations of a same abstract state.
 So, any path-dependence or non-deterministic choice in representation
 must be reversible inside the system.
@@ -1119,7 +1119,7 @@ Local totality is the fullness of $\phi$ as a functor
 
 \bydef{Convertibility} is being able to move between
 any two given concrete representations of a same abstract state,
-by a concrete arrow the meaning of which is the identity:
+by a concrete transition the meaning of which is the identity:
 \thfig{\convertibility}
 
 Convertibility is a change of representation without any abstract effect,
@@ -1128,16 +1128,16 @@ or by a runtime that prepares a computation for migration.
 
 Given totality, local totality is equivalent to
 completeness together with convertibility~\cite{Towers2026}.
-Indeed, local totality applied to an identity arrow is convertibility,
+Indeed, local totality applied to an identity transition is convertibility,
 and applied to a representative chosen by totality yields completeness;
-conversely, to implement an abstract arrow between two given representatives,
+conversely, to implement an abstract transition between two given representatives,
 first use completeness to implement it from the source representative,
 then convert the representative it reaches into the given target representative.
 
 The conjunction of totality and local totality was called \emph{strong completeness}
 in earlier drafts, and it does imply completeness:
 given $a$, $c$, $a'$, use totality to deduce $c'$,
-then local totality to deduce the arrow from $c$ to $c'$.
+then local totality to deduce the transition from $c$ to $c'$.
 But total and locally total is not enough for an implementation to be practical.
 Using totality picks $c'$ without knowledge about $c$,
 and local totality then may have to pay a high price,
@@ -1171,9 +1171,9 @@ whereas convertibility states the property for any implementation.
 
 \bydef{Prefix Completeness} (called \emph{weak completeness} in earlier drafts)
 is a weaker variant of completeness
-whereby the abstract user can specify an abstract arrow as a “direction” in which to compute,
+whereby the abstract user can specify an abstract transition as a “direction” in which to compute,
 and the concrete computation must be able to compute “in that direction”,
-but need not stop exactly at the tip of that arrow:
+but need not stop exactly at the tip of that transition:
 instead the concrete computation may go “past” this tip as it keeps computing,
 and only stop some time after,
 by an overshoot that is not otherwise constrained.
@@ -1207,8 +1207,8 @@ that one may desire in an implementation, that follow the general pattern:
 “The abstract computation will make progress given sufficient progress in the concrete computation”.
 
 All these properties require some measurable notion of progress,
-for instance based on a subset of strictly progressing arrows,
-itself possibly generated from a subset of “atomic” arrows.
+for instance based on a subset of strictly progressing transitions,
+itself possibly generated from a subset of “atomic” transitions.
 Given compatible enough notions of progress,
 these properties will usually be composable.
 
@@ -1227,16 +1227,16 @@ at one (or a few) levels of abstractions.
 \label{ss:Progress}
 
 The liveness family of properties assume that each computation $X$ comes with
-a subset $X^+$ of arrows that “progress” in $X$.
-Importantly, $X^+$ is closed by composition on either side with arrows in $X$
+a subset $X^+$ of transitions that “progress” in $X$.
+Importantly, $X^+$ is closed by composition on either side with transitions in $X$
 (this encodes the fact that progress is irreversible),
-and $X^+$ doesn't contain identity arrows.
-The complementary subset $X^0 = X \setminus{X^+}$ of arrows that don't progress is also notable:
-it always contains the identity arrows,
-but it may contain additional arrows.
+and $X^+$ doesn't contain identity transitions.
+The complementary subset $X^0 = X \setminus{X^+}$ of transitions that don't progress is also notable:
+it always contains the identity transitions,
+but it may contain additional transitions.
 Depending on what one is interested in viewing as “progressing”,
-the non-progressing arrows may or may not include
-arrows that encode reversible changes in representation,
+the non-progressing transitions may or may not include
+transitions that encode reversible changes in representation,
 “administrative” changes, uncommitted transactions,
 internal computations without “observable” input or output or side-effect,
 or interruptions and recovery from interruptions.
@@ -1244,7 +1244,7 @@ or interruptions and recovery from interruptions.
 A very same computation (e.g. as an isomorphic category) can typically be equipped
 with several (infinitely many) notions of “progress”,
 depending on what one is interested in.
-The “progress” subset only includes arrows
+The “progress” subset only includes transitions
 that correspond to a change in some abstract view (or combination of abstract views)
 of the state of the system and/or other systems it interacts with;
 such change might be:
@@ -1255,7 +1255,7 @@ production of output onto a particular channel or in general;
 observation of some non-deterministic choice;
 deterministic update of the state of the system after some computations;
 etc.
-Arrows that do not affect the considered abstract view of the system
+Transitions that do not affect the considered abstract view of the system
 are then not considered as “progressing”.
 
 Non-progressing transitions play the role of the stuttering steps of TLA~\cite{Lamport1994},
@@ -1334,21 +1334,21 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
-For each computation, length is a function from arrows to non-negative real number.
+For each computation, length is a function from transitions to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
-the composition of two arrows is equal to (respectively no greater than)
-the sum of the lengths of individual arrows.
+the composition of two transitions is equal to (respectively no greater than)
+the sum of the lengths of individual transitions.
 Real-time liveness is then the following property:
 \thfig{\boundedLiveness}
 
 In other words, there are an abstract length $l_a$ and a concrete length $l_c$
 such that, given an observable concrete state $c_0$ with meaning $a$
-and a concrete arrow $h : c_0 \longrightarrow c$,
-if $f : c \longrightarrow c'$ is a concrete arrow of length no less than $l_c$,
-then $f \circ h = g \circ k$ for some arrows $k : c_0 \longrightarrow c_0'$
+and a concrete transition $h : c_0 \longrightarrow c$,
+if $f : c \longrightarrow c'$ is a concrete transition of length no less than $l_c$,
+then $f \circ h = g \circ k$ for some transitions $k : c_0 \longrightarrow c_0'$
 and $g : c_0' \longrightarrow c'$,
 where $c_0'$ is observable, with a meaning $a'$
-reached from $a$ by an abstract arrow of length no less than $l_a$.
+reached from $a$ by an abstract transition of length no less than $l_a$.
 As with liveness, the observation is staggered, and lags behind the run
 both before and after, so that the property can be applied again from $c_0'$ and $c'$.
 (NB: in the subadditive case, we have to modify the sentence above so that
@@ -1360,7 +1360,7 @@ that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
 not to the lag from $c_0$ to $c$.
 Bounded liveness implies liveness where progressing corresponds to
-an arrow having strictly positive length.
+a transition having strictly positive length.
 
 
 % TODO cite related work on bounded liveness and real-time bounded response properties.
@@ -1369,10 +1369,10 @@ an arrow having strictly positive length.
 
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
-actually contains an observable arrow the meaning of which is progressing.
+actually contains an observable transition the meaning of which is progressing.
 
-Strong Liveness assumes that the concrete computation's progressing arrows are generated
-by a set of \bydef{atomic} arrows, a subset of $C$ noted $C_1$.
+Strong Liveness assumes that the concrete computation's progressing transitions are generated
+by a set of \bydef{atomic} transitions, a subset of $C$ noted $C_1$.
 The corresponding diagram is then as follows:
 \thfig{\strongLiveness}
 
@@ -1404,12 +1404,12 @@ designated concrete states at which the abstract state is well defined.
 
 \bydef{Bounded Strong Liveness} is a combination of Strong Liveness and Bounded Liveness,
 whereby a finite sequence of \bydef{atomic} concrete transitions of total length at least $l_c$
-contains an observable arrow the meaning of which has length at least $l_a$.
+contains an observable transition the meaning of which has length at least $l_a$.
 
 \thfig{\boundedStrongLiveness}
 
-Bounded Strong Liveness assumes that the concrete computation's arrows are finitely generated
-by a set of \bydef{atomic} arrows.
+Bounded Strong Liveness assumes that the concrete computation's transitions are finitely generated
+by a set of \bydef{atomic} transitions.
 
 Two readings of the bound must be distinguished:
 counting the progressing transitions of a segment,
@@ -1426,7 +1426,7 @@ Bounded Strong Liveness implies Strong Liveness.
 
 \bydef{Strong Step Preservation} is a variant of Strong Liveness
 assuming that we have notions of “atomic” computations for $A$ as well as for $C$,
-and requiring that the arrow from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
+and requiring that the transition from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
 This is useful for straightforward implementations of “virtual machines”.
 Strong Step Preservation implies Strong Liveness.
 
@@ -1460,15 +1460,15 @@ We'll call \bydef{Termination Soundness} (called \emph{co-liveness} in earlier d
 if a concrete evaluation terminates, then it is observable,
 and its meaning also terminates in the abstract computation.
 
-Here, terminates means that there are no progressing arrows starting from where the evaluation stops.
-A concrete evaluation here is any concrete arrow starting from an observable node.
+Here, terminates means that there are no progressing transitions starting from where the evaluation stops.
+A concrete evaluation here is any concrete transition starting from an observable state.
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for termination soundness as defined above.
 However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
-it says that if there is a progressing abstract arrow from the meaning of a concrete node,
-then a progressing concrete arrow starting from that node
-must either have progressing arrows that continue it, or it must be observable.
+it says that if there is a progressing abstract transition from the meaning of a concrete state,
+then a progressing concrete transition starting from that state
+must either have progressing transitions that continue it, or it must be observable.
 If we devised some way of representing negation, or at least negation of a simple existential,
 or disjunction, or higher-order diagrams, we could represent the property and/or its contraposition.
 But we will leave devising such a graphical representations as an exercise for the reader.
@@ -1489,13 +1489,13 @@ It corresponds to the following diagram:
 
 The diagram supposes that the abstract computation state $a$ isn't terminal,
 i.e. that progress in the abstract computation is possible from $a$,
-as posited by the otherwise unused arrow from $a$ to $a'''$,
+as posited by the otherwise unused transition from $a$ to $a'''$,
 being in the progressing subset $A^+$.
 It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that “starts computing from there”.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
 from $c$ to $c''$, that is progressing in $C$, that is observable, and
-the meaning $\Phi(h)$ of which is progressing in $A$ from $a$ to some node $a''$.
+the meaning $\Phi(h)$ of which is progressing in $A$ from $a$ to some state $a''$.
 In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
@@ -1505,15 +1505,15 @@ when the meaning $a$ of $c$ is terminal, dead-end freedom says nothing,
 yet a concrete transition from $c$ may still reach a terminal state that is not observable.
 Termination soundness instead follows from observability and progress preservation (see below),
 \emph{assuming that $C^0$ reflects observation},
-i.e. that if there is an arrow from $c'$ to $c''$
+i.e. that if there is a transition from $c'$ to $c''$
 in the non-progressing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
-Note the direction: observability is carried back from the target of the arrow to its source.
+Note the direction: observability is carried back from the target of the transition to its source.
 Indeed, consider a concrete evaluation from an observable state $c$
 that terminates at a state $c'$.
-Observability yields a non-progressing arrow from $c'$ to an observable state $c''$,
+Observability yields a non-progressing transition from $c'$ to an observable state $c''$,
 so $c'$ is observable, with some meaning $a'$, since $C^0$ reflects observation.
 If progress were possible from $a'$, then progress preservation
-would yield a progressing arrow from $c'$, contradicting termination;
+would yield a progressing transition from $c'$, contradicting termination;
 so $a'$ is terminal too.
 Reflection of observation alone does not suffice:
 observability is still needed to obtain an observation from which to reason backward.
@@ -1618,8 +1618,8 @@ Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
 We saw above that, combined with progress preservation,
-it implies termination soundness when non-progressing arrows reflect observation,
-and dead-end freedom when non-progressing arrows cannot disable abstract progress.
+it implies termination soundness when non-progressing transitions reflect observation,
+and dead-end freedom when non-progressing transitions cannot disable abstract progress.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
@@ -1684,12 +1684,13 @@ and has low enough latency is included.
 Indeed, a typical way to implement Observability
 is for an interrupted computation to be resumed and allowed to run
 and otherwise make some progress until it reaches the next “safe point”.
-For all these reasons, we will call $C^s$ the subset of “safe arrows”,
-by contrast with the regular subset $C^0$ of non-progressing arrows
+For all these reasons, we will call $C^s$ the subset of \emph{simple transitions}
+(called “safe arrows” in earlier drafts),
+by contrast with the regular subset $C^0$ of non-progressing transitions
 for some regular notion of “progress”.
 Therefore, when using Observability in other contexts,
-the deduced arrow must be considered as being an arbitrary arrow in $C^s$,
-rather than an arrow in $C^0$ with respect to progress in that context.
+the deduced transition must be considered as being an arbitrary transition in $C^s$,
+rather than a transition in $C^0$ with respect to progress in that context.
 
 In other words, the concrete computation
 mustn't have meaningless transitions into the permanently unobservable;
@@ -1726,7 +1727,7 @@ the two concrete parts are subject to separate constraints,
 and their composite must in turn be acceptable as a simple recovery in $C$.
 
 Note however that most programming languages do not provide a standard interface
-to declare safe points and safe arrows,
+to declare safe points and simple transitions,
 and let users provide observability for the languages
 (whether domain-specific or general purpose)
 that they define on top of their existing platform.
@@ -1856,7 +1857,7 @@ they were property of $j$ alone, independently of $\phi$.
 
 Also note the temporal dissymmetry of Observability, Liveness or Completeness,
 whereas e.g. Soundness and Local Totality were symmetric with respect
-to the direction of arrows.
+to the direction of transitions.
 The notion of implementation is meant to formalize
 efficient (or at least adequate) means
 of executing abstract computations with more concrete computations.
@@ -1878,8 +1879,9 @@ It was the main contribution of our 1999 article\cite{RideauFNI99}.
 %% TODO: maybe make this section its own chapter???
 \section{Combining Implementations}
 
-Implementations being the arrows of a Category (see \ref{ss:Computations as Categories}),
-they themselves constitute a Category the arrows of which are natural transformations.
+Implementations being the morphisms of a Category (see \ref{ss:Computations as Categories}),
+the implementations between two given computations themselves constitute a Category,
+the morphisms of which are comparisons of implementations, as maps between spans.
 All the usual algebraic operations then also apply to the Category of Implementations,
 just as they did to the Category of Computations (see \ref{s:Combining Computing Systems}).
 Once again, we will focus on just a few operations that are particularly common
@@ -1897,7 +1899,7 @@ A most common way to combine implementations is to compose them,
 and a most common way to analyze them is to decompose them.
 In our diagrams, this corresponds to introducing more implementations along the vertical axis.
 We saw in the previous chapter that Computations constitute a Category
-where Interpretations are morphisms (or, reversing the arrows, Implementations).
+where Interpretations are morphisms (or, reversing them, Implementations).
 The full diagram for the composition of Interpretations (and thus, Implementations)
 is as follows:
 
@@ -1913,13 +1915,13 @@ then $\Inv\Xi = \Inv\Psi \circ \Inv\Phi = \Inv{(\Phi \circ \Psi)}$
 is an implementation of $A$ with $C$ through an observable subset $O^A_C$,
 as constructed below.
 
-$O^A_C$ is the full subcategory of $O^M_C$ such that node-wise
+$O^A_C$ is the full subcategory of $O^M_C$ such that on objects
 $O^A_C = \Inv \psi ( j_\phi(O^A_M) )$;
 $j_o$ is the canonical embedding of $O^A_C$ into $O^M_C$ (itself a full category of C);
 and $\psi_o = \Inv{j_\phi} \circ \psi \circ j_o$.
 If we define $j_\xi = j_\psi \circ j_o$ and $\xi = \phi \circ \psi_o$
 then $\Inv{\Xi} = j_\xi \circ \Inv \xi$ is the implementation sought after.
-Checking that this construction behaves correctly on arrows (soundness)
+Checking that this construction behaves correctly on morphisms (soundness)
 is left as an exercise to the reader,
 as the formal details of such demonstrations are not essential to this thesis;
 however, note that the fullness of $j_\phi$ is essential in establishing
@@ -2024,7 +2026,7 @@ then use them to implement $P$ awkwardly on top of that.
 \subsubsection{Composing down: Virtualizing}
 
 By symmetry, a third way of looking at the diagram, of course, is
-as be adding an arrow \emph{down},
+as be adding a transition \emph{down},
 where $A$ and $C$ are known, and you add a virtualization layer $V$ below $C$:
 \thfig{\composingDown}
 
@@ -2104,7 +2106,7 @@ use in normal (or correct) situations as opposed to exceptional (or erroneous)
 situations, or vice versa;
 some context that doesn't change often during execution;
 the temporary, expected, desired, or necessary satisfaction of some constraint; etc.
-$C$ may contain additional nodes and arrows as compared to $C'$:
+$C$ may contain additional states and transitions as compared to $C'$:
 the local invariant may be violated and the scope exited;
 the situation may change from normal to exceptional and vice versa;
 the context may eventually change;
@@ -2112,7 +2114,7 @@ the constraint may be broken; etc.
 The computation $C$ may thus be much larger than $C'$.
 
 A particular use of inclusion is to allow “administrative” rewrites
-between equivalent nodes, that do not usually happen during normal execution,
+between equivalent states, that do not usually happen during normal execution,
 but may be forced from an outside controller
 (see \ref{s:Every Tower has its Controller})
 e.g. to achieve completeness.
@@ -2147,19 +2149,19 @@ whereby the sum of a family of implementations $(\Inv{\Phi_x})_{x \in X}$
 is included into a common implementation $\Inv\Phi$ of $A$ with $C$.
 (Note that, in the terms of Category Theory, this sum, being constrained,
 is a pushout, rather than a co-product.)
-Additional arrows may then allow the computation to select between these sub-implementations.
-If these arrows depend on external input,
+Additional transitions may then allow the computation to select between these sub-implementations.
+If these transitions depend on external input,
 the selection is externally controlled by an outside process;
-if the arrows do not depend on external input,
+if the transitions do not depend on external input,
 the selection is internally controlled
 by a algorithm inside the implementation itself.
 
 This models the fact that at every moment that the computation $A$ is being implemented
 by one of the sub-implementations $\Inv{\Phi_x}$ in the sum, that sub-implementation
 has been selected to implement the current state of computation.
-But, with additional arrows,
+But, with additional transitions,
 at some times the computation may switch to another implementation $\Inv{\Phi_y}$
-(and, with additional nodes, if the inclusion is not nodewise surjective,
+(and, with additional states, if the inclusion is not surjective on states,
 the computation may switch to parts not included in the sum).
 Such change in the current sub-implementation
 may model situations in which the previous choice of sub-implementation
@@ -2172,7 +2174,7 @@ or one that reflects a change in the execution environment.
 In such a setting, we are usually interested in establishing properties
 of the complete implementation $\Inv\Phi$,
 by studying the partial implementations $\Inv{\Phi_x}$,
-and the additional transition arrows.
+and the additional transitions.
 
 Selection is a very useful tool,
 that allows to focus on essential issues at hand
@@ -2185,8 +2187,8 @@ as described below in chapter \ref{ch:Migration}.
 \label{sss:Stopping}
 
 Given an implementation $\Inv\Phi$, the implementation $\Inv{\Phi_{stopped}}$
-is defined as $\Phi_{stopped}$ having the same set of observable nodes as $\Phi$,
-but having no non-trivial arrows (i.e. no arrows besides the identity arrows).
+is defined as $\Phi_{stopped}$ having the same set of observable states as $\Phi$,
+but having no non-trivial transitions (i.e. no transitions besides the identity transitions).
 There is trivially a natural transformation from $\Phi_{stopped}$ to $\Phi$
 and there is a forgetful functor that to $\Inv\Phi$ associates
 the stopped implementation $\Inv{\Phi_{stopped}}$.
@@ -2200,10 +2202,10 @@ from an evaluation point of view, it's stopped.
 A \emph{stoppable implementation} is
 a selection (as in \ref{sss:Selection} above)
 of an implementation and its stopped implementation,
-where the co-product is extended with transition arrows
+where the co-product is extended with transitions
 labelled by two distinct actions “stop” and “resume”
-between homologous nodes.
-These transition arrows are labelled so an external computation
+between homologous states.
+These transitions are labelled so an external computation
 (scheduler or other metaprogram) can thus
 stop and resume the (concrete) computation.
 There is an obvious functor from implementation to stoppable implementation.

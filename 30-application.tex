@@ -11,7 +11,7 @@
 The main innovation of our protocol for using first-class implementations
 was runtime evaluative reflection,
 the non-trivial part of which is
-the \Qt{simulate} functions (both on nodes and on arrows).
+the \Qt{simulate} functions (both on states and on transitions).
 Now what good is a simulation of a concrete computation state for?
 Most obviously, interpreting it up into an abstract computation state.
 And what good is an abstract computation state for?
@@ -73,7 +73,7 @@ followed by running the implementation $K$:
 
 \begin{agda}
   &migrate : ∀ {A C K : Computation} {Φ : Implementation A C}
-    {Ψ : Implementation A K} C.Node ⇢ K.Node
+    {Ψ : Implementation A K} C.State ⇢ K.State
   &migrate = Ψ.&run ∘ Ψ.&implement-∙ ∘ Φ.&interpret.∙ ∘ Φ.&observe.∙
 \end{agda}
 
@@ -214,7 +214,7 @@ is a (deterministic, but partial) function,
 $\Inv\Psi$ on the other hand,
 as the inverse of a function that is not (known to be) injective,
 is non-deterministic:
-there may be many ways to implement a node or arrow in $A$
+there may be many ways to implement a state or transition in $A$
 with one in $K$ that are consistent with
 inversing the partial application $\Psi$.
 association of one element to another by a function,
@@ -252,8 +252,8 @@ or at least find them distasteful or disconcerting,
 because they display arrows in different categories $C$ and $K$
 at the ``same'' level.
 What more, the latter diagram also mixes at the same level
-not a arrow, morphism or function,
-but an association between nodes of two different categories:
+not an arrow (morphism) or function,
+but an association between objects of two different categories:
 
 How can that be reconciled with the desire of
 having at the same level entities of the same nature?
@@ -735,15 +735,15 @@ that are inverse of \emph{partial} functors
 (that in category theory can be viewed as spans or as profunctors).
 Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
 then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
-a family of arrows that satisfy two requirements.
-The natural transformation must associate to every abstract node $a$ in $A$
+a family of morphisms that satisfy two requirements.
+The natural transformation must associate to every abstract state $a$ in $A$
 a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
 Or more precisely, since $\Inv\Phi$ is non-deterministic,
 for every $c$ such that $\Phi(c) = a$,
 there exists $d$ in $C$ such that $\Psi(d) = a$ (we write $d = η_{a,c}(c)$), and
 there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   Note how the quantifier for $d$ is existential and not universal.
-  Indeed, if $\Phi$ adds some state constraining arrows such that
+  Indeed, if $\Phi$ adds some state constraining transitions such that
   the state of the domain must be prefix to the state of the codomain
   (i.e. there is a functor from $C$ to that state category),
   amd if $\Psi$ similarly adds another state that may or may not be orthogonal to that of $\Phi$,
@@ -771,11 +771,11 @@ there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   (i.e. is that $c$ an implementation of $a$?), in other words,
   it's a initial cut of $C$ as defined by a decreasing predicate,
   such that if $c$ is in (is mapped to a non-empty set),
-  then any $c'$ that has an arrow to $c$ in $C$ is also in.
+  then any $c'$ that has a transition to $c$ in $C$ is also in.
   A morphism in $C^{op} → Set$ from an initial cut $x$ to another $y$ means that $y$ includes $x$
   (hence the op, so that indeed the variance is correct).
 }
-Components must be such that for every arrow $f : a → a'$ in $A$, we have:
+Components must be such that for every transition $f : a → a'$ in $A$, we have:
 $$η_{a'} ∘ \Inv\Phi(f) ⊆ \Inv\Psi(f) ∘ η_a$$
 More precisely if $g : c → c'$ and $\Phi(g) = f$
 there exists $h : d → d'$ with $\Psi(h) = f$, such that
@@ -807,18 +807,18 @@ but with these natural transformations,
 we actually follow the implementation arrows ``down'' from abstract to concrete
 then apply the inverse of a natural transformation
 between two such downward implementation profunctors.
-Thus in the ``cone'' $a,c,d$ the common origin is the abstract node $a$
-and the two distinct images are the concrete nodes $c$ and $d$ (via distinct implementations).
+Thus in the ``cone'' $a,c,d$ the common origin is the abstract state $a$
+and the two distinct images are the concrete states $c$ and $d$ (via distinct implementations).
 The instrumentation is the inverse of the natural transformation,
 because it is ``natural'' (in a category theory sense)
 to lose the information from the instrumentation and retrieve the uninstrumented program;
 but it is not (usually) natural to add that information.
 
-A trivial example would be to consider a system with one node and an infinite loop,
+A trivial example would be to consider a system with one state and an infinite loop,
 and an instrumentation that counts the number of times the system went through the loop.
 If the count is part of the concrete state, then
-the instrumented system distinguishes nodes by count;
-yet they all map to the same abstract node.
+the instrumented system distinguishes states by count;
+yet they all map to the same abstract state.
 
 % https://bartoszmilewski.com/2014/07/15/natural-transformations-and-ends/
 
@@ -864,7 +864,7 @@ within slightly different constraints.
 \subsection{Tracing and Logging}
 
 Tracing and logging are instrumentation techniques whereby some ``events'' are recognized,
-either nodes or arrows in the operational semantics, upon which
+either states or transitions in the operational semantics, upon which
 the instrumentation adds additional code that displays a summary of the event to the developer,
 or stores it in a log file for further analysis.
 An event is typically a function being called with some arguments, or

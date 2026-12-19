@@ -43,14 +43,16 @@ yielding first-class implementations.
 
 \subsection{Categories}
 
-A Category can be formalized as a record of the following items:
+A Category can be formalized as a record of the following items,
+where, since the categories we consider are computations,
+we call \emph{states} the objects of the category, and \emph{transitions} its morphisms:
 
 \begin{itemize}
-\item A set \Qt{Node} of the nodes of the category.
-\item For every pair of nodes \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A ⇒ B} of arrows.
-\item For every node \Qt{A}, an identity arrow \Qt{id A} in \Qt{A ⇒ A}.
-\item A composition function \Qt{∘} that composes compatible arrows.
-\item Logical laws: \Qt{id} arrows being identity (left and right),
+\item A set \Qt{State} of the states of the computation.
+\item For every pair of states \Qt{A} and \Qt{B}, a (possibly empty) set \Qt{A ⇒ B} of transitions.
+\item For every state \Qt{A}, an identity transition \Qt{id A} in \Qt{A ⇒ A}.
+\item A composition function \Qt{∘} that composes compatible transitions.
+\item Logical laws: \Qt{id} transitions being identity (left and right),
   and composition being associative.
 \end{itemize}
 
@@ -59,8 +61,8 @@ In the Agda library the definition for a Category could be as follows:
 \begin{agda}
 record Category (n a : Level) : Set (suc (n ⊔ a)) where
   field
-    Node : Set n       -- nodes, at level n
-    _⇒_ : Rel Node a  -- binary relations between nodes, at level a
+    State : Set n       -- states (objects), at level n
+    _⇒_ : Rel State a  -- transitions (morphisms) between states, at level a
     id : ∀ {A} → (A ⇒ A)
     _∘_ : ∀ {A B C} → (B ⇒ C) → (A ⇒ B) → (A ⇒ C)
   …
@@ -69,14 +71,15 @@ record Category (n a : Level) : Set (suc (n ⊔ a)) where
 Note how in Agda we had to explicitly deal with type hierarchies
 necessary to avoid the Russel Paradox:
 \Qt{n}, \Qt{a} and \Qt{(suc (n ⊔ a))} are manually managed type levels, so that
-a category lives at a level strictly above that of both nodes and arrows.
+a category lives at a level strictly above that of both states and transitions.
 The underscores help declare infix syntax, and the curly braces declare
 implicit arguments  that can usually be omitted and inferred from the context.
 
 Also note that in the actual Agda library \Qt{categories},
-the \Qt{Node} type is actually called \Qt{Obj} (and its level \Qt{o}),
-to reprise the common mathematical terminology where nodes are called objects,
-and arrows are called morphisms (or homomorphisms).
+the \Qt{State} type is actually called \Qt{Obj} (and its level \Qt{o}),
+following the mathematical terminology of objects and morphisms;
+in the Cubical Agda library used by our mechanization~\cite{Towers2026},
+they are \Qt{ob} and \Qt{Hom[\_,\_]}.
 
 The Agda definition also includes logical laws,
 as additional parameter fields containing proofs of the required properties:
@@ -118,7 +121,7 @@ We leave it to the readers to adapt our protocol
 to the language of their choice:
 what matters is that the computational content of
 the functions in our protocol will remain the same:
-one function returns the domain of an arrow,
+one function returns the domain of a transition,
 another function makes a computation progress, etc.
 Thus, our initial specification will have made it possible
 to identify a coherent set of functions
@@ -127,19 +130,19 @@ that can be used together to express things not previously possible.
 \subsubsection{Extracting Categories}
 
 Without dependent types, and
-when nodes represent values that can change at runtime within a type \Qt{Node},
-the type for arrows in a category cannot depend on the values of nodes.
-Therefore, for each category, there will be a type \Qt{Arrow} for all the arrows in the category.
+when states represent values that can change at runtime within a type \Qt{State},
+the type for transitions in a category cannot depend on the values of states.
+Therefore, for each category, there will be a type \Qt{Transition} for all the transitions in the category.
 A category representing a runtime computation would therefore be a record
 of just the following types and functions:
 
 \begin{agda}
 record &Category : Set₀ where
   field
-    Node : Set₀
-    Arrow : Set₀
-    &id : Node → Arrow
-    &compose : Arrow → Arrow ↛ Arrow
+    State : Set₀
+    Transition : Set₀
+    &id : State → Transition
+    &compose : Transition → Transition ↛ Transition
 \end{agda}
 
 Note that in this text we name our extracted functions
@@ -153,10 +156,10 @@ with standard library functions or reserved keywords.
 We will usually omit the ampersand prefix for types,
 that will have different names and shapes.
 
-Also note how \Qt{\&compose} returns an \Qt{Arrow}, but
+Also note how \Qt{\&compose} returns an \Qt{Transition}, but
 is a partial function, denoted by \Qt{↛}:
 the result is only guaranteed to make sense
-when the right arrow's codomain is the left arrow's domain,
+when the right transition's codomain is the left transition's domain,
 which cannot be enforced by the type system
 when simplifying away dependent types.
 The way to express that with dependent types is through
@@ -166,12 +169,12 @@ In the absence of dependent types, several solutions may apply.
 We could use a total function; but then
 \Qt{\&compose} would have to return some non-sensical result
 when that's not the case.
-We could have made it return the option type \Qt{Maybe Arrow}
-and use the value \Qt{nothing} when the arrows fail to compose;
+We could have made it return the option type \Qt{Maybe Transition}
+and use the value \Qt{nothing} when the transitions fail to compose;
 then we have to constantly ``lift'' functions that process such results
 to handle that case.
 This lifting could be implicit in a language where
-or where the \Qt{Arrow} type implicitly (or explicitly) includes a null case.
+or where the \Qt{Transition} type implicitly (or explicitly) includes a null case.
 Finally, in a language where functions can have side-effects
 such as throwing exceptions,
 these might have been used instead, which we could denote using \Qt{⇢}.
@@ -182,19 +185,19 @@ these might have been used instead, which we could denote using \Qt{⇢}.
 Since without dependent types the logical correctness of programs
 cannot usually be proven at compile-time,
 it would befall on the programmers to that they only do operations
-on compatible nodes and arrows.
+on compatible states and transitions.
 One solution would be to first write their program
 in a dependently-typed language that ensures safety, then extract it;
 another would be for the programmers to check at runtime
-that nodes and arrows operated on are indeed compatible.
+that states and transitions operated on are indeed compatible.
 The check could be done either by those who implement the categories (which is safer), or
 by those who use it (which is more efficient, but unforgiving of mistakes they might make).
-To check whether two arrows can be composed,
+To check whether two transitions can be composed,
 the domain and codomain may be determined at runtime, using the below functions:
 
 \begin{agda}
-    &domain : Arrow → Node
-    &codomain : Arrow → Node
+    &domain : Transition → State
+    &codomain : Transition → State
 \end{agda}
 
 The two functions could have been \emph{defined} as follows
@@ -203,35 +206,35 @@ rather than be required function parameters
 to be provided as part of the category implementation:
 
 \begin{agda}
-    domain : ∀ {A B} → (A ⇒ B) → Node
+    domain : ∀ {A B} → (A ⇒ B) → State
     domain = λ {A B} f → A
-    codomain : ∀ {A B} → (A ⇒ B) → Node
+    codomain : ∀ {A B} → (A ⇒ B) → State
     codomain = λ {A B} f → B
 \end{agda}
 
 Furthermore, if, lacking sufficient type abstraction,
-the types \Qt{Node} and \Qt{Arrow} have to be shared across categories,
-then functions that use nodes and arrows
+the types \Qt{State} and \Qt{Transition} have to be shared across categories,
+then functions that use states and transitions
 may have to check that they are in the same category
 before they may be somehow used together.
 This can be done using the following functions as part of the \Qt{\&Category} signature
-whereby a category can recognize which nodes are part of it\footnote{
+whereby a category can recognize which states are part of it\footnote{
   These two functions satisfy the following identity: \\
-\Qt{∀ \{node\} → \&contains-node node ≡ \&contains-arrow (\&id node)}
+\Qt{∀ \{state\} → \&contains-state state ≡ \&contains-transition (\&id state)}
 }:
 
 \begin{agda}
-    &contains-node : Node → Bool
-    &contains-arrow : Arrow → Bool
+    &contains-state : State → Bool
+    &contains-transition : Transition → Bool
 \end{agda}
 
-Another (non-exclusive) approach could be that nodes and arrows
+Another (non-exclusive) approach could be that states and transitions
 know which (principal) category they are part of,
-which however precludes these nodes and arrows being part of more than one:
+which however precludes these states and transitions being part of more than one:
 
 \begin{agda}
-    &node-category : Node → &Category
-    &arrow-category : Arrow → &Category
+    &state-category : State → &Category
+    &transition-category : Transition → &Category
 \end{agda}
 
 
@@ -240,12 +243,12 @@ which however precludes these nodes and arrows being part of more than one:
 \subsubsection{Computations}
 
 Now, when we consider categories as operational semantics,
-then a node (``object'' in categorical terms)
+then a state (``object'' in categorical terms)
 is a state of a computation,
-and an arrow (``morphism'' or ``homomorphism'' in categorical terms)
+and a transition (``morphism'' or ``homomorphism'' in categorical terms)
 is a labelled state transition.
 
-As a first-class object, a node may therefore encode
+As a first-class object, a state may therefore encode
 the captured state of a light-weight thread
 in some high-level programming language or its virtual machine:
 the registers, stack and heap or a low-level program,
@@ -254,25 +257,25 @@ the S, E, C, D registers of a SECD machine, etc.
 It may also encode the frozen state of a separate operating system process being debugged,
 or otherwise attached e.g. with the Unix \Qt{ptrace(2)} system call.
 
-An arrow is then a first-class frozen representation of
+A transition is then a first-class frozen representation of
 a change that may happen, that takes one from one state to another.
 For instance, it would record that some registers and memory addresses
 were modified from one value to another,
 and that some I/O operations happened.
-You could deduce the arrow from a complete trace of every change
+You could deduce the transition from a complete trace of every change
 that happened between those two states,
 by summarizing those changes that matter to the computation at hand.
 
-In an analogy to physics, one can see a node as a point in phase space
+In an analogy to physics, one can see a state as a point in phase space
 that summarizes (what can be observed of) the state of the system.
 It is a tiny point in a huge space,
-that grows exponentially with the informational content in each node.
-An arrow is then a path between two points along a trajectory of allowed system evolution;
+that grows exponentially with the informational content in each state.
+A transition is then a path between two points along a trajectory of allowed system evolution;
 or rather, it is an equivalence class of such paths that are indistinguishable to the observer.
-Observation can equate many nodes, and its uncertainty can introduce non-determinism;
+Observation can equate many states, and its uncertainty can introduce non-determinism;
 or the non-determinism can equivalently be considered as part of the system.
 If there was observable input of matter, energy or information from outside the system
-or output of same to outside the system, then it will be recorded as part of the arrow;
+or output of same to outside the system, then it will be recorded as part of the transition;
 similarly if there were turns around a topological singularity
 or whatever other observable physical phenomenon.
 
@@ -293,20 +296,20 @@ Therefore, to \emph{run} the computation, one must have some mechanism of
 starting from the current state and having a computer
 walk as far as it can through these transitions.
 To embody a first-class computation, a category must therefore
-possess a function \Qt{run} that given a starting node \Qt{A},
+possess a function \Qt{run} that given a starting state \Qt{A},
 ``runs'' the first-class computation for some time,
-and returns (the dependent product of a node \Qt{B} and) an arrow \Qt{A ⇒ B}.
+and returns (the dependent product of a state \Qt{B} and) a transition \Qt{A ⇒ B}.
 
 \begin{agda}
-  run : (A : Node) ⇢ ∃ (λ {B : Node} → A ⇒ B)
+  run : (A : State) ⇢ ∃ (λ {B : State} → A ⇒ B)
 \end{agda}
 
 The signature for an extracted function in a non-dependent setting
-would be as follows, where the node \Qt{B} can be omitted
-since it can be deduced from the arrow as its domain:
+would be as follows, where the state \Qt{B} can be omitted
+since it can be deduced from the transition as its domain:
 
 \begin{agda}
-  &run : Node ⇢ Arrow
+  &run : State ⇢ Transition
 \end{agda}
 
 Now, notice the above use of a dashed arrow.
@@ -325,8 +328,8 @@ Implicit in the notion of first-class computation
 is therefore the notion of evaluative reflection,
 which we'll explore in the next section (\ref{ss:Evaluative Reflection}).
 In Haskell, for instance, \Qt{x ⇢ y} could be extracted as
-the Kleisli arrows \Qt{x -> m y} for some suitable monad \Qt{m},
-typically the \Qt{IO} monad. \TODOcite{Kleisli arrows}
+the Kleisli transitions \Qt{x -> m y} for some suitable monad \Qt{m},
+typically the \Qt{IO} monad. \TODOcite{Kleisli transitions}
 In a meta-language with unrestricted side-effects, such as an ML dialect,
 it would be that meta-language's regular function type \Qt{x -> y}.
 
@@ -350,14 +353,14 @@ is necessary to improve on that type.
 We can express progress in running the computation
 with some notion of progress, as per section \ref{ss:Progress}.
 We can formalize this notion with a function that can decide
-whether an arrow makes progress or stutters:
+whether a transition makes progress or stutters:
 
 \begin{agda}
   isProgress? : ∀ {A B} (A ⇒ B) → Bool
 \end{agda}
 
 For reasoning, we can define the following predicates,
-where a node is \Qt{Enabled} if some progress is possible from it,
+where a state is \Qt{Enabled} if some progress is possible from it,
 and \Qt{Terminal} if none is:
 
 \begin{agda}
@@ -365,9 +368,9 @@ and \Qt{Terminal} if none is:
   isProgress f = (isProgress? f ≡ true)
   isStuttering : ∀ {A B} (A ⇒ B) → Set a
   isStuttering f = ¬ (isProgress f)
-  Enabled : Node → Set (n ⊔ a)
-  Enabled A = ∃₂ (λ {B : Node} (f : A ⇒ B) → isProgress f)
-  Terminal : Node → Set (n ⊔ a)
+  Enabled : State → Set (n ⊔ a)
+  Enabled A = ∃₂ (λ {B : State} (f : A ⇒ B) → isProgress f)
+  Terminal : State → Set (n ⊔ a)
   Terminal A = ¬ (Enabled A)
 \end{agda}
 
@@ -386,10 +389,10 @@ depending on the particulars of the implementation, on interruptions, etc.,
 which side-effects are represented using the meta-language arrow \Qt{⇢}:
 
 \begin{agda}
-  step : (A : Node) →
-    ∃₂ (λ {B : Node} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
-  progress : (A : Node) ⇢
-    ∃₂ (λ {B : Node} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
+  step : (A : State) →
+    ∃₂ (λ {B : State} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
+  progress : (A : State) ⇢
+    ∃₂ (λ {B : State} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
 \end{agda}
 
 The simplified API function in a non-dependent setting
@@ -397,10 +400,10 @@ would make progress and terminality runtime predicates returning a boolean,
 and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
-  &isProgress? : Arrow → Bool
-  &isTerminal? : Node → Bool
-  &step : Node → Arrow
-  &progress : Node ⇢ Arrow
+  &isProgress? : Transition → Bool
+  &isTerminal? : State → Bool
+  &step : State → Transition
+  &progress : State ⇢ Transition
 \end{agda}
 
 
@@ -412,13 +415,13 @@ that will keep running the computation and making progress
 until it completes and reaches a terminal state:
 
 \begin{agda}
-  eval : (A : Node) ⇢ ∃₂ (λ {B : Node} (f : A ⇒ B) → Terminal B)
+  eval : (A : State) ⇢ ∃₂ (λ {B : State} (f : A ⇒ B) → Terminal B)
 \end{agda}
 
 The extracted API function would simply have the following type:
 
 \begin{agda}
-  &eval : Node ⇢ Arrow
+  &eval : State ⇢ Transition
 \end{agda}
 
 Note how \Qt{\&run}, \Qt{\&progress} and \Qt{\&eval} have the same type:
@@ -435,7 +438,7 @@ for instance, to take into account time and other resources.
 \subsubsection{Performing vs Simulating}
 
 In the above protocol to ``run'' a computation,
-we kept manipulating and returning first-class nodes and arrows,
+we kept manipulating and returning first-class states and transitions,
 and didn't \emph{actually} run the code and have it do its side-effects.
 In some way, it was a simulation, not the ``real thing''.
 Of course, if the computation involves no actual side-effect,
@@ -464,7 +467,7 @@ with actual side-effects, as a \emph{post}-computation.
 
 \subsubsection{Formalizing Evaluative Reflection}
 
-When describing computations, we use two kinds of computation arrows.
+When describing computations, we use two kinds of computation transitions.
 First, the double-arrow \Qt{⇒} denotes first-class computations
 seen as data recording potential changes and side-effects;
 being data, it's mostly inert by itself,
@@ -478,7 +481,7 @@ may vary a lot depending on the meta-system used for ante-computations.
 both logical implication and pure total functions without side-effects ---
 equivalently as per the Curry-Howard isomorphism.)
 
-The difference between the two kinds of computation arrows
+The difference between the two kinds of computation transitions
 is largely invisible at the level of logic:
 all that logic ever manipulates is data, anyway,
 and from a logical point of view, both first-class and actual computations
@@ -504,33 +507,33 @@ inside the system or in a separate meta-system:
 it's not a computation if you can't perform it.
 
 Now, \Qt{perform} is actually cofunctorial, and has
-both node-wise and arrow-wise components.
-Its signature involves the type \Qt{State},
+both state-wise and transition-wise components.
+Its signature involves the type \Qt{MachineState},
 of the states of the operating system processes, programming language threads,
 or virtual or real machines that are
 to run the code for the current computation;
-this type \Qt{State} may depend on the Category of computation being performed,
+this type \Qt{MachineState} may depend on the Category of computation being performed,
 as well as on the machine on which it is performed.
 It can be largely opaque to a lot of users of the protocol,
 who only care that the computation has the desired observable effect,
 and aren't otherwise interested in the details when they perform the effects.
 
 \begin{agda}
-  perform.∙ : Node → State
-  perform.⇒ : ∀ {A B} → (A ⇒ B) → (State ⇢ State)
+  perform.∙ : State → MachineState
+  perform.⇒ : ∀ {A B} → (A ⇒ B) → (MachineState ⇢ MachineState)
 \end{agda}
 
-In other words, the node-wise component of \Qt{perform} instantiates
-a first-class representation of a computation node
+In other words, the state-wise component of \Qt{perform} instantiates
+a first-class representation of a computation state
 into a actual computation state;
-and the arrow-wise component of \Qt{perform} actually realizes
-all the changes encoded in a first-class representation of computation arrow
+and the transition-wise component of \Qt{perform} actually realizes
+all the changes encoded in a first-class representation of computation transition
 into an actual computation change with all its actual side-effects.
 Extracting the computational contents, we have the simpler:
 
 \begin{agda}
-  &perform.∙ : Node → State
-  &perform.⇒ : Arrow → (State ⇢ State)
+  &perform.∙ : State → MachineState
+  &perform.⇒ : Transition → (MachineState ⇢ MachineState)
 \end{agda}
 
 \subsubsection{Simulating Computations}
@@ -546,23 +549,23 @@ that your code may indirectly depend upon.
 It is functorial, and the signature of its components are:
 
 \begin{agda}
-  simulate.∙ : State → Node
-  simulate.⇒ : State → (State ⇢ State) ⇢ ∃₂ (λ {A B} → A ⇒ B)
+  simulate.∙ : MachineState → State
+  simulate.⇒ : MachineState → (MachineState ⇢ MachineState) ⇢ ∃₂ (λ {A B} → A ⇒ B)
 \end{agda}
 
 The extracted computational contents are:
 
 \begin{agda}
-  &simulate.∙ : State → Node
-  &simulate.⇒ : State → (State ⇢ State) ⇢ Arrow
+  &simulate.∙ : MachineState → State
+  &simulate.⇒ : MachineState → (MachineState ⇢ MachineState) ⇢ Transition
 \end{agda}
 
-In other words, the node-wise component of \Qt{simulate}
+In other words, the state-wise component of \Qt{simulate}
 takes the state of a stopped process
 and freezes it as a first-class object that simulates that state
 in sufficient detail to perform it in the future,
 or otherwise reason about it.
-And the arrow-wise component explicitly takes an initial state
+And the transition-wise component explicitly takes an initial state
 as well as a function to transform that state with side-effects,
 and returns a record of the internal changes and external side-effects
 that running this function would have on the state,
@@ -577,8 +580,8 @@ may consult an oracle of what inputs will be and outputs will do,
 may do one or multiple runs with random inputs,
 may fail or stop for further instructions
 if some unmodelled, unauthorized or otherwise watched effect happens.
-Thus \Qt{simulate.⇒} is an effectful function from \Qt{State} to \Qt{State},
-though its effects are \emph{not} those of the input arrow,
+Thus \Qt{simulate.⇒} is an effectful function from \Qt{MachineState} to \Qt{MachineState},
+though its effects are \emph{not} those of the input transition,
 but those of simulating it without actually performing it.
 
 It is sometimes useful to actually perform the effects
@@ -621,31 +624,31 @@ then the language is \emph{actually implemented}.
 
 \subsubsection{Reflected Protocol}
 
-Let us suppose that the node-wise components
+Let us suppose that the state-wise components
 of \Qt{perform} and \Qt{simulate} are simple and cheap,
-and that instantiating \Qt{Node} or \Qt{Node} into a \Qt{State}
-or extracting an \Qt{Node} or \Qt{Node} back from a \Qt{State} is trivial.
+and that instantiating a \Qt{State} into a \Qt{MachineState}
+or extracting a \Qt{State} back from a \Qt{MachineState} is trivial.
 This is especially the case in a monadic or linear setting,
-where there is only one active \Qt{Node} or \Qt{Node} at a time,
-and it is already embedded in a \Qt{State} when used.
-Then, we can abstract away any underlying \Qt{State}
-and have an interface that works directly on \Qt{Node}.
+where there is only one active \Qt{State} at a time,
+and it is already embedded in a \Qt{MachineState} when used.
+Then, we can abstract away any underlying \Qt{MachineState}
+and have an interface that works directly on \Qt{State}.
 
 Now, importantly, when extracting protocol functions,
-instead of returning arrows, they are immediately performed.
+instead of returning transitions, they are immediately performed.
 Thus, using \Qt{!} as prefix for such reflected interfaces,
 the corresponding functions would be:
 
 \begin{agda}
-  !run : State ⇢ State
-  !step : State ⇢ State
-  !progress : State ⇢ State
-  !eval : State ⇢ State
+  !run : MachineState ⇢ MachineState
+  !step : MachineState ⇢ MachineState
+  !progress : MachineState ⇢ MachineState
+  !eval : MachineState ⇢ MachineState
 \end{agda}
 
 The previous functions \Qt{\&run}, \Qt{\&step}, \Qt{\&progress}, \Qt{\&eval}
 could then be seen as instrumented variants that do not effect the changes
-but capture them into an arrow with some variant of \Qt{instrument},
+but capture them into a transition with some variant of \Qt{instrument},
 only simulating the computation.
 Meanwhile, the evaluative reflection protocol allows users to
 both ``actually'' and ``directly'' run the code,
@@ -681,7 +684,7 @@ be they total or partial, deterministic or non-deterministic,
 will define a relation \Qt{↦} between objects in their domain
 and those they map to in their codomain.
 A \Qt{PartialFunctor}, like all functors and profunctors, will also define
-a relation \Qt{⤇} between arrows in their domain
+a relation \Qt{⤇} between transitions in their domain
 and those they map to in their codomain.
 
 It can be extracted as follows, where
@@ -695,8 +698,8 @@ between objects in \Qt{X} and in \Qt{Y}:
   record &Implementation : Set₀ where
     &Abstract : &Category
     &Concrete : &Category
-    &interpret.∙ : &Concrete.Node ↛ &Abstract.Node
-    &interpret.⇒ : &Concrete.Arrow ↛ &Abstract.Arrow
+    &interpret.∙ : &Concrete.State ↛ &Abstract.State
+    &interpret.⇒ : &Concrete.Transition ↛ &Abstract.Transition
 \end{agda}
 
 \subsection{Totality Protocol}
@@ -705,24 +708,24 @@ Recall the diagram for totality:
 \thfig{\totality}
 
 The specification for totality is that
-given what's in black, i.e. the abstract node $a$,
-we can deduce what's in blue, i.e. the concrete node $c$,
+given what's in black, i.e. the abstract state $a$,
+we can deduce what's in blue, i.e. the concrete state $c$,
 with the constraint that $a = \Phi(c)$.
 In Agda, we can formalize it as
-a total function \Qt{splitTotal} from \Qt{Abstract.Node} to \Qt{Concrete.Node},
+a total function \Qt{splitTotal} from \Qt{Abstract.State} to \Qt{Concrete.State},
 with an additional law:
 
 \begin{agda}
-  splitTotal : Abstract.Node → Concrete.Node
+  splitTotal : Abstract.State → Concrete.State
   splitTotalInterprets :
-    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    ∀ {a : Abstract.State} {c : Concrete.State}
     (splitTotal a = c) → (c interpret.↦ a)
 \end{agda}
 
 It can be extracted as follows, dropping the corresponding law:
 
 \begin{agda}
-  &splitTotal : &Abstract.Node → &Concrete.Node
+  &splitTotal : &Abstract.State → &Concrete.State
 \end{agda}
 
 But it suggests that even without totality, you probably want a partial function:
@@ -731,9 +734,9 @@ But it suggests that even without totality, you probably want a partial function
 % Their real reflective content needs a notion of computation with staging,
 % where one computation evaluates the representations of another.
 \begin{agda}
-  try-implement-∙ : Abstract.Node ↛ Concrete.Node
+  try-implement-∙ : Abstract.State ↛ Concrete.State
   try-implement-∙-left-inverse-of-interpret :
-    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    ∀ {a : Abstract.State} {c : Concrete.State}
     (a try-implement-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
@@ -741,22 +744,22 @@ Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-  implement-∙ : Abstract.Node ⇢ Concrete.Node
+  implement-∙ : Abstract.State ⇢ Concrete.State
   implement-∙-left-inverse-of-interpret :
-    ∀ {a : Abstract.Node} {c : Concrete.Node}
+    ∀ {a : Abstract.State} {c : Concrete.State}
     (a implement-∙.↦ c) → (c interpret.↦ a)
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-  &try-implement-∙ : &Abstract.Node ↛ &Concrete.Node
+  &try-implement-∙ : &Abstract.State ↛ &Concrete.State
 \end{agda}
 
 And:
 
 \begin{agda}
-  &implement-∙ : &Abstract.Node ⇢ &Concrete.Node
+  &implement-∙ : &Abstract.State ⇢ &Concrete.State
 \end{agda}
 
 \subsection{Completeness Protocol}
@@ -765,20 +768,20 @@ Now recall the diagram for completeness:
 \thfig{\completeness}
 
 The specification for completeness is that
-given what's in black, i.e. a concrete node $c$ that interprets into abstract node $a$,
-and an abstract arrow $f$ from $a$ to some $a'$,
-we can deduce what's in blue, i.e. a concrete arrow $g$ from $c$ to some node $c'$,
+given what's in black, i.e. a concrete state $c$ that interprets into abstract state $a$,
+and an abstract transition $f$ from $a$ to some $a'$,
+we can deduce what's in blue, i.e. a concrete transition $g$ from $c$ to some state $c'$,
 with the constraint that $f = \Phi(g)$.
 In other words, we have total function \Qt{completeAll} from
-\Qt{Concrete.Node} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
+\Qt{Concrete.State} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
 
 \begin{agda}
   completeAll :
-    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} (a Abstract.⇒ a') →
-      ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
+      ∃ (λ {c' : Concrete.State} → (c Concrete.⇒ c'))
   completeAllInterprets :
-    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {f : a ⇒ a'} {g : c ⇒ c'} →
       (f completeAll.⤇ g) → (g interpret.⤇ f)
 \end{agda}
@@ -787,7 +790,7 @@ Omitting proofs and implicit arguments that can be deduced from the explicit one
 it can be extracted more simply as:
 
 \begin{agda}
-  &completeAll : &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+  &completeAll : &Concrete.State → &Abstract.Transition → &Concrete.Transition
 \end{agda}
 
 
@@ -796,11 +799,11 @@ you probably want a partial function:
 
 \begin{agda}
   try-implement-⇒ :
-    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} (a Abstract.⇒ a') ↛
-      ∃ (λ {c' : Concrete.Node} → (c Concrete.⇒ c'))
+      ∃ (λ {c' : Concrete.State} → (c Concrete.⇒ c'))
   try-implement-⇒-left-inverse-of-interpret :
-    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
       (f try-implement-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
@@ -810,11 +813,11 @@ Or instead with arbitrary meta-level side-effects
 
 \begin{agda}
   implement-⇒ :
-    ∀ (c : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} (a Abstract.⇒ a') ⇢
-      ∃ (λ {c' : Concrete.Node} → (c ⇒ c'))
+      ∃ (λ {c' : Concrete.State} → (c ⇒ c'))
   implement-⇒-left-inverse-of-interpret :
-    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
       (f implement-⇒.↦ g) → (g interpret.⤇ f)
 \end{agda}
@@ -822,13 +825,13 @@ Or instead with arbitrary meta-level side-effects
 Which extract as:
 
 \begin{agda}
-  &try-implement-⇒ : &Concrete.Node → &Abstract.Arrow ↛ &Concrete.Arrow
+  &try-implement-⇒ : &Concrete.State → &Abstract.Transition ↛ &Concrete.Transition
 \end{agda}
 
 And:
 
 \begin{agda}
-  &implement-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
+  &implement-⇒ : &Concrete.State → &Abstract.Transition ⇢ &Concrete.Transition
 \end{agda}
 
 \subsection{Local Totality Protocol}
@@ -842,17 +845,17 @@ that we'll omit.
 
 \begin{agda}
   splitLocallyTotal :
-    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
       (c Concrete.⇒ c'))
   splitLocallyTotalInterprets :
-    ∀ (c c' : Concrete.Node) {a a' : Abstract.Node}
+    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} {c' interpret.↦ a'}
       {f : a ⇒ a'} {g : c ⇒ c'} →
       (f splitLocallyTotal.↦ g) → (g interpret.⤇ f)
 
   &splitLocallyTotal :
-    &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
+    &Concrete.State → &Concrete.State → &Abstract.Transition → &Concrete.Transition
 \end{agda}
 
 We now see how we could deduce Completeness from Totality and Local Totality.
@@ -880,11 +883,11 @@ by following steps from a previously computed implementation \Qt{c}.
 The extra cost is that of convertibility, which can be extracted separately:
 
 \begin{agda}
-  &convertible : &Concrete.Node → &Concrete.Node → &Concrete.Arrow
+  &convertible : &Concrete.State → &Concrete.State → &Concrete.Transition
 \end{agda}
 
 Given two concrete representations \Qt{c} and \Qt{c'} of a same abstract state,
-\Qt{\&convertible c c'} returns a concrete arrow from \Qt{c} to \Qt{c'}
+\Qt{\&convertible c c'} returns a concrete transition from \Qt{c} to \Qt{c'}
 the meaning of which is the identity.
 Conversely, \Qt{\&splitLocallyTotal c c' f} can be defined as
 \Qt{\&convertible (\&codomain g) c' \&Concrete.∘ g} where \Qt{g = \&completeAll c f}:
@@ -907,12 +910,12 @@ as the new observation \Qt{c₀'} lags behind \Qt{r m} by \Qt{e}:
 
 \begin{agda}
   liveness :
-    ∀ {a : Abstract.Node} {c₀ c : Concrete.Node} {c₀ interpret.↦ a}
+    ∀ {a : Abstract.State} {c₀ c : Concrete.State} {c₀ interpret.↦ a}
       (d : c₀ Concrete.⇒ c)
       {r : StrictMonotonicFunction ℕ.< Concrete.isProgress} {0 r.↦ c} →
-      ∃₂ (λ (m : ℕ) (c₀' : Concrete.Node) →
+      ∃₂ (λ (m : ℕ) (c₀' : Concrete.State) →
       ∃₂ (λ (k : c₀ Concrete.⇒ c₀') (e : c₀' Concrete.⇒ r m) →
-      ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
+      ∃₂ (λ (a' : Abstract.State) (h : a Abstract.⇒ a') →
       ∃ (λ (c₀' interpret.↦ a') →
       (k interpret.⤇ h) × Abstract.isProgress h ×
       (e Concrete.∘ k ≡ r.upTo m Concrete.∘ d)))))
@@ -936,10 +939,10 @@ that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
   live :
-    ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a} ⇢
-      ∃₂ (λ (c' c'' : Concrete.Node) →
+    ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
+      ∃₂ (λ (c' c'' : Concrete.State) →
       ∃₂ (λ (f : c Concrete.progress.↦ c') (g : c' Concrete.⇒ c'') →
-      ∃₂ (λ (a' : Abstract.Node) (h : a Abstract.⇒ a') →
+      ∃₂ (λ (a' : Abstract.State) (h : a Abstract.⇒ a') →
       ∃ (λ (f interpret.⤇ h) →
       Abstract.isProgress h))))
 \end{agda}
@@ -953,12 +956,12 @@ a way to emulate the abstract computation's \Qt{\&Abstract.\&progress}
 just by acting on the concrete computation:
 
 \begin{agda}
-  &live : &Concrete.Node ⇢ &Concrete.Arrow
+  &live : &Concrete.State ⇢ &Concrete.Transition
 \end{agda}
 
 The implicit contract (lost during extraction) being that
 the result implements progress in the concrete computation
-that goes past (a concrete arrow that interprets as)
+that goes past (a concrete transition that interprets as)
 progress in the abstract computation.
 
 \subsubsection{Variants of Liveness}
@@ -970,17 +973,17 @@ A proper formalization of their respective contracts would require more effort
 than we're interested in putting for that purpose,
 and we're leaving it as an exercise to the reader:
 you need to equip your operational semantics with some kind of additive measure
-and/or set of atomic computation arrows, and assert
+and/or set of atomic computation transitions, and assert
 that adequate progress in the abstract computation can be achieved
 through sufficient progress in the concrete computation.
 Interestingly, though, when you extract the computational content of these properties,
 you still get the same type after erasing the logical part of the contract:
 
 \begin{agda}
-  &boundedLive : &Concrete.Node ⇢ &Concrete.Arrow
-  &stronglyLive : &Concrete.Node ⇢ &Concrete.Arrow
-  &boundedStronglyLive : &Concrete.Node ⇢ &Concrete.Arrow
-  &boundedStrongStepPreserving : &Concrete.Node ⇢ &Concrete.Arrow
+  &boundedLive : &Concrete.State ⇢ &Concrete.Transition
+  &stronglyLive : &Concrete.State ⇢ &Concrete.Transition
+  &boundedStronglyLive : &Concrete.State ⇢ &Concrete.Transition
+  &boundedStrongStepPreserving : &Concrete.State ⇢ &Concrete.Transition
 \end{agda}
 
 It's just that these variants have slightly different requirements and guarantees
@@ -1007,17 +1010,17 @@ where \Qt{Terminal} is the same as in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
   terminationSound :
-    ∀ (c c' : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
+    ∀ (c c' : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
     (c Concrete.⇒ c') → Concrete.Terminal c' →
-    ∃₂ (λ (a' : Abstract.Node) {c' interpret.↦ a'} → Abstract.Terminal a')
+    ∃₂ (λ (a' : Abstract.State) {c' interpret.↦ a'} → Abstract.Terminal a')
 \end{agda}
 
 Here is a case where there is no computational contents to extract:
 termination soundness is a promise made that a logical constraint is respected,
 which leaves nothing to express when you drop logical constraints.
 It just means that the function \Qt{\&Concrete.\&isTerminal?},
-when it returns \Qt{true} on a node that results from running the computation,
-ensures that that node has an observable meaning
+when it returns \Qt{true} on a state that results from running the computation,
+ensures that that state has an observable meaning
 for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
 (and itself satisfies the specification for being \Qt{Terminal}).
 
@@ -1039,23 +1042,23 @@ It can be formalized as follows:
 
 \begin{agda}
   progressPreserving :
-    ∀ (c : Concrete.Node) {a : Abstract.Node} {c interpret.↦ a}
-    {a' : Abstract.Node} {f : a Abstract.⇒ a'} (Abstract.isProgress f) →
-    ∃₂ (λ (c'' : Concrete.Node) (g : c Concrete.⇒ c'') →
+    ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
+    {a' : Abstract.State} {f : a Abstract.⇒ a'} (Abstract.isProgress f) →
+    ∃₂ (λ (c'' : Concrete.State) (g : c Concrete.⇒ c'') →
     ∃₂ (λ {c'' interpret.↦ a''} {h : a Abstract.⇒ a''} →
     ∃ (λ {g interpret.⤇ h} →
     Abstract.isProgress h)))
 \end{agda}
 
 But in the end, the extraction has the same type as for liveness:
-given a concrete node for which the abstract computation isn't done,
-return a concrete arrow from that node that has an abstract meaning
+given a concrete state for which the abstract computation isn't done,
+return a concrete transition from that state that has an abstract meaning
 that makes progress in the abstract computation.
 As usual the subtle difference in meaning is left implicit
 in the poorer extraction target type system.
 
 \begin{agda}
-  &progressPreserving : &Concrete.Node → &Concrete.Arrow
+  &progressPreserving : &Concrete.State → &Concrete.Transition
 \end{agda}
 
 
@@ -1069,10 +1072,10 @@ It can be formalized as follows:
 
 \begin{agda}
   observable :
-    ∀ {c : Concrete.Node} {a : Abstract.Node} {c interpret.↦ a}
-    (c' : Concrete.Node) {f : c Concrete.⇒ c'} →
-    ∃₂ (λ (c'' : Concrete.Node) (g : c' Concrete.⇒ c'') →
-    ∃₂ (λ (a'' : Abstract.Node) {h : a Abstract.⇒ a''} →
+    ∀ {c : Concrete.State} {a : Abstract.State} {c interpret.↦ a}
+    (c' : Concrete.State) {f : c Concrete.⇒ c'} →
+    ∃₂ (λ (c'' : Concrete.State) (g : c' Concrete.⇒ c'') →
+    ∃₂ (λ (a'' : Abstract.State) {h : a Abstract.⇒ a''} →
     ∃ (λ (Concrete.isStuttering g) →
     (g Concrete.∘ f) interpret.⤇ h)))
 \end{agda}
@@ -1080,11 +1083,11 @@ It can be formalized as follows:
 Its computational contents can then be reduced to the following:
 
 \begin{agda}
-  &observable : &Concrete.Node → &Concrete.Arrow
+  &observable : &Concrete.State → &Concrete.Transition
 \end{agda}
 
-The function takes a concrete node \Qt{c'}
-and returns a stuttering transition arrow \Qt{g}
+The function takes a concrete state \Qt{c'}
+and returns a stuttering transition \Qt{g}
 from \Qt{c'} to an observable state \Qt{c'{}'}.
 
 Note how we're not passing any of \Qt{c} or \Qt{a} or \Qt{f} as parameters,
@@ -1092,25 +1095,25 @@ or returning any of \Qt{a'{}'} or \Qt{h}, anymore than the correctness proofs:
 we assume that they are part of the prerequisite logical constraints
 excised during the extraction.
 Indeed, in practice we assume that the protocol function \Qt{\&observable}
-will only be called on a node \Qt{c'} that is indeed
+will only be called on a state \Qt{c'} that is indeed
 the interrupted intermediate state of a computation;
 and we assume the returned values are correct.
 
 We can then define the following utility functions:
 
 \begin{agda}
-  &observe.∙ : &Concrete.Node → &Concrete.Node
+  &observe.∙ : &Concrete.State → &Concrete.State
   &observe.∙ c = (&Concrete.&codomain (&observable c))
 
-  &observe.⇒ : &Concrete.Arrow → &Concrete.Arrow
+  &observe.⇒ : &Concrete.Transition → &Concrete.Transition
   &observe.⇒ f = (&observe.∙ (&Concrete.&codomain f)) &Concrete.∘ f
 \end{agda}
 
-\Qt{\&observe.∙} synchronizes a concrete node to a safe point that is observable.
-\Qt{\&observe.⇒} takes a concrete arrow \Qt{f} from an observable node \Qt{c}
-to an arbitrary node \Qt{c'}, and returns
-an arrow from \Qt{c} to an observable state \Qt{c'{}'}
-that is the composition of a stuttering transition arrow \Qt{g} with \Qt{f}.
+\Qt{\&observe.∙} synchronizes a concrete state to a safe point that is observable.
+\Qt{\&observe.⇒} takes a concrete transition \Qt{f} from an observable state \Qt{c}
+to an arbitrary state \Qt{c'}, and returns
+a transition from \Qt{c} to an observable state \Qt{c'{}'}
+that is the composition of a stuttering transition \Qt{g} with \Qt{f}.
 
 \subsection{Variants of Observability}
 
@@ -1131,7 +1134,7 @@ all these extra arguments and results disappear,
 and the function signature remains:
 
 \begin{agda}
-  &observableVariant : &Concrete.Node → &Concrete.Arrow
+  &observableVariant : &Concrete.State → &Concrete.Transition
 \end{agda}
 
 In the end, all these variants of Observability correspond to
@@ -1171,18 +1174,18 @@ First we can lift the abstract perform and simulate functions
 from the concrete ones:
 
 \begin{agda}
-  &Abstract.&perform.∙ : &Abstract.Node → State
+  &Abstract.&perform.∙ : &Abstract.State → MachineState
   &Abstract.&perform.∙ a = &Concrete.&perform.∙ (&splitTotal a)
 
-  &Abstract.&perform.⇒ : &Abstract.Arrow → State ⇢ State
+  &Abstract.&perform.⇒ : &Abstract.Transition → MachineState ⇢ MachineState
   &Abstract.&perform.⇒ f s =
     let c = (&Concrete.&simulate.∙ s) in
       &Concrete.&perform.⇒ (&completeAll c f) s
 
-  &Abstract.&simulate.∙ : State → &Abstract.Node
+  &Abstract.&simulate.∙ : MachineState → &Abstract.State
   &Abstract.&simulate.∙ s = &interpret.∙ (&Concrete.&simulate.∙ s)
 
-  &Abstract.&simulate.⇒ : State → (State ⇢ State) ⇢ &Abstract.Arrow
+  &Abstract.&simulate.⇒ : MachineState → (MachineState ⇢ MachineState) ⇢ &Abstract.Transition
   &Abstract.&simulate.⇒ s a =
     &interpret.⇒ (&observe.⇒ (&Concrete.&perform s a))
 \end{agda}
@@ -1190,19 +1193,19 @@ from the concrete ones:
 Then we can lift the \Qt{\&run} and sibling functions:
 
 \begin{agda}
-  &Abstract.&run : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&run : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&run a =
     &interpret.⇒ (&observe.⇒ (&Concrete.&run (&splitTotal a)))
 
-  &Abstract.&step : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&step : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&step a =
     &interpret.⇒ (&boundedStrongStepPreserving (&splitTotal a))
 
-  &Abstract.&progress : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&progress : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&progress a =
     &interpret.⇒ (&observe.⇒ (&live (&splitTotal a)))
 
-  &Abstract.&eval : &Abstract.Node ⇢ &Abstract.Arrow
+  &Abstract.&eval : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&eval s =
     &interpret.⇒ (&Concrete.&eval s)
 
@@ -1212,24 +1215,24 @@ Finally with the help of a helper function \Qt{!observe},
 we can lift the evaluatively reflected function \Qt{!run} and its siblings:
 
 \begin{agda}
-  !observe : State ⇢ State
+  !observe : MachineState ⇢ MachineState
   !observe s = &Concrete.&perform.⇒ (&observable (&Concrete.&simulate.∙ s)) s
 
-  &Abstract.!run : State ⇢ State
+  &Abstract.!run : MachineState ⇢ MachineState
   &Abstract.!run s = !observe (&Concrete.!run s)
 
-  &Abstract.!step : State ⇢ State
+  &Abstract.!step : MachineState ⇢ MachineState
   &Abstract.!step s =
     &Concrete.&perform
       (&boundedStrongStepPreserving (&Concrete.&simulate.∙ s)) s
 
-  &Abstract.!progress : State ⇢ State
+  &Abstract.!progress : MachineState ⇢ MachineState
   &Abstract.!progress s =
     !observe
       (&Concrete.&perform
         (&live (&Concrete.&simulate.∙ s)) s)
 
-  &Abstract.!eval : State ⇢ State
+  &Abstract.!eval : MachineState ⇢ MachineState
   &Abstract.!eval s = &Concrete.!eval s
 \end{agda}
 
@@ -1271,7 +1274,7 @@ that were otherwise neglected in existing software and previous literature:
   of the details of hypo-computations when reasoning about hyper-computations.
 \item
   The ability to interpret, implement and reason about
-  not just nodes, but also arrows,
+  not just states, but also transitions,
   is also crucial in maintaining this protocol.
 \end{itemize}
 
@@ -1368,14 +1371,14 @@ and returns computations in a concrete category $C$,
 that embodies the binary machine code actually runnable by the computer.
 
 In our diagrams, we will keep representing the functorial interpretation arrows
-rather than the co-functorial implementation arrows.
+rather than the co-functorial implementation transitions.
 The diagram for this simple way of thinking is therefore as follows:
 \thfig{\compilationxI}
 
 And the signature would be:
 
 \begin{agda}
-  compile : {A C} Implementation A C → (A.Node ⇢ C.Node)
+  compile : {A C} Implementation A C → (A.State ⇢ C.State)
   compile I a = I.&implement.∙ a
 \end{agda}
 
@@ -1426,7 +1429,7 @@ And the signature would be:
 
 \begin{agda}
   compile : {S A C} Implementation A S → Implementation A C →
-            (S.Node ⇢ C.Node)
+            (S.State ⇢ C.State)
   compile IAS IAC = IAC.&implement.∙ ∘ IAC.&interpret.∙
 \end{agda}
 
@@ -1445,8 +1448,8 @@ equivalent to the meaning source program, and
 \emph{rewrite} the program into one that can be most efficiently translated
 to machine code that the computer can actually run.
 From the point of view of the compiler specification,
-these rewrites can be seen as stuttering arrows
-mutually relating all starting nodes
+these rewrites can be seen as stuttering transitions
+mutually relating all starting states
 in each equivalence class of the computation:
 the compiler may pick any of these semantic-preserving ``optimization'' rewrites
 when it implements the program.
@@ -1464,10 +1467,10 @@ This computable equivalence relation
 corresponds to a computable subcategory $U$ of $A$,
 where only \emph{some} of the valid rewrites are considered,
 and most potential rewrites are actually ignored.
-The ``optimization'' rewrite arrows included in $U$
-are a strict subset of the rewrite arrows allowed in $A$.
+The ``optimization'' rewrite transitions included in $U$
+are a strict subset of the rewrite transitions allowed in $A$.
 In other words, $U$ is not a \emph{full} implementation of $A$;
-there is necessarily a semantic gap (denoted by the arrow $\mtsf{Gap}$ below)
+there is necessarily a semantic gap (denoted by the transition $\mtsf{Gap}$ below)
 between the full semantics and the little that the compiler can actually
 take into account when optimizing while keeping the problem tractable.
 
@@ -1478,7 +1481,7 @@ And the signature would be:
 
 \begin{agda}
   compile : {S U C} Implementation U S → Implementation U C →
-            (S.Node ⇢ C.Node)
+            (S.State ⇢ C.State)
   compile IUS IUC = IUC.&implement.∙ ∘ IUC.&interpret.∙
 \end{agda}
 
@@ -1535,7 +1538,7 @@ about which the above diagram bring no enlightenment.
 \subsection{Static Typing}
 
 In chapter \ref{ch:From Semantics to Protocol},
-our implementations ultimately rested upon a same type \Qt{State}
+our implementations ultimately rested upon a same type \Qt{MachineState}
 into which all computations were reduced,
 whatever their level of abstraction was.
 However, this doesn't mean that in the end our implementation framework
@@ -1549,15 +1552,15 @@ Indeed, be reminded that our computations, as categories,
 embody \emph{operational semantics}.
 Types, by contrast are \emph{denotational semantics},
 which as we saw in subsection \ref{ss:Denotational Semantics},
-are more abstract categories with no non-trivial arrows.
+are more abstract categories with no non-trivial transitions.
 Therefore, when a computation is typed,
 we have an \emph{abstract interpretation} (see \ref{ss:Abstract Interpretation})
 from said computation to the type system.
-If a node in the computation is mapped to a given type,
-all the arrows reachable from a node in this computation
-are necessarily mapped to the identity arrow for that type
-(which the only arrow with that type as a domain),
-and all nodes reachable from said node
+If a state in the computation is mapped to a given type,
+all the transitions reachable from a state in this computation
+are necessarily mapped to the identity transition for that type
+(which the only transition with that type as a domain),
+and all states reachable from said state
 are therefore also mapped to the same type.
 This property, known as \emph{subject reduction},
 is a basic soundness property for static type systems.\TODOcite{}
@@ -1588,7 +1591,7 @@ $U_\tau$ of $A_\tau$ (where $U$ once again stands for Understood semantics).
 
 Thus, when compiling an expression of type $\tau$
 from a high-level programming language to a low-level programming language,
-the actual type \Qt{State} of all the nodes
+the actual type \Qt{MachineState} of all the states
 in the concrete computation at the bottom may actually be
 \Qt{ConcreteState $\tau$} where \Qt{ConcreteState}
 is some appropriate functor parametrized by $\tau$.
@@ -1793,7 +1796,7 @@ meant solely to illustrate cases of non-linearity:
 
 \thfig{\semanticTowerxII}
 
-Not every pair of node is comparable:
+Not every pair of state is comparable:
 in the above diagram,
 $U_2$ and $U_4$ deal with mutually irreducible aspects,
 although if you descend to level $U_5$
@@ -1912,10 +1915,10 @@ From a semantic preservation stand point,
 the only semantics preserved are the fact of being
 in the space of all source programs possible,
 i.e. the top category $\top$, as represented on the top the diagram:
-it's the terminal category, a trivial category with one node and one arrow;
-all programs are mapped to that same node,
+it's the terminal category, a trivial category with one state and one transition;
+all programs are mapped to that same state,
 and thus are seen as equivalent inasmuch as they all
-equally implement that same most abstract of nodes.
+equally implement that same most abstract of states.
 Any source program goes.
 
 But in the end, the programmer is responsible for determining

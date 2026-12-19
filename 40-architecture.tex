@@ -160,7 +160,7 @@ from the old level to the new level,
 that avoids going through unnecessary or slow intermediate representations.
 The computation is now considered at the new level, and
 a new set of potential transformations is available,
-to reach the other levels in the semantic tower, nodes of its category.
+to reach the other levels in the semantic tower, objects of its category.
 
 Conceptually, the system could represent the semantic tower
 as a labelled set of transformations from the current level to the other ones.
@@ -175,7 +175,7 @@ if the composition is computed eagerly, there is also
 a linear growth in the size of the semantic tower.
 
 A better model is to have a first-class representation of a semantic level
-(i.e. of a node in the category constituted by the semantic tower).
+(i.e. of an object in the category constituted by the semantic tower).
 Then, a transition consists more simply of applying the proper transformation,
 which can be computed by composing elementary transition functions,
 then tracking the new semantic level.
@@ -262,7 +262,7 @@ his access rights define the top of the semantic tower of his computation,
 where one amongst all possible algorithms relate the resources and
 I/O devices that he has access to;
 but the initial implementation strategy is
-the trivial unit category with one point and its identity arrow,
+the trivial unit category with one object and its identity morphism,
 without any side-effect.
 Every change in the effective computation requested from the system
 can be seen as a change in the implementation strategy
@@ -1151,7 +1151,7 @@ with a value of the input data type before computation may continue.
 In a closed deterministic context, if the controller provides it,
 the return value can be deduced from the history of requests,
 and the interaction can be reduced to a value in the free monad of I/O requests
-(i.e. two arrows between given states are equal iff they correspond
+(i.e. two transitions between given states are equal iff they correspond
 to the same history of I/O requests).
 But in general the controller does not have to provide such a closed deterministic context.
 The context it provides can be open in that it depends on communication
