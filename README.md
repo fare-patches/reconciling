@@ -1,5 +1,12 @@
-The Semantics of Reflective Systems, as applied to Building Distributed Systems
-===============================================================================
+Reconciling Semantics and Reflection
+====================================
+
+Formalisms, Protocols, Applications and Architecture: my unfinished thesis.
+
+Read the latest PDF at <http://fare.tunes.org/tmp/phd/thesis.pdf>.
+
+The theory of implementations of its formal chapters is mechanized in Cubical Agda
+in [Towers](https://github.com/fare/towers).
 
 Note en français
 ----------------
@@ -14,6 +21,12 @@ appliquée à la construction de systèmes répartis
 
 Presentations
 -------------
+
+* [Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing](https://arxiv.org/abs/2612.24412), 2026.
+* [Climbing Up the Semantic Tower — at Runtime](https://github.com/fare/climbing),
+  Off the Beaten Track workshop at POPL 2018.
+* Talks at BostonHaskell (May 2016, <https://youtu.be/heU8NyX5Hus>),
+  Lisp NYC (March 2017) and LambdaConf 2018 (<https://youtu.be/fH51qhI3hq0>).
 
 
 License
@@ -130,16 +143,15 @@ TO DO
   we use ps2pdf, and add a clickable web symbol before the breakable url.
   This technique requires a hack to avoid the hyperref-adulterated \url.
 
-* Actually formalize our first-class implementations using Category Theory.
-    http://mathoverflow.net/questions/152497/formalizations-of-category-theory-in-proof-assistants
-    https://github.com/jwiegley/category-theory
-
 * Publish videos:
     /home/fare/DL/videos/fare/Faré Rideau - First-class implementations-heU8NyX5Hus.mp4
 
 
 Done
 ----
+
+* Formalized implementations and their properties using category theory,
+  in Cubical Agda: see [Towers](https://github.com/fare/towers).
 
 * Figures are drawn with TikZ from diagram-db.lisp, so the PDF builds
   directly with pdflatex: no PSTricks, bounding boxes or image conversion.
