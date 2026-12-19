@@ -171,6 +171,7 @@ For such purposes, we can identify a category without action category
 to a category whose action category is itself in a trivial way.
 
 \subsection{Russell--Whitehead, not Curry--Howard}
+\label{ss:Russell-Whitehead}
 
 Note that our interpretation of computations as categories
 is distinct from the Curry-Howard correspondence, and possibly the opposite.
@@ -197,11 +198,14 @@ we coin the name \emph{Russell--Whitehead correspondence} for this view
 The two correspondences have a very similar flavor and are obviously related,
 but it is not immediately clear how.
 We suspect that they can both be expressed as views of the same phenomenon
-in Game Semantics~\cite{Hyland2000,Abramsky2000,Japaridze2003}:
-In Game Semantics,
+in Game Semantics:
+in Game Semantics, which goes back to the dialogical logic of Lorenzen and Lorenz~\cite{Lorenzen1960,Lorenzen1978}
+and to the game-theoretical semantics of Hintikka~\cite{Hintikka1973},
+and was later applied to programming languages~\cite{Hyland2000,Abramsky2000}
+and to computability~\cite{Japaridze2003},
 each proposition describes a game between two opponents,
 who respectively try to prove and disprove the proposition:
-a “run” of the game determine who wins the argument;
+a “run” of the game determines who wins the argument;
 and the proposition is true if there is a winning strategy using which
 the player arguing the positive may always win the argument whatever moves his opponent chooses.
 It seems to us that by squinting hard enough,
