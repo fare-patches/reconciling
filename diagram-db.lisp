@@ -412,15 +412,6 @@
   (ar :type nil :from 2 :to 3 :catlabel "C^s")
   (ar :type :cpaf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 4 :catlabel "A^s"))
- (non-advancing-preserves-observability-2
-  (node 1 :label "a" :y 0 :type :c)
-  (node 2 :label "c" :y 1.5)
-  (node 3 :label "c'" :y 1.5 :x 1.5)
-  (node 4 :label "a'" :y 0 :x 1.5)
-  (ar :type :cpaf :from 2 :to 1 :catlabel "\\Phi")
-  (ar :type nil :from 2 :to 3 :catlabel "C^s")
-  (ar :type :paf :from 3 :to 4 :catlabel "\\Phi")
-  (ar :type :c :from 1 :to 4 :catlabel "A^s"))
  (liveness
   ;; Staggered: the observed state c_0 lags behind the current point c
   ;; of the run, before and after, so the conclusion can feed the next step.
