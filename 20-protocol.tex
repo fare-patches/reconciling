@@ -464,7 +464,7 @@ with actual side-effects, as a \emph{post}-computation.
 
 \subsubsection{Formalizing Evaluative Reflection}
 
-When describing comptations, we use two kinds of computation arrows.
+When describing computations, we use two kinds of computation arrows.
 First, the double-arrow \Qt{⇒} denotes first-class computations
 seen as data recording potential changes and side-effects;
 being data, it's mostly inert by itself,
@@ -662,7 +662,7 @@ Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
 we can now apply the same to Implementations.
 
-An implementation of an abstract hyper-computation with a concrete concrete hypo-computation
+An implementation of an abstract hyper-computation with a concrete hypo-computation
 is first the datum of a partial functor of the concrete computation to the abstract one.
 The functoriality automatically gives us soundness:
 
@@ -1127,7 +1127,7 @@ In the end, all these logical variants involve passing as extra arguments
 and/or receiving as extra results some compile-time values
 that witness a proof of correctness of the extra invariants required.
 But when you extract functions for a computational protocol,
-all these these extra arguments and results disappear,
+all these extra arguments and results disappear,
 and the function signature remains:
 
 \begin{agda}
@@ -1256,7 +1256,7 @@ if there is an Implementation of an abstract computation \Qt{A}
 with a concrete computation \Qt{C} and \Qt{C} is \emph{actually implemented}
 (down to e.g. being the states of an Operating System process),
 then indeed \Qt{A} is also \emph{actually implemented}
-thanks the the lifting described in the previous subsection.
+thanks to the lifting described in the previous subsection.
 
 An Implementation thus allows us to \emph{reduce}
 the problem of actually implementing a computation \Qt{A}
@@ -1552,7 +1552,7 @@ which as we saw in subsection \ref{ss:Denotational Semantics},
 are more abstract categories with no non-trivial arrows.
 Therefore, when a computation is typed,
 we have an \emph{abstract interpretation} (see \ref{ss:Abstract Interpretation})
-from said computation to the the type system.
+from said computation to the type system.
 If a node in the computation is mapped to a given type,
 all the arrows reachable from a node in this computation
 are necessarily mapped to the identity arrow for that type
@@ -1810,7 +1810,7 @@ the intermediate states in a distributed transaction protocol,
 the exact addresses of various data structures in memory, etc.
 
 The programmer may at times want to focus on
-any of those levels of abstration.
+any of those levels of abstraction.
 What more, while debugging an issue,
 he may be considering some lower level of abstraction
 on the part of the program experiencing the issue
@@ -1866,7 +1866,7 @@ while preserving some of its other aspects.
 
 It is often useful to alternate modifications to a program
 that provably preserve its semantics and
-mofifications that don't (yet that preserve some other aspects).
+modifications that don't (yet that preserve some other aspects).
 Ante-programming a first-class computation can help in both cases.
 
 Note that refactoring is usually done at compile-time by an ante-program,
@@ -1891,7 +1891,7 @@ you have the current computation in source code form $S$.
 What it does is embodied in an abstract computation $A$ above it.
 The goal is to find another source program $S'$,
 corresponding to an abstraction computation $A'$,
-that itself is included in a larget set of computations $D$,
+that itself is included in a larger set of computations $D$,
 that the D stands for ``DWIM'', or ``Do What I Mean'':
 programs that solve the programmer's problems.
 

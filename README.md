@@ -19,8 +19,8 @@ Titre français: La Sémantique des Systèmes Réflexifs,
 appliquée à la construction de systèmes répartis
 
 
-Presentations
--------------
+Papers and Presentations
+------------------------
 
 * [Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing](https://arxiv.org/abs/2612.24412), 2026.
 * [Climbing Up the Semantic Tower — at Runtime](https://github.com/fare/climbing),

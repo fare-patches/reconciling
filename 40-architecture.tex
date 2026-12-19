@@ -15,7 +15,7 @@ by such an architecture that would otherwise be impossible
 or prohibitively expensive?
 
 Just like new building materials (wood, stone, reinforced concrete, etc.)
-or new building techiques (scaffoldings, arches, cantilevers, etc.)
+or new building techniques (scaffoldings, arches, cantilevers, etc.)
 can usher new eras of architectural styles in buildings,
 new primitives (closures, objects, processes,
 distributed map/reduce services, neural networks, etc.)
@@ -167,7 +167,7 @@ as a labelled set of transformations from the current level to the other ones.
 When a transition to a new level happens, the new of available transformations
 could thus be computed by composing each element
 of the previous set of transformations with
-the inverseof the transformation just applied.
+the inverse of the transformation just applied.
 A naive implementation of this strategy would of course be
 terribly inefficient in time, and grow linearly in space
 as more transitions occur;
@@ -192,7 +192,7 @@ may have many distinguished levels, beside the one ``currently running''.
 
 At the top of the semantic tower,
 the sentient user specifies the computation they desire.
-This computation embodies the world as as they will experience it.
+This computation embodies the world as they will experience it.
 The system is supposed to implement this specified semantics;
 an obedient servant, it has to conform
 to whatever the sentient user has specified so far.
@@ -290,7 +290,7 @@ in between there can be a continuum of agents closer to the User
 or further from Him.
 
 For instance, a simple management layer for cloud computations
-may monitor the resource usage of a long-runnning computation
+may monitor the resource usage of a long-running computation
 and the prices of resources as available from various cloud providers;
 based on current state of the market,
 it may stop, migrate and restart the computation.
@@ -419,7 +419,7 @@ is targetted for the concrete computation of a semantic tower
 (or of a slice of a semantic tower), it is always possible to implement
 the reflective primitives the hard way on top of the irreflective substrate:
 generated code can include at regular safe-points checks for an escape flag,
-which if set causes causes the program to jump out to the monitor, providing
+which if set causes the program to jump out to the monitor, providing
 it a function or other descriptor that will reify the abstract state;
 if the state must be recursively reconstructed at every frame of the call tree,
 special return values can be recognized, or special exceptions can be caught,
@@ -612,7 +612,7 @@ and modify any parameters those strategies use (including any pseudo-number gene
 so that different outcomes may be observed
 in each of many explored branches of the evaluation.
 Yet more advanced controllers (e.g. for probabilistic programming)
-may synthetize results from many such evaluations.
+may synthesize results from many such evaluations.
 A controller might also use various metrics to measure the progress of a heuristic strategy
 or detect lack thereof, to automatically tune some parameters
 or decide to switch to a different strategy.
@@ -631,7 +631,7 @@ Effects controlled include effects as a computation emits sound or records it,
 as it interactively displays information to the user,
 as it exchanges network packets, etc.
 Control on these effects include the ability to
-filter, transform, analyze, synthetize, create, destroy, replace these effects.
+filter, transform, analyze, synthesize, create, destroy, replace these effects.
 The controller can also connect, disconnect and reconnect the computation's inputs and outputs.
 All this control happens while the computation is running,
 and without the computation itself being able to know that any of it is happening:
@@ -1466,7 +1466,7 @@ In a reflective architecture, proper sandboxing ensures that
 activities may only share or access data
 according to the rules they have declared and that the system owner agreed to.
 In particular, applications that are not meant to communicate with anyone but the user
-(e.g. regular web pages) will not be able to to communicate with anyone but the user.
+(e.g. regular web pages) will not be able to communicate with anyone but the user.
 Proper sandboxing also means that users need not be afraid of getting
 viruses, malware or data leaks via an activity
 (though he should still avoid running code suspected of being malicious,
@@ -1818,7 +1818,7 @@ Obvious to observe yet less obvious to assess among the benefits of First-Class 
 are the many software features that they enable.
 Unlike higher performance, that is evidently worth
 the costs it reduces while for achieving the same results
-and the ability to reach previously unatteignable goals,
+and the ability to reach previously unattainable goals,
 it isn't straightforward it is to see what any particular new feature is worth.
 Is it just an expensive gadget that only looks nice the first time you see it on display?
 Or is it a change with a deep and broad impact on how things will thereafter be done?
@@ -1858,7 +1858,7 @@ but never could previously be incrementally added to other systems:
 Orthogonal Persistence (see section \ref{s:Orthogonal Persistence}),
 and Erlang-style Resilience (see section \ref{s:Erlang-style Resilience}).
 
-In any case, First-Class Implementations offer a promiseful approach
+In any case, First-Class Implementations offer a promising approach
 to implementing a lot of ``non-functional'' requirements of software
 that impact not just the quality of software written,
 but the way software is written.
@@ -2035,7 +2035,7 @@ the long term market prospects as the economic situation evolves.
 Thinking about robustness therefore requires a conceptual framework and a discipline
 that most people are not trained to possess and develop.
 Yet there is a long tradition of thinking about systems,
-back to the spanish Scolastics, to historians and economists,
+back to the Spanish Scholastics, to historians and economists,
 to biologists, physicists and computer scientists,
 experts in business management or ecosystems. \TODOcite{}
 Relevant concepts include feedback, positive or negative,
@@ -2115,7 +2115,7 @@ an even better software architecture might enable specialization of tasks,
 whereby each piece of software is further written by an efficient specialist
 rather than an inefficient generalist, so it is more proficient people
 doing the reasoning, writing and debugging of each piece of software.
-By constrast, a bad software architecture might add so much incidental complexity
+By contrast, a bad software architecture might add so much incidental complexity
 that the system is too big and too hard for any human
 (or any automated system) to reason about, or to simplify.
 Code will then accumulate that is ever harder to understand,
@@ -2298,7 +2298,7 @@ at multiple composable depths along the back/front axis,
 once again \emph{at the depth of control that each user cares about}.
 Users can thus dynamically
 disconnect and reconnect computations from the services they depend on,
-persist sessions and multiplex of I/O (including between heterogenous kinds of terminals),
+persist sessions and multiplex of I/O (including between heterogeneous kinds of terminals),
 access services locally or remotely,
 automatically restart failed computations,
 use scripts and checks to automate interaction with their programs including test them, etc.
@@ -2348,7 +2348,7 @@ In all these cases, a reflective architecture specifically enhances robustness b
 \begin{itemize}
 \item Offering developers an interface at the level of abstraction they care about,
   rather than forcing them to think in lower-level terms than they would like,
-  which exponentially decreases the developers's ability to reason about programs
+  which exponentially decreases the developers' ability to reason about programs
   and write them without introducing bugs.
 \item Offering developers composable abstractions, so they can divide work
   in smaller chunks that can each be taken care of by a specialist,

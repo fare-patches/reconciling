@@ -515,7 +515,7 @@ Migration makes it possible to apply and combine
 these many different techniques \emph{after the fact}.
 Traditional systems demand that developers
 should specially add support for migration in programs they write,
-and/or that users should configure configure the execution environment
+and/or that users should configure the execution environment
 before the program is started,
 to enable a few specific enumerated kinds of migration.
 Reflective systems allow migration to be defined and to happen
@@ -895,7 +895,7 @@ that detailing their degree of seriousness, confidentiality, etc.
 Now, whether events are displayed to the user or saved in a file,
 if you consider that tracing and logging are
 sending output to a channel invisible to the computation's abstract semantics,
-then the addition or substraction of this output trivially preserves said abstract semantics.
+then the addition or subtraction of this output trivially preserves said abstract semantics.
 Adding the tracing or logging of various functions is a Natural Transformation
 that adds these systematic effects;
 removing the tracing or logging of the same functions is another Natural Transformation,
@@ -949,7 +949,7 @@ that one can search and query according to various criteria such as:
 When was some variable bound to some unacceptable value, and
 what were the other variables in scope bound to at that time,
 and the intermediate values and continuations from surrounding expressions being computed?
-Through what chain of intermediate transfers was one value transfered
+Through what chain of intermediate transfers was one value transferred
 from one place to another where it shouldn't have landed?
 What if you replay from one point with this change in variable bindings, or that change in code?
 What if you undo or redo smaller parts of the computation until you pinpoint
@@ -1019,7 +1019,7 @@ by the dead code (resp. data).
 Given some actual usage data, coverage allows you to determine
 how you can modify your application to better suit user demand,
 by simplifying away overly complex parts of the code,
-or elaborating overly undevelopped parts.
+or elaborating overly undeveloped parts.
 
 Constructing coverage tools in a declarative way makes it possible
 for any program in any language to benefit from coverage,
@@ -1362,7 +1362,7 @@ including operating system, programming language and development platform at the
 
 \subsection{Historical Failure for Orthogonal Persistence}
 
-Now this essential incompatibility and rivality with other systems
+Now this essential incompatibility and rivalry with other systems
 means that Orthogonal Persistence could not ``simply'' reuse existing software infrastructure.
 Implementers of orthogonal persistence, interested primarily in that topic,
 could implement the persistent aspect of the system very well;
@@ -1414,7 +1414,7 @@ that uniformly provides of Orthogonal Persistence for every user.
 Indeed, Orthogonal persistence can be achieved as
 a code instrumentation transforming a transient implementation to a persistent one,
 whereby modifications are journaled and checkpointed.
-And that code instrumentation is a the opposite of a natural transformation,
+And that code instrumentation is the opposite of a natural transformation,
 for which all the previously developed theory applies.
 
 For performance purposes, the persistent transactions
@@ -1545,7 +1545,7 @@ it may fall victim to some "wrench" thrown by software like Chaos Monkey
 that deliberately introduces random failures into the system to ensure that
 robustness issues are found and addressed earlier rather than later;
 it may be targetted by some denial-of-service attack;
-it may exceed some resource threshhold;
+it may exceed some resource threshold;
 it may experience a conflict between conventions followed by subtly incompatible libraries;
 it may otherwise enter a state where it fails to correctly respond to queries.
 

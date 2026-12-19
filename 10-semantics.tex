@@ -403,7 +403,7 @@ of Abstract Interpretation and (Concrete) Implementation:
   whereas (Concrete) Implementation goes “down” from that language to a more concrete one.
 \item
   The underlying partial functor from concrete to abstract
-  must preserve structure, must be determistic, and may be lossy (forget information),
+  must preserve structure, must be deterministic, and may be lossy (forget information),
   when going from the concrete to the abstract;
   the other way around, the opposite function is
   partial (an abstract state or transition may fail to be implemented),
@@ -590,7 +590,7 @@ i.e. a constrained product where some interactions in one computation
 are each identified to a complementary interaction in the other computation.
 The cartesian product is then the particular case
 where the two computations are independent,
-with no interations in either computation
+with no interactions in either computation
 to identify to interactions on the other.
 
 A concurrent computation is a computation thus achieved
@@ -968,7 +968,7 @@ an implementation $\Inv\Phi$
 
 \subsection{Completeness and its variants}
 \label{ss:Completeness}
-\TODO{Rename “Completeness” to “Controlability”, “Complete” to “Controlable” ??? XXXX}
+\TODO{Rename “Completeness” to “Controllability”, “Complete” to “Controllable” ??? XXXX}
 
 \subsubsection{A family of properties}
 
@@ -1028,7 +1028,7 @@ of the previous abstract transition).
 Completeness is useful when you want to manually control
 how and how much a computation progresses,
 and what choices it takes along the way (if evaluation isn't deterministic).
-This is important when the computation is controled by some outside system,
+This is important when the computation is controlled by some outside system,
 such as an interactive debugger, a recording of some past run, a search heuristic, etc.
 
 When the computation is a labelled state transition system,
@@ -1657,7 +1657,7 @@ of the proper subcomputation of $A$.
 Unhappily, some programming languages
 (such as the widely used C programming language \TODOcite{})
 make it easy to inadvertently
-stumble upon “undefined behavior” \TODOcite{John Rehger ?},
+stumble upon “undefined behavior” \TODOcite{John Regehr ?},
 at which point typical implementations will go wrong,
 and it is not possible to recover a meaningful abstract observable state
 anymore from the computation ---
@@ -1847,12 +1847,12 @@ passes, or pairs of analysis and transformation passes,
 can often be thought of as implementations (in our sense),
 where at each slice, the computation (considered up to non-progressing rewrites)
 is being implemented with a somewhat lower-level computation.
-These passes together constitute a tower of implementions
+These passes together constitute a tower of implementations
 the composition of which implements the abstract program with the concrete machine.
 “Nanopass” compilers\TODOcite{nanopass compiler}
 emphasize the process by decomposing the same overall semantics in more passes;
 adding more passes allows to zoom in on specific details of the implementation,
-making it easier to write individiual passes and to reason about them.
+making it easier to write individual passes and to reason about them.
 
 Given a set of composable properties, and a decomposition of an implementation
 as a composition of simpler implementations that we'll call \bydef{passes},
@@ -2061,7 +2061,7 @@ and the additional transition arrows.
 
 Selection is a very useful tool,
 that allows to focus on essential issues at hand
-when synthetizing or analyzing the local behavior of an implementation.
+when synthesizing or analyzing the local behavior of an implementation.
 One notable use of it is to model migration,
 as described below in chapter \ref{ch:Migration}.
 
@@ -2177,7 +2177,7 @@ as embodied by the computer architecture on which they are meant to run.
 Now, if the threads run independently,
 the odds that any one $C_i$ will be in an observable state
 at a given moment are low, and
-for any non trival number of factor computations,
+for any non trivial number of factor computations,
 the odds that all relevant factor computations $C_i$
 will be in an observable at the same time are vanishingly small.
 This is not a problem as long as
