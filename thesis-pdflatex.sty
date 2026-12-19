@@ -1,21 +1,24 @@
 %%%%% Using pdflatex %%%%%
 \usepackage[colorlinks,breaklinks,pdftex,backref]{hyperref}
-\usepackage[pdftex]{color,graphicx}
-\NOP{
-\usepackage[noshell]{pdftricks}
-%\NoProcess[1,5-9]
-\begin{psinputs}
-\usepackage{amsmath,amstext,amssymb}
-\usepackage{pstricks} %%%%,pst-coil,pst-node}
-\end{psinputs}
-}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,bending}
+\usepackage{fareframe}
+\renewcommand{\frameitlength}{12cm}     % FIXME: multicol{2}
 \pdfcompresslevel 9
-%\setuppapersize[A4][A4] % use context.sty
-%%% pdfpic is broken: it wants to be at top level,
-%%% and can't guess correct bounding boxes, anyway.
-\newcommand{\thfig}[1]{
-%\begin{pdfpic}
-%\input{out.tex}
-%$$#1$$
-%\end{pdfpic}
+
+\usepackage{url}
+\urlstyle{tt}
+
+\newcommand{\thfig}[1]{$$#1$$}
+\input out.tex % output of the figures generating program
+
+\hypersetup{
+  pdfauthor = {Francois-Rene Rideau},
+  pdftitle = {Reconciling Semantics and Reflection},
+  pdfsubject = {Computer Science},
+  pdfkeywords = {Reflection, Semantics},
+  pdfcreator = {pdfLaTeX + hyperref + TikZ + diagram-db.lisp}
 }
+\usepackage{marvosym}\newcommand{\urlsymbol}{\Pointinghand} %{\Mundus}
+\newcommand{\myUrl}{\begingroup \Url} % url.sty's \url w/o hyperref premption

@@ -42,9 +42,9 @@ Building the figures needs [sbcl](http://sbcl.org/),
 [cl-launch](https://cliki.net/cl-launch), and the Lisp libraries
 `fare-utils` and `alexandria` (from Quicklisp, or anywhere ASDF finds them:
 run `make CLFLAGS=` to use ASDF alone, without Quicklisp).
-The TeX side needs TeX Live with `pstricks`, `hyperref`, `url`,
+The TeX side needs TeX Live with `tikz` (PGF), `hyperref`, `url`,
 `aeguill`, `textgreek`, `stmaryrd`, `marvosym` and `breakurl`,
-plus `dvips` and `ps2pdf` (Ghostscript).
+and `pdflatex` (or `dvips` and `ps2pdf` for `make pdf-dvips`).
 SLaTeX (part of Racket) is optional; it is only used by a disabled appendix.
 Compiling to HTML additionally needs `hevea`.
 
@@ -55,7 +55,7 @@ Compile
 	make links
 	make dvi
 	make ps
-	make pdf	# build/thesis.pdf, through dvips and ps2pdf
+	make pdf	# build/thesis.pdf, with pdflatex (`make pdf-dvips` for the dvips route)
 	make html
 
 

@@ -5,7 +5,7 @@ dvi: build/thesis.dvi
 xdvi: build/thesis.xdvi
 ps: build/thesis.ps
 pdf: build/thesis.pdf
-pdf2: build/pdfthesis.pdf
+pdf-dvips: build/thesis-dvips.pdf
 x: thesis.x
 v: thesis.v
 a: thesis.acro
@@ -15,7 +15,7 @@ tps: build/test.ps
 tx: test.x
 tv: test.v
 
-.PHONY: html dvi ps pdf pdf2 x v a xdvi W K WC tps tx fig \
+.PHONY: html dvi ps pdf pdf-dvips x v a xdvi W K WC tps tx fig \
 	build/thesis.x build/thesis.acro build/thesis.W build/thesis.K \
 	links imagen \
 	target.dir
@@ -92,7 +92,7 @@ ENGLISHTEX = thesis.tex \
 build/thesis.dvi: $(ENGLISHTEX) common.sty build/version.tex
 	-cd build && \
 	echo "Première compilation (thesis)" ; \
-	slatex -n thesis.tex ; \
+	if command -v slatex >/dev/null ; then slatex -n thesis.tex ; fi ; \
 	$(LATEX) thesis.tex ; \
 	grep -q "Warning: Citation" thesis.log && \
 	echo "Making thesis.bbl" && bibtex thesis || : ; \
@@ -101,23 +101,23 @@ build/thesis.dvi: $(ENGLISHTEX) common.sty build/version.tex
 	grep -q "Rerun to get" thesis.log && \
 	echo "Troisième compilation" && $(LATEX) thesis.tex
 
-pdfthesis.pdf: $(ENGLISHTEX) common.sty build/version.tex
-	-cd build ; \
-	ln -sf thesis.tex pdfthesis.tex ; \
-	echo "Première compilation (pdfthesis)" ; \
-	slatex -n pdfthesis.tex ; \
-	$(PDFLATEX) pdfthesis.tex ; \
-	grep -q "Warning: Citation" pdfthesis.log && \
-	echo "Making pdfthesis.bbl" && bibtex pdfthesis || : ; \
-	grep -q "Warning: Citation" pdfthesis.log && \
-	grep -q "Rerun to get" pdfthesis.log && \
-	echo "Deuxième compilation" && $(PDFLATEX) pdfthesis.tex ; \
-	grep -q "Rerun to get" pdfthesis.log && \
-	echo "Troisième compilation" && $(PDFLATEX) pdfthesis.tex
+# Main PDF, straight from pdflatex.
+build/thesis.pdf: $(ENGLISHTEX) common.sty build/version.tex
+	-cd build && \
+	echo "Première compilation (thesis.pdf)" ; \
+	if command -v slatex >/dev/null ; then slatex -n thesis.tex ; fi ; \
+	$(PDFLATEX) -interaction=nonstopmode thesis.tex ; \
+	grep -q "Warning: Citation" thesis.log && \
+	echo "Making thesis.bbl" && $(BIBTEX) thesis || : ; \
+	grep -q "Rerun to get" thesis.log && \
+	echo "Deuxième compilation" && $(PDFLATEX) -interaction=nonstopmode thesis.tex ; \
+	grep -q "Rerun to get" thesis.log && \
+	echo "Troisième compilation" && $(PDFLATEX) -interaction=nonstopmode thesis.tex
 
-build/thesis.pdf: build/thesis.ps
+# The same through latex, dvips and ps2pdf, for comparison.
+build/thesis-dvips.pdf: build/thesis.ps
 	cd build ; \
-	ps2pdf -dALLOWPSTRANSPARENCY thesis.ps
+	ps2pdf -dALLOWPSTRANSPARENCY thesis.ps thesis-dvips.pdf
 
 bespin: build/thesis.pdf fci-bh2016.pdf fci-els2017.pdf fci-lc2018.pdf
 	rsync -avz $< ~/files/tmp/phd/

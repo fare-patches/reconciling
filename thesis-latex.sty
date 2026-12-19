@@ -1,5 +1,7 @@
 %%%%% Using plain latex %%%%%
-\usepackage{pstricks,pst-coil,pst-node,farepst}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,bending}
+\usepackage{fareframe}
 %\usepackage[frenchb]{babel}
 \renewcommand{\frameitlength}{12cm}     % FIXME: multicol{2}
 
@@ -17,10 +19,10 @@
 % dvips-based output prevents cutting lines within URLs!
 \hypersetup{
   pdfauthor = {Francois-Rene Rideau},
-  pdftitle = {The Semantics of Reflective Systems},
+  pdftitle = {Reconciling Semantics and Reflection},
   pdfsubject = {Computer Science},
   pdfkeywords = {Reflection, Semantics},
-  pdfcreator = {LaTeX + hyperref + PSTricks + figures.lisp + SLaTeX}
+  pdfcreator = {LaTeX + hyperref + TikZ + diagram-db.lisp}
   %pdfproducer = autofilled
 }
 \usepackage{marvosym}\newcommand{\urlsymbol}{\Pointinghand} %{\Mundus}

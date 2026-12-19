@@ -2,7 +2,7 @@
 ;;; (Non-working code just copied over from mkfig)
 (defpackage :fare-phd/build
   (:use :common-lisp :uiop :fare-utils :inferior-shell
-	:fare-phd/diagram-db :fare-phd/pstricks-diagrams :fare-phd/picture-conversion))
+	:fare-phd/diagram-db :fare-phd/tikz-diagrams :fare-phd/picture-conversion))
 (in-package :fare-phd/build)
 
 (defun phd-dir ()
