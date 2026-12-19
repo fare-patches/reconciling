@@ -1280,7 +1280,9 @@ For migration to be possible and meaningful,
 computations must all have a clear opaque bottom:
 (1) it must be perfectly clear what the bottom is; and
 (2) the bottom must be totally opaque, such programs above cannot see below.
-This requirement is known semi-formally as \emph{Full Abstraction} \cite{Abadi1999}.
+This requirement is closely related to \emph{Full Abstraction}~\cite{Milner1977,Abadi1999},
+whereby programs above cannot distinguish what they could not distinguish
+in the abstract semantics.
 
 The reason for the requirement of a full abstraction is that
 in presence of migration, what's ``below'' can change at runtime;

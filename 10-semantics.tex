@@ -933,10 +933,10 @@ This notion of soundness is well established under this name
 	in computational logical~\cite{Hannan1992}.
 	It has been called “safety” by Lamport~\cite{Lamport1988}.
 	Goerigk called it “partial correctness”~\cite{Goerigk1995},
-	where “partial” corresponds to the fact that
-	$\Phi$ is a partial function rather than a total function.
-	Hoare's abstraction functions~\cite{Hoare1972} are the total special case,
-	on states that are all meaningful;
+	where, as in Hoare logic, “partial” means that termination is not guaranteed:
+	only the results actually obtained must be correct.
+	Hoare's abstraction functions~\cite{Hoare1972} are already partial,
+	defined only on representations that satisfy an invariant;
 	Abadi and Lamport's refinement mappings~\cite{Abadi1991}, and implementation as
 	implication after hiding internal state in TLA~\cite{Lamport1994},
 	also map every concrete state, using history and prophecy variables where needed,
