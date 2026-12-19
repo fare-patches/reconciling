@@ -1425,8 +1425,18 @@ Advance preservation as such isn't composable, because
 if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
 then you can advance in $C$ thanks to the implementation in $D$,
 but that isn't enough to guarantee an advance in $A$.
-Now, if you consider the subset of observable states to be part of the invariant to preserve,
-then $A,O$-advance preservation is composable with $O,O'$-advance preservation, etc.
+Considering the subset of observable states as part of the invariant to preserve,
+as $A,O$-advance preservation composed with $O,O'$-advance preservation,
+solves the problem of reaching an observable endpoint, but not that of the choice of transition.
+For instance, suppose the middle computation $C$ can advance from a state either to $b$,
+with a meaning that advances in $A$, or to $b'$, with a meaning that does not;
+every state of $C$ being observable.
+The upper implementation preserves advance, choosing $b$;
+the lower implementation also preserves advance, choosing $b'$;
+yet the composite does not advance in $A$.
+Composition holds if, in addition, the upper implementation reflects advance:
+every advancing transition of $C$ between observable states
+means an advancing transition of $A$.
 
 
 \subsection{Observability}
