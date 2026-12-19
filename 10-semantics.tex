@@ -170,7 +170,7 @@ that makes the obvious diagram commute. \TODO{(Draw this diagram)}
 For such purposes, we can identify a category without action category
 to a category whose action category is itself in a trivial way.
 
-\subsection{Russell-Whitehead, not Curry-Howard}
+\subsection{Russell--Whitehead, not Curry--Howard}
 
 Note that our interpretation of computations as categories
 is distinct from the Curry-Howard correspondence, and possibly the opposite.
@@ -191,12 +191,13 @@ Since Bertrand Russell's and Alfred North Whitehead's foundational
 can be seen as using this approach to equating a proof
 to a trace of what can be obviously seen as a non-deterministic computation
 (though they did not call it that, for their work pre-dates computer science),
-we will call this the Russell-Whitehead correspondence.
+we coin the name \emph{Russell--Whitehead correspondence} for this view
+(the name is our own, and so is this reading of \booktitle{Principia Mathematica}).
 
 The two correspondences have a very similar flavor and are obviously related,
 but it is not immediately clear how.
 We suspect that they can both be expressed as views of the same phenomenon
-in Game Semantics\cite{Japaridze2003}:
+in Game Semantics~\cite{Hyland2000,Abramsky2000,Japaridze2003}:
 In Game Semantics,
 each proposition describes a game between two opponents,
 who respectively try to prove and disprove the proposition:
@@ -931,7 +932,11 @@ When designing mission-critical systems,
 
 This notion of soundness is well established under this name
 	in computational logical~\cite{Hannan1992}.
-	It has been called “safety” by Lamport~\cite{Lamport1988}.
+	Lamport distinguishes \emph{safety} properties, asserting that nothing bad ever happens,
+	from \emph{liveness} properties, asserting that something good eventually happens~\cite{Lamport1988};
+	soundness is a safety property, one where the bad thing is an observable wrong result,
+	but not every safety property is soundness, and Lamport's safety concerns
+	a single system rather than a relation between two.
 	Goerigk called it “partial correctness”~\cite{Goerigk1995},
 	where, as in Hoare logic, “partial” means that termination is not guaranteed:
 	only the results actually obtained must be correct.
@@ -1723,7 +1728,7 @@ as Illustrated with Concurrent Garbage Collection”
 \cite{Rideau1999} (unpublished),
 where we originally dubiously dubbed it “soundness”
 --- and called “safety” what we now call soundness,
-after Lamport~\cite{Lamport1988}).
+after the safety properties of Lamport~\cite{Lamport1988}, of which it is an instance).
 This property of “observability” corresponds closely to a reachability objective
 (sometimes called “safety” in blockchain applications, but not to be confused
 with the safety properties of Lamport, which correspond to our soundness)
