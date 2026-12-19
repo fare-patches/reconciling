@@ -852,8 +852,7 @@ that we'll omit.
     &Concrete.Node → &Concrete.Node → &Abstract.Arrow → &Concrete.Arrow
 \end{agda}
 
-We now see how we could deduce Completeness from Strong Completeness,
-the conjunction of Local Totality and Totality.
+We now see how we could deduce Completeness from Totality and Local Totality.
 The computational content of it would be equivalent
 to defining \Qt{\&completeAll} as follows:
 
@@ -870,10 +869,24 @@ don't match those made for \Qt{c},
 whereas an efficient implementation of \Qt{\&completeAll}
 could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
 determine the choices made in \Qt{c'}.
-Implementing Completeness via Strong Completeness is over-constraining \Qt{c'}
+Implementing Completeness via Totality and Local Totality is over-constraining \Qt{c'}
 without taking into account the information in \Qt{c} and \Qt{f};
 and \Qt{\&splitTotal} can be much more expensive than implementing \Qt{f}
 by following steps from a previously computed implementation \Qt{c}.
+
+The extra cost is that of convertibility, which can be extracted separately:
+
+\begin{agda}
+  &convertible : &Concrete.Node → &Concrete.Node → &Concrete.Arrow
+\end{agda}
+
+Given two concrete representations \Qt{c} and \Qt{c'} of a same abstract state,
+\Qt{\&convertible c c'} returns a concrete arrow from \Qt{c} to \Qt{c'}
+the meaning of which is the identity.
+Conversely, \Qt{\&splitLocallyTotal c c' f} can be defined as
+\Qt{\&convertible (\&codomain g) c' \&Concrete.∘ g} where \Qt{g = \&completeAll c f}:
+an efficient implementation completes first, and converts only when
+a specific representative is actually needed.
 
 
 \subsection{Liveness Protocol}

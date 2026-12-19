@@ -196,6 +196,13 @@
   (ar :type :c :from 2 :to 3 :catlabel "C")
   (ar :type :paf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A"))
+ (convertibility
+  (node 1 :label "a" :x 1 :y 0)
+  (node 2 :label "c" :x 0 :y 1.6)
+  (node 3 :label "c'" :x 2 :y 1.6)
+  (ar :type :paf :from 2 :to 1 :catlabel "\\Phi")
+  (ar :type :paf :from 3 :to 1 :catlabel "\\Phi")
+  (ar :type :c :from 2 :to 3 :catlabel "C"))
  (step-completeness
   (node 1 :label "a")
   (node 2 :label "c" :y 2)

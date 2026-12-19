@@ -1046,7 +1046,7 @@ But then, $c$ could never be guaranteed to be what you want,
 and $c'$ could never be guaranteed to be a useful node from which to continue computation
 --- unless you are willing to depend on further properties to provide such guarantees.
 But at that point, you are better off requiring from the implementation
-both totality and local totality (see Strong Completeness below).
+both totality and local totality (see Convertibility below).
 
 
 \subsubsection{Local Totality}
@@ -1068,16 +1068,44 @@ So, any path-dependence or non-deterministic choice in representation
 must be reversible inside the system.
 
 
-\subsubsection{Strong Completeness}
+\subsubsection{Convertibility}
 
-\bydef{Strong Completeness} is the conjunction of local totality and totality:
-surjectivity of $\phi$ for both nodes and arrows between given nodes.
-It implies completeness: given $a$, $c$, $a'$,
-use totality to deduce $c'$ then local totality to deduce the arrow from $c$ to $c'$.
-In general, it is computationally less practical than completeness, since
-using totality will pick $c'$ without knowledge about $c$,
-then may have to pay a high price undoing any choice embedded in $c$
-to instead implement the choices embedded in $c'$.
+\bydef{Convertibility} is being able to move between
+any two given concrete representations of a same abstract state,
+by a concrete arrow the meaning of which is the identity:
+\thfig{\convertibility}
+
+Convertibility is a change of representation without any abstract effect,
+such as performed by a moving garbage collector, a re-optimization or a deoptimization,
+or by a runtime that prepares a computation for migration.
+
+Given totality, local totality is equivalent to
+completeness together with convertibility~\cite{Towers2026}.
+Indeed, local totality applied to an identity arrow is convertibility,
+and applied to a representative chosen by totality yields completeness;
+conversely, to implement an abstract arrow between two given representatives,
+first use completeness to implement it from the source representative,
+then convert the representative it reaches into the given target representative.
+
+The conjunction of totality and local totality was called \emph{strong completeness}
+in earlier drafts, and it does imply completeness:
+given $a$, $c$, $a'$, use totality to deduce $c'$,
+then local totality to deduce the arrow from $c$ to $c'$.
+But total and locally total is not enough for an implementation to be practical.
+Using totality picks $c'$ without knowledge about $c$,
+and local totality then may have to pay a high price,
+undoing any choice embedded in $c$ to instead implement the choices embedded in $c'$:
+this cost is precisely that of convertibility.
+Nothing bounds that cost: an abstract transition with a simple implementation
+may thus be implemented by an arbitrarily expensive concrete transition.
+Completeness instead lets the implementation choose $c'$
+according to the choices embedded in $c$ and in the transition being implemented,
+and if needed, completeness can require that simple abstract transitions
+be implemented by simple concrete transitions;
+neither totality nor convertibility provides such a guarantee.
+Convertibility should therefore be required, and used, only where
+a specific representative is actually needed, such as when migrating
+to an implementation that imposes its own choices of representation.
 This may not be much of an issue if there are no implicit choices made
 when representing an abstract state, and all representations are “canonical”;
 but that's not the general case.
