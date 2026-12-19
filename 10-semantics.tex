@@ -897,6 +897,18 @@ This notion of soundness is well established under this name
 	Goerigk called it “partial correctness”~\cite{VerifixHonnef95},
 	where “partial” corresponds to the fact that
 	$\Phi$ is a partial function rather than a total function.
+	Hoare's abstraction functions~\cite{Hoare1972} are the total special case,
+	on states that are all meaningful;
+	Abadi and Lamport's refinement mappings~\cite{Abadi1991}, and implementation as
+	implication after hiding internal state in TLA~\cite{Lamport1994},
+	also map every concrete state, using history and prophecy variables where needed,
+	whereas $\Phi$ is only defined on observable states.
+	Putnam argued that under naive mapping accounts,
+	every open physical system implements every finite automaton~\cite{Putnam1988};
+	Chalmers answered by requiring implementation mappings
+	to respect counterfactual and causal structure~\cite{Chalmers1996}.
+	Functoriality of $\Phi$ is our version of that requirement:
+	the structure of transitions, not just of states, must be preserved.
 
 The computational content of soundness is that
 we can use (partial) operational execution of the concrete computing system
@@ -1036,6 +1048,16 @@ completeness means that the implementation is a simulation
 (not the interpretation).
 
 
+Completeness is a categorical, effectful formulation
+of a forward simulation of $A$ by $C$, in the sense of Milner~\cite{Milner1971},
+as used for instance in the verified compiler CompCert~\cite{Leroy2009},
+with two differences:
+transitions are morphisms identified by their effects, rather than single steps;
+and the concrete transition may be arbitrarily long,
+with no requirement that the two computations proceed in lock step.
+% TODO compare with data refinement and its forward and backward simulations (He1986),
+% the refinement calculus (Back1978, Morgan1994), and certified layers (Gu2015).
+
 \subsubsection{Totality}
 
 \bydef{Totality} is an even simpler variant in that theme, as defined by the diagram below:
@@ -1060,6 +1082,8 @@ But at that point, you are better off requiring from the implementation
 both totality and local totality (see Convertibility below).
 
 
+% TODO cite related work on totality: coverage of compilers, left-total relations.
+
 \subsubsection{Local Totality}
 
 \bydef{Local Totality} (called \emph{fullness} in earlier drafts)
@@ -1078,6 +1102,10 @@ and in particular any two concrete representations of a same abstract state.
 So, any path-dependence or non-deterministic choice in representation
 must be reversible inside the system.
 
+
+Local totality is the fullness of $\phi$ as a functor
+(not to be confused with the fullness of the inclusion $j$, which soundness requires).
+% TODO cite Mac Lane for full functors.
 
 \subsubsection{Convertibility}
 
@@ -1121,6 +1149,15 @@ This may not be much of an issue if there are no implicit choices made
 when representing an abstract state, and all representations are “canonical”;
 but that's not the general case.
 
+Conversions between representations of a same computation
+are what on-stack replacement~\cite{DElia2018}
+and dynamic deoptimization~\cite{Holzle1992,Flueckiger2018} perform
+for running code; migrating objects between metaspaces,
+as in the Apertos reflective operating system~\cite{Tenma1992},
+is another instance.
+Those works establish such conversions for specific pairs of implementations,
+whereas convertibility states the property for any implementation.
+
 \subsubsection{Prefix Completeness}
 \label{sss:Prefix Completeness}
 
@@ -1148,6 +1185,9 @@ neither overshoot does.
 Without upper observability, composition can fail even when both implementations are total,
 since the lower implementation may overshoot to a state that is unobservable above.
 
+
+% TODO related work for prefix completeness: we know of no established notion
+% where the caller fixes a direction and the implementation may overshoot.
 
 \subsection{Liveness and its variants}
 \label{ss:Liveness}
@@ -1210,6 +1250,17 @@ etc.
 Arrows that do not affect the considered abstract view of the system
 are then not considered as “progressing”.
 
+Non-progressing transitions play the role of the stuttering steps of TLA~\cite{Lamport1994},
+or of the internal $\tau$-steps of weak bisimulation~\cite{Milner1989}
+and branching bisimulation~\cite{vanGlabbeek1996}.
+Unlike those, progress is not determined by visible actions alone:
+each computation may be equipped with its own notion of progress,
+and the same computation with several.
+“Progress” in the type soundness theorems of programming languages,
+that a well-typed term is either a value or can take a step,
+is a different notion.
+% TODO cite Wright and Felleisen 1994 for progress and preservation.
+
 \subsubsection{Liveness}
 
 \bydef{Liveness} is the property that if $C$ will make progress, then $A$ will make progress.
@@ -1260,6 +1311,15 @@ the state of the concrete computation that implements it will satisfy it
 will be mapped by $\Phi$ to an abstract state that satisfies the predicate).
 
 
+Classically, liveness is a property of traces,
+that something good eventually happens;
+% TODO cite Lamport 1977 and Alpern and Schneider 1985 for the definition of liveness properties.
+our liveness is instead a property of implementations,
+that progress in the concrete computation implies progress in the abstract computation.
+Trace-based compiler correctness, as in CompCert~\cite{Leroy2009},
+preserves the observable behaviors of whole executions,
+including divergence, but does not relate their intermediate states.
+
 \subsubsection{Bounded Liveness}
 
 In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length} for computations,
@@ -1295,6 +1355,8 @@ Bounded liveness implies liveness where progressing corresponds to
 an arrow having strictly positive length.
 
 
+% TODO cite related work on bounded liveness and real-time bounded response properties.
+
 \subsubsection{Strong Liveness}
 
 \bydef{Strong Liveness} is a variant of liveness whereby
@@ -1323,6 +1385,12 @@ if there are no unobservable intermediate states,
 or if all concrete transitions are precisely timed and synchronized
 between the parallel implementations (e.g. in a synchronous digital circuit, with a clock).
 
+
+The observable states reached by strong liveness
+are akin to the linearization points of concurrent objects~\cite{Herlihy1990},
+and to the explicit preemption points of the seL4 verified kernel~\cite{Klein2009}:
+designated concrete states at which the abstract state is well defined.
+% TODO compare with fairness conditions.
 
 \subsubsection{Bounded Strong Liveness}
 
@@ -1362,6 +1430,9 @@ Unlike the other properties of this section, these two have not been mechanized,
 and we have not established under which hypotheses they compose.
 
 
+% TODO related work for (bounded) strong step preservation: lock-step simulation,
+% Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).
+
 \subsection{Termination Soundness and its variants}
 
 \subsubsection{Yet another family of properties}
@@ -1396,6 +1467,9 @@ But we will leave devising such a graphical representations as an exercise for t
 Instead, we will find variants of termination soundness that do possess simple yet interesting diagrams
 in our formalism.
 
+
+% TODO related work for termination soundness: termination-preserving
+% and termination-sensitive refinement; preservation of termination in CompCert.
 
 \subsubsection{Dead-End Freedom}
 
@@ -1455,6 +1529,13 @@ it excludes the third possibility:
 a non-progressing transition that silently disables the last possibility of abstract progress.
 
 
+Dead-end freedom resembles deadlock freedom,
+relative to an abstract computation:
+a concrete computation must never commit to a path that the abstract computation could not complete.
+It is also close to the requirement of branching bisimulation
+that intermediate states preserve the branching potential of the computation~\cite{vanGlabbeek1996}.
+% TODO cite deadlock freedom.
+
 \subsubsection{Progress Preservation}
 
 \bydef{Progress Preservation} is the property that if progress is possible in $A$,
@@ -1512,6 +1593,8 @@ then lifts to the upper implementation
 (in our setting, where observable states form a full subcategory),
 and its meaning makes progress.
 
+
+% TODO related work for progress preservation.
 
 \subsection{Observability}
 \label{ss:Observability}
@@ -1646,6 +1729,22 @@ this notion cannot be exposed in a usable way to the end-user
 who will be using a program written on top of the platform.
 
 
+Particular instances of observability are well known.
+Debuggers for optimized code must find states
+at which source-level values can be correctly reported~\cite{Hennessy1982};
+the Self debugger reconstructs source-level activations
+from optimized code by dynamic deoptimization~\cite{Holzle1992},
+and deoptimization points have been formalized for speculative JIT compilers~\cite{Flueckiger2018}.
+PCLSRing backs a process up to a clean observable state~\cite{PCLSRing};
+garbage collectors and runtimes synchronize threads at safe points;
+linearization points designate the concrete states
+at which a concurrent object has an abstract meaning~\cite{Herlihy1990}.
+Observability abstracts the common property
+that all these mechanisms establish for specific implementations.
+The word has an unrelated meaning in control theory,
+where a system is observable if its internal state can be reconstructed from its outputs.
+% TODO cite Kalman for observability in control theory.
+
 \subsubsection{Observability for correct programs}
 
 \bydef{Observability for correct programs} is a weaker variant,
@@ -1688,6 +1787,9 @@ and that for implementing the recovery suffix of the upper implementation.
 \TODOcite{ xref section on concurrent GC}
 
 
+% TODO related work for bounded observability: interrupt and preemption latency,
+% bounded time to safe points in real-time garbage collectors.
+
 \subsubsection{Strong Observability}
 
 \bydef{Strong Observability} is a variant whereby up to we can associate
@@ -1726,6 +1828,11 @@ that corresponds to $c'$, even if $c'$ is not observable yet.
 It then becomes trivial to extend $\phi$ from $O$
 to the whole subset of elements in $C$ reachable from $O$.
 
+
+Strong observability resembles a refinement mapping
+defined on all reachable concrete states~\cite{Abadi1991},
+the closest observable state playing the role of the image of an unobservable one.
+% TODO establish this correspondence formally.
 
 \subsection{Contrasting Observability with Other Properties}
 
