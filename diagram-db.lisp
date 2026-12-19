@@ -187,23 +187,7 @@
   (node 1 :label "a")
   (node 2 :label "c" :type :c :y 2)
   (ar :type :cpaf :from 2 :to 1 :catlabel "\\Phi"))
- (staggered-prefix-completeness
-  ;; Mirror of liveness: the observation a_0 = Phi(c) is ahead of the request
-  ;; point a by a simple lag, before and after, so the conclusion can recurse.
-  (node 1 :label "a" :x 0 :y 0)
-  (node 2 :label "z" :x 3 :y 0)
-  (node 3 :label "a_0" :x 0.8 :y 0.7)
-  (node 4 :label "a_0'" :x 3.8 :y 0.7 :type :c)
-  (node 5 :label "c" :x 0.8 :y 1.9)
-  (node 6 :label "c'" :x 3.8 :y 1.9 :type :c)
-  (ar :type nil :from 1 :to 2 :catlabel "A")
-  (ar :type nil :from 1 :to 3 :catlabel "A^s")
-  (ar :type :c :from 2 :to 4 :catlabel "A^s")
-  (ar :type :c :from 3 :to 4 :catlabel "A")
-  (ar :type :paf :from 5 :to 3 :catlabel "\\Phi")
-  (ar :type :cpaf :from 6 :to 4 :catlabel "\\Phi")
-  (ar :type :c :from 5 :to 6 :catlabel "C"))
- (fullness
+ (local-totality
   (node 1 :label "a")
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :x 2 :y 2)
@@ -221,7 +205,7 @@
   (ar :type :c :from 2 :to 3 :catlabel "C")
   (ar :type :cpaf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A_1"))
- (weak-completeness
+ (prefix-completeness
   (node 1 :label "a" :x 0 :y 0)
   (node 2 :label "c" :y 1.2)
   (node 3 :label "a'" :y 0)
@@ -472,7 +456,7 @@
   (ar :type :c :from 5 :to 4)
   (ar :type :cpaf :from 5 :to 6 :catlabel "\\Phi")
   (ar :type :c :from 1 :to 6 :catlabel "A_{\\geqslant l_a}"))
- (relevance
+ (dead-end-freedom
   (node 1 :label "a" :y 0.5)
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :y 2 :x 1.5)

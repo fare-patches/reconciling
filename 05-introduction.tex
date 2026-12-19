@@ -42,6 +42,12 @@ properties previously dubbed “safety” and “soundness” in early drafts.
 \item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”.
 \item Identifying code instrumentations as the opposites of natural transformations.
+\item Later, while formalizing these properties in Cubical Agda,
+fixing the definitions of liveness and bounded liveness,
+which used to require the observation to be on the run itself,
+so that the properties could not be applied again to their own conclusions;
+and renaming “fullness”, “weak completeness” and “relevance”
+to “local totality”, “prefix completeness” and “dead-end freedom”.
 \end{itemize}
 
 I gave talks based on this work at the BostonHaskell meeting of May 2016

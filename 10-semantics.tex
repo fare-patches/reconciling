@@ -716,6 +716,10 @@ and $\phi$ is a total functor from $O$ to $A$:
 \thfig{\implementationxII}
 
 Now we can \emph{define} a partial functor as being just the above and draw it in a dashed line.
+The pair $(\phi, j)$ is a span of functors;
+when $j$ is moreover surjective on objects,
+it is an anafunctor from $C$ to $A$ in the sense of Makkai~\cite{Makkai1996},
+see also Roberts~\cite{Roberts2012}.
 The logical \emph{introduction rule} for such a diagram would look like this:
 
 \thfig{\implementationxIII}
@@ -1040,21 +1044,22 @@ But then, $c$ could never be guaranteed to be what you want,
 and $c'$ could never be guaranteed to be a useful node from which to continue computation
 --- unless you are willing to depend on further properties to provide such guarantees.
 But at that point, you are better off requiring from the implementation
-both totality and fullness (see Strong Completeness below).
+both totality and local totality (see Strong Completeness below).
 
 
-\subsubsection{Fullness}
+\subsubsection{Local Totality}
 
-\bydef{Fullness} is being able to implement all arrows between implementable nodes.
+\bydef{Local Totality} (called \emph{fullness} in earlier drafts)
+is being able to implement all arrows between implementable nodes.
 This means that $\phi$ is a full functor,
 i.e. it is surjective when restricted to arrows between any two objects.
 The corresponding diagram is as follows:
-\thfig{\fullness}
+\thfig{\localTotality}
 
 The implementation preserves the full richness of the abstract computation,
-so that many properties can be transfered from one computation to the other.
+so that many properties can be transferred from one computation to the other.
 
-However, fullness is computationally expensive, since it requires arrows
+However, local totality is computationally expensive, since it requires arrows
 between any two concrete representations of arrow-related abstract states,
 and in particular any two concrete representations of a same abstract state.
 So, any path-dependence or non-deterministic choice in representation
@@ -1063,22 +1068,23 @@ must be reversible inside the system.
 
 \subsubsection{Strong Completeness}
 
-\bydef{Strong Completeness} is the conjunction of fullness and totality:
+\bydef{Strong Completeness} is the conjunction of local totality and totality:
 surjectivity of $\phi$ for both nodes and arrows between given nodes.
 It implies completeness: given $a$, $c$, $a'$,
-use totality to deduce $c'$ then fullness to deduce the arrow from $c$ to $c'$.
+use totality to deduce $c'$ then local totality to deduce the arrow from $c$ to $c'$.
 In general, it is computationally less practical than completeness, since
 using totality will pick $c'$ without knowledge about $c$,
 then may have to pay a high price undoing any choice embedded in $c$
 to instead implement the choices embedded in $c'$.
 This may not be much of an issue if there are no implicit choices made
-when representing an abstract state, and it all representations are “canonical”;
+when representing an abstract state, and all representations are “canonical”;
 but that's not the general case.
 
-\subsubsection{Weak Completeness}
-\label{sss:Weak Completeness}
+\subsubsection{Prefix Completeness}
+\label{sss:Prefix Completeness}
 
-\bydef{Weak Completeness} is a weaker variant of completeness
+\bydef{Prefix Completeness} (called \emph{weak completeness} in earlier drafts)
+is a weaker variant of completeness
 whereby the abstract user can specify an abstract arrow as a “direction” in which to compute,
 and the concrete computation must be able to compute “in that direction”,
 but need not stop exactly at the tip of that arrow:
@@ -1087,7 +1093,17 @@ and only stop some time after;
 how far it stops after the target may be controlled by a subset $A^s$ of $A$
 in which that extra step is constrained to remain.
 The corresponding diagram is as follows:
-\thfig{\weakCompleteness}
+\thfig{\prefixCompleteness}
+
+The abstract request is a prefix of what the concrete computation achieves.
+Prefix completeness composes when both implementations are prefix complete,
+the upper implementation is observable,
+and the lower implementation is complete for the simple transitions
+by which the upper implementation recovers an observation:
+the lower overshoot is brought back to an upper observable state,
+and the requested prefix survives in the composite.
+Without upper observability, composition can fail even when both implementations are total,
+since the lower implementation may overshoot to a state that is unobservable above.
 
 
 \subsection{Liveness and its variants}
@@ -1162,18 +1178,31 @@ as per the following diagram:
 We will define it formally with the following diagram:
 \thfig{\liveness}
 
-The property asserts that
-for any infinite sequence of advancing concrete computation transitions,
-there is an integer $n$ such that the abstract computation
-has strictly advanced before concrete computation reaches
-the $n^{\text{th}}$ transition --- the concrete computation will spontaneous
-“go past” more advanced abstract states as it itself advances.
+The property starts from an observable concrete state $c_0$ with meaning $a$,
+and from a point $c$ that the concrete computation has reached from $c_0$.
+For any infinite sequence of advancing concrete transitions from $c$,
+there is an integer $m$ and an observable state $c_0'$ reachable from $c_0$,
+such that the run reaches $c_m$ by way of $c_0'$,
+and the meaning $a'$ of $c_0'$ is reached from $a$ by an advancing abstract transition.
+The concrete computation thus spontaneously “goes past”
+more advanced abstract states as it itself advances.
 
-Note that given the hypotheses, it is not usually possible to guarantee
-that any of the $c_k$ will be observable.
+The observation is \emph{staggered}: it may lag behind the run,
+both in the hypothesis, where $c_0$ precedes $c$, and in the conclusion,
+where $c_0'$ precedes $c_m$; neither need lie on the run itself.
+This is essential, for given the hypotheses,
+it is not usually possible to guarantee that any of the $c_k$ will be observable.
 Indeed, unless all (or most) elements of $C$ are observable,
 then it is possible to select every $c_k$ so that they are all non-observable intermediate states.
-However, for a stronger property see Strong Liveness below.
+Because the conclusion has the same shape as the hypothesis,
+with $c_0'$, $a'$ and $c_m$ in place of $c_0$, $a$ and $c$,
+liveness can be applied again from there,
+and yields an infinite sequence of abstract advances along any infinite concrete run.
+Earlier versions of this definition, including in \cite{RideauFNI99},
+required the observable starting state to be the start of the run itself,
+whereas their conclusion only provides an observable state that the run went past,
+so the property could not be applied again to its own conclusion.
+For a stronger property where observable states do lie on the run, see Strong Liveness below.
 
 Liveness is a composable property.
 If we look at temporal logic statements on transitions,
@@ -1191,17 +1220,23 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
-For each computation, length is function from arrows to non-negative real number.
+For each computation, length is a function from arrows to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
 the composition of two arrows is equal to (respectively no greater than)
 the sum of the lengths of individual arrows.
 Real-time liveness is then the following property:
 \thfig{\boundedLiveness}
 
-In other words, that there is an an abstract length $l_a$ and a concrete length $l_c$
-such that if $f : c \longrightarrow c'$
-is a concrete arrow of length no less than $l_c$, then it can be decomposed into
-$f = g \circ h$ where $h$ is an observable arrow the meaning of which has length no less than $l_a$.
+In other words, there are an abstract length $l_a$ and a concrete length $l_c$
+such that, given an observable concrete state $c_0$ with meaning $a$
+and a concrete arrow $h : c_0 \longrightarrow c$,
+if $f : c \longrightarrow c'$ is a concrete arrow of length no less than $l_c$,
+then $f \circ h = g \circ k$ for some arrows $k : c_0 \longrightarrow c_0'$
+and $g : c_0' \longrightarrow c'$,
+where $c_0'$ is observable, with a meaning $a'$
+reached from $a$ by an abstract arrow of length no less than $l_a$.
+As with liveness, the observation is staggered, and lags behind the run
+both before and after, so that the property can be applied again from $c_0'$ and $c'$.
 (NB: in the subadditive case, we have to modify the sentence above so that
 $l_a$ is universally quantified rather than existentially quantified.)
 
@@ -1300,36 +1335,37 @@ Instead, we will find variants of co-liveness that do possess simple yet interes
 in our formalism.
 
 
-\subsubsection{Relevance}
+\subsubsection{Dead-End Freedom}
 
-\bydef{Relevance} is the notion that unless an abstract state is terminal,
+\bydef{Dead-End Freedom} (called \emph{relevance} in earlier drafts) is the notion that unless an abstract state is terminal,
 any concrete transition from a state implementing it
 will make progress “toward” some abstract transition.
 It corresponds to the following diagram:
-\thfig{\relevance}
+\thfig{\deadEndFreedom}
 
 The diagram supposes that the abstract computation state $a$ isn't terminal,
 i.e. that advancing the abstract computation is possible from $a$,
-as posited by the otherwise unused arrow from from $a$ to $a'''$,
+as posited by the otherwise unused arrow from $a$ to $a'''$,
 being in the advancing subset $A^+$.
 It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that “starts computing from there”.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
 from $c$ to $c''$, that is advancing in $C$, that is observable, and
 the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some node $a''$.
-In informal terms, any concrete transition is relevant as part of
+In informal terms, no concrete transition leads to a dead end:
+any concrete transition is part of
 the implementation of a larger observable abstract transition.
 
-Relevance implies co-liveness, \emph{assuming that $C^0$ preserves observation and termination},
+Dead-end freedom implies co-liveness, \emph{assuming that $C^0$ preserves observation and termination},
 i.e. that if $c$ is observable (respectively terminates) and there is an arrow from $c$ to $c'$
 in the non-advancing subset $C^0$ of $C$, then $c'$ is also observable (respectively terminates).
 Indeed, consider the premises of the contraposition of co-liveness.
 If there is an advancing abstract arrow from $a$ to $a'''$,
-and if $c$ to $c'$ is advancing, then we use relevance to deduce $c''$ and $a''$;
+and if $c$ to $c'$ is advancing, then we use dead-end freedom to deduce $c''$ and $a''$;
 either the arrow $g$ from $c'$ to $c''$ is advancing, and QED,
 or it's in $C^0$ and then $c'$ is observable like $c''$, and also QED.
 
-The diagram for relevance is complex and ugly,
+The diagram for dead-end freedom is complex and ugly,
 yet it has the advantage of fitting in a single diagram a sufficient condition for co-liveness,
 that still has an intuitive interpretation.
 Now, we can simplify things a bit by separating the concerns in two:
@@ -1389,7 +1425,7 @@ Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
 We saw above that, combined with advance preservation,
-it implies relevance that implies co-liveness.
+it implies dead-end freedom that implies co-liveness.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
@@ -1435,8 +1471,8 @@ That is, if a concrete computation starting from a stable state $c$
 has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
 to a further observable state $c''$ by computing in $C$ without advancing.
-This diagram is somewhat analogous to that of Weak Completeness
-(see subsubsection \ref{sss:Weak Completeness}),
+This diagram is somewhat analogous to that of Prefix Completeness
+(see subsubsection \ref{sss:Prefix Completeness}),
 with abstract and concrete switched
 (however, mind that the direction of functoriality of $\Phi$ is not switched,
 which limits the analogy).
@@ -1590,7 +1626,7 @@ notwithstanding any relationship between $O$ and $A$;
 they were property of $j$ alone, independently of $\phi$.
 
 Also note the temporal dissymmetry of Observability, Liveness or Completeness,
-whereas e.g. Soundness and Fullness were symmetric with respect
+whereas e.g. Soundness and Local Totality were symmetric with respect
 to the direction of arrows.
 The notion of implementation is meant to formalize
 efficient (or at least adequate) means

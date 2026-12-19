@@ -838,10 +838,10 @@ And:
   &implement-⇒ : &Concrete.Node → &Abstract.Arrow ⇢ &Concrete.Arrow
 \end{agda}
 
-\subsection{Fullness Protocol}
+\subsection{Local Totality Protocol}
 
-We'll go faster over fullness. Fullness was this property:
-\thfig{\fullness}
+We'll go faster over local totality. Local totality was this property:
+\thfig{\localTotality}
 
 It can be formalized and extracted as follows, and
 can also have weaker variants ending with \Qt{↛} or \Qt{⇢},
@@ -863,7 +863,7 @@ that we'll omit.
 \end{agda}
 
 We now see how we could deduce Completeness from Strong Completeness,
-the conjunction of Fullness and Totality.
+the conjunction of Local Totality and Totality.
 The computational content of it would be equivalent
 to defining \Qt{\&completely-implement-⇒} as follows:
 
@@ -1020,7 +1020,7 @@ for which \Qt{\&Abstract.\&done} also returns \Qt{true}
 
 \subsubsection{Advance Preservation}
 
-We'll skip relevance, which was a conceptual stepping stone
+We'll skip dead-end freedom, which was a conceptual stepping stone
 from co-liveness to observability but on its own
 is a bit too complex to formalize, and its computational contents
 accordingly awkward to use.
