@@ -1015,7 +1015,7 @@ and a transition from $c$ to $c'$ in the concrete computation $C$
 of the previous abstract transition).
 
 Completeness is useful when you want to manually control
-how and how much a computation advances,
+how and how much a computation progresses,
 and what choices it takes along the way (if evaluation isn't deterministic).
 This is important when the computation is controled by some outside system,
 such as an interactive debugger, a recording of some past run, a search heuristic, etc.
@@ -1115,47 +1115,47 @@ since the lower implementation may overshoot to a state that is unobservable abo
 
 Liveness and its variants form a family of properties
 that one may desire in an implementation, that follow the general pattern:
-“The abstract computation will advance given sufficient advance in the concrete computation”.
+“The abstract computation will make progress given sufficient progress in the concrete computation”.
 
-All these properties require some measurable notion of advancing,
-for instance based on a subset of strictly advancing arrows,
+All these properties require some measurable notion of progress,
+for instance based on a subset of strictly progressing arrows,
 itself possibly generated from a subset of “atomic” arrows.
-Given compatible enough notions of advancing,
+Given compatible enough notions of progress,
 these properties will usually be composable.
 
 They are important to show that the implementation cannot get “stuck”,
-that it will keep advancing and making progress until it reaches
+that it will keep making progress until it reaches
 an answer from which no further progress can be made.
 
-Sometimes, the advance will be conditional on some adverse event not happening
+Sometimes, progress will be conditional on some adverse event not happening
 (e.g. running out of memory) or not happening too often (e.g. the power going out).
 As with the previous families of properties,
 proving (unconditional) liveness for each step but one (or a few) in a tower of implementations
 allows to contain liveness failures to one set of well-understood failure modes
 at one (or a few) levels of abstractions.
 
-\subsubsection{Advancing}
-\label{ss:Advancing}
+\subsubsection{Progress}
+\label{ss:Progress}
 
 The liveness family of properties assume that each computation $X$ comes with
-a subset $X^+$ of arrows that “advance” in $X$.
+a subset $X^+$ of arrows that “progress” in $X$.
 Importantly, $X^+$ is closed by composition on either side with arrows in $X$
-(this encodes the fact that advance is irreversible),
+(this encodes the fact that progress is irreversible),
 and $X^+$ doesn't contain identity arrows.
-The complementary subset $X^0 = X \setminus{X^+}$ of arrows that don't advance is also notable:
+The complementary subset $X^0 = X \setminus{X^+}$ of arrows that don't progress is also notable:
 it always contains the identity arrows,
 but it may contain additional arrows.
-Depending on what one is interested in viewing as “advancing”,
-the non-advancing arrows may or may not include
+Depending on what one is interested in viewing as “progressing”,
+the non-progressing arrows may or may not include
 arrows that encode reversible changes in representation,
 “administrative” changes, uncommitted transactions,
 internal computations without “observable” input or output or side-effect,
 or interruptions and recovery from interruptions.
 
 A very same computation (e.g. as an isomorphic category) can typically be equipped
-with several (infinitely many) notions of “advancing”,
+with several (infinitely many) notions of “progress”,
 depending on what one is interested in.
-The “advance” subset only includes arrows
+The “progress” subset only includes arrows
 that correspond to a change in some abstract view (or combination of abstract views)
 of the state of the system and/or other systems it interacts with;
 such change might be:
@@ -1167,27 +1167,27 @@ observation of some non-deterministic choice;
 deterministic update of the state of the system after some computations;
 etc.
 Arrows that do not affect the considered abstract view of the system
-are then not considered as “advancing”.
+are then not considered as “progressing”.
 
-In the context of implementing advancing computations,
-we will often require that non-advancing shall preserve observability,
+In the context of implementing progressing computations,
+we will often require that non-progressing arrows shall preserve observability,
 as per the following diagram:
-\thfig{\nonAdvancingPreservesObservability}
+\thfig{\nonProgressingPreservesObservability}
 
 \subsubsection{Liveness}
 
-\bydef{Liveness} is the property that if $C$ will advance, then $A$ will advance.
+\bydef{Liveness} is the property that if $C$ will make progress, then $A$ will make progress.
 We will define it formally with the following diagram:
 \thfig{\liveness}
 
 The property starts from an observable concrete state $c_0$ with meaning $a$,
 and from a point $c$ that the concrete computation has reached from $c_0$.
-For any infinite sequence of advancing concrete transitions from $c$,
+For any infinite sequence of progressing concrete transitions from $c$,
 there is an integer $m$ and an observable state $c_0'$ reachable from $c_0$,
 such that the run reaches $c_m$ by way of $c_0'$,
-and the meaning $a'$ of $c_0'$ is reached from $a$ by an advancing abstract transition.
+and the meaning $a'$ of $c_0'$ is reached from $a$ by a progressing abstract transition.
 The concrete computation thus spontaneously “goes past”
-more advanced abstract states as it itself advances.
+abstract states further along as it itself progresses.
 
 The observation is \emph{staggered}: it may lag behind the run,
 both in the hypothesis, where $c_0$ precedes $c$, and in the conclusion,
@@ -1199,7 +1199,7 @@ then it is possible to select every $c_k$ so that they are all non-observable in
 Because the conclusion has the same shape as the hypothesis,
 with $c_0'$, $a'$ and $c_m$ in place of $c_0$, $a$ and $c$,
 liveness can be applied again from there,
-and yields an infinite sequence of abstract advances along any infinite concrete run.
+and yields an infinite sequence of abstract progress steps along any infinite concrete run.
 Earlier versions of this definition, including in \cite{RideauClimbing2018},
 required the observable starting state to be the start of the run itself,
 whereas their conclusion only provides an observable state that the run went past,
@@ -1209,8 +1209,8 @@ For a stronger property where observable states do lie on the run, see Strong Li
 Liveness is a composable property.
 If we look at temporal logic statements on transitions,
 liveness ensures preservation of increasing “must eventually” statements by $\Inv\Phi$:
-if after sufficient advance, the state of the abstract computation
-must eventually satisfy some invariant, then after sufficient advance,
+if after sufficient progress, the state of the abstract computation
+must eventually satisfy some invariant, then after sufficient progress,
 the state of the concrete computation that implements it will satisfy it
 (more precisely, at some point, any observable concrete state reachable from that point
 will be mapped by $\Phi$ to an abstract state that satisfies the predicate).
@@ -1243,7 +1243,7 @@ both before and after, so that the property can be applied again from $c_0'$ and
 $l_a$ is universally quantified rather than existentially quantified.)
 
 Bounded liveness is composable, given matching notions of length.
-Bounded liveness implies liveness where advancing corresponds to
+Bounded liveness implies liveness where progressing corresponds to
 an arrow having strictly positive length.
 
 
@@ -1251,9 +1251,9 @@ an arrow having strictly positive length.
 
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
-actually contains an observable arrow the meaning of which is advancing.
+actually contains an observable arrow the meaning of which is progressing.
 
-Strong Liveness assumes that the concrete computation's advancing arrows are generated
+Strong Liveness assumes that the concrete computation's progressing arrows are generated
 by a set of \bydef{atomic} arrows, a subset of $C$ noted $C_1$.
 The corresponding diagram is then as follows:
 \thfig{\strongLiveness}
@@ -1306,13 +1306,13 @@ Strong Step Preservation and Bounded Strong Liveness.
 
 \subsubsection{Yet another family of properties}
 
-Liveness and its variants provided guarantees that the abstract computation is advancing
-when the concrete computation is advancing;
+Liveness and its variants provided guarantees that the abstract computation makes progress
+when the concrete computation makes progress;
 co-liveness provides guarantees that the abstract computation terminates
 when the concrete computation terminates.
 Co-liveness complements liveness:
-liveness says that concrete computations are relevant when they keep advancing;
-co-liveness says that concrete computations are relevant when they stop advancing.
+liveness says that concrete computations are relevant when they keep making progress;
+co-liveness says that concrete computations are relevant when they stop making progress.
 
 
 \subsubsection{Co-Liveness}
@@ -1321,15 +1321,15 @@ We'll call \bydef{Co-Liveness} the property according to which
 if a concrete evaluation terminates, then it is observable,
 and its meaning also terminates in the abstract computation.
 
-Here, terminates means that there are no advancing arrows starting from where the evaluation stops.
+Here, terminates means that there are no progressing arrows starting from where the evaluation stops.
 A concrete evaluation here is any concrete arrow starting from an observable node.
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for co-liveness as defined above.
 However, the (equivalent) contraposition of co-liveness could almost be a simple diagram:
-it says that if there is an advancing abstract arrow from the meaning of a concrete node,
-then an advancing concrete arrow starting from that node
-must either have advancing arrows that continue it, or it must be observable.
+it says that if there is a progressing abstract arrow from the meaning of a concrete node,
+then a progressing concrete arrow starting from that node
+must either have progressing arrows that continue it, or it must be observable.
 If we devised some way of representing negation, or at least negation of a simple existential,
 or disjunction, or higher-order diagrams, we could represent the property and/or its contraposition.
 But we will leave devising such a graphical representations as an exercise for the reader.
@@ -1346,14 +1346,14 @@ It corresponds to the following diagram:
 \thfig{\deadEndFreedom}
 
 The diagram supposes that the abstract computation state $a$ isn't terminal,
-i.e. that advancing the abstract computation is possible from $a$,
+i.e. that progress in the abstract computation is possible from $a$,
 as posited by the otherwise unused arrow from $a$ to $a'''$,
-being in the advancing subset $A^+$.
+being in the progressing subset $A^+$.
 It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that “starts computing from there”.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
-from $c$ to $c''$, that is advancing in $C$, that is observable, and
-the meaning $\Phi(h)$ of which is advancing in $A$ from $a$ to some node $a''$.
+from $c$ to $c''$, that is progressing in $C$, that is observable, and
+the meaning $\Phi(h)$ of which is progressing in $A$ from $a$ to some node $a''$.
 In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
@@ -1361,18 +1361,18 @@ the implementation of a larger observable abstract transition.
 Dead-end freedom alone does not imply co-liveness:
 when the meaning $a$ of $c$ is terminal, dead-end freedom says nothing,
 yet a concrete transition from $c$ may still reach a terminal state that is not observable.
-Co-liveness instead follows from observability and advance preservation (see below),
+Co-liveness instead follows from observability and progress preservation (see below),
 \emph{assuming that $C^0$ reflects observation},
 i.e. that if there is an arrow from $c'$ to $c''$
-in the non-advancing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
+in the non-progressing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
 Note the direction: observability is carried back from the target of the arrow to its source,
-not forward as in the diagram of section~\ref{ss:Advancing}.
+not forward as in the diagram of section~\ref{ss:Progress}.
 Indeed, consider a concrete evaluation from an observable state $c$
 that terminates at a state $c'$.
-Observability yields a non-advancing arrow from $c'$ to an observable state $c''$,
+Observability yields a non-progressing arrow from $c'$ to an observable state $c''$,
 so $c'$ is observable, with some meaning $a'$, since $C^0$ reflects observation.
-If advancing were possible from $a'$, then advance preservation
-would yield an advancing arrow from $c'$, contradicting termination;
+If progress were possible from $a'$, then progress preservation
+would yield a progressing arrow from $c'$, contradicting termination;
 so $a'$ is terminal too.
 Reflection of observation alone does not suffice:
 observability is still needed to obtain an observation from which to reason backward.
@@ -1380,63 +1380,63 @@ observability is still needed to obtain an observation from which to reason back
 The diagram for dead-end freedom is complex and ugly,
 yet it still has an intuitive interpretation.
 Now, we can simplify things a bit by separating the concerns in two:
-\emph{advance preservation} for the case where $c' = c$ and we require advancing
+\emph{progress preservation} for the case where $c' = c$ and we require progress
 (the diagram above removing $c'$),
-and \emph{observability} for the case $c'$ is arbitrary and we do not require advancing
+and \emph{observability} for the case $c'$ is arbitrary and we do not require progress
 (the diagram above removing $a'''$, the curved arrow, and the remaining $A^+$ restriction).
 These two properties imply dead-end freedom only under an additional hypothesis.
 After observability recovers an observation from the end of an arbitrary concrete transition,
-either the abstract computation has already advanced, and we are done,
-or advancing must still be possible from the recovered meaning,
-so that advance preservation applies.
+either the abstract computation has already made progress, and we are done,
+or progress must still be possible from the recovered meaning,
+so that progress preservation applies.
 The hypothesis excludes the third possibility:
-a non-advancing transition that silently disables the last possible abstract advance.
+a non-progressing transition that silently disables the last possibility of abstract progress.
 
 
-\subsubsection{Advance Preservation}
+\subsubsection{Progress Preservation}
 
-\bydef{Advance Preservation} is the property that if advancing is possible in $A$,
-then advancing is possible by evaluating in $C$.
+\bydef{Progress Preservation} is the property that if progress is possible in $A$,
+then progress is possible by evaluating in $C$.
 
 The diagram is as follows:
-\thfig{\advancePreservation}
+\thfig{\progressPreservation}
 
-In other words, if advancing from $a$ is possible in $A$,
-and $c$ implements $a$, then advancing is possible in $C$ starting from $c$,
-in a way that is observably advancing in $A$.
+In other words, if progress from $a$ is possible in $A$,
+and $c$ implements $a$, then progress is possible in $C$ starting from $c$,
+in a way that observably makes progress in $A$.
 
 Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
-that is, if the system can advance, it will advance,
+that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
 If you want to force $a'$ to be the same as $a''$, then it's completeness;
-however, completeness and advance preservation have a very different computational content:
-with advance preservation, the evaluation is driven by the concrete implementation,
+however, completeness and progress preservation have a very different computational content:
+with progress preservation, the evaluation is driven by the concrete implementation,
 which is the whole point of an implementation indeed;
 by contrast, with completeness, the evaluation is driven by the abstract implementation,
 which as a regular evaluation strategy would defeat the purpose of implementation.
 However, if $A$ is (a) deterministic and sequential or at least (b) confluent,
-then indeed the difference between completeness and advance preservation is minor,
+then indeed the difference between completeness and progress preservation is minor,
 since in a way, there is no real choice left to the implementation
 on where to take the computation.
 
-Advance preservation as such isn't composable, because
+Progress preservation as such isn't composable, because
 if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
-then you can advance in $C$ thanks to the implementation in $D$,
-but that isn't enough to guarantee an advance in $A$.
+then you can make progress in $C$ thanks to the implementation in $D$,
+but that isn't enough to guarantee progress in $A$.
 Considering the subset of observable states as part of the invariant to preserve,
-as $A,O$-advance preservation composed with $O,O'$-advance preservation,
+as $A,O$-progress preservation composed with $O,O'$-progress preservation,
 solves the problem of reaching an observable endpoint, but not that of the choice of transition.
-For instance, suppose the middle computation $C$ can advance from a state either to $b$,
-with a meaning that advances in $A$, or to $b'$, with a meaning that does not;
+For instance, suppose the middle computation $C$ can make progress from a state either to $b$,
+with a meaning that makes progress in $A$, or to $b'$, with a meaning that does not;
 every state of $C$ being observable.
-The upper implementation preserves advance, choosing $b$;
-the lower implementation also preserves advance, choosing $b'$;
-yet the composite does not advance in $A$.
-Composition holds if, in addition, the upper implementation reflects advance:
-every advancing transition of $C$ between observable states
-means an advancing transition of $A$.
+The upper implementation preserves progress, choosing $b$;
+the lower implementation also preserves progress, choosing $b'$;
+yet the composite makes no progress in $A$.
+Composition holds if, in addition, the upper implementation reflects progress:
+every progressing transition of $C$ between observable states
+means a progressing transition of $A$.
 
 
 \subsection{Observability}
@@ -1452,9 +1452,9 @@ a last family of properties in this series, but not the least.
 Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
-We saw above that, combined with advance preservation,
-it implies co-liveness when non-advancing arrows reflect observation,
-and dead-end freedom when non-advancing arrows cannot disable abstract advance.
+We saw above that, combined with progress preservation,
+it implies co-liveness when non-progressing arrows reflect observation,
+and dead-end freedom when non-progressing arrows cannot disable abstract progress.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
@@ -1492,25 +1492,25 @@ The metaphor used by ITS hackers was that a process could never be caught "with 
 \bydef{Observability} is the property that
 given an intermediate concrete computation state $c'$,
 an observable computation state $c''$ can be extracted
-by applying a non-advancing transition.
+by applying a non-progressing transition.
 The diagram is as follows:
 \thfig{\observability}
 
 That is, if a concrete computation starting from a stable state $c$
 has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
-to a further observable state $c''$ by computing in $C$ without advancing.
+to a further observable state $c''$ by computing in $C$ without making progress.
 This diagram is somewhat analogous to that of Prefix Completeness
 (see subsubsection \ref{sss:Prefix Completeness}),
 with abstract and concrete switched
 (however, mind that the direction of functoriality of $\Phi$ is not switched,
 which limits the analogy).
 
-Note however that the notion of advancing used with Observability
-is often different from the notion of advancing used in other contexts
+Note however that the notion of progress used with Observability
+is often different from the notion of progress used in other contexts
 (e.g. as used for Liveness or Co-Liveness):
 often, when considering Liveness, a wide view of state and I/O is considered,
-where any change to any aspect of the computation is considered as advancing;
+where any change to any aspect of the computation is considered as progressing;
 by contrast, often, when considering Observability,
 a more narrow view of state and I/O is considered,
 where only input (or synchronous output) is typically excluded from $C^0$,
@@ -1520,11 +1520,11 @@ Indeed, a typical way to implement Observability
 is for an interrupted computation to be resumed and allowed to run
 and otherwise make some progress until it reaches the next “safe point”.
 For all these reasons, we will call $C^s$ the subset of “safe arrows”,
-by contrast with the regular subset $C^0$ of non-advancing arrows
-for some regular notion of “advancing”.
+by contrast with the regular subset $C^0$ of non-progressing arrows
+for some regular notion of “progress”.
 Therefore, when using Observability in other contexts,
 the deduced arrow must be considered as being an arbitrary arrow in $C^s$,
-rather than an arrow in $C^0$ with respect to advancing in that context.
+rather than an arrow in $C^0$ with respect to progress in that context.
 
 In other words, the concrete computation
 mustn't have meaningless transitions into the permanently unobservable;
@@ -1545,7 +1545,7 @@ we haven't identified a concrete state $c'''$ that has $p'''$ as image,
 and so we do not satisfy the condition for an observable implementation of $P$ with $C$:
 \thfig{\observabilityxII}
 
-Now, if the notions of advancing for $A$ and $C$ are such that
+Now, if the notions of progress for $A$ and $C$ are such that
 $\Psi$ induces an implementation of $A^s$ with $C^s$
 that is complete (see above subsection \ref{ss:Completeness}),
 then we can compose the observability to get $a'''$ and $p'''$ as previously,
@@ -1735,7 +1735,7 @@ are \bydef{composable}:
 if $\Inv\Phi$ is a implementation of $A$ with $M$ that has all properties in a conjunction, and
 $\Inv\Psi$ is a implementation of $M$ with $C$ that has the same properties,
 then $\Inv\Phi\circ\Inv\Psi$ is an implementation of $A$ with $C$ that also has those properties.
-Therefore, Computations, equipped with additional features like advancing or length, where appropriate,
+Therefore, Computations, equipped with additional features like progress or length, where appropriate,
 also constitute a (somewhat different) Category,
 where the morphisms are Implementations having those properties.
 As for soundness, it's a property we require of all Interpretations,
@@ -1760,7 +1760,7 @@ Indeed, when compiling a programming language,
 the compiler is often broken down in multiple \bydef{passes};
 passes, or pairs of analysis and transformation passes,
 can often be thought of as implementations (in our sense),
-where at each slice, the computation (considered up to non-advancing rewrites)
+where at each slice, the computation (considered up to non-progressing rewrites)
 is being implemented with a somewhat lower-level computation.
 These passes together constitute a tower of implementions
 the composition of which implements the abstract program with the concrete machine.

@@ -348,7 +348,7 @@ is necessary to improve on that type.
 \subsubsection{Advancing Protocol}
 
 We can express progress in running the computation
-with some notion of advancing, as per section \ref{ss:Advancing}.
+with some notion of advancing, as per section \ref{ss:Progress}.
 We can formalize this notion with functions that can decide
 whether an arrow is advancing or non-advancing,
 and whether a node is done or not-done, where it is done
@@ -464,8 +464,8 @@ as data items manipulated or reasoned about by some meta-system,
 can be instantiated as code into actual computing system,
 that will run with actual side-effects.
 In other words, first-class computations implicitly assume
-what we called \emph{Evaluative Reflection},
-the name we first gave to the axes of reflection of section \ref{s:Three Axes of Reflection}.
+what we first called \emph{Evaluative Reflection},
+reflection along the axis of evaluation stages (section \ref{ss:Evaluation Stages}).
 Whatever program manipulates a first-class computation
 is an \emph{ante}-computation,
 and these first-class computation \bydef{simulate} computations
@@ -1018,17 +1018,17 @@ for which \Qt{\&Abstract.\&done} also returns \Qt{true}
 
 %\TODO{more...}
 
-\subsubsection{Advance Preservation}
+\subsubsection{Progress Preservation}
 
 We'll skip dead-end freedom, which was a conceptual stepping stone
 from co-liveness to observability but on its own
 is a bit too complex to formalize, and its computational contents
 accordingly awkward to use.
 Instead, we will directly extract the computational contents
-of advance preservation and observability, that better factor the concept.
+of progress preservation and observability, that better factor the concept.
 
-The diagram for advance preservation was as follows:
-\thfig{\advancePreservation}
+The diagram for progress preservation was as follows:
+\thfig{\progressPreservation}
 
 It can be formalized as follows:
 
