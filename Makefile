@@ -66,13 +66,6 @@ links: build.dir
 #common: contents.tex bibliography.tex abstract.tex resume.tex
 COMMONTEX = build/fareframe.sty build/faretex.sty build/fare.sty \
 	build/fare.bib build/out.tex
-FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
-	fr/couverture.tex \
-	fr/introduction.tex fr/conclusion.tex \
-	fr/semantique.tex fr/architecture.tex \
-	fr/amorcage.tex fr/repartition.tex \
-	fr/appendicea.tex \
-	$(COMMONTEX)
 ENGLISHTEX = thesis.tex \
 	00-front.tex 01-abstract.tex 02-resume.tex 03-contents.tex \
 	05-introduction.tex 10-semantics.tex 20-protocol.tex \
