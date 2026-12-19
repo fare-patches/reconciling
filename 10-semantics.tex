@@ -1211,10 +1211,12 @@ For a stronger property where observable states do lie on the run, see Strong Li
 Liveness composes when implementations are stacked with staggered observations,
 the lower implementation providing progress in the middle computation
 according to a criterion that the upper implementation accepts.
-Requiring the observations of the two implementations to coincide
-can lose progress, on finite intervals as well as on infinite runs:
-the two implementations may each keep observing states one step apart,
-yet never observe a common state after the first one~\cite{Towers2026}.
+If instead the composite only observes states that both implementations observe,
+as when composing implementations by matching their observations exactly,
+liveness is not composable, for bounded intervals as well as infinite runs:
+two live implementations may keep observing states one step apart,
+so that after the first one they never observe a common state,
+and their composite is not live~\cite{Towers2026}.
 If we look at temporal logic statements on transitions,
 liveness ensures preservation of increasing “must eventually” statements by $\Inv\Phi$:
 if after sufficient progress, the state of the abstract computation
