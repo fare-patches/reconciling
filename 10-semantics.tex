@@ -633,6 +633,18 @@ where the leg to $C$ is the inclusion of a full subcategory of observable states
 Properties asserting existence come in two forms:
 one where the implementation supplies a choice of witness,
 and one where existence is merely asserted separately for each request.
+Several of our names also have other meanings in the literature.
+Our soundness is not type soundness, which includes progress;
+our completeness concerns implementing transitions,
+not the completeness of a lattice, of a category,
+or of an abstract interpretation with respect to a semantics;
+% TODO cite Giacobazzi, Ranzato and Scozzari 2000 for complete abstract interpretations.
+our totality concerns covering abstract states, not the termination of total correctness;
+our observability concerns recovering an abstract meaning,
+not reconstructing a state from outputs as in control theory;
+our liveness concerns runs, not the future reads of variables in a compiler;
+and our convertibility concerns changes of representation,
+not equality under reduction as in the lambda calculus.
 
 \section{Definitional Properties}
 
@@ -649,6 +661,10 @@ the observational semantics of the abstract computation:
 observations done on the concrete computation $C$
 are consistent with observations that would have been done “directly”
 on the abstract computation $A$.
+The interpretation $\Phi$ goes by many names in the literature:
+abstraction function~\cite{Hoare1972}, refinement mapping~\cite{Abadi1991},
+retrieve function, or abstraction $\alpha$ of abstract interpretation~\cite{Cousot1977}.
+% TODO cite VDM for retrieve functions.
 
 In one class of implementations of interest,
 the abstract computation is a modern high-level programming language,
@@ -839,29 +855,46 @@ The basic reduction structure of the computing systems
 must be preserved by $\phi$.
 \item
 In categorical terms, this is summarized by saying that
-$\phi$ must be a (covariant) functor.
-Actually, \emph{functoriality} also implies preservation of composition of transitions;
+$\Phi$ must be a (covariant) partial functor:
+$\phi$ is a functor, and $j$ the inclusion of a full subcategory.
+Functoriality also implies preservation of composition of transitions;
 we will indeed require that all diagrams involving composition of transitions shall commute.
+\item
+For an arbitrary span of functors $A \leftarrow O \rightarrow C$,
+functoriality of both legs is given,
+and soundness is the requirement that $j$ embed the states of $O$ into those of $C$
+and be fully faithful~\cite{Towers2026}:
+no concrete transition between observable states is omitted,
+and no two transitions or states are confused.
+Requiring only that the witnesses of observation of a same concrete state
+agree on its abstract meaning would still allow duplicate witnesses;
+the embedding excludes them.
+A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
+% TODO compare precisely with the 1999 definition of \cite{RideauFNI99}
+% under these hypotheses before claiming equivalence.
 \item
 All the answers computed thanks to the implementation are correct.
 \end{itemize}
 
-Notice that structure preservation
-happens in a way that is contravariant
-to the direction usually thought of as an “implementation”:
-it is the “interpretation (partial) function” $\Phi$ that preserves structure;
-and it goes in a direction opposite to that of the
-“implementation (non-deterministic) function” $\Inv\Phi$.
-In categorical words, the theory of implementation
-is inherently {\em decompositional}, rather than compositional.
-We may argue that it explains the utter failure of so many attempts
-to build compositional meta-objects framework.
-Another way of seeing things is that this approach explores semantics
-in a way reverse to that followed
-by abstract interpretation and static analysis,
-that study interpretation functions and their nice properties.
+Interpretation is a partial functor;
+implementation is its converse, a relation.
+Both legs of the span are functors, and spans compose;
+but meaning is determined going up, while going down involves choices of representation.
+It is this asymmetry, not the direction of functoriality,
+that makes the theory of implementation \emph{decompositional}
+rather than compositional:
+the structure is found by interpreting a given concrete computation,
+not by assembling an implementation from given abstract parts.
+Abstract interpretation and static analysis likewise study interpretation functions,
+but for approximating, rather than for implementing, a computation.
 All this justifies our privileging $\Phi$ as the object of interest,
 as far as nice semantics are concerned.
+% TODO: For sound spans S and T over the same A and C, does a span map S → T
+% embed observable states and be fully faithful? Characterize such maps as
+% extensions of the observable domain in C that agree with the interpretation
+% on the old states and transitions, keeping the paths witnessing agreement.
+% Check whether “refinement” fits, with an example where T makes a hidden state
+% observable without changing C or the meaning of any observable transition.
 
 Note that by definition of $O$ as a full subcategory,
 	it is given that $j$ be structure-preserving.
@@ -986,7 +1019,6 @@ an implementation $\Inv\Phi$
 
 \subsection{Completeness and its variants}
 \label{ss:Completeness}
-\TODO{Rename “Completeness” to “Controllability”, “Complete” to “Controllable” ??? XXXX}
 
 \subsubsection{A family of properties}
 
@@ -1043,7 +1075,8 @@ and a transition from $c$ to $c'$ in the concrete computation $C$
 (the side-effects of which map into the side-effects
 of the previous abstract transition).
 
-Completeness is useful when you want to manually control
+Completeness could also be glossed as \emph{controllability}:
+it is useful when you want to manually control
 how and how much a computation progresses,
 and what choices it takes along the way (if evaluation isn't deterministic).
 This is important when the computation is controlled by some outside system,
@@ -1052,6 +1085,21 @@ such as an interactive debugger, a recording of some past run, a search heuristi
 When the computation is a labelled state transition system,
 completeness means that the implementation is a simulation
 (not the interpretation).
+% TODO cite Joyal, Nielsen and Winskel 1996: open maps, functors with a path-lifting
+% property akin to completeness.
+
+Completeness can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
+of \emph{simple} transitions:
+every simple abstract transition from the meaning of $c$
+must be implemented by a simple concrete transition from $c$.
+This is how completeness is used together with observability below,
+and how it is stated in our mechanization~\cite{Towers2026}.
+The property defined by the diagram above, \emph{completeness for all transitions},
+is the case where every transition counts as simple;
+for given simplicity tests, the two are incomparable:
+completeness for all transitions may implement a simple abstract transition
+by an arbitrarily expensive concrete one,
+and completeness for simple transitions says nothing of other abstract transitions.
 
 
 Completeness is a categorical, effectful formulation
@@ -1133,6 +1181,11 @@ and applied to a representative chosen by totality yields completeness;
 conversely, to implement an abstract transition between two given representatives,
 first use completeness to implement it from the source representative,
 then convert the representative it reaches into the given target representative.
+This equivalence holds both when the implementation supplies a choice of witnesses,
+and when existence is only asserted separately for each request.
+It is a mutual implication between obligations,
+and does not identify the algorithms that discharge them;
+nor need a conversion from $c$ to $c'$ and one from $c'$ to $c$ be inverses of each other.
 
 The conjunction of totality and local totality was called \emph{strong completeness}
 in earlier drafts, and it does imply completeness:
@@ -1428,6 +1481,13 @@ Bounded Strong Liveness implies Strong Liveness.
 assuming that we have notions of “atomic” computations for $A$ as well as for $C$,
 and requiring that the transition from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
 This is useful for straightforward implementations of “virtual machines”.
+Atomicity is required of the abstract transition only:
+the concrete computation may take several atomic steps to implement it.
+This is not lock-step simulation, which, as in CompCert~\cite{Leroy2009},
+would require atomicity on both sides, one concrete step for each abstract step.
+Nor is it step completeness, whereby each designated abstract step
+is implemented by a concrete transition of arbitrary length,
+from a given representative~\cite{Towers2026}.
 Strong Step Preservation implies Strong Liveness.
 
 Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
@@ -1544,6 +1604,31 @@ It is also close to the requirement of branching bisimulation
 that intermediate states preserve the branching potential of the computation~\cite{vanGlabbeek1996}.
 % TODO cite deadlock freedom.
 
+Termination soundness and dead-end freedom are independent~\cite{Towers2026}.
+On the one hand, when the abstract state is terminal, dead-end freedom holds vacuously,
+yet a concrete transition may reach an invisible terminal state,
+violating termination soundness.
+On the other hand, a repeatable concrete event interpreted as an identity
+satisfies termination soundness, since no concrete state is terminal;
+yet if the abstract computation could make progress,
+an implementation that keeps repeating that event never makes it,
+violating both dead-end freedom and liveness.
+
+Dead-end freedom only excludes dead ends:
+it does not require each concrete transition to contribute to the abstract computation.
+A stronger notion of \emph{relevance} would require every transition to contribute positively,
+as measured by the work remaining;
+rollbacks, no-ops and discarded speculation would then be irrelevant.
+Relevance is relative to the abstract computation,
+which should combine every aspect that the user mandated,
+such as the program itself, logging and accounting.
+Work inserted by a back-computation is then legitimate if relevant to some mandated aspect,
+waste if relevant to none, and theft if relevant to an unauthorized one.
+% TODO formalize relevance: it needs products of computations with shared transitions
+% (pullbacks), which the Agda model does not have yet (it has plain products only),
+% and a model of authority.
+% TODO cite Event-B for relative deadlock freedom, and deadlock freedom in general.
+
 \subsubsection{Progress Preservation}
 
 \bydef{Progress Preservation} is the property that if progress is possible in $A$,
@@ -1607,8 +1692,6 @@ and its meaning makes progress.
 \subsection{Observability}
 \label{ss:Observability}
 
-\TODO{Rename to Safety, in light of it matching the Game-Theoretic Safety of blockchain applications?}
-\TODO{See AGEFp properties in Computation Tree Logic (CTL)}
 
 \subsubsection{A last family of properties}
 
@@ -1623,7 +1706,17 @@ and dead-end freedom when non-progressing transitions cannot disable abstract pr
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
-We are not aware of any general variant of this property
+In temporal logic, the property that some predicate remains reachable
+from every reachable state is written $\mathbf{AG}\,\mathbf{EF}\,p$ in CTL;
+Petri nets call home spaces the sets of markings reachable from every reachable marking;
+and games on graphs study reachability objectives that a player can enforce.
+% TODO cite CTL (Clarke, Emerson), home spaces in Petri nets, and reachability games.
+Observability is related to these reachability properties,
+but is relative to an implementation:
+the observable states are those of the concrete computation that have an abstract meaning,
+they must be reached through simple transitions, possibly at bounded cost,
+and observability composes together with completeness.
+We are not aware of any general variant of this property so defined
 having been studied in the past,
 and believe we discovered its importance in our 1999 article
 “Formalizing the Notion of Implementation,
@@ -1632,7 +1725,9 @@ as Illustrated with Concurrent Garbage Collection”
 where we originally dubiously dubbed it “soundness”
 --- and called “safety” what we now call soundness,
 after Lamport~\cite{LamportSpecify}).
-Actually, this property of “observability” corresponds closely to a “safety”
+This property of “observability” corresponds closely to a reachability objective
+(sometimes called “safety” in blockchain applications, but not to be confused
+with the safety properties of Lamport, which correspond to our soundness)
 in multiplayer games where a player (in this case, the implementation)
 wants to be able to reach a “safe” point (in this case, one that is observable)
 regardless of what the other players do
@@ -1760,7 +1855,9 @@ where a system is observable if its internal state can be reconstructed from its
 whereby the concrete system is allowed to go wild
 for abstract programs that do not satisfy some correctness property.
 Usually, this is formalized by just considering an implementation
-of the proper subcomputation of $A$.
+of the proper subcomputation of $A$:
+it is not a separate property, but observability of the implementation
+restricted to the subcomputation of correct programs.
 
 Unhappily, some programming languages
 (such as the widely used C programming language \TODOcite{})
