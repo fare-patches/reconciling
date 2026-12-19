@@ -104,10 +104,10 @@ build/thesis-dvips.pdf: build/thesis.ps
 	cd build ; \
 	ps2pdf -dALLOWPSTRANSPARENCY thesis.ps thesis-dvips.pdf
 
-bespin: build/thesis.pdf fci-bh2016.pdf fci-els2017.pdf fci-lc2018.pdf
+bespin: build/thesis.pdf build/fci-bh2016.pdf build/fci-els2017.pdf build/fci-lc2018.pdf
 	rsync -avz $< ~/files/tmp/phd/
 	rsync -avz $< bespin.org:files/tmp/phd/
-	rsync -av fci-*.pdf ~/files/cs/
+	rsync -av build/fci-*.pdf ~/files/cs/
 	rsync -av ~/files/cs/ tunes.org:files/cs/
 	@echo ; echo "Visit at URL:" ; echo "    http://fare.tunes.org/tmp/phd/thesis.pdf" ; echo
 
@@ -164,5 +164,5 @@ ds18:
 
 fci: ds18
 
-%.pdf: %.ss
+build/%.pdf: %.ss
 	slideshow --pdf -o $@ $<
