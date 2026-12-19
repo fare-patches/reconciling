@@ -26,8 +26,12 @@ in which the most salient points I made were as follows:
   itself \emph{a partial functor} between two categories of computation.
   I showed how many common concepts can be expressed in this formalism
   using simple bicolored diagrams.
-  my one innovative concept was a notion of \emph{observability}
+  My one innovative concept was a notion of \emph{observability}
   that generalizes the notions of safe-points and PCLSRing.
+  The theory has since been mechanized in Cubical Agda~\cite{Towers2026},
+  with implementations as spans of functors;
+  this corrected several definitions,
+  notably that of liveness, which requires staggered observations to compose.
 \item
   (Part II, Chapter 4)
   From the previous formalism, I used the Curry-Howard Isomorphism to extract
@@ -162,12 +166,23 @@ particularly for works not mentioned in previous chapters, and/or of wider relev
 
 The first part of my thesis touches the domain of
 Formal Methods for specifying the semantics of programs and proving their correctness.
+Chapter~\ref{ch:Implementations} compares each property of implementations
+with related notions: abstraction functions and refinement mappings,
+simulations and data refinement, partial maps,
+verified compilers~\cite{Leroy2009} and certified abstraction layers~\cite{Gu2015}.
+What these approaches prove once, at compile time,
+this thesis proposes to keep available at runtime.
 
 
 \subsection{Computational Reflection}
 
 The second part of my thesis touches the domain of Computational Reflection.
 Open Implementation, AOP, Towers of Interpreters...
+Towers of interpreters go back to 3-Lisp~\cite{Smith1984},
+were given a non-reflective semantics~\cite{Wand1988},
+and can be collapsed by staging~\cite{Amin2018};
+mirrors separate reflective facilities from the objects they reflect~\cite{Bracha2004}.
+% TODO cite Open Implementation, AOP and metaobject protocols.
 
 
 \subsection{Migration, Code Instrumentation, etc.}
@@ -175,12 +190,23 @@ Open Implementation, AOP, Towers of Interpreters...
 The third part of my thesis touches a wide variety of techniques
 that can be simplified or generalized using principled computational reflection:
 Garbage Collection, Migration, (Orthogonal) Persistence...
+Specific instances include on-stack replacement~\cite{DElia2018},
+dynamic deoptimization~\cite{Holzle1992,Flueckiger2018},
+migration of objects between metaspaces for persistence~\cite{Tenma1992},
+and migration of live execution between instruction set architectures~\cite{Lyerly2019}.
 
 
 \subsection{Software Architecture}
 
 The fourth and last part of my thesis touches the domain of Software Architecture.
 Virtualization, distribution...
+Reflective operating systems separate objects from the metaobjects
+that provide their execution environments~\cite{Yokote1992};
+extensible kernels show how protection boundaries can survive colocation~\cite{Bershad1995};
+and recent cloud programming models express logical component boundaries
+independently of their deployment~\cite{Ghemawat2023}.
+The three axes of reflection and the architecture of this thesis
+are summarized in~\cite{Rideau2026Creators}.
 
 
 \section{Future Works}
@@ -193,13 +219,19 @@ I may or may not manage to live up to all these challenges,
 but maybe I can convince some of you to take some of them.
 
 Regarding to the first part of my thesis,
-the challenge is to complete a formalization of First-class Implementations.
-One obvious approach is to use Coq or some other tool for mechanized reasoning,
-that may already possess a model of Category Theory, in which these partial functors
-and their properties may be defined.
-Type classes could be used to express the fact that
-many of these properties or conjunction of properties are composable,
-and thereby induce a category of the implementations satisfying them.
+the challenge was to complete a formalization of First-class Implementations.
+This has now been done in Cubical Agda~\cite{Towers2026},
+where implementations are spans of functors,
+the properties of this thesis are defined and proven to compose under stated hypotheses,
+and composable properties induce categories of the implementations satisfying them.
+Several challenges remain:
+implementations whose observation and realization are not inverses of each other,
+so that layers developed independently need not agree on when observations are possible
+(“skew implementations”);
+conditions under which convertibility composes;
+a measure of the relevance of transitions;
+the protocol extraction of chapter~\ref{ch:From Semantics to Protocol}, mechanized rather than sketched;
+and computations with staging, needed for the reflective content of implementation functions.
 Such a formalization can then be used as meta-theory to study
 various compilers, runtimes and programming platforms.
 A yet further challenge would be to meaningfully extend the formalization
