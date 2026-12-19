@@ -2,23 +2,23 @@
 
 I propose an approach to reconciling semantics and reflection
 in the design of computing systems, two topic often considered mutually exclusive.
-My approach distinguishes between three dimensions of meta-computation:
-beyond the well-known ante/post dimension of staged evaluation and code-generation,
-I identify a hypo/hyper dimension of semantic implementation and refinement,
-and a back/fore dimension of runtime effect control.
+My approach distinguishes between three axes of reflection:
+beyond the well-known ante/post axis of staged evaluation and code-generation,
+I identify a hypo/hyper axis of semantic implementation and refinement,
+and a back/front axis of runtime effect control.
 My thesis is divided in four parts.
 
 First, I make elementary use of Category Theory (no advance knowledge required)
 to unify common formalisms for computational semantics.
 I can then specify a notion of \bydef{Implementation}
-as a partial correspondance between an abstract computation being implemented
+as a partial correspondence between an abstract computation being implemented
 and a concrete computation implementing it.
 I study common composable properties that implementations may have;
 these notably include a key yet often neglected property that I dub \bydef{Observability},
 by which a state of the abstract computation can be recovered
 from the interrupted state of concrete computation implementing it.
 
-Second, I use the Curry-Howard Correspondance to systematically extract from the previous formalism
+Second, I use the Curry-Howard Correspondence to systematically extract from the previous formalism
 a protocol to manipulate implementations as \bydef{first-class} entities at runtime.
 This protocol notably allows to navigate up and down the semantic tower of a computation
 and zoom in or out of levels of abstraction while the computation is running.

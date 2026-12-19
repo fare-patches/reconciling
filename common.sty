@@ -34,7 +34,10 @@
 % SLaTeX 2.4y incompatible with url.sty
 % replace \+ with \tabalignaux
 
-\usepackage{slatex}
+% SLaTeX is optional: it comes with Racket, and only the (disabled)
+% appendix on languages uses it.
+\IfFileExists{slatex.sty}{\usepackage{slatex}}{%
+  \newif\ifusingslatex\usingslatexfalse}
 \ifusingslatex
 %%%%% SLaTeX stuff -- http://www.cs.rice.edu/CS/PLT/packages/slatex/ %%%%%
 % Syntactic categories

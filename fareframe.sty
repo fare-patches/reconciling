@@ -1,0 +1,16 @@
+% Framed meta-remarks, drawn with xcolor.
+% Remarque méta sur le texte, par exemple, expliquant la démarche.
+\RequirePackage{xcolor}
+\definecolor{metaremgray}{gray}{0.25}
+\definecolor{mylightgray}{gray}{0.90}
+
+\newcommand{\frameitlength}{15.3cm}    % FIXME: one column
+\newsavebox{\frameitbox}
+\newcommand{\makeframeit}[1]
+{\begin{lrbox}{\frameitbox}\begin{minipage}[b]{\frameitlength}#1%
+\end{minipage}\end{lrbox}}
+\renewcommand{\metarem}[1]
+{\makeframeit{#1}%
+{\begin{center}\setlength{\fboxsep}{3pt}%
+\colorbox{mylightgray}{\usebox{\frameitbox}}%
+\end{center}}}

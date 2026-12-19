@@ -1,5 +1,12 @@
-The Semantics of Reflective Systems, as applied to Building Distributed Systems
-===============================================================================
+Reconciling Semantics and Reflection
+====================================
+
+Formalisms, Protocols, Applications and Architecture: my unfinished thesis.
+
+Read the latest PDF at <http://fare.tunes.org/tmp/phd/thesis.pdf>.
+
+The theory of implementations of its formal chapters is mechanized in Cubical Agda
+in [Towers](https://github.com/fare/towers).
 
 Note en français
 ----------------
@@ -12,8 +19,14 @@ Titre français: La Sémantique des Systèmes Réflexifs,
 appliquée à la construction de systèmes répartis
 
 
-Presentations
--------------
+Papers and Presentations
+------------------------
+
+* [Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing](https://arxiv.org/abs/2612.24412), 2026.
+* [Climbing Up the Semantic Tower — at Runtime](https://github.com/fare/climbing),
+  Off the Beaten Track workshop at POPL 2018.
+* Talks at BostonHaskell (May 2016, <https://youtu.be/heU8NyX5Hus>),
+  Lisp NYC (March 2017) and LambdaConf 2018 (<https://youtu.be/fH51qhI3hq0>).
 
 
 License
@@ -28,26 +41,24 @@ Download
 
 You can get this code with git using:
 
-	git clone ssh://fare.tunes.org/users/fare/fare/
+	git clone https://github.com/fare/reconciling
 
-To compile this document, you need not only the `fare/phdthesis/` directory,
-but also other files in the `fare/` hierarchy, that is, `fare/Rules.make`
-and the `fare/texstuff/` directory.
-
-TODO: I need to extract a new git repo with just the relevant stuff,
-including its history.
+The repository is self-contained: the style files and bibliography that
+used to come from `fare/texstuff/`, and the rules that used to come from
+`fare/Rules.make`, are included.
 
 
 Dependencies
 ------------
 
-Compiling this package to anything depends on [sbcl](http://sbcl.org/), and
-the following (La)TeX packages: `pstricks`, `hyperref`, `url`.
-Compiling this package to html depends on `hevea`.
-Compiling this package to dvi, ps or pdf depends on `slatex`.
-Alternatively, you can try to obtain pdf using `pdflatex` (no figures).
-Dorai Sitaram's slatex these days comes as part of PLT Racket.
-Other software is included in Debian (through texlive).
+Building the figures needs [sbcl](http://sbcl.org/),
+[cl-launch](https://cliki.net/cl-launch), and the Lisp libraries
+`fare-utils` and `alexandria` (from Quicklisp, or anywhere ASDF finds them:
+run `make CLFLAGS=` to use ASDF alone, without Quicklisp).
+The TeX side needs TeX Live with `tikz` (PGF), `hyperref`, `url`,
+`aeguill`, `textgreek`, `stmaryrd`, `marvosym` and `breakurl`,
+and `pdflatex` (or `dvips` and `ps2pdf` for `make pdf-dvips`).
+SLaTeX (part of Racket) is optional; it is only used by a disabled appendix.
 
 
 Compile
@@ -56,8 +67,7 @@ Compile
 	make links
 	make dvi
 	make ps
-	make pdf	# or `make pdf2` to try pdflatex
-	make html
+	make pdf	# build/thesis.pdf, with pdflatex (`make pdf-dvips` for the dvips route)
 
 
 Use
@@ -68,7 +78,6 @@ view with:
 	xdvi thesis.dvi
 	gv thesis.ps
 	acroread thesis.pdf
-	$BROWSER thesis.html
 
 print with:
 
@@ -109,7 +118,6 @@ Before you build anything, you must import my own stuff in this directory with:
 Then, you can:
 
 	make thesis.pdf
-	make thesis.html
 
 See `Makefile` for building mechanisms.
 
@@ -131,40 +139,9 @@ TO DO
 
 * Write code that runs!
 
-* One way would be to keep using PSTricks.
-  The main problem is to get the bounding box right to prevent cropping.
-  The Right Way(tm) would be to build an abstract interpreter in Lisp.
-  But this is very difficult, and we might as well use cl-pdf.
-  Maybe use an imagen-like going-through-raster way of finding the BBox
-  (calibrating through a special rectangle of known color),
-  all the while keeping a vector output. (Use ps2eps.)
-  Another problem is to make sure that we can use fonts and symbols
-  without having to insert a new copy of PDF font data each time.
-
-* If finding the bounding box from Lisp is too tricky, one way could be
-  to migrate from PSTricks to cl-pdf, then use pdftops to get EPSF then PNG.
-
-* I've been told to try pdftricks (in CTAN), that works a bit like imagen,
-  but it fails because of BBox problems.
-	http://www.river-valley.com/download/pdftricks-1.15.tar.gz
-
-* Finally, we could use an imagen-like mechanism to extract
-  a hi-res raster image from each figure, whence both the PDF
-  and a PNG bitmap for hevea would be generated.
-
-* Because all the image format conversions are costly,
-  implement a dependency system in Lisp,
-  with a side lisp database (serialized through write/read)
-  of what file was created from what sources.
-  This also allows to get rid of the slow global imagen.
-
 * Copping out of this mess: instead of trying to make urls clickable,
   we use ps2pdf, and add a clickable web symbol before the breakable url.
   This technique requires a hack to avoid the hyperref-adulterated \url.
-
-* Actually formalize our first-class implementations using Category Theory.
-    http://mathoverflow.net/questions/152497/formalizations-of-category-theory-in-proof-assistants
-    https://github.com/jwiegley/category-theory
 
 * Publish videos:
     /home/fare/DL/videos/fare/Faré Rideau - First-class implementations-heU8NyX5Hus.mp4
@@ -172,6 +149,12 @@ TO DO
 
 Done
 ----
+
+* Formalized implementations and their properties using category theory,
+  in Cubical Agda: see [Towers](https://github.com/fare/towers).
+
+* Figures are drawn with TikZ from diagram-db.lisp, so the PDF builds
+  directly with pdflatex: no PSTricks, bounding boxes or image conversion.
 
 * Get PDF to grok both clickable urls and PSTricks figures at the same time!
 
