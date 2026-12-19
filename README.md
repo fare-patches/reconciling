@@ -28,26 +28,25 @@ Download
 
 You can get this code with git using:
 
-	git clone ssh://fare.tunes.org/users/fare/fare/
+	git clone https://github.com/fare/reconciling
 
-To compile this document, you need not only the `fare/phdthesis/` directory,
-but also other files in the `fare/` hierarchy, that is, `fare/Rules.make`
-and the `fare/texstuff/` directory.
-
-TODO: I need to extract a new git repo with just the relevant stuff,
-including its history.
+The repository is self-contained: the style files and bibliography that
+used to come from `fare/texstuff/`, and the rules that used to come from
+`fare/Rules.make`, are included.
 
 
 Dependencies
 ------------
 
-Compiling this package to anything depends on [sbcl](http://sbcl.org/), and
-the following (La)TeX packages: `pstricks`, `hyperref`, `url`.
-Compiling this package to html depends on `hevea`.
-Compiling this package to dvi, ps or pdf depends on `slatex`.
-Alternatively, you can try to obtain pdf using `pdflatex` (no figures).
-Dorai Sitaram's slatex these days comes as part of PLT Racket.
-Other software is included in Debian (through texlive).
+Building the figures needs [sbcl](http://sbcl.org/),
+[cl-launch](https://cliki.net/cl-launch), and the Lisp libraries
+`fare-utils` and `alexandria` (from Quicklisp, or anywhere ASDF finds them:
+run `make CLFLAGS=` to use ASDF alone, without Quicklisp).
+The TeX side needs TeX Live with `pstricks`, `hyperref`, `url`,
+`aeguill`, `textgreek`, `stmaryrd`, `marvosym` and `breakurl`,
+plus `dvips` and `ps2pdf` (Ghostscript).
+SLaTeX (part of Racket) is optional; it is only used by a disabled appendix.
+Compiling to HTML additionally needs `hevea`.
 
 
 Compile
@@ -56,7 +55,7 @@ Compile
 	make links
 	make dvi
 	make ps
-	make pdf	# or `make pdf2` to try pdflatex
+	make pdf	# build/thesis.pdf, through dvips and ps2pdf
 	make html
 
 

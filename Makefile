@@ -20,19 +20,30 @@ tv: test.v
 	links imagen \
 	target.dir
 
-ifeq "Rules.make" "$(wildcard Rules.make)"
-include Rules.make
-else
-ifeq "../Rules.make" "$(wildcard ../Rules.make)"
-include ../Rules.make
-else
-ERROR! Missing file Rules.make -- cannot proceed !!!
-endif
-endif
+# The parts of fare/Rules.make that this document uses.
+BIBTEX = bibtex
+RM = rm -fv
+
+.PRECIOUS: %.aux %.dvi
+
+# -j fits font to used glyphs, -Z compresses any remaining bitmap font.
+# -z enables html references (be sure to use ps2pdf as hyperref backend)
+# -Ppdf enables outline fonts
+%.ps: %.dvi
+	cd $(dir $<) && dvips -j -Z -z -Ppdf -o $(notdir $@) $(notdir $<)
+
+%.pdf: %.ps
+	ps2pdf $<
+
+clean:
+	-@$(RM) $(wildcard \
+		*.dvi *.ps *.pdf *.log *.aux *.blg *.bbl *.toc *.idx \
+		*.tmp *.haux *.out $(FILES_TO_CLEAN) )
+	-@$(RM) -r build
+veryclean: clean cleaner
 
 LATEX = latex
 PDFLATEX = pdflatex # --shell-escape
-TEXLINKS = fare.bib fare.sty faretex.sty farepst.sty
 FILES_TO_CLEAN = out.tex *.image.tex *-fig*.tex .*.tex \
 		*.haux *.out *.log *.brf *.gif *.png *.tmp tmp.*
 #export TEXINPUTS := .:../texstuff//:/usr/local/share/texmf//:
@@ -42,6 +53,8 @@ else
 IMAGEN = imagen
 endif
 CL = cl-launch -l sbcl -S "$$PWD:"
+# -Q loads Quicklisp; override with CLFLAGS= to use only ASDF.
+CLFLAGS ?= -Q
 
 cleaner:
 	-@$(RM) $(wildcard \
@@ -50,10 +63,12 @@ cleaner:
 		build/*.out \
 		.Z*)
 
+# The texstuff files now live at the root, so linking *.* covers them.
+# SLaTeX is optional: link its style file only if $(FARE) provides it.
 links: build.dir
-	for i in $(TEXLINKS) ; do ln -sf ../../texstuff/$$i build/ ; done ; \
 	for i in *.* ; do ln -sf ../$$i build/ ; done ; \
-	ln -sf $(FARE)/src/racket/plt/pkgs/slatex/slatex.sty build/
+	s=$(FARE)/src/racket/plt/pkgs/slatex/slatex.sty ; \
+	if [ -n "$(FARE)" ] && [ -f "$$s" ] ; then ln -sf "$$s" build/ ; fi
 #	-ln -sf pdftricks/pdftricks.sty build/
 
 #common: contents.tex bibliography.tex abstract.tex resume.tex
@@ -128,17 +143,24 @@ smallimagen: build/thesis.html
 	$(IMAGEN) -res 100 thesis
 
 ASDF_SYSTEMS := /home/fare/.local/share/common-lisp/systems/
-build/out.tex: $(wildcard *.lisp)
+# Generates build/out.tex (the figures) and build/version.tex.
+build/out.tex: $(wildcard *.lisp) | build.dir
+	$(CL) $(CLFLAGS) -sm fare-phd/figures
+
+build/version.tex: build/out.tex
+
+# Figures as images for the HTML version (needs inferior-shell, trivia...).
+html-figures: build/out.tex
 	# the Nix package for ps2epsi fails to find its utility file. Working around that
 	# [ -f build/ps2epsi ] || ( a=$$(dirname $$(dirname $$(readlink $$(which ps2epsi)))) ; cp $$a/lib/ps2epsi.ps $$a/bin/ps2epsi build/ )
 	PATH=$$PWD/build:$$PATH \
-	$(CL) -Q -sm fare-phd/build
+	$(CL) $(CLFLAGS) -sm fare-phd/build
 
 figures: build/out.tex
 	$(MAKE) all-figures
 
 all-figures: build/out.tex
-	$(CL) -Q -S "$$PWD:" -sm fare-phd/picture-conversion
+	$(CL) $(CLFLAGS) -sm fare-phd/picture-conversion
 
 thesis.x: ps
 	view.sh build/thesis.ps
