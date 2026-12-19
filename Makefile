@@ -64,7 +64,7 @@ links: build.dir
 #	-ln -sf pdftricks/pdftricks.sty build/
 
 #common: contents.tex bibliography.tex abstract.tex resume.tex
-COMMONTEX = build/farepst.sty build/faretex.sty build/faretex.sty build/fare.sty \
+COMMONTEX = build/fareframe.sty build/faretex.sty build/fare.sty \
 	build/fare.bib build/out.tex
 FRENCHTEX = fr/these.tex fr/these.sty fr/these.tex fr/fr.tex \
 	fr/couverture.tex \

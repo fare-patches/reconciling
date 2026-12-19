@@ -1,22 +1,21 @@
 ;;;;; Generating TikZ diagrams
 ;;;;
-;;;; Drop-in replacement for fare-phd/pstricks-diagrams: same NODE, AR,
-;;;; REGISTER-FIGURES and CREATE-OUT.TEX, same figure names and layout,
-;;;; but the output is TikZ, which pdfLaTeX and LuaLaTeX render directly.
+;;;; Figures are described in diagram-db.lisp with NODE and AR inside
+;;;; REGISTER-FIGURES; CREATE-OUT.TEX writes them as TikZ, which pdfLaTeX
+;;;; and LuaLaTeX render directly.
 ;;;;
-;;;; Arrow features (letters of the :TYPE keyword, as before):
-;;;;   c  conclusion      dashed and in the conclusion color (was: color only)
+;;;; Arrow features (letters of the :TYPE keyword):
+;;;;   c  conclusion      dashed and in the conclusion color
 ;;;;   0  invisible       drawn in almost-white ink, still takes up space
 ;;;;   a  association     bar at the origin (maps-to)
-;;;;   n  nondeterministic wavy line, which can now follow a curve
-;;;;   p  partial         harpoon head (was: dashed line)
+;;;;   n  nondeterministic wavy line, which can follow a curve
+;;;;   p  partial         harpoon head, the usual notation for partial maps
 ;;;;   f  functor         filled triangular head
 ;;;;   i  injective       tail at the origin
 ;;;;   s  surjective      double head
 ;;;;   u  untipped        no head
-;;;; Dashing now means "conclusion", so partiality moved to the harpoon,
-;;;; the usual notation for partial maps.  Every distinction is carried by
-;;;; line style or arrow shape, not by color alone.
+;;;; Every distinction is carried by line style or arrow shape, not by
+;;;; color alone, so figures stay readable in print and for the color blind.
 ;;;;
 ;;;; The TikZ styles live in the generated prefix (fig ... styles), so the
 ;;;; look can be adjusted in LaTeX without touching this file.
@@ -60,7 +59,7 @@ so unchanged figures keep their timestamps and are not rebuilt."
   pathname)
 
 (defun LaTeX-name (x)
-  "The LaTeX command name for a figure symbol, as before:
+  "The LaTeX command name for a figure symbol:
 SIMPLE-TOWER-10 becomes simpleTowerxX."
   (if (not (symbolp x))
       x
@@ -91,7 +90,7 @@ SIMPLE-TOWER-10 becomes simpleTowerxX."
 ;;; Internal representation
 
 (defstruct node tag type label x y)
-(defstruct arrow type curve curvature parameters from to label catlabel)
+(defstruct arrow type curvature style out in from to label catlabel)
 (defstruct figure
   (name->node nil) (nodes nil) (arrows nil)
   (max-x nil) (max-y nil) (cur-x 0) (cur-y 0)
@@ -111,7 +110,7 @@ SIMPLE-TOWER-10 becomes simpleTowerxX."
             while (plusp n)))))
 
 ;;; ---------------------------------------------------------------------------
-;;; Automatic placement, unchanged: a node given only y goes right of the
+;;; Automatic placement: a node given only y goes right of the
 ;;; nodes already on that row; a node given only x goes below its column.
 
 (defun maxc (x y) (cond ((null x) y) ((null y) x) (t (max x y))))
@@ -162,9 +161,12 @@ SIMPLE-TOWER-10 becomes simpleTowerxX."
   (or (cdr (assoc name (figure-name->node *figure*) :test #'equal))
       (error "No node named ~S in this figure" name)))
 
-(defun ar (&key type from to label catlabel (curvature 0) curve parameters)
-  (let ((arrow (make-arrow :type type :curve curve :curvature curvature
-                           :parameters parameters :label label
+(defun ar (&key type from to label catlabel (curvature 0) style out in)
+  "An arrow. CURVATURE bends it left (positive) or right (negative), in
+degrees; OUT and IN instead give the angles at which it leaves FROM and
+enters TO. STYLE is a line style such as :DOTTED."
+  (let ((arrow (make-arrow :type type :curvature curvature :style style
+                           :out out :in in :label label
                            :catlabel catlabel
                            :from (name->node from) :to (name->node to))))
     (push arrow (figure-arrows *figure*))
@@ -177,7 +179,7 @@ SIMPLE-TOWER-10 becomes simpleTowerxX."
 ;;; TikZ output
 
 (defun tikz-coordinate (node)
-  ;; Grid y grows downwards, as with the PSTricks version.
+  ;; Grid y grows downwards.
   (format nil "(~A,~A)" (fmt-num (node-x node)) (fmt-num (- (node-y node)))))
 
 (defun label-text (x)
@@ -207,21 +209,8 @@ SIMPLE-TOWER-10 becomes simpleTowerxX."
                      (t ""))))
     (format nil "{~A}-{~A}" tail heads)))
 
-(defun translate-parameters (parameters)
-  "Translate the PSTricks parameters used in the db: linestyle, angleA and
-angleB. Anything else is passed through as a TikZ option with a warning."
-  (loop for (k . v) in parameters
-        for key = (string-downcase (if (symbolp k) (symbol-name k) k))
-        collect
-        (cond
-          ((equal key "linestyle") v)        ; dotted, dashed, solid
-          ((equal key "anglea") (strcat "out=" v))
-          ((equal key "angleb") (strcat "in=" v))
-          (t (warn "Passing unknown parameter ~A=~A to TikZ" key v)
-             (strcat key "=" v)))))
-
 (defun tikz-arrow (ar)
-  (with-slots (type curvature parameters from to label catlabel) ar
+  (with-slots (type curvature style out in from to label catlabel) ar
     (let* ((features (arrow-features type))
            (options
              (remove nil
@@ -235,7 +224,9 @@ angleB. Anything else is passed through as a TikZ option with a warning."
                         (list (if (plusp curvature)
                                   (strcat "bend left=" (fmt-num curvature))
                                   (strcat "bend right=" (fmt-num (- curvature))))))
-                      (translate-parameters parameters)))))
+                      (when style (list (string-downcase style)))
+                      (when out (list (format nil "out=~A" out)))
+                      (when in (list (format nil "in=~A" in)))))))
       (with-output-to-string (s)
         (format s "\\draw[~{~A~^, ~}] (~A) to" options (node-tag from))
         (when label
