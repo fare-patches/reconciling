@@ -1384,6 +1384,9 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
+% TODO (Towers) Relate real lengths to Towers.Progress.Measure. ProgressMeasure
+% uses natural numbers, assigns zero to identities and never decreases
+% under extension on either side. Subadditivity alone allows a decrease.
 For each computation, length is a function from transitions to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
 the composition of two transitions is equal to (respectively no greater than)
@@ -1409,6 +1412,9 @@ choosing for the lower implementation an output length
 that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
 not to the lag from $c_0$ to $c$.
+% TODO (Towers) State the LongEnough hypothesis of boundedLive→live in
+% Towers.Liveness.Bounds.Properties. Positive real steps of lengths
+% 1/2, 1/4, ... can run forever without reaching a threshold of 1.
 Bounded liveness implies liveness where progressing corresponds to
 a transition having strictly positive length.
 
@@ -1417,6 +1423,9 @@ a transition having strictly positive length.
 
 \subsubsection{Strong Liveness}
 
+% TODO (Towers) Reconcile atomic runs with StrongTraceLiveness in Towers.Liveness.Trace.
+% A trace may group several progressing steps into one and skip the only
+% safe point. Which boundaries must remain visible?
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
 actually contains an observable transition the meaning of which is progressing.
@@ -1467,6 +1476,9 @@ or measuring the length of their composite.
 Since progressing transitions compose,
 a segment may also be presented as a single transition,
 in which case only its two endpoints are candidates for the observation.
+% TODO (Towers) Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
+% The former counts steps. To use measured→counted, show that some fixed
+% number of progressing steps always reaches the required measure.
 Bounded Strong Liveness implies Strong Liveness.
 
 
@@ -1522,6 +1534,11 @@ A concrete evaluation here is any concrete transition starting from an observabl
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for termination soundness as defined above.
+% TODO (Towers) Rework this contraposition against Towers.Progress.Base.
+% TerminationSoundness covers every prefix, including stuttering ones,
+% and requires a terminal abstract meaning at the endpoint. The proposed
+% condition misses even an unobservable terminal reached from a state
+% whose meaning was already terminal.
 However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
 it says that if there is a progressing abstract transition from the meaning of a concrete state,
 then a progressing concrete transition starting from that state
@@ -1643,6 +1660,9 @@ that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
+% TODO (Towers) Compare with Towers.Completeness.Base. Matching the target alone
+% can select a different transition with different effects. Completeness
+% also lifts the requested transition and covers non-progressing requests.
 If you want to force $a'$ to be the same as $a''$, then it's completeness;
 however, completeness and progress preservation have a very different computational content:
 with progress preservation, the evaluation is driven by the concrete implementation,
@@ -1671,6 +1691,8 @@ the lower implementation also preserves progress, choosing $b'$;
 yet the composite makes no progress in $A$.
 
 Either of two hypotheses suffices for composition.
+% TODO (Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
+% The chosen lift of a progressing transition must itself make progress.
 One is that the lower implementation is complete for progressing transitions:
 it then realizes exactly the transition chosen by the upper implementation.
 The other is that the upper implementation also reflects progress,

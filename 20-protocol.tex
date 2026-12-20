@@ -352,6 +352,8 @@ is necessary to improve on that type.
 
 We can express progress in running the computation
 with some notion of progress, as per section \ref{ss:Progress}.
+% TODO (Towers) Distinguish the executable decision procedure assumed here from
+% Towers.Progress.Base, where isProgress need not be decidable.
 We can formalize this notion with a function that can decide
 whether a transition makes progress or stutters:
 
@@ -945,6 +947,9 @@ something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{
 Formally, it would look like that, where the dashed arrow is analogous to
 that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
+% TODO (Towers) Reconcile live with TraceLiveness in Towers.Liveness.Trace.
+% Which transition is observed? Here h interprets f, leaving g unused.
+% Account for the initial lag and the residual in the protocol.
 \begin{agda}
   live :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
@@ -1036,6 +1041,9 @@ for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
 
 \subsubsection{Progress Preservation}
 
+% TODO (Towers) Update the status of DeadEndFreedom. Towers.Progress.Base defines
+% it and Towers.Progress.Properties uses ProgressOrEnabled to derive it
+% from observability and progress preservation. Explain what to extract.
 We'll skip dead-end freedom, which was a conceptual stepping stone
 from termination soundness to observability but on its own
 is a bit too complex to formalize, and its computational contents
@@ -1048,6 +1056,9 @@ The diagram for progress preservation was as follows:
 
 It can be formalized as follows:
 
+% TODO (Towers) Restore the missing binder for a'' and require Concrete.isProgress g
+% as well as Abstract.isProgress h, as in ProgressPreservationFor.
+% Explain when the choice of g can ignore the abstract input f.
 \begin{agda}
   progressPreserving :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
@@ -1078,6 +1089,9 @@ has the following diagram:
 
 It can be formalized as follows:
 
+% TODO (Towers) Identify stuttering as one choice of the simple suffix test in
+% Towers.Observation.Base. Justify choosing g from c' alone below.
+% ObservabilityFrom also receives the starting observation and prefix.
 \begin{agda}
   observable :
     ∀ {c : Concrete.State} {a : Abstract.State} {c interpret.↦ a}
@@ -1109,6 +1123,8 @@ and we assume the returned values are correct.
 
 We can then define the following utility functions:
 
+% TODO (Towers) Fix &observe.⇒ below. Compose &observable applied to the endpoint
+% of f with f. &observe.∙ returns a state, not a transition.
 \begin{agda}
   &observe.∙ : &Concrete.State → &Concrete.State
   &observe.∙ c = (&Concrete.&codomain (&observable c))
@@ -1135,6 +1151,9 @@ all simple recoveries from the same reachable state to observable states
 agree on the abstract meaning of their destinations,
 up to the chosen equivalence.
 
+% TODO (Towers) Replace this forecast with the parameters of RestrictedObservability,
+% BoundedObservability and DeterministicObservability in Towers.Observation.Base.
+% No minimality condition there requires the nearest safe point.
 Formalizing these variants logically will require a lot of additional formalism,
 such as a definition of correct program,
 or a notion of length for concrete computations,
