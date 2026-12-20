@@ -893,6 +893,15 @@ Requiring only that the witnesses of observation of a same concrete state
 agree on its abstract meaning would still allow duplicate witnesses;
 the embedding excludes them.
 A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
+\TODO{Distinguish the partial functors used here from sound aligned spans
+in Towers. In Agda, soundness only requires $j$ to be fully faithful.
+Once we fix a witness at each end, every concrete transition lifts uniquely.
+For example, add an unused bit to each witness and let both legs ignore it.
+Either bit works at either end, yet the concrete state cannot recover the bit.
+The identity transition lifts to a unique isomorphism between the two witnesses
+over that identity. This need not make them equal.
+Explain where we actually need $j$ to embed states as well, so that
+$j^{-1}$ recovers the witness on the observable domain.}
 \TODO{Compare these hypotheses with the definition in~\cite{Rideau1999}
 before claiming equivalence.}
 \item
