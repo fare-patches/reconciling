@@ -2596,9 +2596,19 @@ where we ask to come straight back.
 Why was this so easy to miss? Starting with a partial functor
 from $C$ to $A$ builds in the requirement that the leg into $C$
 be a full embedding. In the two spans above this is the left leg
-of $O$ and the right leg of $R$. Soundness after exchanging home and away would
+of $O$ and the right leg of $R$. Reversing these partial functors would
 require the corresponding legs into $A$ to be full embeddings,
-which we have no reason to expect. With spans we can state and
+which we have no reason to expect.
+Skew soundness in Towers asks a different question.
+Given this way to realize the input and this way to observe the result,
+does every concrete transition in between have exactly one witnessed
+abstract interpretation under the specified transition correspondence?
+A concrete computation can do internal work whose abstract interpretation
+is the identity. Reversing the question would require the abstract
+identity to determine just which internal work took place.
+Explain how soundness composes with both lags and how, for the
+correspondence induced by a shared span, it recovers full faithfulness
+of the concrete leg. With spans we can state and
 prove the symmetric properties once, and carry the asymmetric
 requirement separately as soundness wherever we need it.}
 
