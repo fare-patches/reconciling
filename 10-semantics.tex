@@ -392,8 +392,18 @@ is equivalent to abstraction interpretation.
 
 Our notion of Implementation is directly related
 to Abstract Interpretation~\cite{Cousot1977}.
-In both cases we ask what a concrete state means in a more abstract computation.
-The difference lies in which computation we start with and what we seek to do with it.
+In a way they are the very same phenomenon,
+but considered from opposite directions.
+Given a programming language, we may ask what it means
+in a more abstract computation, or how to implement it
+in a more concrete computation.
+In either case it is the interpretation that goes from concrete to abstract.
+In our formalism, we can likewise present an Abstract Interpretation
+as a partial functor between two categories,
+from one embodying a concrete computation
+to another one embodying an abstract computation.
+However, there are usually important differences in traditional usages
+of Abstract Interpretation and (Concrete) Implementation.
 
 \begin{itemize}
 \item
@@ -402,18 +412,24 @@ The difference lies in which computation we start with and what we seek to do wi
   but Abstract Interpretation goes “up” from that language to a more abstract one,
   whereas (Concrete) Implementation goes “down” from that language to a more concrete one.
 \item
-  Consider a sound implementation, presented by a span of functors
-  $A \xleftarrow{\phi} O \xrightarrow{j} C$.
-  Both legs preserve identities and composition.
-  The downward leg $j$ has an additional property.
-  It is a full embedding, i.e. it embeds states and is fully faithful.
-  Thus each observable concrete state has a unique abstract meaning,
-  and so does each concrete transition between observable states.
-  Conversely, an abstract state or transition may have no concrete representation,
-  or it may have many.
+  The underlying partial functor from concrete to abstract
+  must preserve structure, must be deterministic, and may be lossy (forget information).
+  In the span $A \xleftarrow{\phi} O \xrightarrow{j} C$ of a sound implementation,
+  both legs preserve identities and composition.
+  What makes interpretation a partial function is that the downward leg $j$
+  is a full embedding. It embeds states and is fully faithful on transitions.
+  Read the relation the other way around, from abstract to concrete.
+  It may be partial (an abstract state or transition may fail to be implemented),
+  non-deterministic (an abstract state or transition may be implemented by multiple concrete ones),
+  and noisy (it may add new information or noise that is irrelevant to the abstract computation).
+  It is injective in the sense that each observable concrete state
+  or transition implements a single abstract one.
+  Thus an Abstract Interpretation usually makes approximations
+  whereas a (Concrete) Implementation adds new implementation details.
   For instance, the implementation may add a notion of memory addresses, execution time,
   or specific processor that does each part of the computation in a multiprocessor system.
-  There may be infinitely many ways to supply details that the interpretation forgets.
+  There may be infinitely many ways to thus enrich the computation structure.
+  The interpretation may forget those details.
 \item
   Abstract Interpretation is usually used for static analysis of a computation,
   where the dynamic evaluation context is unknown,
@@ -448,9 +464,17 @@ The difference lies in which computation we start with and what we seek to do wi
   An Abstract Interpretation usually has an adjunct functor going the other way,
   associating to each approximation the set of values it includes;
   this is an artefact of the approximation used.
-  For a (Concrete) Implementation, taking the converse of the interpretation
-  gives a relation. A compiler may choose a representation for each program
-  it accepts. Such choices need not form a functor, let alone an adjoint.
+  In the case of a (Concrete) Implementation, reading the interpretation
+  backwards gives us a relation. A compiler may choose one representation
+  for each program it accepts. Such choices need not form a functor,
+  let alone an adjoint to the interpretation.
+  When an adjoint does choose a representation of each abstract state
+  and transition, it gives us a \emph{canonical} way (up to isomorphism)
+  to implement an abstract computation using a concrete computation.
+  In this case the adjoint defines a compiler for the implementation.
+  % TODO (Towers) Specify which adjoint to the interpretation on O is meant
+  % and what ensures that interpreting the compiled program recovers
+  % the given program. An adjunction alone need not give this round trip.
 \end{itemize}
 
 
