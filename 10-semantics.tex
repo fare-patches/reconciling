@@ -11,8 +11,8 @@
 
 We provide a general framework to represent
 arbitrary computations as categories,
-and implementations as relations between categories
-(category theorists say “profunctors”).
+and implementations as relations between computations
+presented by spans of functors.
 
 By “computation”, we mean the process of running
 any kind of a program in any programming language,
@@ -374,11 +374,12 @@ The target computations will then be the initial states of a computation
 in some well-known operational semantics,
 for instance, terms of the lambda calculus or bytecode of some virtual machine,
 with an evaluation context that is either implicitly empty or to be given as a parameter.
-This definitional mapping can be seen as an implementation either way (see next chapter),
-and be made functorial by definition, with transitions being decreed among source states
-if and only if they exist among the target states.
-It effectively identifies the source domain to
-a full subcategory (i.e. a subset) of the target domain.
+For each pair of source states, we can take as transitions between them
+all the transitions between their images in the target computation,
+with the same identities and composition.
+The mapping is then fully faithful by construction.
+If it also embeds states, it identifies the source computation
+with a full subcategory of the target computation.
 Thereafter, all study of the source computation
 has been reduced to the study of the target computation.
 
@@ -390,16 +391,19 @@ is equivalent to abstraction interpretation.
 \label{ss:Abstract Interpretation}
 
 Our notion of Implementation is directly related
-to Abstract Interpretation \cite{Cousot1977};
-in fact, in a way they are categorical opposite:
-i.e. they are very same phenomenon,
-but considered from the opposite direction,
-as going from abstract to concrete rather than from concrete to abstract.
-An Abstract Interpretation is also a partial functor between two categories,
+to Abstract Interpretation~\cite{Cousot1977}.
+In a way they are the very same phenomenon,
+but considered from opposite directions.
+Given a programming language, we may ask what it means
+in a more abstract computation, or how to implement it
+in a more concrete computation.
+In either case it is the interpretation that goes from concrete to abstract.
+In our formalism, we can likewise present an Abstract Interpretation
+as a partial functor between two categories,
 from one embodying a concrete computation
 to another one embodying an abstract computation.
 However, there are usually important differences in traditional usages
-of Abstract Interpretation and (Concrete) Implementation:
+of Abstract Interpretation and (Concrete) Implementation.
 
 \begin{itemize}
 \item
@@ -409,19 +413,22 @@ of Abstract Interpretation and (Concrete) Implementation:
   whereas (Concrete) Implementation goes “down” from that language to a more concrete one.
 \item
   The underlying partial functor from concrete to abstract
-  must preserve structure, must be deterministic, and may be lossy (forget information),
-  when going from the concrete to the abstract;
-  the other way around, the opposite function is
-  partial (an abstract state or transition may fail to be implemented),
+  must preserve structure, must be deterministic, and may be lossy (forget information).
+  In the span $A \xleftarrow{\phi} O \xrightarrow{j} C$ of a sound implementation,
+  both legs preserve identities and composition.
+  What makes interpretation a partial function is that the downward leg $j$
+  is a full embedding. It embeds states and is fully faithful on transitions.
+  Read the relation the other way around, from abstract to concrete.
+  It may be partial (an abstract state or transition may fail to be implemented),
   non-deterministic (an abstract state or transition may be implemented by multiple concrete ones),
-  injective (a concrete state or transitions implements a single abstract one),
-  co-functorial (implementation need not preserve structure, only interpretation must),
   and noisy (it may add new information or noise that is irrelevant to the abstract computation).
-  Therefore an Abstract Interpretation usually does approximations
+  It is injective in the sense that each observable concrete state
+  or transition implements a single abstract one.
+  Thus an Abstract Interpretation usually makes approximations
   whereas a (Concrete) Implementation adds new implementation details.
   For instance, the implementation may add a notion of memory addresses, execution time,
   or specific processor that does each part of the computation in a multiprocessor system.
-  There maybe sometimes infinitely many possible ways to thus enrich the computation structure.
+  There may be infinitely many ways to thus enrich the computation structure.
   The interpretation may forget those details.
 \item
   Abstract Interpretation is usually used for static analysis of a computation,
@@ -457,11 +464,17 @@ of Abstract Interpretation and (Concrete) Implementation:
   An Abstract Interpretation usually has an adjunct functor going the other way,
   associating to each approximation the set of values it includes;
   this is an artefact of the approximation used.
-  In the case of a (Concrete) Implementation, the opposite partial functor of interpretation
-  does not usually have an adjunct (partial) functor,
-  unless there is a \emph{canonical} way (up to equivalence)
+  In the case of a (Concrete) Implementation, reading the interpretation
+  backwards gives us a relation. A compiler may choose one representation
+  for each program it accepts. Such choices need not form a functor,
+  let alone an adjoint to the interpretation.
+  When an adjoint does choose a representation of each abstract state
+  and transition, it gives us a \emph{canonical} way (up to isomorphism)
   to implement an abstract computation using a concrete computation.
-  When this adjunct exists, it defines a compiler for the implementation.
+  In this case the adjoint defines a compiler for the implementation.
+  % TODO (Towers) Specify which adjoint to the interpretation on O is meant
+  % and what ensures that interpreting the compiled program recovers
+  % the given program. An adjunction alone need not give this round trip.
 \end{itemize}
 
 
@@ -656,7 +669,7 @@ not equality under reduction as in the lambda calculus.
 
 Given a higher-level “abstract” computation $A$
 and a lower-level “concrete” computation $C$,
-an implementation of $A$ with $C$ is the inverse $\Inv\Phi$ of
+an implementation of $A$ with $C$ is the converse relation $\Inv\Phi$ of
 a partial functor $\Phi$ from $C$ to $A$.
 It is then said that $\Inv\Phi$ implements $A$,
 or by extension that $C$ implements $A$ (using $\Phi$, which may be implicit).
@@ -705,10 +718,10 @@ at which point a whole lot of irrelevant details can be omitted.
 
 \subsection{Partiality}
 
-An implementation is a \emph{partial} functor,
-which means a structure-preserving function (functor)
-where not all point in the domain have an image (partial).
-It is important to not consider only total functors, because
+The interpretation $\Phi$ is a \emph{partial} functor.
+It is defined on a full subcategory of the concrete computation.
+Some concrete states may have no abstract meaning, and some abstract states
+may have no concrete representation. We need this latitude because
 the operations that are atomic in the abstract computation
 are not generally available as atomic operations in the concrete computation,
 and {\it vice versa},
@@ -732,8 +745,8 @@ having had all the specified effects of the abstract computation.
 
 \subsection{Bicolor Diagrams}
 
-An implementation $\Inv\Phi$ of $A$ with $C$ is a partial functor from $C$ to $A$,
-which once again we represent with this diagram,
+We depict the implementation $\Inv\Phi$ of $A$ with $C$
+by drawing its interpretation $\Phi$ from $C$ to $A$,
 where the dashed line indicates partiality:
 
 \thfig{\implementationxI}
@@ -1395,6 +1408,9 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
+% TODO (Towers) Relate real lengths to Towers.Progress.Measure. ProgressMeasure
+% uses natural numbers, assigns zero to identities and never decreases
+% under extension on either side. Subadditivity alone allows a decrease.
 For each computation, length is a function from transitions to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
 the composition of two transitions is equal to (respectively no greater than)
@@ -1420,6 +1436,9 @@ choosing for the lower implementation an output length
 that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
 not to the lag from $c_0$ to $c$.
+% TODO (Towers) State the LongEnough hypothesis of boundedLive→live in
+% Towers.Liveness.Bounds.Properties. Positive real steps of lengths
+% 1/2, 1/4, ... can run forever without reaching a threshold of 1.
 Bounded liveness implies liveness where progressing corresponds to
 a transition having strictly positive length.
 
@@ -1428,6 +1447,9 @@ a transition having strictly positive length.
 
 \subsubsection{Strong Liveness}
 
+% TODO (Towers) Reconcile atomic runs with StrongTraceLiveness in Towers.Liveness.Trace.
+% A trace may group several progressing steps into one and skip the only
+% safe point. Which boundaries must remain visible?
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
 actually contains an observable transition the meaning of which is progressing.
@@ -1478,6 +1500,9 @@ or measuring the length of their composite.
 Since progressing transitions compose,
 a segment may also be presented as a single transition,
 in which case only its two endpoints are candidates for the observation.
+% TODO (Towers) Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
+% The former counts steps. To use measured→counted, show that some fixed
+% number of progressing steps always reaches the required measure.
 Bounded Strong Liveness implies Strong Liveness.
 
 
@@ -1533,6 +1558,11 @@ A concrete evaluation here is any concrete transition starting from an observabl
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for termination soundness as defined above.
+% TODO (Towers) Rework this contraposition against Towers.Progress.Base.
+% TerminationSoundness covers every prefix, including stuttering ones,
+% and requires a terminal abstract meaning at the endpoint. The proposed
+% condition misses even an unobservable terminal reached from a state
+% whose meaning was already terminal.
 However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
 it says that if there is a progressing abstract transition from the meaning of a concrete state,
 then a progressing concrete transition starting from that state
@@ -1654,6 +1684,9 @@ that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
+% TODO (Towers) Compare with Towers.Completeness.Base. Matching the target alone
+% can select a different transition with different effects. Completeness
+% also lifts the requested transition and covers non-progressing requests.
 If you want to force $a'$ to be the same as $a''$, then it's completeness;
 however, completeness and progress preservation have a very different computational content:
 with progress preservation, the evaluation is driven by the concrete implementation,
@@ -1682,6 +1715,8 @@ the lower implementation also preserves progress, choosing $b'$;
 yet the composite makes no progress in $A$.
 
 Either of two hypotheses suffices for composition.
+% TODO (Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
+% The chosen lift of a progressing transition must itself make progress.
 One is that the lower implementation is complete for progressing transitions:
 it then realizes exactly the transition chosen by the upper implementation.
 The other is that the upper implementation also reflects progress,
@@ -1768,11 +1803,12 @@ That is, if a concrete computation starting from a stable state $c$
 has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
 to a further observable state $c''$ by computing in $C$ without making progress.
-This diagram is somewhat analogous to that of Prefix Completeness
-(see subsubsection \ref{sss:Prefix Completeness}),
-with abstract and concrete switched
-(however, mind that the direction of functoriality of $\Phi$ is not switched,
-which limits the analogy).
+Compare the diagram for Prefix Completeness
+(see subsubsection~\ref{sss:Prefix Completeness}).
+The roles of abstract and concrete transitions are exchanged,
+with a simplicity requirement on the concrete suffix here.
+The full embedding is still $j$ into $C$.
+Exchanging the roles in the lifting problem gives us no such guarantee about $\phi$.
 
 Note however that the notion of progress used with Observability
 is often different from the notion of progress used in other contexts
@@ -1904,48 +1940,40 @@ Concurrent garbage collection is a case in point (see section~\ref{ss:Garbage Co
 % TODO related work for bounded observability: interrupt and preemption latency,
 % bounded time to safe points in real-time garbage collectors.
 
-\subsubsection{Strong Observability}
+\subsubsection{Deterministic Observability}
 
-\bydef{Strong Observability} is a variant whereby up to we can associate
-to every state in $C$ a unique “closest” state in $A$.
-Essentially, $\Phi$ can be extended into a total function such that
-every state in $C$ is observable,
- e.g. by always forcing the evaluation to continue to the next “safe point”.
+Suppose we interrupt a computation in the middle of an operation.
+We might reach a safe point either by finishing the operation
+or by restoring the state from which it can be restarted.
+If both recoveries are simple, do they give the same abstract state?
+\bydef{Deterministic Observability} requires that they do,
+up to the chosen equivalence on abstract states.
+What must be deterministic is the meaning we report.
+How we get to a safe point may well be non-deterministic.
 
-Strong Observability is a simple and cheap property to require
-from a sequential (single-threaded) implementation
+More formally, for each state $c$ of $C$ reachable from $O$,
+consider all the simple transitions in $C^s$ from $c$ to an observable state.
+Each such transition yields an \emph{interpretation} of $c$,
+namely the abstract meaning of its destination.
+Observability ensures that this set of interpretations is non-empty.
+Deterministic Observability further requires that any two of them agree,
+either exactly or, for instance, up to equivalence by reduction in $A^s$.
+
+This property is often cheap to achieve in a sequential implementation
 of a deterministic programming language.
-But Strong Observability can be quite complex and expensive to achieve
-in a non-deterministic, concurrent and distributed system,
-where the branching structure of evaluation choices may be richer
-in the concrete computation than in the observable subset of the abstract computation it implements
---- which itself may be poorer than the branching structure of choices
-in the complete abstract computation, but in different ways.
-Some concrete states may then represent a choice between many valid abstract states,
-in a way that does not reflect a specific state in the abstract computation.
+In a concurrent or distributed implementation,
+the concrete state may leave a choice unresolved.
+If reaching a safe point forces us to make that choice,
+different recoveries may commit us to inequivalent abstract states.
+The concrete computation may thus branch more richly than its observable
+part, which may itself branch less richly than the abstract computation.
 
-More formally, we associate to each reachable state $c$ in $C$
-the subset of abstract states in $A$ that may be observed
-in future executions in $C^s$ starting from $c$,
-or equivalence classes up to reduction in $A^s$.
-We will call this set the set of interpretations of $c$,
-and we will call its elements interpretations of $c$.
-Observability states that for any $c$ that is reachable from $O$,
-this set is non-empty.
-Strong observability is a stronger variation that requires
-that the set of interpretations
-of a reachable concrete state should not only be non-empty,
-but to have only one element up to equivalence.
-That is, for every reachable concrete state $c'$,
-we can precisely identify an abstract state $a'$
-that corresponds to $c'$, even if $c'$ is not observable yet.
-It then becomes trivial to extend $\phi$ from $O$
-to the whole subset of elements in $C$ reachable from $O$.
-
-
-Strong observability resembles a refinement mapping
-defined on all reachable concrete states~\cite{Abadi1991},
-the closest observable state playing the role of the image of an unobservable one.
+When identity transitions are simple, an observable state is already
+one of its own possible recovery points.
+Thus the interpretation obtained by recovery agrees with $\phi$ on $O$
+and extends it, up to the chosen equivalence,
+to every concrete state reachable from $O$.
+This extension resembles a refinement mapping~\cite{Abadi1991}.
 % TODO establish this correspondence formally.
 
 \subsection{Contrasting Observability with Other Properties}
@@ -2291,18 +2319,18 @@ as described below in chapter \ref{ch:Migration}.
 \subsubsection{Stopping}
 \label{sss:Stopping}
 
-Given an implementation $\Inv\Phi$, the implementation $\Inv{\Phi_{stopped}}$
-is defined as $\Phi_{stopped}$ having the same set of observable states as $\Phi$,
-but having no non-trivial transitions (i.e. no transitions besides the identity transitions).
-There is trivially a natural transformation from $\Phi_{stopped}$ to $\Phi$
-and there is a forgetful functor that to $\Inv\Phi$ associates
-the stopped implementation $\Inv{\Phi_{stopped}}$.
-Once again, the direction that preserves structure
-is contravariant to the intent-following notation:
-from $C$ to $A$, from $\Phi_{stopped}$ to $\Phi$.
-Note that $\Phi_{stopped}$ has no liveness property at all
---- and that's the whole point:
-from an evaluation point of view, it's stopped.
+To stop the implementation $\Inv\Phi$, keep the concrete states
+and retain only identity transitions.
+Restrict $O$ in the same way, leaving the abstract computation $A$ unchanged.
+The stopped interpretation $\Phi_{stopped}$ assigns the same meaning
+as $\Phi$ to each observable state.
+The downward leg still includes a full subcategory of the stopped computation.
+Deleting transitions from $O$ alone would in general destroy fullness.
+
+The inclusions of the stopped computations into the original ones
+commute with both legs of the span.
+They preserve identities and composition, as do the legs themselves.
+The stopped machine can make no progress on its own.
 
 A \emph{stoppable implementation} is
 a selection (as in \ref{sss:Selection} above)

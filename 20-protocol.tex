@@ -352,6 +352,8 @@ is necessary to improve on that type.
 
 We can express progress in running the computation
 with some notion of progress, as per section \ref{ss:Progress}.
+% TODO (Towers) Distinguish the executable decision procedure assumed here from
+% Towers.Progress.Base, where isProgress need not be decidable.
 We can formalize this notion with a function that can decide
 whether a transition makes progress or stutters:
 
@@ -506,8 +508,9 @@ is dubious unless such function exists in one form or another,
 inside the system or in a separate meta-system:
 it's not a computation if you can't perform it.
 
-Now, \Qt{perform} is actually cofunctorial, and has
-both state-wise and transition-wise components.
+Going from a description to a running machine requires choosing
+how to represent a state and how to carry out a transition.
+These are the two components of \Qt{perform}.
 Its signature involves the type \Qt{MachineState},
 of the states of the operating system processes, programming language threads,
 or virtual or real machines that are
@@ -538,15 +541,18 @@ Extracting the computational contents, we have the simpler:
 
 \subsubsection{Simulating Computations}
 
-Now, the inverse function \Qt{simulate}
-isn't implicit in the formalization of computation.
+Going the other way, \Qt{simulate} recovers a description
+from a machine state or transition.
+The availability of \Qt{perform} alone gives us no such operation.
 Most implementations of a computational system don't provide it.
 Indeed, it's usually impossible to express this function
 without virtualizing the entire machine,
 because there is otherwise no way to capture
 all the side-effects of all the libraries
 that your code may indirectly depend upon.
-It is functorial, and the signature of its components are:
+On the observable part of the machine, a simulation that serves as
+an interpretation must preserve identities and composition.
+Its components have the following signatures:
 
 \begin{agda}
   simulate.∙ : MachineState → State
@@ -665,9 +671,13 @@ Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
 we can now apply the same to Implementations.
 
-An implementation of an abstract hyper-computation with a concrete hypo-computation
-is first the datum of a partial functor of the concrete computation to the abstract one.
-The functoriality automatically gives us soundness:
+For the sound implementations considered here, we can specify
+the interpretation by a partial functor from the concrete hypo-computation
+to the abstract hyper-computation.
+The soundness requirement is built into the domain of this partial functor.
+In the span presentation, both legs are functors.
+The downward leg into the concrete computation must in addition
+embed states and be fully faithful.
 
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
@@ -679,13 +689,13 @@ The functoriality automatically gives us soundness:
 This partial functor from \Qt{Concrete} to \Qt{Abstract} is the same as
 a (total) functor from a full sub-category \Qt{Observable} of \Qt{Concrete}
 to \Qt{Abstract}.
-A \Qt{PartialFunctor}, like all functions,
-be they total or partial, deterministic or non-deterministic,
-will define a relation \Qt{↦} between objects in their domain
-and those they map to in their codomain.
-A \Qt{PartialFunctor}, like all functors and profunctors, will also define
-a relation \Qt{⤇} between transitions in their domain
-and those they map to in their codomain.
+Thus an observable concrete state determines its abstract meaning,
+and every concrete transition between observable states determines
+an abstract transition.
+We write \Qt{↦} for the resulting relation on states
+and \Qt{⤇} for the relation on transitions.
+Reading these relations backwards leaves us a choice of implementations
+whenever several representations have the same meaning.
 
 It can be extracted as follows, where
 \Qt{X ↛ Y} denotes a partial function from \Qt{X} to \Qt{Y},
@@ -937,6 +947,9 @@ something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{
 Formally, it would look like that, where the dashed arrow is analogous to
 that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
+% TODO (Towers) Reconcile live with TraceLiveness in Towers.Liveness.Trace.
+% Which transition is observed? Here h interprets f, leaving g unused.
+% Account for the initial lag and the residual in the protocol.
 \begin{agda}
   live :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
@@ -1028,6 +1041,9 @@ for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
 
 \subsubsection{Progress Preservation}
 
+% TODO (Towers) Update the status of DeadEndFreedom. Towers.Progress.Base defines
+% it and Towers.Progress.Properties uses ProgressOrEnabled to derive it
+% from observability and progress preservation. Explain what to extract.
 We'll skip dead-end freedom, which was a conceptual stepping stone
 from termination soundness to observability but on its own
 is a bit too complex to formalize, and its computational contents
@@ -1040,6 +1056,9 @@ The diagram for progress preservation was as follows:
 
 It can be formalized as follows:
 
+% TODO (Towers) Restore the missing binder for a'' and require Concrete.isProgress g
+% as well as Abstract.isProgress h, as in ProgressPreservationFor.
+% Explain when the choice of g can ignore the abstract input f.
 \begin{agda}
   progressPreserving :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
@@ -1070,6 +1089,9 @@ has the following diagram:
 
 It can be formalized as follows:
 
+% TODO (Towers) Identify stuttering as one choice of the simple suffix test in
+% Towers.Observation.Base. Justify choosing g from c' alone below.
+% ObservabilityFrom also receives the starting observation and prefix.
 \begin{agda}
   observable :
     ∀ {c : Concrete.State} {a : Abstract.State} {c interpret.↦ a}
@@ -1101,6 +1123,8 @@ and we assume the returned values are correct.
 
 We can then define the following utility functions:
 
+% TODO (Towers) Fix &observe.⇒ below. Compose &observable applied to the endpoint
+% of f with f. &observe.∙ returns a state, not a transition.
 \begin{agda}
   &observe.∙ : &Concrete.State → &Concrete.State
   &observe.∙ c = (&Concrete.&codomain (&observable c))
@@ -1119,8 +1143,18 @@ that is the composition of a stuttering transition \Qt{g} with \Qt{f}.
 
 There again, Observability has many variants,
 such as Observability for correct programs,
-Bounded Observability, or Strong Observability.
-Formalizing them logically will require a lot of additional formalism,
+Bounded Observability, or Deterministic Observability
+(see subsection~\ref{ss:Observability}).
+Deterministic Observability leaves the protocol signature unchanged.
+It requires that whichever simple recovery \Qt{\&observable} chooses,
+all simple recoveries from the same reachable state to observable states
+agree on the abstract meaning of their destinations,
+up to the chosen equivalence.
+
+% TODO (Towers) Replace this forecast with the parameters of RestrictedObservability,
+% BoundedObservability and DeterministicObservability in Towers.Observation.Base.
+% No minimality condition there requires the nearest safe point.
+Formalizing these variants logically will require a lot of additional formalism,
 such as a definition of correct program,
 or a notion of length for concrete computations,
 and some specific notion of progress
@@ -1154,7 +1188,7 @@ it appears they constitute a protocol for Abstractive Reflection
 
 Indeed, underlying Totality and Completeness,
 or even partiality and incompleteness, is an implementation protocol:
-specifications for a profunctor \Qt{implement}
+specifications for choosing concrete representatives and transitions with \Qt{implement}
 and its extraction as functions \Qt{\&implement.∙} and \Qt{\&implement.⇒}.
 And underlying Soundness, combined with Observability,
 is an interpretation protocol:
@@ -1363,16 +1397,13 @@ it is an ante-program, running in the ambient operating system,
 that given a (first-class representation of a) program
 generates a (first-class representation of a) machine-runnable hypo-program
 that preserves its semantics.
-The simplest way of thinking of a compiler
-is as an implementation profunctor,
-that takes computations in an abstract category $A$,
-that embodies the programs as specified by the programmer's source code,
-and returns computations in a concrete category $C$,
-that embodies the binary machine code actually runnable by the computer.
+A compiler chooses a concrete program in $C$ for each abstract program
+in $A$ that it accepts. Several machine programs can implement the same
+source program. Each must have the intended meaning.
 
-In our diagrams, we will keep representing the functorial interpretation arrows
-rather than the co-functorial implementation transitions.
-The diagram for this simple way of thinking is therefore as follows:
+Our diagrams draw the interpretation $\Phi$ from $C$ to $A$.
+The compiler goes from $A$ to $C$ by choosing a representative
+in the converse relation $\Inv\Phi$.
 \thfig{\compilationxI}
 
 And the signature would be:
