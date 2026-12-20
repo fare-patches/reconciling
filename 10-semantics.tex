@@ -259,7 +259,7 @@ the names and passwords of users, etc.,
 when some concrete computation might either choose specific values for these parameters
 or merely refine the constraints on them.
 
-% XXXX TODO: does an interpretation make the abstract computation a simulation of the concrete one?
+\TODO{Does an interpretation make the abstract computation a simulation of the concrete one?}
 As for simple simulations, they have limited purpose beside being used
 as half the specification of a bisimulation.
 They do not have to satisfy
@@ -347,8 +347,8 @@ The subset of transitions with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
 without gain (or loss) of information.
 Refinements are then implementations between such systems \cite{Lamport1996}.
-%%% XXXXX TODO: expand on refinements?
-%%% Also https://en.wikipedia.org/wiki/Vienna_Development_Method
+\TODO{Expand on refinements? See also the Vienna Development Method
+(\url{https://en.wikipedia.org/wiki/Vienna_Development_Method}).}
 
 
 \subsection{Partial Order}
@@ -359,7 +359,7 @@ the category is a partial order,
 where $a \leq b$ iff $b$ is a valid future or specialization for $a$.
 This applies for systems where the state is completely internalized within
 the set of states and there is no need to distinguish I/O effects using transitions.
-% TODO cite
+\TODO{Cite a source for modeling states and their possible futures by a partial order.}
 
 
 \subsection{Denotational Semantics}
@@ -475,9 +475,9 @@ of Abstract Interpretation and (Concrete) Implementation.
   and transition, it gives us a \emph{canonical} way (up to isomorphism)
   to implement an abstract computation using a concrete computation.
   In this case the adjoint defines a compiler for the implementation.
-  % TODO (Towers) Specify which adjoint to the interpretation on O is meant
-  % and what ensures that interpreting the compiled program recovers
-  % the given program. An adjunction alone need not give this round trip.
+  \TODO{(Towers) Specify which adjoint to the interpretation on O is meant
+and what ensures that interpreting the compiled program recovers
+the given program. An adjunction alone need not give this round trip.}
 \end{itemize}
 
 
@@ -660,12 +660,13 @@ concerns computational evidence for propositions.
 Our older term “completeness” referred to the ability to implement transitions,
 not the completeness of a lattice, of a category,
 or of an abstract interpretation with respect to a semantics;
-% TODO cite Giacobazzi, Ranzato and Scozzari 2000 for complete abstract interpretations.
 our totality concerns covering abstract states, not the termination of total correctness;
 our observability concerns recovering an abstract meaning,
 not reconstructing a state from outputs as in control theory;
 our liveness concerns runs, not the future reads of variables in a compiler;
 and our convertibility concerns changes of representation,
+
+\TODO{Cite Giacobazzi, Ranzato and Scozzari 2000 for complete abstract interpretations.}
 not equality under reduction as in the lambda calculus.
 
 \section{Definitional Properties}
@@ -686,7 +687,7 @@ on the abstract computation $A$.
 The interpretation $\Phi$ goes by many names in the literature:
 abstraction function~\cite{Hoare1972}, refinement mapping~\cite{Abadi1991},
 retrieve function, or abstraction $\alpha$ of abstract interpretation~\cite{Cousot1977}.
-% TODO cite VDM for retrieve functions.
+\TODO{Cite VDM for retrieve functions.}
 
 In one class of implementations of interest,
 the abstract computation is a modern high-level programming language,
@@ -892,8 +893,8 @@ Requiring only that the witnesses of observation of a same concrete state
 agree on its abstract meaning would still allow duplicate witnesses;
 the embedding excludes them.
 A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
-% TODO compare precisely with the 1999 definition of \cite{Rideau1999}
-% under these hypotheses before claiming equivalence.
+\TODO{Compare these hypotheses with the definition in~\cite{Rideau1999}
+before claiming equivalence.}
 \item
 All the answers computed thanks to the implementation are correct.
 \end{itemize}
@@ -911,12 +912,12 @@ Abstract interpretation and static analysis likewise study interpretation functi
 but for approximating, rather than for implementing, a computation.
 All this justifies our privileging $\Phi$ as the object of interest,
 as far as nice semantics are concerned.
-% TODO: For sound spans S and T over the same A and C, does a span map S → T
-% embed observable states and be fully faithful? Characterize such maps as
-% extensions of the observable domain in C that agree with the interpretation
-% on the old states and transitions, keeping the paths witnessing agreement.
-% Check whether “refinement” fits, with an example where T makes a hidden state
-% observable without changing C or the meaning of any observable transition.
+\TODO{For sound spans S and T over the same A and C, does a span map $S \to T$
+embed observable states and be fully faithful? Characterize such maps as
+extensions of the observable domain in C that agree with the interpretation
+on the old states and transitions, keeping the paths witnessing agreement.
+Check whether “refinement” fits, with an example where T makes a hidden state
+observable without changing C or the meaning of any observable transition.}
 
 Note that by definition of $O$ as a full subcategory,
 	it is given that $j$ be structure-preserving.
@@ -1111,8 +1112,8 @@ such as an interactive debugger, a recording of some past run, a search heuristi
 When the computation is a labelled state transition system,
 strong realizability means that the implementation is a simulation
 (not the interpretation).
-% TODO cite Joyal, Nielsen and Winskel 1996: open maps, functors with a path-lifting
-% property akin to strong realizability.
+\TODO{Cite Joyal, Nielsen and Winskel 1996: open maps, functors with a path-lifting
+property akin to strong realizability.}
 
 Strong Realizability can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
 of \emph{simple} transitions:
@@ -1165,7 +1166,7 @@ But at that point, you are better off requiring from the implementation
 both totality and local totality (see Convertibility below).
 
 
-% TODO cite related work on totality: coverage of compilers, left-total relations.
+\TODO{Cite related work on totality: coverage of compilers, left-total relations.}
 
 \subsubsection{Local Totality}
 
@@ -1289,8 +1290,8 @@ Without upper observability, composition can fail even when both implementations
 since the lower implementation may overshoot to a state that is unobservable above.
 
 
-% TODO related work for weak realizability: we know of no established notion
-% where the caller fixes a direction and the implementation may overshoot.
+\TODO{Discuss related work for weak realizability: we know of no established notion
+where the caller fixes a direction and the implementation may overshoot.}
 
 \subsection{Liveness and its variants}
 \label{ss:Liveness}
@@ -1362,7 +1363,7 @@ and the same computation with several.
 “Progress” in the type soundness theorems of programming languages,
 that a well-typed term is either a value or can take a step,
 is a different notion.
-% TODO cite Wright and Felleisen 1994 for progress and preservation.
+\TODO{Cite Wright and Felleisen 1994 for progress and preservation.}
 
 \subsubsection{Liveness}
 
@@ -1416,11 +1417,12 @@ will be mapped by $\Phi$ to an abstract state that satisfies the predicate).
 
 Classically, liveness is a property of traces,
 that something good eventually happens;
-% TODO cite Lamport 1977 and Alpern and Schneider 1985 for the definition of liveness properties.
 our liveness is instead a property of implementations,
 that progress in the concrete computation implies progress in the abstract computation.
 Trace-based compiler correctness, as in CompCert~\cite{Leroy2009},
 preserves the observable behaviors of whole executions,
+
+\TODO{Cite Lamport 1977 and Alpern and Schneider 1985 for the definition of liveness properties.}
 including divergence, but does not relate their intermediate states.
 
 \subsubsection{Bounded Liveness}
@@ -1429,9 +1431,9 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
-% TODO (Towers) Relate real lengths to Towers.Progress.Measure. ProgressMeasure
-% uses natural numbers, assigns zero to identities and never decreases
-% under extension on either side. Subadditivity alone allows a decrease.
+\TODO{(Towers) Relate real lengths to Towers.Progress.Measure. ProgressMeasure
+uses natural numbers, assigns zero to identities and never decreases
+under extension on either side. Subadditivity alone allows a decrease.}
 For each computation, length is a function from transitions to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
 the composition of two transitions is equal to (respectively no greater than)
@@ -1457,20 +1459,21 @@ choosing for the lower implementation an output length
 that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
 not to the lag from $c_0$ to $c$.
-% TODO (Towers) State the LongEnough hypothesis of boundedLive→live in
-% Towers.Liveness.Bounds.Properties. Positive real steps of lengths
-% 1/2, 1/4, ... can run forever without reaching a threshold of 1.
+\TODO{(Towers) State the LongEnough hypothesis of $\mathit{boundedLive}\to\mathit{live}$ in
+Towers.Liveness.Bounds.Properties. Positive real steps of lengths
+1/2, 1/4, ... can run forever without reaching a threshold of 1.}
 Bounded liveness implies liveness where progressing corresponds to
 a transition having strictly positive length.
 
 
-% TODO cite related work on bounded liveness and real-time bounded response properties.
+\TODO{Cite related work on bounded liveness and real-time bounded response properties.}
 
 \subsubsection{Strong Liveness}
 
-% TODO (Towers) Reconcile atomic runs with StrongTraceLiveness in Towers.Liveness.Trace.
-% A trace may group several progressing steps into one and skip the only
-% safe point. Which boundaries must remain visible?
+\TODO{(Towers) Compare atomic steps with the traces used by StrongTraceLiveness
+in Towers.Liveness.Trace.
+A trace may group several progressing steps into one and skip the only
+safe point. Which boundaries must remain visible?}
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
 actually contains an observable transition the meaning of which is progressing.
@@ -1491,7 +1494,7 @@ and it implies Liveness.
 On the other hand, Strong Liveness will not usually be preserved when considering
 the product of two computations (i.e. running two or more computations in parallel),
 whereas Liveness will.
-% TODO mechanize: preservation of liveness and strong liveness by products.
+\TODO{Mechanize the proofs that products preserve liveness and strong liveness.}
 Strong Liveness will be preserved by parallelism
 if there are no unobservable intermediate states,
 or if all concrete transitions are precisely timed and synchronized
@@ -1502,7 +1505,7 @@ The observable states reached by strong liveness
 are akin to the linearization points of concurrent objects~\cite{Herlihy1990},
 and to the explicit preemption points of the seL4 verified kernel~\cite{Klein2009}:
 designated concrete states at which the abstract state is well defined.
-% TODO compare with fairness conditions.
+\TODO{Compare with fairness conditions.}
 
 \subsubsection{Bounded Strong Liveness}
 
@@ -1521,15 +1524,15 @@ or measuring the length of their composite.
 Since progressing transitions compose,
 a segment may also be presented as a single transition,
 in which case only its two endpoints are candidates for the observation.
-% TODO (Towers) Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
-% The former counts steps. To use measured→counted, show that some fixed
-% number of progressing steps always reaches the required measure.
+\TODO{(Towers) Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
+The former counts steps. To use $\mathit{measured}\to\mathit{counted}$, show that some fixed
+number of progressing steps always reaches the required measure.}
 Bounded Strong Liveness implies Strong Liveness.
 
 
 \subsubsection{(Bounded) Strong Step Preservation}
 \label{ss:Strong Step Preservation}
-% TODO mechanize (Bounded) Strong Step Preservation, its implications and composition.
+\TODO{Mechanize (Bounded) Strong Step Preservation, its implications and composition.}
 
 \bydef{Strong Step Preservation} is a variant of Strong Liveness
 assuming that we have notions of “atomic” computations for $A$ as well as for $C$,
@@ -1552,8 +1555,8 @@ Unlike the other properties of this section, these two have not been mechanized,
 and we have not established under which hypotheses they compose.
 
 
-% TODO related work for (bounded) strong step preservation: lock-step simulation,
-% Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).
+\TODO{Discuss related work for (bounded) strong step preservation: lock-step simulation,
+Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).}
 
 \subsection{Termination Soundness and its variants}
 
@@ -1579,11 +1582,11 @@ A concrete evaluation here is any concrete transition starting from an observabl
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for termination soundness as defined above.
-% TODO (Towers) Rework this contraposition against Towers.Progress.Base.
-% TerminationSoundness covers every prefix, including stuttering ones,
-% and requires a terminal abstract meaning at the endpoint. The proposed
-% condition misses even an unobservable terminal reached from a state
-% whose meaning was already terminal.
+\TODO{(Towers) Rework this contraposition against Towers.Progress.Base.
+TerminationSoundness covers every prefix, including stuttering ones,
+and requires a terminal abstract meaning at the endpoint. The proposed
+condition misses even an unobservable terminal reached from a state
+whose meaning was already terminal.}
 However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
 it says that if there is a progressing abstract transition from the meaning of a concrete state,
 then a progressing concrete transition starting from that state
@@ -1595,8 +1598,8 @@ Instead, we will find variants of termination soundness that do possess simple y
 in our formalism.
 
 
-% TODO related work for termination soundness: termination-preserving
-% and termination-sensitive refinement; preservation of termination in CompCert.
+\TODO{Discuss related work for termination soundness: termination-preserving
+and termination-sensitive refinement; preservation of termination in CompCert.}
 
 \subsubsection{Dead-End Freedom}
 
@@ -1661,7 +1664,7 @@ relative to an abstract computation:
 a concrete computation must never commit to a path that the abstract computation could not complete.
 It is also close to the requirement of branching bisimulation
 that intermediate states preserve the branching potential of the computation~\cite{vanGlabbeek1996}.
-% TODO cite deadlock freedom.
+\TODO{Cite deadlock freedom.}
 
 Termination soundness and dead-end freedom are independent~\cite{Rideau2026Towers}.
 On the one hand, when the abstract state is terminal, dead-end freedom holds vacuously,
@@ -1683,10 +1686,10 @@ which should combine every aspect that the user mandated,
 such as the program itself, logging and accounting.
 Work inserted by a back-computation is then legitimate if relevant to some mandated aspect,
 waste if relevant to none, and theft if relevant to an unauthorized one.
-% TODO formalize relevance: it needs products of computations with shared transitions
-% (pullbacks), which the Agda model does not have yet (it has plain products only),
-% and a model of authority.
-% TODO cite Event-B for relative deadlock freedom, and deadlock freedom in general.
+\TODO{Formalize relevance: it needs products of computations with shared transitions
+(pullbacks), which the Agda model does not have yet (it has plain products only),
+and a model of authority.}
+\TODO{Cite Event-B for relative deadlock freedom, and deadlock freedom in general.}
 
 \subsubsection{Progress Preservation}
 
@@ -1705,9 +1708,9 @@ that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
-% TODO (Towers) Compare with Towers.Realizability.Base. Matching the target alone
-% can select a different transition with different effects. Strong Realizability
-% also lifts the requested transition and covers non-progressing requests.
+\TODO{(Towers) Compare with Towers.Realizability.Base. Matching the target alone
+can select a different transition with different effects. Strong Realizability
+also lifts the requested transition and covers non-progressing requests.}
 If you want to force $a'$ to be the same as $a''$, then it's strong realizability;
 however, strong realizability and progress preservation have a very different computational content:
 with progress preservation, the evaluation is driven by the concrete implementation,
@@ -1736,8 +1739,8 @@ the lower implementation also preserves progress, choosing $b'$;
 yet the composite makes no progress in $A$.
 
 Either of two hypotheses suffices for composition.
-% TODO (Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
-% The chosen lift of a progressing transition must itself make progress.
+\TODO{(Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
+The chosen lift of a progressing transition must itself make progress.}
 One is that the lower implementation is strongly realizable for progressing transitions:
 it then realizes exactly the transition chosen by the upper implementation.
 The other is that the upper implementation also reflects progress,
@@ -1751,7 +1754,7 @@ then lifts to the upper implementation
 and its meaning makes progress.
 
 
-% TODO related work for progress preservation.
+\TODO{Discuss related work for progress preservation.}
 
 \subsection{Observability}
 \label{ss:Observability}
@@ -1774,7 +1777,7 @@ In temporal logic, the property that some predicate remains reachable
 from every reachable state is written $\mathbf{AG}\,\mathbf{EF}\,p$ in CTL;
 Petri nets call home spaces the sets of markings reachable from every reachable marking;
 and games on graphs study reachability objectives that a player can enforce.
-% TODO cite CTL (Clarke, Emerson), home spaces in Petri nets, and reachability games.
+\TODO{Cite CTL (Clarke, Emerson), home spaces in Petri nets, and reachability games.}
 Observability is related to these reachability properties,
 but is relative to an implementation:
 the observable states are those of the concrete computation that have an abstract meaning,
@@ -1912,7 +1915,7 @@ Observability abstracts the common property
 that all these mechanisms establish for specific implementations.
 The word has an unrelated meaning in control theory,
 where a system is observable if its internal state can be reconstructed from its outputs.
-% TODO cite Kalman for observability in control theory.
+\TODO{Cite Kalman for observability in control theory.}
 
 \subsubsection{Observability for correct programs}
 
@@ -1958,8 +1961,8 @@ and that for implementing the recovery suffix of the upper implementation.
 Concurrent garbage collection is a case in point (see section~\ref{ss:Garbage Collection}).
 
 
-% TODO related work for bounded observability: interrupt and preemption latency,
-% bounded time to safe points in real-time garbage collectors.
+\TODO{Discuss related work for bounded observability: interrupt and preemption latency,
+bounded time to safe points in real-time garbage collectors.}
 
 \subsubsection{Deterministic Observability}
 
@@ -1995,12 +1998,12 @@ Thus the interpretation obtained by recovery agrees with $\phi$ on $O$
 and extends it, up to the chosen equivalence,
 to every concrete state reachable from $O$.
 This extension resembles a refinement mapping~\cite{Abadi1991}.
-% TODO establish this correspondence formally.
+\TODO{Establish this correspondence formally.}
 
 \subsection{Contrasting Observability with Other Properties}
 
-% TODO (Towers) Revisit which legs these properties depend on.
-% Soundness concerns j, and liveness also tests progress in A via the other leg.
+\TODO{(Towers) Revisit which legs these properties depend on.
+Soundness concerns j, and liveness also tests progress in A via the other leg.}
 Some previous properties, like soundness and strong realizability,
 only involved observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
@@ -2032,7 +2035,7 @@ that involves the very essence of what to implement is about.
 It was the main contribution of our 1999 article\cite{Rideau1999}.
 
 
-%% TODO: maybe make this section its own chapter???
+\TODO{Should the section on combining implementations become a chapter of its own?}
 \section{Combining Implementations}
 
 Implementations being the morphisms of a Category (see \ref{ss:Computations as Categories}),
@@ -2291,10 +2294,10 @@ has real-time behavior during normal use as modeled by $C'$ having real-time liv
 but not in the general case exceptional situations may arise
 (e.g. packet drop, disconnection, power loss, etc.)
 such that $C$ as a whole does not have that property.
-% TODO:
-% This particular situation may be used to model Fault Tolerance
-% (see section \ref{ss:Fault Tolerance});
-% but many other situations can be described thanks to inclusion of implementations.
+\TODO{Explain how this example can model fault tolerance. Link to the section
+on fault tolerance once it exists. Give other applications of inclusion
+of implementations.}
+% Proposed label: ss:Fault Tolerance
 
 
 \subsubsection{Selection}
@@ -2414,8 +2417,8 @@ and other transitions within, between or across implementations.
 An internal metaprogram would do as much, but the transitions would be internal
 without involving externally observable input or output.
 
-% \TODOcite{IntentionalProgramming ???}
-% TODO: reference future chapter where we will use them a lot.
+\TODO{Check whether to cite Intentional Programming here.}
+\TODO{Point to the later chapter that uses runtime metaprograms.}
 
 
 \subsection{Concurrency}
@@ -2590,6 +2593,6 @@ which we have no reason to expect. With spans we can state and
 prove the symmetric properties once, and carry the asymmetric
 requirement separately as soundness wherever we need it.}
 
-% TODO (Towers) Develop excursions and their composition, explain what
-% permits resumption after observation, and compare the exact and skew
-% composition laws. Give an example with no common safe point.
+\TODO{(Towers) Develop excursions and their composition, explain what
+permits resumption after observation, and compare the exact and skew
+composition laws. Give an example with no common safe point.}
