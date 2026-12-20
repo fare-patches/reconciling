@@ -772,39 +772,39 @@ And:
   &implement-∙ : &Abstract.State ⇢ &Concrete.State
 \end{agda}
 
-\subsection{Completeness Protocol}
+\subsection{Strong Realizability Protocol}
 
-Now recall the diagram for completeness:
-\thfig{\completeness}
+Now recall the diagram for strong realizability:
+\thfig{\strongRealizability}
 
-The specification for completeness is that
+The specification for strong realizability is that
 given what's in black, i.e. a concrete state $c$ that interprets into abstract state $a$,
 and an abstract transition $f$ from $a$ to some $a'$,
 we can deduce what's in blue, i.e. a concrete transition $g$ from $c$ to some state $c'$,
 with the constraint that $f = \Phi(g)$.
-In other words, we have total function \Qt{completeAll} from
+In other words, we have total function \Qt{stronglyRealizeAll} from
 \Qt{Concrete.State} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
 
 \begin{agda}
-  completeAll :
+  stronglyRealizeAll :
     ∀ (c : Concrete.State) {a a' : Abstract.State}
       {c interpret.↦ a} (a Abstract.⇒ a') →
       ∃ (λ {c' : Concrete.State} → (c Concrete.⇒ c'))
-  completeAllInterprets :
+  stronglyRealizeAllInterprets :
     ∀ (c c' : Concrete.State) {a a' : Abstract.State}
       {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f completeAll.⤇ g) → (g interpret.⤇ f)
+      (f stronglyRealizeAll.⤇ g) → (g interpret.⤇ f)
 \end{agda}
 
 Omitting proofs and implicit arguments that can be deduced from the explicit ones,
 it can be extracted more simply as:
 
 \begin{agda}
-  &completeAll : &Concrete.State → &Abstract.Transition → &Concrete.Transition
+  &stronglyRealizeAll : &Concrete.State → &Abstract.Transition → &Concrete.Transition
 \end{agda}
 
 
-But as with totality, this suggests that even without completeness,
+But as with totality, this suggests that even without strong realizability,
 you probably want a partial function:
 
 \begin{agda}
@@ -868,12 +868,12 @@ that we'll omit.
     &Concrete.State → &Concrete.State → &Abstract.Transition → &Concrete.Transition
 \end{agda}
 
-We now see how we could deduce Completeness from Totality and Local Totality.
+We now see how we could deduce Strong Realizability from Totality and Local Totality.
 The computational content of it would be equivalent
-to defining \Qt{\&completeAll} as follows:
+to defining \Qt{\&stronglyRealizeAll} as follows:
 
 \begin{agda}
-  &completeAll c f =
+  &stronglyRealizeAll c f =
     let c' = &splitTotal (&codomain f) in &splitLocallyTotal c c' f
 \end{agda}
 
@@ -882,10 +882,10 @@ non-deterministic choices in implementation,
 this will be very inefficient when the choices made
 for \Qt{c' = (\&splitTotal (\&codomain f))}
 don't match those made for \Qt{c},
-whereas an efficient implementation of \Qt{\&completeAll}
+whereas an efficient implementation of \Qt{\&stronglyRealizeAll}
 could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
 determine the choices made in \Qt{c'}.
-Implementing Completeness via Totality and Local Totality is over-constraining \Qt{c'}
+Implementing Strong Realizability via Totality and Local Totality is over-constraining \Qt{c'}
 without taking into account the information in \Qt{c} and \Qt{f};
 and \Qt{\&splitTotal} can be much more expensive than implementing \Qt{f}
 by following steps from a previously computed implementation \Qt{c}.
@@ -900,8 +900,8 @@ Given two concrete representations \Qt{c} and \Qt{c'} of a same abstract state,
 \Qt{\&convertible c c'} returns a concrete transition from \Qt{c} to \Qt{c'}
 the meaning of which is the identity.
 Conversely, \Qt{\&splitLocallyTotal c c' f} can be defined as
-\Qt{\&convertible (\&codomain g) c' \&Concrete.∘ g} where \Qt{g = \&completeAll c f}:
-an efficient implementation completes first, and converts only when
+\Qt{\&convertible (\&codomain g) c' \&Concrete.∘ g} where \Qt{g = \&stronglyRealizeAll c f}:
+an efficient implementation realizes the requested transition first, and converts only when
 a specific representative is actually needed.
 
 
@@ -1186,8 +1186,8 @@ all the nice properties we may require from an implementation,
 it appears they constitute a protocol for Abstractive Reflection
 (see section \ref{s:Three Axes of Reflection}).
 
-Indeed, underlying Totality and Completeness,
-or even partiality and incompleteness, is an implementation protocol:
+Indeed, underlying Totality and Strong Realizability,
+or even partiality and failure of strong realizability, is an implementation protocol:
 specifications for choosing concrete representatives and transitions with \Qt{implement}
 and its extraction as functions \Qt{\&implement.∙} and \Qt{\&implement.⇒}.
 And underlying Soundness, combined with Observability,
@@ -1214,7 +1214,7 @@ from the concrete ones:
   &Abstract.&perform.⇒ : &Abstract.Transition → MachineState ⇢ MachineState
   &Abstract.&perform.⇒ f s =
     let c = (&Concrete.&simulate.∙ s) in
-      &Concrete.&perform.⇒ (&completeAll c f) s
+      &Concrete.&perform.⇒ (&stronglyRealizeAll c f) s
 
   &Abstract.&simulate.∙ : MachineState → &Abstract.State
   &Abstract.&simulate.∙ s = &interpret.∙ (&Concrete.&simulate.∙ s)

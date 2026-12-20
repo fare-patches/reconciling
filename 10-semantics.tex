@@ -277,7 +277,10 @@ for simulations, and generally do not, for an implementation is allowed
 to optimize away and skip intermediate abstract states.
 The property of an implementation that guarantees simulation
 in the sense of labelled transition systems,
-we dubbed Completeness (see subsection \ref{ss:Completeness}).
+we call Strong Realizability (see subsection~\ref{ss:Realizability}).%
+\footnote{Versions of this thesis before 2026 used “completeness”
+for what we now call “strong realizability” and “weak completeness”
+for what we now call “weak realizability”.}
 
 In our categorical setting, labels can be expressed as
 a \bydef{labelling} functor from the category $S$ to a monoid $\Lambda$ of labels.
@@ -652,7 +655,9 @@ one where the implementation supplies a choice of witness,
 and one where existence is merely asserted separately for each request.
 Several of our names also have other meanings in the literature.
 Our soundness is not type soundness, which includes progress;
-our completeness concerns implementing transitions,
+our realizability concerns implementing transitions, whereas logical realizability
+concerns computational evidence for propositions.
+Our older term “completeness” referred to the ability to implement transitions,
 not the completeness of a lattice, of a category,
 or of an abstract interpretation with respect to a semantics;
 % TODO cite Giacobazzi, Ranzato and Scozzari 2000 for complete abstract interpretations.
@@ -985,7 +990,7 @@ We study several properties that may or may not be interesting
 for an implementation to have.
 
 Some of these properties are pretty obvious and well-known:
-\bydef{completeness} and its many variants are properties that tell
+\bydef{realizability} and its many variants are properties that tell
 how closely you can go from the abstract computation
 to the concrete computation;
 \bydef{liveness} and its many variants are properties that tell
@@ -1038,12 +1043,12 @@ an implementation $\Inv\Phi$
 		and an interpretation function $\phi: O \longrightarrow A$.
 
 
-\subsection{Completeness and its variants}
-\label{ss:Completeness}
+\subsection{Realizability and its variants}
+\label{ss:Realizability}
 
 \subsubsection{A family of properties}
 
-Completeness and its variants form family of properties
+Realizability and its variants form a family of properties
 that one may desire in an implementation, that follow the general pattern:
 “if you can do \emph{something} in the abstract computation,
 then you can the \emph{same} something in the concrete computation”.
@@ -1081,11 +1086,11 @@ from one infinite computation to another,
 and all implementations below are total from on finite computation to another.
 Totality failures have been contained, if not eliminated.
 
-\subsubsection{Completeness}
+\subsubsection{Strong Realizability}
 
-The following version of this property, we'll call \bydef{completeness},
-as defined by the following diagram:
-\thfig{\completeness}
+We call the following property \bydef{Strong Realizability},
+illustrated by the following diagram.
+\thfig{\strongRealizability}
 
 Informally, if you currently start from a concrete computation state $c$
 that is observable and has meaning $a$, and if you consider a transition
@@ -1096,7 +1101,7 @@ and a transition from $c$ to $c'$ in the concrete computation $C$
 (the side-effects of which map into the side-effects
 of the previous abstract transition).
 
-Completeness could also be glossed as \emph{controllability}:
+Strong Realizability could also be glossed as \emph{controllability}:
 it is useful when you want to manually control
 how and how much a computation progresses,
 and what choices it takes along the way (if evaluation isn't deterministic).
@@ -1104,26 +1109,26 @@ This is important when the computation is controlled by some outside system,
 such as an interactive debugger, a recording of some past run, a search heuristic, etc.
 
 When the computation is a labelled state transition system,
-completeness means that the implementation is a simulation
+strong realizability means that the implementation is a simulation
 (not the interpretation).
 % TODO cite Joyal, Nielsen and Winskel 1996: open maps, functors with a path-lifting
-% property akin to completeness.
+% property akin to strong realizability.
 
-Completeness can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
+Strong Realizability can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
 of \emph{simple} transitions:
 every simple abstract transition from the meaning of $c$
 must be implemented by a simple concrete transition from $c$.
-This is how completeness is used together with observability below,
+This is how strong realizability is used together with observability below,
 and how it is stated in our mechanization~\cite{Rideau2026Towers}.
-The property defined by the diagram above, \emph{completeness for all transitions},
+The property defined by the diagram above, \emph{strong realizability for all transitions},
 is the case where every transition counts as simple;
 for given simplicity tests, the two are incomparable:
-completeness for all transitions may implement a simple abstract transition
+strong realizability for all transitions may implement a simple abstract transition
 by an arbitrarily expensive concrete one,
-and completeness for simple transitions says nothing of other abstract transitions.
+and strong realizability for simple transitions says nothing of other abstract transitions.
 
 
-Completeness is a categorical, effectful formulation
+Strong Realizability is a categorical, effectful formulation
 of a forward simulation of $A$ by $C$, in the sense of Milner~\cite{Milner1971},
 as used for instance in the verified compiler CompCert~\cite{Leroy2009},
 with two differences:
@@ -1196,11 +1201,11 @@ such as performed by a moving garbage collector, a re-optimization or a deoptimi
 or by a runtime that prepares a computation for migration.
 
 Given totality, local totality is equivalent to
-completeness together with convertibility~\cite{Rideau2026Towers}.
+strong realizability together with convertibility~\cite{Rideau2026Towers}.
 Indeed, local totality applied to an identity transition is convertibility,
-and applied to a representative chosen by totality yields completeness;
+and applied to a representative chosen by totality yields strong realizability;
 conversely, to implement an abstract transition between two given representatives,
-first use completeness to implement it from the source representative,
+first use strong realizability to implement it from the source representative,
 then convert the representative it reaches into the given target representative.
 This equivalence holds both when the implementation supplies a choice of witnesses,
 and when existence is only asserted separately for each request.
@@ -1209,7 +1214,7 @@ and does not identify the algorithms that discharge them;
 nor need a conversion from $c$ to $c'$ and one from $c'$ to $c$ be inverses of each other.
 
 The conjunction of totality and local totality was called \emph{strong completeness}
-in earlier drafts, and it does imply completeness:
+in earlier drafts, and it does imply strong realizability:
 given $a$, $c$, $a'$, use totality to deduce $c'$,
 then local totality to deduce the transition from $c$ to $c'$.
 But total and locally total is not enough for an implementation to be practical.
@@ -1219,9 +1224,9 @@ undoing any choice embedded in $c$ to instead implement the choices embedded in 
 this cost is precisely that of convertibility.
 Nothing bounds that cost: an abstract transition with a simple implementation
 may thus be implemented by an arbitrarily expensive concrete transition.
-Completeness instead lets the implementation choose $c'$
+Strong Realizability instead lets the implementation choose $c'$
 according to the choices embedded in $c$ and in the transition being implemented,
-and if needed, completeness can require that simple abstract transitions
+and if needed, strong realizability can require that simple abstract transitions
 be implemented by simple concrete transitions;
 neither totality nor convertibility provides such a guarantee.
 Convertibility should therefore be required, and used, only where
@@ -1240,11 +1245,27 @@ is another instance.
 Those works establish such conversions for specific pairs of implementations,
 whereas convertibility states the property for any implementation.
 
-\subsubsection{Prefix Completeness}
-\label{sss:Prefix Completeness}
+\subsubsection{Realizability}
+\label{sss:Realizability}
 
-\bydef{Prefix Completeness} (called \emph{weak completeness} in earlier drafts)
-is a weaker variant of completeness
+Suppose a debugger is asked to execute one assignment.
+It may have to finish the enclosing statement before it can stop.
+Which further transitions may it take? We might allow it to update
+a temporary variable, yet forbid it to perform another output operation.
+
+For \bydef{Realizability}, given a representative of $a$ and a requested
+abstract transition $h : a \longrightarrow a'$, we must be able to run
+the concrete computation from that representative so that the run
+has abstract meaning $k \circ h$, where $k$ is a simple abstract transition.
+The simplicity test here applies to the overshoot $k$.
+If only identities are allowed, we recover Strong Realizability
+for all transitions. If every overshoot is allowed, we obtain the following variant.
+
+\subsubsection{Weak Realizability}
+\label{sss:Weak Realizability}
+
+\bydef{Weak Realizability} (also called \emph{prefix completeness} in an earlier draft)
+is a weaker variant of strong realizability
 whereby the abstract user can specify an abstract transition as a “direction” in which to compute,
 and the concrete computation must be able to compute “in that direction”,
 but need not stop exactly at the tip of that transition:
@@ -1252,23 +1273,23 @@ instead the concrete computation may go “past” this tip as it keeps computin
 and only stop some time after,
 by an overshoot that is not otherwise constrained.
 The corresponding diagram is as follows:
-\thfig{\prefixCompleteness}
+\thfig{\weakRealizability}
 
 The abstract request is a prefix of what the concrete computation achieves.
-Prefix completeness composes when both implementations are prefix complete,
+Weak realizability composes when both implementations are weakly realizable,
 the upper implementation is observable,
-and the lower implementation is complete for the simple transitions
+and the lower implementation is strongly realizable for the simple transitions
 by which the upper implementation recovers an observation:
 the lower overshoot is brought back to an upper observable state,
 and the requested prefix survives in the composite:
-\thfig{\prefixCompletenessComposition}
+\thfig{\weakRealizabilityComposition}
 Only the recovery suffix from $m''$ to $m'''$ needs to be simple;
 neither overshoot does.
 Without upper observability, composition can fail even when both implementations are total,
 since the lower implementation may overshoot to a state that is unobservable above.
 
 
-% TODO related work for prefix completeness: we know of no established notion
+% TODO related work for weak realizability: we know of no established notion
 % where the caller fixes a direction and the implementation may overshoot.
 
 \subsection{Liveness and its variants}
@@ -1518,7 +1539,7 @@ Atomicity is required of the abstract transition only:
 the concrete computation may take several atomic steps to implement it.
 This is not lock-step simulation, which, as in CompCert~\cite{Leroy2009},
 would require atomicity on both sides, one concrete step for each abstract step.
-Nor is it step completeness, whereby each designated abstract step
+Nor is it strong step realizability, whereby each designated abstract step
 is implemented by a concrete transition of arbitrary length,
 from a given representative~\cite{Rideau2026Towers}.
 Strong Step Preservation implies Strong Liveness.
@@ -1684,17 +1705,17 @@ that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
-% TODO (Towers) Compare with Towers.Completeness.Base. Matching the target alone
-% can select a different transition with different effects. Completeness
+% TODO (Towers) Compare with Towers.Realizability.Base. Matching the target alone
+% can select a different transition with different effects. Strong Realizability
 % also lifts the requested transition and covers non-progressing requests.
-If you want to force $a'$ to be the same as $a''$, then it's completeness;
-however, completeness and progress preservation have a very different computational content:
+If you want to force $a'$ to be the same as $a''$, then it's strong realizability;
+however, strong realizability and progress preservation have a very different computational content:
 with progress preservation, the evaluation is driven by the concrete implementation,
 which is the whole point of an implementation indeed;
-by contrast, with completeness, the evaluation is driven by the abstract implementation,
+by contrast, with strong realizability, the evaluation is driven by the abstract implementation,
 which as a regular evaluation strategy would defeat the purpose of implementation.
 However, if $A$ is (a) deterministic and sequential or at least (b) confluent,
-then indeed the difference between completeness and progress preservation is minor,
+then indeed the difference between strong realizability and progress preservation is minor,
 since in a way, there is no real choice left to the implementation
 on where to take the computation.
 
@@ -1717,7 +1738,7 @@ yet the composite makes no progress in $A$.
 Either of two hypotheses suffices for composition.
 % TODO (Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
 % The chosen lift of a progressing transition must itself make progress.
-One is that the lower implementation is complete for progressing transitions:
+One is that the lower implementation is strongly realizable for progressing transitions:
 it then realizes exactly the transition chosen by the upper implementation.
 The other is that the upper implementation also reflects progress,
 every progressing transition of $C$ between observable states
@@ -1758,7 +1779,7 @@ Observability is related to these reachability properties,
 but is relative to an implementation:
 the observable states are those of the concrete computation that have an abstract meaning,
 they must be reached through simple transitions, possibly at bounded cost,
-and observability composes together with completeness.
+and observability composes together with strong realizability.
 We are not aware of any general variant of this property so defined
 having been studied in the past,
 and believe we discovered its importance in our 1999 article
@@ -1803,8 +1824,8 @@ That is, if a concrete computation starting from a stable state $c$
 has reached an intermediate state $c'$,
 then it must be possible to stabilize the computation from $c'$
 to a further observable state $c''$ by computing in $C$ without making progress.
-Compare the diagram for Prefix Completeness
-(see subsubsection~\ref{sss:Prefix Completeness}).
+Compare the diagram for Weak Realizability
+(see subsubsection~\ref{sss:Weak Realizability}).
 The roles of abstract and concrete transitions are exchanged,
 with a simplicity requirement on the concrete suffix here.
 The full embedding is still $j$ into $C$.
@@ -1852,11 +1873,11 @@ and so we do not satisfy the condition for an observable implementation of $P$ w
 
 Now, if the notions of progress for $A$ and $C$ are such that
 $\Psi$ induces an implementation of $A^s$ with $C^s$
-that is complete (see above subsection \ref{ss:Completeness}),
+that is strongly realizable (see above subsection \ref{ss:Realizability}),
 then we can compose the observability to get $a'''$ and $p'''$ as previously,
-and use completeness to deduce a $c'''$ from $a'''$, thus fulfilling the requirements.
+and use strong realizability to deduce a $c'''$ from $a'''$, thus fulfilling the requirements.
 Given suitable subsets $A^s$ of $A$ and $C^s$ of $C$,
-the combination of observability and completeness is therefore composable:
+the combination of observability and strong realizability is therefore composable:
 \thfig{\observabilityxIII}
 The concrete recovery of the composite thus consists of two parts:
 the recovery of the lower implementation, from $c'$ to its next observable state,
@@ -1930,7 +1951,7 @@ some maximum pre-allocated amount of resources.
 Bounded observability is important for real-time applications,
 particularly in presence of global synchronization of concurrent threads.
 When the length of concrete transitions is subadditive,
-bounded observability composes together with completeness,
+bounded observability composes together with strong realizability,
 the budget of the composite being the sum of two distinct budgets:
 that of the lower implementation for its own recovery,
 and that for implementing the recovery suffix of the upper implementation.
@@ -1978,7 +1999,9 @@ This extension resembles a refinement mapping~\cite{Abadi1991}.
 
 \subsection{Contrasting Observability with Other Properties}
 
-Some previous properties, like soundness and completeness,
+% TODO (Towers) Revisit which legs these properties depend on.
+% Soundness concerns j, and liveness also tests progress in A via the other leg.
+Some previous properties, like soundness and strong realizability,
 only involved observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
 notwithstanding any relationship between $C$ and $O$;
@@ -1988,7 +2011,7 @@ relative properties of $O$ and $C$,
 notwithstanding any relationship between $O$ and $A$;
 they were property of $j$ alone, independently of $\phi$.
 
-Also note the temporal dissymmetry of Observability, Liveness or Completeness,
+Also note the temporal dissymmetry of Observability, Liveness or Strong Realizability,
 whereas e.g. Soundness and Local Totality were symmetric with respect
 to the direction of transitions.
 The notion of implementation is meant to formalize
@@ -2114,7 +2137,7 @@ the reasoning should be trivial for most pairs of pass and property
 will an according property require non-trivial analysis,
 at which point the decomposition will hopefully keep that analysis relatively simple.
 Often, it may happen that all passes but one satisfy a property
-(for instance, completeness or totality may fail at a pass mapping object graphs to memory,
+(for instance, strong realizability or totality may fail at a pass mapping object graphs to memory,
 due to out-of-memory error);
 but then, at least failures to satisfy the property has been narrowed down to one cause
 with a well-identified failure mode, and if that particular failure isn't observed,
@@ -2196,8 +2219,8 @@ can't or shouldn't provide such a useful property:
 it might still be relied upon by users to provide some weaker overall property,
 and it might still be useful to have these properties,
 even at the level of abstraction of $C$ only rather than $A$.
-For instance, $\Phi$ might not be total nor complete,
-but you might still want $\Psi$ to be total or complete,
+For instance, $\Phi$ might not be total nor strongly realizable,
+but you might still want $\Psi$ to be total or strongly realizable,
 to not add new unwanted and unhandled failure modes.
 Or, $\Phi$ might not have real-time liveness in general,
 but fragments of it may have it, and having $\Psi$ provide it
@@ -2250,7 +2273,7 @@ A particular use of inclusion is to allow “administrative” rewrites
 between equivalent states, that do not usually happen during normal execution,
 but may be forced from an outside controller
 (see \ref{s:Every Tower has its Controller})
-e.g. to achieve completeness.
+e.g. to achieve strong realizability.
 Thus for instance, in a non-deterministic program,
 the implementation left to run without intervention would follow
 some heuristic for choosing the execution path, and that would be $C'$,
@@ -2375,7 +2398,7 @@ determine the strategy according to which to resolve some non-deterministic choi
 maybe make it go back in time and follow different choices.
 It may also contain or use additional transitions,
 corresponding to the computational content of
-observability, completeness, liveness, etc.:
+observability, strong realizability, liveness, etc.:
 all of these transformations trivially preserve the computation's semantics.
 However, the metaprogram may not modify the computation,
 otherwise it's not a correct implementation of the computation anymore
@@ -2518,3 +2541,27 @@ while implementing that more abstract system.
 For efficiency, the kernel may then be able to use as
 weak an observability property as required by the considered abstract operation,
 but no weaker.
+
+
+\section{Skew Implementations}
+\label{s:Skew Implementations}
+
+Where we can observe the abstract computation and where we can resume
+the concrete computation need not coincide.
+For instance, a debugger may read a bytecode state from the machine
+halfway through a source statement. A bytecode interpreter can finish
+the statement before reporting the source state. To resume on the machine,
+it may have to advance to yet another bytecode boundary.
+
+A \bydef{Skew Implementation}~\cite{Rideau2026Towers} therefore uses two spans,
+$C \leftarrow O \rightarrow A$ for observation and
+$A \leftarrow R \rightarrow C$ for realization.
+An aligned implementation uses the same span in opposite directions.
+When composing layers, we record the intervening transition in the middle
+computation, called the \emph{lag}, instead of requiring the two states
+to coincide. This gives a comma category in each direction.
+We may put separate bounds on the two lags.
+
+% TODO (Towers) Develop excursions and their composition, explain what
+% permits resumption after observation, and compare the exact and skew
+% composition laws. Give an example with no common safe point.

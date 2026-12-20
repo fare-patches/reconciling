@@ -1902,7 +1902,7 @@ at least, not until you reach the actual end-user interaction.
 A complete solution therefore necessarily uses the entire first-class implementation protocol,
 including observability to synchronize to safe-point,
 interpretation to extract higher-level state,
-and completeness to carry the high-level synchronization back down to the low-level.
+and strong realizability to carry the high-level synchronization back down to the low-level.
 Only this full protocol can ``lift'' the notion of safe point,
 so that a higher-level safe point may be recovered from a lower-level safe point,
 and so that threads may be safely killed.

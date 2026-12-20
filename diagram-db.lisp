@@ -174,7 +174,7 @@
   (ar :type :af :from 2 :to 1 :catlabel "\\phi")
   (ar :type :afi :from 2 :to 3 :catlabel "j")
   (ar :type :cpaf :from 3 :to 1 :catlabel "\\Phi"))
- (completeness
+ (strong-realizability
   (node 1 :label "a")
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :type :c :x 2 :y 2)
@@ -203,7 +203,7 @@
   (ar :type :paf :from 2 :to 1 :catlabel "\\Phi")
   (ar :type :paf :from 3 :to 1 :catlabel "\\Phi")
   (ar :type :c :from 2 :to 3 :catlabel "C"))
- (step-completeness
+ (strong-step-realizability
   (node 1 :label "a")
   (node 2 :label "c" :y 2)
   (node 3 :label "c'" :type :c :x 2 :y 2)
@@ -212,7 +212,7 @@
   (ar :type :c :from 2 :to 3 :catlabel "C")
   (ar :type :cpaf :from 3 :to 4 :catlabel "\\Phi")
   (ar :type nil :from 1 :to 4 :catlabel "A_1"))
- (prefix-completeness
+ (weak-realizability
   (node 1 :label "a" :x 0 :y 0)
   (node 2 :label "c" :y 1.2)
   (node 3 :label "a'" :y 0)
@@ -321,11 +321,11 @@
   (ar :type :c :from 1 :to 8 :catlabel "P")
   (ar :type :c :from 5 :to 9 :catlabel "C^s")
   (ar :type :cpaf :from 9 :to 7 :catlabel "\\Psi"))
- (prefix-completeness-composition
-  ;; Upper prefix completeness realizes the request a -> a' in M,
-  ;; lower prefix completeness realizes that in C but overshoots to m'',
+ (weak-realizability-composition
+  ;; Upper weak realizability realizes the request a -> a' in M,
+  ;; lower weak realizability realizes that in C but overshoots to m'',
   ;; upper observability recovers m'' -> m''' (simple),
-  ;; lower completeness realizes that suffix exactly.
+  ;; lower strong realizability realizes that suffix exactly.
   ;; The request a -> a' stays a prefix of a -> a'''.
   (node 1 :label "a" :x 1 :y 0)
   (node 2 :label "a'" :x 2.4 :y 0)

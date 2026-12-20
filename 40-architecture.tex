@@ -123,7 +123,7 @@ or more concrete implementations.
 And each level transition in this structure is
 an interpretation or implementation (depending on the direction it's taken)
 that annotated with its own properties and the computational content thereof
-(e.g. totality, completeness, liveness, observability, etc.).
+(e.g. totality, strong realizability, liveness, observability, etc.).
 
 These abilities and their applications have been described in previous chapters;
 the following chapters will explain how they may affect software architecture.
@@ -365,7 +365,7 @@ where the interactions between actors can be ruled by elaborate contracts.
 In a reflective interactive system,
 each and every implementation layer of the semantic tower of every computation
 must expose a reflective interface, constituted by the computational content
-of suitable variants of completeness, liveness, observability, etc.
+of suitable variants of strong realizability, liveness, observability, etc.
 Thus, every programming language, every virtual machine,
 every translation layer, every macro-expansion pass,
 must enable developers who use it to prove these properties,

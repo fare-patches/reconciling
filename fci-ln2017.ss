@@ -422,7 +422,7 @@ static analysis, type systems and abstract interpretation, that do.
 
 (xlide
  #:title "Completeness"
- @fig[completeness]
+ @fig[strong-realizability]
  (comment "
 "))
 
@@ -571,7 +571,7 @@ class (Cat s) ⇒ OpSem s where
 
 (xlide
  #:title "Protocol: Completeness"
- @fig[completeness]
+ @fig[strong-realizability]
  ~
  @code[implementArr :: c ⟶ (Arr a) ⤏ (Arr c)]
  (comment "

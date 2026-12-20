@@ -259,7 +259,7 @@ but not to abstract semantics.
 
 (xlide
  #:title "Completeness"
- @fig[completeness]
+ @fig[strong-realizability]
  (comment "
 "))
 
@@ -364,7 +364,7 @@ class (Cat s) ⇒ OpSem s where
 
 (xlide
  #:title "Protocol: Completeness"
- @fig[completeness]
+ @fig[strong-realizability]
  ~
  @code[step :: c ⟶ (Arr a) ⤏ (Arr c)]
  (comment "
