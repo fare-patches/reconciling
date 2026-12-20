@@ -1119,8 +1119,15 @@ that is the composition of a stuttering transition \Qt{g} with \Qt{f}.
 
 There again, Observability has many variants,
 such as Observability for correct programs,
-Bounded Observability, or Strong Observability.
-Formalizing them logically will require a lot of additional formalism,
+Bounded Observability, or Deterministic Observability
+(see subsection~\ref{ss:Observability}).
+Deterministic Observability leaves the protocol signature unchanged.
+It requires that whichever simple recovery \Qt{\&observable} chooses,
+all simple recoveries from the same reachable state to observable states
+agree on the abstract meaning of their destinations,
+up to the chosen equivalence.
+
+Formalizing these variants logically will require a lot of additional formalism,
 such as a definition of correct program,
 or a notion of length for concrete computations,
 and some specific notion of progress

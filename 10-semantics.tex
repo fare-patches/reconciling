@@ -1904,48 +1904,40 @@ Concurrent garbage collection is a case in point (see section~\ref{ss:Garbage Co
 % TODO related work for bounded observability: interrupt and preemption latency,
 % bounded time to safe points in real-time garbage collectors.
 
-\subsubsection{Strong Observability}
+\subsubsection{Deterministic Observability}
 
-\bydef{Strong Observability} is a variant whereby up to we can associate
-to every state in $C$ a unique “closest” state in $A$.
-Essentially, $\Phi$ can be extended into a total function such that
-every state in $C$ is observable,
- e.g. by always forcing the evaluation to continue to the next “safe point”.
+Suppose we interrupt a computation in the middle of an operation.
+We might reach a safe point either by finishing the operation
+or by restoring the state from which it can be restarted.
+If both recoveries are simple, do they give the same abstract state?
+\bydef{Deterministic Observability} requires that they do,
+up to the chosen equivalence on abstract states.
+What must be deterministic is the meaning we report.
+How we get to a safe point may well be non-deterministic.
 
-Strong Observability is a simple and cheap property to require
-from a sequential (single-threaded) implementation
+More formally, for each state $c$ of $C$ reachable from $O$,
+consider all the simple transitions in $C^s$ from $c$ to an observable state.
+Each such transition yields an \emph{interpretation} of $c$,
+namely the abstract meaning of its destination.
+Observability ensures that this set of interpretations is non-empty.
+Deterministic Observability further requires that any two of them agree,
+either exactly or, for instance, up to equivalence by reduction in $A^s$.
+
+This property is often cheap to achieve in a sequential implementation
 of a deterministic programming language.
-But Strong Observability can be quite complex and expensive to achieve
-in a non-deterministic, concurrent and distributed system,
-where the branching structure of evaluation choices may be richer
-in the concrete computation than in the observable subset of the abstract computation it implements
---- which itself may be poorer than the branching structure of choices
-in the complete abstract computation, but in different ways.
-Some concrete states may then represent a choice between many valid abstract states,
-in a way that does not reflect a specific state in the abstract computation.
+In a concurrent or distributed implementation,
+the concrete state may leave a choice unresolved.
+If reaching a safe point forces us to make that choice,
+different recoveries may commit us to inequivalent abstract states.
+The concrete computation may thus branch more richly than its observable
+part, which may itself branch less richly than the abstract computation.
 
-More formally, we associate to each reachable state $c$ in $C$
-the subset of abstract states in $A$ that may be observed
-in future executions in $C^s$ starting from $c$,
-or equivalence classes up to reduction in $A^s$.
-We will call this set the set of interpretations of $c$,
-and we will call its elements interpretations of $c$.
-Observability states that for any $c$ that is reachable from $O$,
-this set is non-empty.
-Strong observability is a stronger variation that requires
-that the set of interpretations
-of a reachable concrete state should not only be non-empty,
-but to have only one element up to equivalence.
-That is, for every reachable concrete state $c'$,
-we can precisely identify an abstract state $a'$
-that corresponds to $c'$, even if $c'$ is not observable yet.
-It then becomes trivial to extend $\phi$ from $O$
-to the whole subset of elements in $C$ reachable from $O$.
-
-
-Strong observability resembles a refinement mapping
-defined on all reachable concrete states~\cite{Abadi1991},
-the closest observable state playing the role of the image of an unobservable one.
+When identity transitions are simple, an observable state is already
+one of its own possible recovery points.
+Thus the interpretation obtained by recovery agrees with $\phi$ on $O$
+and extends it, up to the chosen equivalence,
+to every concrete state reachable from $O$.
+This extension resembles a refinement mapping~\cite{Abadi1991}.
 % TODO establish this correspondence formally.
 
 \subsection{Contrasting Observability with Other Properties}
