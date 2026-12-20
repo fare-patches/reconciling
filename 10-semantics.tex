@@ -2562,6 +2562,34 @@ computation, called the \emph{lag}, instead of requiring the two states
 to coincide. This gives a comma category in each direction.
 We may put separate bounds on the two lags.
 
+\TODO{Develop this into at least a footnote, perhaps a subsection.
+One advantage of taking spans as primitive surprised me by its extent.
+How much of the theory of implementations depends on knowing
+which computation is abstract and which concrete?
+Consider a debugger that observes the state of a suspended machine,
+executes a loop in the source interpreter, then realizes the resulting
+state back on the machine. What machine transition accounts for
+the whole excursion? Now start in the interpreter, hand the loop
+to the machine, then observe the result. What source transition
+accounts for the whole excursion?
+In either case we go from home to away, perform a transition away,
+and come home. The choice of home tells us which question we are asking.
+Even the proof that bounds on excursions compose through a tower
+does double duty. Exchange the computations, take the layers in
+the opposite order, and exchange the allowances for the two lags.
+What we had to allow for on the way out we must now allow for
+on the way home. Time still goes forward throughout.
+The same symmetry applies to one-way trips and to round trips
+where we ask to come straight back.
+Why was this so easy to miss? Starting with a partial functor
+from $C$ to $A$ builds in the requirement that the leg into $C$
+be a full embedding. In the two spans above this is the left leg
+of $O$ and the right leg of $R$. Soundness after exchanging home and away would
+require the corresponding legs into $A$ to be full embeddings,
+which we have no reason to expect. With spans we can state and
+prove the symmetric properties once, and carry the asymmetric
+requirement separately as soundness wherever we need it.}
+
 % TODO (Towers) Develop excursions and their composition, explain what
 % permits resumption after observation, and compare the exact and skew
 % composition laws. Give an example with no common safe point.
