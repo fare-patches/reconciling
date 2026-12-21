@@ -684,9 +684,13 @@ Section~\ref{ss:Soundness}. Fix the witnesses for both safe points.
 Weak interpretability only asserts that a log exists.
 Ordinary interpretability lets the debugger recover the abstract
 transition without reconstructing a particular log.
-Strong interpretability determines the log itself.
-The partial functor below assumes in addition that the concrete states
-determine the endpoint witnesses. Say who supplies those witnesses
+Faithful interpretability determines the log itself for fixed witnesses.
+Strong interpretability also lets us recover the endpoint witnesses
+from the concrete safe points, as the partial functor below assumes.
+A reflective debugger might use the log to change the running implementation.
+Compare the cost of recording it with the costs of maintaining enough
+information to reconstruct it and doing so on demand.
+Say who supplies the endpoint witnesses
 when the protocol works without that assumption.
 Distinguish these requirements from termination soundness.}
 
