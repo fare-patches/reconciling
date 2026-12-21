@@ -680,12 +680,14 @@ The downward leg into the concrete computation must in addition
 embed states and be fully faithful.
 
 \TODO{Relate this protocol to the grades of interpretability in
-Section~\ref{ss:Soundness}. The partial functor below assumes strong
-interpretability. With ordinary interpretability the caller supplies
-witnesses for both safe points. The debugger can then recover the
-abstract transition without reconstructing a particular log.
-Weak interpretability only asserts existence. A protocol that returns
-a chosen log must say where that choice comes from.
+Section~\ref{ss:Soundness}. Fix the witnesses for both safe points.
+Weak interpretability only asserts that a log exists.
+Ordinary interpretability lets the debugger recover the abstract
+transition without reconstructing a particular log.
+Strong interpretability determines the log itself.
+The partial functor below assumes in addition that the concrete states
+determine the endpoint witnesses. Say who supplies those witnesses
+when the protocol works without that assumption.
 Distinguish these requirements from termination soundness.}
 
 \begin{agda}

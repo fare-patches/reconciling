@@ -907,17 +907,18 @@ claim about answers actually obtained distinct from the whole contract,
 which may include liveness.}
 
 \TODO{Throughout this chapter, distinguish soundness as a goal from the
-specific hypotheses we use to achieve it. The partial functor here
-corresponds to \emph{strong interpretability} in Towers.
+specific hypotheses we use to achieve it. The partial functor here assumes
+a full embedding. Towers separates the question of interpreting a
+transition from that of recovering its endpoint witnesses.
 Fix a witness at each end of a concrete transition.
 Weak interpretability says that the transition lifts to $O$ (fullness of $j$).
 Ordinary interpretability also requires all such lifts to have the same
 image under $\phi$ (local injectivity of the span).
 Suppose the debugger records a spare bit on each transition.
 We can recover the abstract transition without recovering the bit.
-Full faithfulness of $j$ rules out even that ambiguity.
-Every concrete transition between the given representatives then lifts uniquely.
-For example, add an unused bit to each witness and let both legs ignore it.
+\emph{Strong interpretability} says that the lift itself is unique.
+This is full faithfulness of $j$. It rules out the spare bit on a lift.
+Now put an unused bit on each state witness instead and let both legs ignore it.
 Either bit works at either end, yet the concrete state cannot recover the bit.
 The identity transition lifts to a unique isomorphism between the two witnesses
 over that identity. This need not make them equal.
@@ -1825,9 +1826,10 @@ In the same article we called the requirement on the validity of answers
 “safety”, after Lamport~\cite{Lamport1988}. We later called it “soundness”
 in this thesis. In Towers~\cite{Rideau2026Towers} we now call the part
 concerned with interpreting transitions “interpretability”.
-The distinction is substantive. The partial functor used here assumes
-strong interpretability, whereas ordinary interpretability allows several
-witnesses to explain the same abstract transition.
+Ordinary interpretability allows several lifts to explain the same
+abstract transition. Strong interpretability makes the lift unique
+once the endpoint witnesses are fixed. The partial functor used here
+also determines those witnesses from the concrete states.
 This property of “observability” corresponds closely to a reachability objective
 (sometimes called “safety” in blockchain applications, but not to be confused
 with the safety properties of Lamport, which include the narrower soundness claim above)
@@ -2631,6 +2633,8 @@ Given this way to realize the input and this way to observe the result,
 does every concrete transition in between admit an abstract interpretation?
 That is weak interpretability. Ordinary interpretability additionally
 requires the abstract answer to be unique, even when the evidence is not.
+Strong interpretability makes the evidence unique too.
+In all three cases we supply the realization and observation witnesses.
 A concrete computation can do internal work whose abstract interpretation
 is the identity. Reversing the question would require the abstract
 identity to determine just which internal work took place.
@@ -2643,9 +2647,11 @@ the machine transition as bytecode. Prepend the realization lag and
 append the observation lag. Interpret the resulting bytecode transition
 as source. The two lags are already fixed, so agreement on the bytecode
 transition suffices for agreement on the source transition.
-Both weak and ordinary interpretability compose. For the correspondence
-induced by a shared span they recover exactly the aligned conditions.
-Uniqueness of the evidence as well recovers full faithfulness.
+For strong interpretability the lower layer also determines the evidence
+for the bytecode transition. The upper layer then determines the evidence
+for the source transition. Together these give the unique evidence for
+the stack. All three grades compose and, for the correspondence induced
+by a shared span, recover exactly their aligned definitions.
 Contrast two identity layers on a flag that can be set but never cleared.
 If the observation lag may set the flag, the same unset machine flag can
 be reported as unset or set. Thus requiring full embeddings of both
@@ -2653,15 +2659,12 @@ concrete legs fails to compose under unrestricted lags.
 Discuss separately what ensures compatibility of successive observations
 when the observation witnesses vary.}
 
-\TODO{Try the following skew analogue of strong interpretability.
-A concrete starting state determines at most one realization witness,
-and a concrete finishing state at most one observation witness.
-Given both witnesses, every intervening concrete transition determines
-exactly one abstract transition together with its evidence.
-Check that this recovers a full embedding for the shared span with its
-induced correspondence. The flag example rules out closure under arbitrary
-lags. Which restrictions on lags suffice, or what interface data must
-the caller retain?}
+\TODO{Separate the extra requirement of recovering the endpoint witnesses.
+Even in the flag example the stack retains strong interpretability.
+The observation witness records whether the lag sets the flag.
+Can we recover the realization witness from the starting state and
+the observation witness from the finishing state under suitable restrictions
+on the lags? Explain what interface data the caller can retain instead.}
 
 \TODO{(Towers) Develop excursions and their composition, explain what
 permits resumption after observation, and compare the exact and skew
