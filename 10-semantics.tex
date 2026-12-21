@@ -893,6 +893,19 @@ Requiring only that the witnesses of observation of a same concrete state
 agree on its abstract meaning would still allow duplicate witnesses;
 the embedding excludes them.
 A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
+\TODO{Who decides what counts as a sound implementation? Ask the user
+which computations must be supported, under what assumptions, and at what cost.
+Some form of interpretability is essential. What does a correct answer buy
+the user if no input can be realized, or if no answer can ever be observed?
+For example, a debugger may only have to resume from designated safe points,
+yet have to report a consistent state within a bounded number of steps
+after an interrupt. Specify the corresponding restrictions on realizability
+and observability. A user may also require liveness, perhaps in the form
+of bounded progress preservation. State which guarantee is needed and
+check the hypotheses relating these notions. Keep the narrower safety
+claim about answers actually obtained distinct from the whole contract,
+which may include liveness.}
+
 \TODO{Throughout this chapter, distinguish soundness as a goal from the
 specific hypotheses we use to achieve it. The partial functor here
 corresponds to \emph{strong interpretability} in Towers.
@@ -1807,12 +1820,17 @@ and believe we discovered its importance in our 1999 article
 “Formalizing the Notion of Implementation,
 as Illustrated with Concurrent Garbage Collection”
 \cite{Rideau1999} (unpublished),
-where we originally dubiously dubbed it “soundness”
---- and called “safety” what we now call soundness,
-after the safety properties of Lamport~\cite{Lamport1988}, of which it is an instance).
+where we originally dubiously dubbed observability “soundness”.
+In the same article we called the requirement on the validity of answers
+“safety”, after Lamport~\cite{Lamport1988}. We later called it “soundness”
+in this thesis. In Towers~\cite{Rideau2026Towers} we now call the part
+concerned with interpreting transitions “interpretability”.
+The distinction is substantive. The partial functor used here assumes
+strong interpretability, whereas ordinary interpretability allows several
+witnesses to explain the same abstract transition.
 This property of “observability” corresponds closely to a reachability objective
 (sometimes called “safety” in blockchain applications, but not to be confused
-with the safety properties of Lamport, which correspond to our soundness)
+with the safety properties of Lamport, which include the narrower soundness claim above)
 in multiplayer games where a player (in this case, the implementation)
 wants to be able to reach a “safe” point (in this case, one that is observable)
 regardless of what the other players do
@@ -2634,6 +2652,16 @@ be reported as unset or set. Thus requiring full embeddings of both
 concrete legs fails to compose under unrestricted lags.
 Discuss separately what ensures compatibility of successive observations
 when the observation witnesses vary.}
+
+\TODO{Try the following skew analogue of strong interpretability.
+A concrete starting state determines at most one realization witness,
+and a concrete finishing state at most one observation witness.
+Given both witnesses, every intervening concrete transition determines
+exactly one abstract transition together with its evidence.
+Check that this recovers a full embedding for the shared span with its
+induced correspondence. The flag example rules out closure under arbitrary
+lags. Which restrictions on lags suffice, or what interface data must
+the caller retain?}
 
 \TODO{(Towers) Develop excursions and their composition, explain what
 permits resumption after observation, and compare the exact and skew
