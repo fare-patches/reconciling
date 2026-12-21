@@ -878,6 +878,14 @@ and if so at which precise point it fails.
 Logging is often used to audit the performance or security of running services,
 or to obtain a baseline to which to compare the evolution of the program and of its test runs.
 
+\TODO{Use the same payment to compare three logging policies.
+A balance monitor can read the effect at the bank. A retry after a
+lost reply needs to know whether this particular request took effect.
+An auditor may want both the bank's receipt and our own trail linking
+the authorization to the request. Which witness, if any, must we save
+locally in each case? Explain why enabling a more detailed trace after
+a dispute cannot recover distinctions already lost by every observer.}
+
 Now, a good interactive development platform will let you enable and disable tracing
 for individual functions, maybe even allowing the tracer to inspect the event data
 whenever deciding whether to log it or not, and which details to include or not in the trace.

@@ -453,6 +453,16 @@ then clearly there is a difference between simulating a computation
 based on a first-class representation and actually running the computation
 on the actual computer system it's supposed to run on.
 
+\TODO{Ask in what sense an effect has already been reflected into
+the environment. A bank has credited the recipient. To resume service
+we might query the balance and keep no local witness of the transfer.
+To settle a dispute, the very fact that money changed hands may be
+why we want an independent audit trail. Which account can the observer
+read, how long does it persist, and whose account will the parties trust?
+A balance alone cannot distinguish a payment followed by a refund
+from no payment at all. Distinguish inspecting evidence from repeating
+an effect when replaying a computation.}
+
 Inherent in the notion of first-class computation, therefore,
 is the fact that these first-class computations,
 as data items manipulated or reasoned about by some meta-system,
@@ -681,10 +691,14 @@ embed states and be fully faithful.
 
 \TODO{Relate this protocol to the grades of interpretability in
 Section~\ref{ss:Soundness}. Fix the witnesses for both safe points.
-Weak interpretability only asserts that a log exists.
+Weak interpretability asserts that some witness explains the run.
+Even if the witness describes a log, its mere existence supplies
+neither a chosen explanation nor a stored record.
 Ordinary interpretability lets the debugger recover the abstract
 transition without reconstructing a particular log.
-Faithful interpretability determines the log itself for fixed witnesses.
+Faithful interpretability determines the witness itself for fixed
+endpoints. Say what the witness records before claiming we can
+reconstruct a physical log.
 Strong interpretability also lets us recover the endpoint witnesses
 from the concrete safe points, as the partial functor below assumes.
 A reflective debugger might use the log to change the running implementation.
@@ -693,6 +707,28 @@ information to reconstruct it and doing so on demand.
 Say who supplies the endpoint witnesses
 when the protocol works without that assumption.
 Distinguish these requirements from termination soundness.}
+
+\TODO{Separate the choice of an explanation from the promise to
+stand by it. Two overlapping writes store 1 and 2 in a register.
+Both have returned. Either order may explain the history so far.
+A subsequent read of 1 with no intervening write rules out placing
+the write of 2 last. Remembering that order cannot make it extendible.
+Compare the existence of a legal sequential explanation respecting
+real-time precedence~\cite{Herlihy1990} with a prefix-preserving
+choice of such explanations~\cite{Golab2011}. Spell out the treatment
+of pending operations and per-process histories before claiming a
+formal correspondence. Strong interpretability in Towers concerns
+recoverability, a different question.}
+
+\TODO{Work out the protocol of a persistent observer in
+Section~\ref{s:Skew Implementations}. Saving the abstract transition
+records the effect we announced. Saving the full answer also records
+how we justified it. A history in $W$ composes at matching witnesses.
+After an observation, what supplies the next $O\to O$ interval or
+the $O\to R$ bridge before another $R\to O$ excursion?
+Existence of explanations for individual excursions does not by
+itself supply a continuation. Compare logging the choices with
+recomputing them when several observers must agree.}
 
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
@@ -1212,6 +1248,16 @@ specifications for a partial functor \Qt{interpret}
 and its extraction as functions \Qt{\&interpret.∙} and \Qt{\&interpret.⇒}.
 The computational content of these properties is the ability
 to navigate up and down the levels of a tower of abstraction.
+
+\TODO{Let the client of reflection specify the precision it needs.
+Compare a monitor asking for a net balance change, a debugger asking
+which payments occurred, a client requiring some linearization, and
+an auditor asking which order we previously reported and why.
+Which applications care about a sequential order at all?
+For each, identify what the client can forget, what it can recover
+from the machine or the environment, and what it must arrange to
+record before switching implementations. Relate these choices to
+the projection $q$ in Section~\ref{ss:Soundness}.}
 
 \subsection{Lifting Evaluative Reflection Protocols}
 

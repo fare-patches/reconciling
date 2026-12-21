@@ -928,6 +928,24 @@ Equivalently, $j$ is a full embedding, as the partial functor here assumes.
 All these properties compose for aligned implementations.
 Check which proofs actually need to recover the state witnesses.}
 
+\TODO{Give existence full standing as a specification in its own right.
+For each use of soundness, ask whether some explanation suffices,
+whether we must produce one, or whether we must recover a previous one.
+A choice of lift (\texttt{SplitFull} in Towers) supplies evidence even
+when different lifts disagree. Conversely, when all lifts agree on the
+abstract transition we can compute it without choosing a lift.
+Consider calling existence “interpretability” and the current ordinary
+case “determinate interpretability”. Check which grade each proof and
+protocol uses before changing the terminology.}
+
+\TODO{Parameterize the question by what the reflective computation
+wants to know. Given a functor $q:A \to B$, replace $\phi$ by $q\circ\phi$.
+For parallel witness transitions $t,u$ with $j(t)=j(u)$, we may have
+$q(\phi(t))=q(\phi(u))$ even though $\phi(t)\ne\phi(u)$.
+With existence, agreement after projection for every such pair gives
+determinacy at the coarser level. Work out the case where only the net
+transfer matters. What can a later audit still recover from that answer?}
+
 \TODO{Explain the motivation for reflection. A running program may only
 need the abstract result of a transition. A metaprogram migrating it
 may also consult a witness that locates the live variables of an inlined
@@ -2605,6 +2623,40 @@ halfway through a source statement. A bytecode interpreter can finish
 the statement before reporting the source state. To resume on the machine,
 it may have to advance to yet another bytecode boundary.
 
+\TODO{Update the two-span presentation below to match
+\texttt{Towers.Skew.Base}. Start from one history span
+$A \xleftarrow{\phi} W \xrightarrow{j} C$ and two families of marked points
+mapping into the objects of $W$. Pull back the hom-sets along those maps
+to obtain the cospan $O \to W \leftarrow R$. A witness may serve either
+purpose, both or neither. No abstract state need be chosen for every
+intermediate machine state. Reserve the independent spans for the
+auxiliary notion called \texttt{CrossingPair} in Towers.}
+
+\TODO{Distinguish the two inclusions into $W$ from the concrete legs.
+Both inclusions are fully faithful by construction. Unique endpoints
+make the maps on objects injective within each kind, since equal history
+witnesses project to equal concrete states. When the objects of $W$
+form a set, both inclusions are thus full embeddings, in particular under
+strong interpretability. Explain the set hypothesis in Cubical Agda.
+Recovering an equality need not recover a particular path.}
+
+\TODO{Derive both mixed correspondences from history arrows.
+For $r$ in $R$ and $o$ in $O$, retain the arrow $t:i_R r \to i_O o$
+and the evidence that $j(t)=f$ and $\phi(t)=h$. Treat the reverse
+excursion similarly. A concrete identity can account for a nonidentity
+abstract effect between distinct witnesses. Functors preserve the
+identity of a witness. Any demand that a switch be invisible to a
+particular observer needs a separate specification.}
+
+\TODO{Relate the four kinds of transition to the literature.
+Tag the selected points by their roles, copying a shared point once
+for each role. For sets of points compare the spans of transitions
+over the indiscrete category on two objects~\cite{Niefield2010}
+with the distributor presentation~\cite[Section 7]{Benabou2000}.
+Compare the alternating compositions with Morita
+contexts~\cite{ElKaoutit2008,Lack2014}. Explain which data the two
+projections to $A$ and $C$ add and what changes for general object types.}
+
 A \bydef{Skew Implementation}~\cite{Rideau2026Towers} therefore uses two spans,
 $C \leftarrow O \rightarrow A$ for observation and
 $A \leftarrow R \rightarrow C$ for realization.
@@ -2649,7 +2701,7 @@ So far we have supplied the realization and observation witnesses.
 Strong interpretability additionally requires each concrete state
 to admit at most one realization and at most one observation.
 They need not designate the same abstract state.
-For skew composition we also require \emph{unique slack}.
+For the strong grade under skew composition we also require \emph{unique slack}.
 Fix the tests for observation and realization in each layer.
 From any concrete state, there is at most one admissible way forward
 to an observation and at most one admissible way back to a realization.
@@ -2661,6 +2713,15 @@ is the identity. Reversing the question would require the abstract
 identity to determine just which internal work took place.
 With spans we can prove the symmetric properties once and impose
 interpretability separately in the direction we need.}
+
+\TODO{Explain how stacking preserves the common history.
+Pair the layer histories with the directed middle slack at each endpoint.
+Draw the two ordinary commuting squares and the two mixed equations
+of \texttt{Fits}. Show how all eight triples of endpoint kinds compose,
+counting shared slack once without reversing it. Relate the resulting
+mixed arrows to the old composite correspondence by the isomorphisms
+in \texttt{Towers.Skew.Coherence.Correspondence}. Retain the middle
+transition evidence even when several explanations are possible.}
 
 \TODO{Explain the composition proof in Towers.Skew.Interpretability.
 For a fixed realization and observation of the stack, first interpret
@@ -2686,7 +2747,7 @@ concrete legs fails to compose under unrestricted slack.
 Discuss separately what ensures compatibility of successive observations
 when the observation witnesses vary.}
 
-\TODO{Explain why skew composition needs unique slack even when
+\TODO{Explain why strong interpretability under skew composition needs unique slack even when
 both layers are aligned. Allowing either observation in the flag
 example violates this hypothesis on the upper layer.
 In the flag example the stack retains faithful interpretability,
