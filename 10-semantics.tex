@@ -870,7 +870,7 @@ $A \xleftarrow{\phi} O \xrightarrow{j} C$.
 \hline
 Weak & Some lift exists. & Fullness of $j$ \\[3pt]
 Ordinary & We can recover the abstract transition. &
-Fullness of $j$ and local injectivity of the span \\[3pt]
+Every run lifts. All its lifts have the same image under~$\phi$. \\[3pt]
 Faithful & We can also recover the lift itself. &
 Full faithfulness of $j$ \\[3pt]
 Strong & We can also recover the witnesses at known safe points. &
@@ -911,9 +911,6 @@ computation we study.
 
 \TODO{Characterize maps that extend the observable domain.}
 
-Note that by definition of $O$ as a full subcategory,
-	it is given that $j$ be structure-preserving.
-
 Soundness is a \bydef{composable} property:
 	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
 	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
@@ -940,13 +937,12 @@ It is always sound (according to this definition)
 	for an implementation to fail to answer;
 	of course, answers are desirable when possible,
 	but misleading incorrect answers are worse than no answer.
-When designing mission-critical systems,
-	it is sound (according to this definition) not to come with a design,
-	but unsound to come with a design that might kill people
-	under intended use conditions.
+For example, a tool for designing mission-critical systems can be sound
+even if it produces no design at all. It is unsound if it produces
+a design that could kill people under the intended conditions of use.
 
 This notion of soundness is well established under this name
-	in computational logical~\cite{Hannan1992}.
+	in computational logic~\cite{Hannan1992}.
 	Lamport distinguishes \emph{safety} properties, asserting that nothing bad ever happens,
 	from \emph{liveness} properties, asserting that something good eventually happens~\cite{Lamport1988};
 	soundness is a safety property, one where the bad thing is an observable wrong result,
@@ -2578,18 +2574,18 @@ stacking without any further uniqueness requirement on slack.
 \TODO{Draw the four equations for stacking histories.}
 
 \paragraph{Can we discard the record of the stops?}
-Consider two layers that both represent a flag by itself.
+Consider two identity layers over a one-bit flag.
 Suppose the debugger may read the flag immediately or first execute
 an instruction that sets it. From the same unset machine flag it
 can then report either value. Even a perfect account of the intervening
 run cannot tell us which observation policy the debugger used.
 
 Strong interpretability therefore also asks for \emph{unique slack}.
-From each concrete state there is at most one admissible way forward
-to an observation and at most one way back to a previous realization.
-Each choice includes the witness, the intervening transition and
-evidence that it meets the budget. Looking back does not undo the
-transition. Neither choice need exist.
+For each concrete state, there is at most one admissible observation
+reachable from it by slack and at most one admissible realization
+from which it was reached by slack. Each choice includes the witness,
+the intervening transition and evidence that it meets the budget.
+Neither choice need exist.
 
 When stacking two strongly interpretable layers, use the upper
 layer's budgets at the interface. The machine state determines
