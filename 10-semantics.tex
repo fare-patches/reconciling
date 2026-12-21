@@ -1422,7 +1422,7 @@ and the meaning $a'$ of $c_0'$ is reached from $a$ by a progressing abstract tra
 The concrete computation thus spontaneously “goes past”
 abstract states further along as it itself progresses.
 
-The observation is \emph{staggered}: it may lag behind the run,
+The observation is \emph{staggered} and may describe an earlier state of the run,
 both in the hypothesis, where $c_0$ precedes $c$, and in the conclusion,
 where $c_0'$ precedes $c_m$; neither need lie on the run itself.
 This is essential, for given the hypotheses,
@@ -1491,7 +1491,7 @@ then $f \circ h = g \circ k$ for some transitions $k : c_0 \longrightarrow c_0'$
 and $g : c_0' \longrightarrow c'$,
 where $c_0'$ is observable, with a meaning $a'$
 reached from $a$ by an abstract transition of length no less than $l_a$.
-As with liveness, the observation is staggered, and lags behind the run
+As with liveness, the observation is staggered and may describe an earlier point in the run
 both before and after, so that the property can be applied again from $c_0'$ and $c'$.
 (NB: in the subadditive case, we have to modify the sentence above so that
 $l_a$ is universally quantified rather than existentially quantified.)
@@ -1500,7 +1500,7 @@ Bounded liveness composes likewise, with staggered observations,
 choosing for the lower implementation an output length
 that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
-not to the lag from $c_0$ to $c$.
+excluding the initial slack from $c_0$ to $c$.
 \TODO{(Towers) State the LongEnough hypothesis of $\mathit{boundedLive}\to\mathit{live}$ in
 Towers.Liveness.Bounds.Properties. Positive real steps of lengths
 1/2, 1/4, ... can run forever without reaching a threshold of 1.}
@@ -2610,9 +2610,9 @@ $C \leftarrow O \rightarrow A$ for observation and
 $A \leftarrow R \rightarrow C$ for realization.
 An aligned implementation uses the same span in opposite directions.
 When composing layers, we record the intervening transition in the middle
-computation, called the \emph{lag}, instead of requiring the two states
-to coincide. This gives a comma category in each direction.
-We may put separate bounds on the two lags.
+computation. We call that transition \emph{slack}. This gives a comma
+category in each direction. We may set separate budgets for observation
+and realization. A budget limits which transitions we allow as slack.
 
 \TODO{Develop this into at least a footnote, perhaps a subsection.
 One advantage of taking spans as primitive surprised me by its extent.
@@ -2628,7 +2628,7 @@ In either case we go from home to away, perform a transition away,
 and come home. The choice of home tells us which question we are asking.
 Even the proof that bounds on excursions compose through a tower
 does double duty. Exchange the computations, take the layers in
-the opposite order, and exchange the allowances for the two lags.
+the opposite order, and exchange the two slack budgets.
 What we had to allow for on the way out we must now allow for
 on the way home. Time still goes forward throughout.
 The same symmetry applies to one-way trips and to round trips
@@ -2657,9 +2657,9 @@ interpretability separately in the direction we need.}
 
 \TODO{Explain the composition proof in Towers.Skew.Interpretability.
 For a fixed realization and observation of the stack, first interpret
-the machine transition as bytecode. Prepend the realization lag and
-append the observation lag. Interpret the resulting bytecode transition
-as source. The two lags are already fixed, so agreement on the bytecode
+the machine transition as bytecode. Prepend the realization slack and
+append the observation slack. Interpret the resulting bytecode transition
+as source. Both slack transitions are already fixed, so agreement on the bytecode
 transition suffices for agreement on the source transition.
 For faithful interpretability the lower layer also determines the evidence
 for the bytecode transition. The upper layer then determines the evidence
@@ -2668,21 +2668,34 @@ the stack. Weak, ordinary and faithful interpretability thus compose.
 With a shared span and its induced correspondence, these properties
 and strong interpretability recover their aligned definitions.
 Contrast two identity layers on a flag that can be set but never cleared.
-If the observation lag may set the flag, the same unset machine flag can
+If the observation slack may set the flag, the same unset machine flag can
 be reported as unset or set. Thus requiring full embeddings of both
-concrete legs fails to compose under unrestricted lags.
+concrete legs fails to compose under unrestricted slack.
 Discuss separately what ensures compatibility of successive observations
 when the observation witnesses vary.}
 
 \TODO{Explain why strong interpretability can fail to compose.
 In the flag example the stack retains faithful interpretability,
 but the unset flag does not tell us which observation we made.
-The observation witness records whether the lag sets the flag.
+The observation witness records whether the slack sets the flag.
 With a strongly interpretable lower layer and a faithfully interpretable
 upper layer, the stack is strongly interpretable exactly when each lower
 witness has at most one extension in its direction. An extension includes
-the lag, evidence that it meets its budget and the upper witness.
+the slack, evidence that it meets its budget and the upper witness.
 Explain what the caller can retain when several extensions are possible.}
+
+Strong interpretability with \emph{deterministic slack} composes.
+Fix the tests for observation and realization in each layer.
+From any concrete state, there is at most one admissible way forward
+to an observation and at most one admissible way back to a realization.
+Each choice includes the safe point witness, the transition and evidence
+that it meets the budget. Looking back does not require undoing any work.
+
+In either direction the machine state determines the lower choice
+whenever it exists. That choice supplies the bytecode state at which
+the upper policy applies. Thus the stack inherits deterministic slack
+with the lower layer's tests. If both layers always admit exactly one
+choice in each direction, so does the stack.
 
 \TODO{(Towers) Develop excursions and their composition, explain what
 permits resumption after observation, and compare the exact and skew

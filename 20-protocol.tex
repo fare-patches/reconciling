@@ -931,8 +931,8 @@ Recall the diagram:
 A direct formalization goes something like this,
 assuming an appropriate definition for \Qt{StrictMonotonicFunction},
 where \Qt{r.upTo m} is the composite of the first \Qt{m} transitions of the run \Qt{r},
-and where the observation \Qt{c₀} lags behind the start \Qt{c} of the run by \Qt{d},
-as the new observation \Qt{c₀'} lags behind \Qt{r m} by \Qt{e}:
+where the initial slack \Qt{d} leads from the observation \Qt{c₀} to the start \Qt{c} of the run,
+and the remaining slack \Qt{e} leads from the new observation \Qt{c₀'} to \Qt{r m}:
 
 \begin{agda}
   liveness :
@@ -965,7 +965,7 @@ that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
 \TODO{(Towers) Reconcile live with TraceLiveness in Towers.Liveness.Trace.
 Which transition is observed? Here h interprets f, leaving g unused.
-Account for the initial lag and the residual in the protocol.}
+Account for the initial slack and the residual in the protocol.}
 \begin{agda}
   live :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
