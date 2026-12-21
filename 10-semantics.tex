@@ -2649,6 +2649,13 @@ So far we have supplied the realization and observation witnesses.
 Strong interpretability additionally requires each concrete state
 to admit at most one realization and at most one observation.
 They need not designate the same abstract state.
+For skew composition we also require \emph{unique slack}.
+Fix the tests for observation and realization in each layer.
+From any concrete state, there is at most one admissible way forward
+to an observation and at most one admissible way back to a realization.
+Each choice includes the safe point witness, the transition and evidence
+that it meets the budget. Looking back does not require undoing any work.
+Existence is a separate question.
 A concrete computation can do internal work whose abstract interpretation
 is the identity. Reversing the question would require the abstract
 identity to determine just which internal work took place.
@@ -2666,7 +2673,12 @@ for the bytecode transition. The upper layer then determines the evidence
 for the source transition. Together these give the unique evidence for
 the stack. Weak, ordinary and faithful interpretability thus compose.
 With a shared span and its induced correspondence, these properties
-and strong interpretability recover their aligned definitions.
+recover their aligned definitions. For strong interpretability we
+also specialize both tests to identity slack. Aligned composition
+matches safe points directly. Once the concrete state determines
+the witness, the identity supplies the only possible transition.
+Thus the extra uniqueness requirement follows from the others,
+and strong interpretability reduces to full embedding of $j$.
 Contrast two identity layers on a flag that can be set but never cleared.
 If the observation slack may set the flag, the same unset machine flag can
 be reported as unset or set. Thus requiring full embeddings of both
@@ -2674,26 +2686,23 @@ concrete legs fails to compose under unrestricted slack.
 Discuss separately what ensures compatibility of successive observations
 when the observation witnesses vary.}
 
-\TODO{Explain why strong interpretability can fail to compose.
+\TODO{Explain why skew composition needs unique slack even when
+both layers are aligned. Allowing either observation in the flag
+example violates this hypothesis on the upper layer.
 In the flag example the stack retains faithful interpretability,
 but the unset flag does not tell us which observation we made.
 The observation witness records whether the slack sets the flag.
-With a strongly interpretable lower layer and a faithfully interpretable
-upper layer, the stack is strongly interpretable exactly when each lower
-witness has at most one extension in its direction. An extension includes
+When the lower layer has unique endpoint witnesses, the stack has
+unique endpoint witnesses exactly when each lower witness has at
+most one extension in its direction. An extension includes
 the slack, evidence that it meets its budget and the upper witness.
 Explain what the caller can retain when several extensions are possible.}
 
-Strong interpretability with \emph{deterministic slack} composes.
-Fix the tests for observation and realization in each layer.
-From any concrete state, there is at most one admissible way forward
-to an observation and at most one admissible way back to a realization.
-Each choice includes the safe point witness, the transition and evidence
-that it meets the budget. Looking back does not require undoing any work.
-
+Strong interpretability composes. Use the upper layer's tests
+to restrict the slack between the two layers.
 In either direction the machine state determines the lower choice
 whenever it exists. That choice supplies the bytecode state at which
-the upper policy applies. Thus the stack inherits deterministic slack
+the upper policy applies. Thus the stack inherits unique slack
 with the lower layer's tests. If both layers always admit exactly one
 choice in each direction, so does the stack.
 
