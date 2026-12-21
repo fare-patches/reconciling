@@ -2540,12 +2540,25 @@ machine state that represents it. Mark an entry $O$ if we can
 An entry can carry both marks. We can account for a whole run without
 giving every intervening machine instruction a source meaning.
 
-A \bydef{Skew Implementation}~\cite{Rideau2026Towers} describes all
+A \bydef{Skew Implementation} $I$~\cite{Rideau2026Towers} describes all
 such possible runs in one history $W$. It need not store a physical log.
-The two projections of $A \xleftarrow{\phi} W \xrightarrow{j} C$
-read the abstract and concrete accounts of each run.
-Selecting the marked entries gives $O \to W \leftarrow R$.
-In each case we keep every transition between the selected entries.
+The category of \emph{witnesses} $W$ is also the \emph{waist} of $I$,
+the common apex of the following span and cospan.
+\[
+  A \xleftarrow{\phi} W \xrightarrow{j} C
+  \qquad\qquad
+  O \longrightarrow W \longleftarrow R.
+\]
+The span reads the abstract and concrete accounts of each run.
+The cospan selects the marked entries, keeping every transition
+between entries of the same kind.%
+\footnote{When each leg of the cospan is injective on objects,
+Bubenik, de Silva and Scott~\cite[Sections 2.7 and 4.2]{Bubenik2017}
+call this a \emph{pairwise embedding}. The observation and realization
+functors into $A \times C$ are then \emph{$W$-interleaved} because
+both are restrictions of $\langle\phi,j\rangle$ on $W$.}
+When comparing implementations we write $W_I$, $O_I$, $R_I$,
+$\phi_I$ and $j_I$ for the parts of $I$.
 For an aligned implementation every entry serves both purposes.%
 \footnote{For the four kinds of transition between marked entries,
 compare the descriptions by spans of sets~\cite{Niefield2010} and
