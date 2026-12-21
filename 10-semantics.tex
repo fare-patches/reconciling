@@ -858,23 +858,30 @@ abstract work. Two accounts might agree on the number of copies and
 still group the commands into jobs differently.
 
 Towers~\cite{Rideau2026Towers} distinguishes four grades of interpretability.
-For the first three, we supply both endpoint witnesses along with the
-concrete run. The last column refers to the concrete leg $j$ of the span
-$A \xleftarrow{\phi} O \xrightarrow{j} C$.
+Consider concrete runs between safe points. For the first three grades,
+we supply a witness at each end and ask about lifts between those
+two witnesses. For the fourth, we can recover the witnesses too.%
+\footnote{For the span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
+weak interpretability is fullness of $j$. Ordinary interpretability
+adds local injectivity of the span: all lifts of the same run between
+the same witnesses have the same image under~$\phi$.
+Faithful interpretability is full faithfulness of $j$.
+Strong interpretability makes $j$ a full embedding.}
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{.19\linewidth}p{.40\linewidth}p{.31\linewidth}@{}}
+\begin{tabular}{@{}p{.16\linewidth}p{.36\linewidth}p{.40\linewidth}@{}}
 \hline
 \textbf{Grade} & \textbf{What we know about the run} & \textbf{Condition} \\
 \hline
-Weak & Some lift exists. & Fullness of $j$ \\[3pt]
+Weak & We know the run has an explanation. &
+Every run has at least one lift. \\[3pt]
 Ordinary & We can recover the abstract transition. &
-Every run lifts. All its lifts have the same image under~$\phi$. \\[3pt]
+Every run has a lift, and all its lifts agree on the abstract transition. \\[3pt]
 Faithful & We can also recover the lift itself. &
-Full faithfulness of $j$ \\[3pt]
+Every run has exactly one lift. \\[3pt]
 Strong & We can also recover the witnesses at known safe points. &
-Full embedding of $j$ \\
+Every run has exactly one lift, and each safe point has exactly one witness. \\
 \hline
 \end{tabular}
 \end{center}
