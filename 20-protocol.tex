@@ -679,6 +679,15 @@ In the span presentation, both legs are functors.
 The downward leg into the concrete computation must in addition
 embed states and be fully faithful.
 
+\TODO{Relate this protocol to the grades of interpretability in
+Section~\ref{ss:Soundness}. The partial functor below assumes strong
+interpretability. With ordinary interpretability the caller supplies
+witnesses for both safe points. The debugger can then recover the
+abstract transition without reconstructing a particular log.
+Weak interpretability only asserts existence. A protocol that returns
+a chosen log must say where that choice comes from.
+Distinguish these requirements from termination soundness.}
+
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
     Abstract : Category ao aa

@@ -893,14 +893,23 @@ Requiring only that the witnesses of observation of a same concrete state
 agree on its abstract meaning would still allow duplicate witnesses;
 the embedding excludes them.
 A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
-\TODO{Distinguish the partial functors used here from sound aligned spans
-in Towers. In Agda, soundness only requires $j$ to be fully faithful.
-Once we fix a witness at each end, every concrete transition lifts uniquely.
+\TODO{Throughout this chapter, distinguish soundness as a goal from the
+specific hypotheses we use to achieve it. The partial functor here
+corresponds to \emph{strong interpretability} in Towers.
+Fix a witness at each end of a concrete transition.
+Weak interpretability says that the transition lifts to $O$ (fullness of $j$).
+Ordinary interpretability also requires all such lifts to have the same
+image under $\phi$ (local injectivity of the span).
+Suppose the debugger records a spare bit on each transition.
+We can recover the abstract transition without recovering the bit.
+Full faithfulness of $j$ rules out even that ambiguity.
+Every concrete transition between the given representatives then lifts uniquely.
 For example, add an unused bit to each witness and let both legs ignore it.
 Either bit works at either end, yet the concrete state cannot recover the bit.
 The identity transition lifts to a unique isomorphism between the two witnesses
 over that identity. This need not make them equal.
-Explain where we actually need $j$ to embed states as well, so that
+All three grades compose for aligned implementations. Check which proofs
+actually need $j$ to embed states as well, so that
 $j^{-1}$ recovers the witness on the observable domain.}
 \TODO{Compare these hypotheses with the definition in~\cite{Rideau1999}
 before claiming equivalence.}
@@ -2599,18 +2608,32 @@ be a full embedding. In the two spans above this is the left leg
 of $O$ and the right leg of $R$. Reversing these partial functors would
 require the corresponding legs into $A$ to be full embeddings,
 which we have no reason to expect.
-Skew soundness in Towers asks a different question.
+Interpretability in Towers asks a directional question.
 Given this way to realize the input and this way to observe the result,
-does every concrete transition in between have exactly one witnessed
-abstract interpretation under the specified transition correspondence?
+does every concrete transition in between admit an abstract interpretation?
+That is weak interpretability. Ordinary interpretability additionally
+requires the abstract answer to be unique, even when the evidence is not.
 A concrete computation can do internal work whose abstract interpretation
 is the identity. Reversing the question would require the abstract
 identity to determine just which internal work took place.
-Explain how soundness composes with both lags and how, for the
-correspondence induced by a shared span, it recovers full faithfulness
-of the concrete leg. With spans we can state and
-prove the symmetric properties once, and carry the asymmetric
-requirement separately as soundness wherever we need it.}
+With spans we can prove the symmetric properties once and impose
+interpretability separately in the direction we need.}
+
+\TODO{Explain the composition proof in Towers.Skew.Interpretability.
+For a fixed realization and observation of the stack, first interpret
+the machine transition as bytecode. Prepend the realization lag and
+append the observation lag. Interpret the resulting bytecode transition
+as source. The two lags are already fixed, so agreement on the bytecode
+transition suffices for agreement on the source transition.
+Both weak and ordinary interpretability compose. For the correspondence
+induced by a shared span they recover exactly the aligned conditions.
+Uniqueness of the evidence as well recovers full faithfulness.
+Contrast two identity layers on a flag that can be set but never cleared.
+If the observation lag may set the flag, the same unset machine flag can
+be reported as unset or set. Thus requiring full embeddings of both
+concrete legs fails to compose under unrestricted lags.
+Discuss separately what ensures compatibility of successive observations
+when the observation witnesses vary.}
 
 \TODO{(Towers) Develop excursions and their composition, explain what
 permits resumption after observation, and compare the exact and skew
