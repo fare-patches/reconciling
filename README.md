@@ -64,6 +64,21 @@ The TeX side needs TeX Live with `tikz` (PGF), `hyperref`, `url`,
 and `pdflatex` (or `dvips` and `ps2pdf` for `make pdf-dvips`).
 SLaTeX (part of Racket) is optional; it is only used by a disabled appendix.
 
+Fonts
+-----
+
+Use a recent LaTeX kernel with `\DeclareFontFamilySubstitution`.
+The thesis keeps the Computer Modern text metrics provided by `ae`
+through `aeguill`. [common.sty](common.sty) selects Computer Modern Roman
+for TS1 symbols such as list bullets and logical negation in Agda listings.
+Install CM-Super (Debian package `cm-super`) with its font maps enabled
+so pdfLaTeX can embed scalable Type 1 outlines for these symbols.
+
+After building, run `pdffonts build/thesis.pdf` (from Poppler).
+Check that every row has `yes` under `emb` and that no Type 3 bitmap
+fonts appear. For reproducible builds, use the same TeX Live release
+and font packages. The PDF reader uses the embedded fonts.
+
 
 Compile
 -------

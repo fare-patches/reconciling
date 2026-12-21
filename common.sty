@@ -2,11 +2,14 @@
 % Common style file for the thesis when the backend
 % is one of LaTeX and PDF-LaTeX (as opposed to HeVeA)
 
-%\usepackage[T1]{fontenc} % disables vector fonts! Particularly bad with PDF.
-%\usepackage[mathletters]{ucs}
-%\newcommand{\DeclareUnicodeCharacter}[1]{}
 \usepackage[utf8]{inputenc}
-\usepackage{aeguill} % makes do instead
+% Keep the existing Almost European text metrics and French guillemets.
+\usepackage{aeguill}
+% AE has no TS1 companion fonts. Use Computer Modern Roman for text
+% symbols in both prose (list bullets) and Agda listings (logical negation).
+% Install CM-Super for the corresponding Type 1 outlines.
+\DeclareFontFamilySubstitution{TS1}{aer}{cmr}
+\DeclareFontFamilySubstitution{TS1}{aett}{cmr}
 \usepackage{amsmath,amstext,amssymb}
 \usepackage{ifpdf}
 \usepackage{fare,faretex}
