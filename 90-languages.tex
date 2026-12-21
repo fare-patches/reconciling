@@ -22,17 +22,7 @@ whose initial primary purpose is to write the compilers in the system.
 
 At its core is a functional language based
 on rewriting with abstract patterns.
-\TODO{
-These patterns can express objects in arbitrary computation categories;
-any pattern is statically tied to its defining category,
-and dynamically mapped into lower-level resources in a well-founded way.
-
-As an example of meta-programming features,
-the language will later be later extended with logic programming
-and declarative features.
-
-\cite{hak}
-}
+\TODO{Explain how patterns represent objects.}
 
 % Patterns
 
@@ -83,19 +73,7 @@ Besides obligatory recognition of the architecture-dependent instruction set,
 it is based on a library that manages segments of binary data
 and symbol tables.
 
-\TODO{
-Partial evaluation of patterns by the rewrite system
-as a way to compile the symbolic assembly pattern matcher
-into an efficient binary assembler.
-
-Constraint solver to optimize relative location of segments,
-their content (when multiple options are available),
-their encoding (when some can be uncompressed or compressed,
-swapped in or out, compiled in or out), etc.
-With respect to size constraints,
-processor mode available for decoding,
-cache conflict avoidance, etc.
-}
+\TODO{Describe partial evaluation of patterns.}
 
 \scheme{(+ 1 1)}
 

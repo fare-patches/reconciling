@@ -9,10 +9,14 @@
 
 \subsection{Intent}
 
-We provide a general framework to represent
-arbitrary computations as categories,
-and implementations as relations between computations
-presented by spans of functors.
+A computation has states and transitions between them.
+An implementation explains how one computation represents another.
+For example, a debugger can tell us that a value in a machine register
+represents the current value of a source variable.
+A \emph{witness} pairs an abstract state with a concrete state
+that represents it. A witnessed run likewise tells us
+what happened at both levels. We call the two ways of reading those witnesses
+and runs a \emph{span of functors}.
 
 By “computation”, we mean the process of running
 any kind of a program in any programming language,
@@ -347,8 +351,7 @@ The subset of transitions with trivial modality represent
 internal manipulation of knowledge (deduction, etc.)
 without gain (or loss) of information.
 Refinements are then implementations between such systems \cite{Lamport1996}.
-\TODO{Expand on refinements? See also the Vienna Development Method
-(\url{https://en.wikipedia.org/wiki/Vienna_Development_Method}).}
+\TODO{Compare refinement in the Vienna Development Method.}
 
 
 \subsection{Partial Order}
@@ -475,9 +478,7 @@ of Abstract Interpretation and (Concrete) Implementation.
   and transition, it gives us a \emph{canonical} way (up to isomorphism)
   to implement an abstract computation using a concrete computation.
   In this case the adjoint defines a compiler for the implementation.
-  \TODO{(Towers) Specify which adjoint to the interpretation on O is meant
-and what ensures that interpreting the compiled program recovers
-the given program. An adjunction alone need not give this round trip.}
+  \TODO{Which adjunction recovers the compiled program?}
 \end{itemize}
 
 
@@ -665,9 +666,9 @@ our observability concerns recovering an abstract meaning,
 not reconstructing a state from outputs as in control theory;
 our liveness concerns runs, not the future reads of variables in a compiler;
 and our convertibility concerns changes of representation,
+not equality under reduction as in the lambda calculus.
 
 \TODO{Cite Giacobazzi, Ranzato and Scozzari 2000 for complete abstract interpretations.}
-not equality under reduction as in the lambda calculus.
 
 \section{Definitional Properties}
 
@@ -733,7 +734,7 @@ are not generally available as atomic operations in the concrete computation,
 and {\it vice versa},
 as illustrated in the diagram below:
 
-\thfig{\partiality}
+\thfig{\resizebox{\linewidth}{!}{\partiality}}
 
 In this diagram, a computation in a hypothetical C-like language
 is implemented by computation in a hypothetical stack machine language.
@@ -834,150 +835,81 @@ etc.
 \subsection{Soundness}
 \label{ss:Soundness}
 
-The most essential property for an implementation is to never give wrong answers.
+Suppose a print service accepts a request for one copy.
+The printer may run out of paper before it finishes.
+But if the service reports success after printing two copies,
+something has gone wrong. Checking the final state alone can miss
+the error. The printer is idle again either way.
 
-It's often acceptable for an implementation to fail to give a correct answer:
-the computation might take too much time, or consume too much memory,
-or run out of some other scarce resource;
-some malfunction or external event may cause the computer to crash.
-But a wrong answer may cascade into other computations and
-cause a wider downstream computation to fail,
-and cascade to the user with potentially catastrophic results:
-some human may take the wrong decision, some device may cause a deadly accident.
-Even in more day to day scenarios, every wrong answer is a failure
-of the computing system to do what it was supposed to do.
-
-The diagram that describes this property is as follows:
 \thfig{\soundness}
 
-In informal terms, any observable (intermediate or final) result
-that may be reached by computing in the concrete system
-must correspond to a valid abstract result
-that could legally have been obtained
-by computing in the abstract system.
+We call an implementation \bydef{sound} when every result we can observe,
+including an intermediate result, is allowed by the abstract computation.
+For the print service, the abstract transition must account for the
+copies printed. A guarantee that the service will eventually answer
+is a separate matter.
 
-We will call this property \bydef{soundness}.
-It is such an essential property that we will require from every candidate implementation
-that it shall be \emph{sound},
-or we will not consider it an implementation at all.
+\paragraph{What must we remember?}
+Imagine stopping the printer driver at two safe points.
+At each point a witness tells us how the machine state represents
+the state of the service. A \emph{lift} of the run between those points
+is a witnessed account of how the device commands carried out the
+abstract work. Two accounts might agree on the number of copies and
+still group the commands into jobs differently.
 
-This property can be equivalently restated in different ways:
-\begin{itemize}
-\item
-If by computing from an (observable)
-concrete implementation $c$ of $a$,
-we can observe an (intermediate or final) concrete state $c'$
-that can be interpretable as abstract state $a'$,
-then $a'$ must be a correct result that could have been found
-by doing computations purely within the abstract system.
-\item
-Any abstract observation made by observing and interpreting
-the concrete system must be valid in the abstract system.
-\item
-The basic reduction structure of the computing systems
-must be preserved by $\phi$.
-\item
-In categorical terms, this is summarized by saying that
-$\Phi$ must be a (covariant) partial functor:
-$\phi$ is a functor, and $j$ the inclusion of a full subcategory.
-Functoriality also implies preservation of composition of transitions;
-we will indeed require that all diagrams involving composition of transitions shall commute.
-\item
-For an arbitrary span of functors $A \leftarrow O \rightarrow C$,
-functoriality of both legs is given,
-and soundness is the requirement that $j$ embed the states of $O$ into those of $C$
-and be fully faithful~\cite{Rideau2026Towers}:
-no concrete transition between observable states is omitted,
-and no two transitions or states are confused.
-Requiring only that the witnesses of observation of a same concrete state
-agree on its abstract meaning would still allow duplicate witnesses;
-the embedding excludes them.
-A sound span then corresponds to a partial functor $\Phi = \phi \circ j^{-1}$ from $C$ to $A$.
-\TODO{Who decides what counts as a sound implementation? Ask the user
-which computations must be supported, under what assumptions, and at what cost.
-Some form of interpretability is essential. What does a correct answer buy
-the user if no input can be realized, or if no answer can ever be observed?
-For example, a debugger may only have to resume from designated safe points,
-yet have to report a consistent state within a bounded number of steps
-after an interrupt. Specify the corresponding restrictions on realizability
-and observability. A user may also require liveness, perhaps in the form
-of bounded progress preservation. State which guarantee is needed and
-check the hypotheses relating these notions. Keep the narrower safety
-claim about answers actually obtained distinct from the whole contract,
-which may include liveness.}
+Towers~\cite{Rideau2026Towers} distinguishes four grades of interpretability.
+For the first three, we supply both endpoint witnesses along with the
+concrete run. The last column refers to the concrete leg $j$ of the span
+$A \xleftarrow{\phi} O \xrightarrow{j} C$.
 
-\TODO{Throughout this chapter, distinguish soundness as a goal from the
-specific hypotheses we use to achieve it. The partial functor here assumes
-a full embedding. Towers separates the question of interpreting a
-transition from that of recovering its endpoint witnesses.
-Fix a witness at each end of a concrete transition.
-Weak interpretability says that the transition lifts to $O$ (fullness of $j$).
-Ordinary interpretability also requires all such lifts to have the same
-image under $\phi$ (local injectivity of the span).
-Suppose the debugger records a spare bit on each transition.
-We can recover the abstract transition without recovering the bit.
-\emph{Faithful interpretability} says that the lift itself is unique.
-This is full faithfulness of $j$. It rules out the spare bit on a lift.
-Now put an unused bit on each state witness instead and let both legs ignore it.
-Either bit works at either end, yet the concrete state cannot recover the bit.
-The identity transition lifts to a unique isomorphism between the two witnesses
-over that identity. This need not make them equal.
-\emph{Strong interpretability} requires both a unique lift for fixed
-witnesses and a unique witness at each concrete safe point.
-Equivalently, $j$ is a full embedding, as the partial functor here assumes.
-All these properties compose for aligned implementations.
-Check which proofs actually need to recover the state witnesses.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{.19\linewidth}p{.40\linewidth}p{.31\linewidth}@{}}
+\hline
+\textbf{Grade} & \textbf{What we know about the run} & \textbf{Condition} \\
+\hline
+Weak & Some lift exists. & Fullness of $j$ \\[3pt]
+Ordinary & We can recover the abstract transition. &
+Fullness of $j$ and local injectivity of the span \\[3pt]
+Faithful & We can also recover the lift itself. &
+Full faithfulness of $j$ \\[3pt]
+Strong & We can also recover the witnesses at known safe points. &
+Full embedding of $j$ \\
+\hline
+\end{tabular}
+\end{center}
 
-\TODO{Give existence full standing as a specification in its own right.
-For each use of soundness, ask whether some explanation suffices,
-whether we must produce one, or whether we must recover a previous one.
-A choice of lift (\texttt{SplitFull} in Towers) supplies evidence even
-when different lifts disagree. Conversely, when all lifts agree on the
-abstract transition we can compute it without choosing a lift.
-Consider calling existence “interpretability” and the current ordinary
-case “determinate interpretability”. Check which grade each proof and
-protocol uses before changing the terminology.}
+A customer who wants to know how many copies were printed can use
+ordinary interpretability. All lifts agree on the abstract transition.
+A debugger that also needs the grouping of commands can either save
+the chosen lift or rely on faithful interpretability to reconstruct it.
+Even then, if two log entries describe the same machine state, that
+state alone cannot tell us which entry we used.
 
-\TODO{Parameterize the question by what the reflective computation
-wants to know. Given a functor $q:A \to B$, replace $\phi$ by $q\circ\phi$.
-For parallel witness transitions $t,u$ with $j(t)=j(u)$, we may have
-$q(\phi(t))=q(\phi(u))$ even though $\phi(t)\ne\phi(u)$.
-With existence, agreement after projection for every such pair gives
-determinacy at the coarser level. Work out the case where only the net
-transfer matters. What can a later audit still recover from that answer?}
+Weak interpretability leaves room for several legitimate explanations.
+Knowing that one exists does not tell the debugger which one to display.
+Conversely, a debugger can choose and record an explanation even when
+another debugger could legitimately choose a different one.
+\TODO{Review the names of the interpretability grades.}
 
-\TODO{Explain the motivation for reflection. A running program may only
-need the abstract result of a transition. A metaprogram migrating it
-may also consult a witness that locates the live variables of an inlined
-call. Strong interpretability can spare us a separate record of such
-witnesses given the concrete transition between safe points. Compare the
-costs of maintaining a suitable representation, saving the witnesses
-and reconstructing them on demand.}
-\TODO{Compare these hypotheses with the definition in~\cite{Rideau1999}
-before claiming equivalence.}
-\item
-All the answers computed thanks to the implementation are correct.
-\end{itemize}
+\paragraph{The assumption used in this chapter.}
+Our partial functor assumes the strong grade.
+For a run between observable states, $j$ lets us recover its witnesses
+and its lift. Applying $\phi$ gives the abstract transition.
+The resulting interpretation $\Phi = \phi \circ j^{-1}$ on the observable
+part of $C$ preserves identities and composition. This does not tell us
+whether an arbitrary machine state is observable.
+\TODO{Check which proofs require unique endpoint witnesses.}
 
-Interpretation is a partial functor;
-implementation is its converse, a relation.
-Both legs of the span are functors, and spans compose;
-but meaning is determined going up, while going down involves choices of representation.
-It is this asymmetry, not the direction of functoriality,
-that makes the theory of implementation \emph{decompositional}
-rather than compositional:
-the structure is found by interpreting a given concrete computation,
-not by assembling an implementation from given abstract parts.
-Abstract interpretation and static analysis likewise study interpretation functions,
-but for approximating, rather than for implementing, a computation.
-All this justifies our privileging $\Phi$ as the object of interest,
-as far as nice semantics are concerned.
-\TODO{For sound spans S and T over the same A and C, does a span map $S \to T$
-embed observable states and be fully faithful? Characterize such maps as
-extensions of the observable domain in C that agree with the interpretation
-on the old states and transitions, keeping the paths witnessing agreement.
-Check whether “refinement” fits, with an example where T makes a hidden state
-observable without changing C or the meaning of any observable transition.}
+With this assumption, interpretation determines a meaning going up,
+while implementation allows a choice of representation going down.
+That is why we call the approach \emph{decompositional}.
+We start with a concrete computation and ask what structure we can
+recover by interpreting it. Abstract interpretation and static analysis
+also go from concrete to abstract, but seek an approximation of the
+computation we study.
+
+\TODO{Characterize maps that extend the observable domain.}
 
 Note that by definition of $O$ as a full subcategory,
 	it is given that $j$ be structure-preserving.
@@ -993,8 +925,8 @@ To illustrate the difference between sound and unsound,
 	where the states we observe are those when the system yields results.
 An implementation with fixed-precision integers
 	will be sound if it traps on overflow;
-	any result it will may yield will be correct.
-An implementation with fixed-precision integers that silent wraps
+	any result it yields will be correct.
+An implementation with fixed-precision integers that silently wraps
 	computations that overflow is not sound
         (at least, not in the eventuality of such overflow),
 	and may yield wrong results when initial conditions
@@ -1172,8 +1104,7 @@ such as an interactive debugger, a recording of some past run, a search heuristi
 When the computation is a labelled state transition system,
 strong realizability means that the implementation is a simulation
 (not the interpretation).
-\TODO{Cite Joyal, Nielsen and Winskel 1996: open maps, functors with a path-lifting
-property akin to strong realizability.}
+\TODO{Compare strong realizability with open maps.}
 
 Strong Realizability can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
 of \emph{simple} transitions:
@@ -1350,8 +1281,7 @@ Without upper observability, composition can fail even when both implementations
 since the lower implementation may overshoot to a state that is unobservable above.
 
 
-\TODO{Discuss related work for weak realizability: we know of no established notion
-where the caller fixes a direction and the implementation may overshoot.}
+\TODO{Look for prior work on weak realizability.}
 
 \subsection{Liveness and its variants}
 \label{ss:Liveness}
@@ -1481,9 +1411,9 @@ our liveness is instead a property of implementations,
 that progress in the concrete computation implies progress in the abstract computation.
 Trace-based compiler correctness, as in CompCert~\cite{Leroy2009},
 preserves the observable behaviors of whole executions,
+including divergence, but does not relate their intermediate states.
 
 \TODO{Cite Lamport 1977 and Alpern and Schneider 1985 for the definition of liveness properties.}
-including divergence, but does not relate their intermediate states.
 
 \subsubsection{Bounded Liveness}
 
@@ -1491,9 +1421,7 @@ In \bydef{Bounded Liveness}, we depend on an additional notion of \bydef{length}
 and require that any long enough concrete computation goes past an abstract computation
 of at least some minimum length.
 
-\TODO{(Towers) Relate real lengths to Towers.Progress.Measure. ProgressMeasure
-uses natural numbers, assigns zero to identities and never decreases
-under extension on either side. Subadditivity alone allows a decrease.}
+\TODO{Check which properties of length the argument uses.}
 For each computation, length is a function from transitions to non-negative real number.
 The function is additive (or sometimes subadditive), which means that the length of
 the composition of two transitions is equal to (respectively no greater than)
@@ -1519,9 +1447,7 @@ choosing for the lower implementation an output length
 that meets the input length required by the upper implementation.
 The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
 excluding the initial slack from $c_0$ to $c$.
-\TODO{(Towers) State the LongEnough hypothesis of $\mathit{boundedLive}\to\mathit{live}$ in
-Towers.Liveness.Bounds.Properties. Positive real steps of lengths
-1/2, 1/4, ... can run forever without reaching a threshold of 1.}
+\TODO{State the hypothesis relating bounded liveness to liveness.}
 Bounded liveness implies liveness where progressing corresponds to
 a transition having strictly positive length.
 
@@ -1530,10 +1456,7 @@ a transition having strictly positive length.
 
 \subsubsection{Strong Liveness}
 
-\TODO{(Towers) Compare atomic steps with the traces used by StrongTraceLiveness
-in Towers.Liveness.Trace.
-A trace may group several progressing steps into one and skip the only
-safe point. Which boundaries must remain visible?}
+\TODO{Which safe points must a trace preserve?}
 \bydef{Strong Liveness} is a variant of liveness whereby
 an infinite sequence of \bydef{atomic} concrete transitions
 actually contains an observable transition the meaning of which is progressing.
@@ -1584,9 +1507,7 @@ or measuring the length of their composite.
 Since progressing transitions compose,
 a segment may also be presented as a single transition,
 in which case only its two endpoints are candidates for the observation.
-\TODO{(Towers) Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
-The former counts steps. To use $\mathit{measured}\to\mathit{counted}$, show that some fixed
-number of progressing steps always reaches the required measure.}
+\TODO{Separate the bounded and measured forms of strong liveness.}
 Bounded Strong Liveness implies Strong Liveness.
 
 
@@ -1615,8 +1536,7 @@ Unlike the other properties of this section, these two have not been mechanized,
 and we have not established under which hypotheses they compose.
 
 
-\TODO{Discuss related work for (bounded) strong step preservation: lock-step simulation,
-Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).}
+\TODO{Compare strong step preservation with simulations.}
 
 \subsection{Termination Soundness and its variants}
 
@@ -1642,11 +1562,7 @@ A concrete evaluation here is any concrete transition starting from an observabl
 
 Interestingly, our formalism so far does not allow for a nice of insightful diagram
 for termination soundness as defined above.
-\TODO{(Towers) Rework this contraposition against Towers.Progress.Base.
-TerminationSoundness covers every prefix, including stuttering ones,
-and requires a terminal abstract meaning at the endpoint. The proposed
-condition misses even an unobservable terminal reached from a state
-whose meaning was already terminal.}
+\TODO{Check the contraposition for stuttering prefixes.}
 However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
 it says that if there is a progressing abstract transition from the meaning of a concrete state,
 then a progressing concrete transition starting from that state
@@ -1658,8 +1574,7 @@ Instead, we will find variants of termination soundness that do possess simple y
 in our formalism.
 
 
-\TODO{Discuss related work for termination soundness: termination-preserving
-and termination-sensitive refinement; preservation of termination in CompCert.}
+\TODO{Compare termination soundness with termination preservation.}
 
 \subsubsection{Dead-End Freedom}
 
@@ -1746,9 +1661,7 @@ which should combine every aspect that the user mandated,
 such as the program itself, logging and accounting.
 Work inserted by a back-computation is then legitimate if relevant to some mandated aspect,
 waste if relevant to none, and theft if relevant to an unauthorized one.
-\TODO{Formalize relevance: it needs products of computations with shared transitions
-(pullbacks), which the Agda model does not have yet (it has plain products only),
-and a model of authority.}
+\TODO{Formalize relevance for interacting computations.}
 \TODO{Cite Event-B for relative deadlock freedom, and deadlock freedom in general.}
 
 \subsubsection{Progress Preservation}
@@ -1768,9 +1681,7 @@ that is, if the system can make progress, it will,
 but if there is any choice involved,
 it may be following a path completely different
 from any particular path one might desire.
-\TODO{(Towers) Compare with Towers.Realizability.Base. Matching the target alone
-can select a different transition with different effects. Strong Realizability
-also lifts the requested transition and covers non-progressing requests.}
+\TODO{Distinguish reaching a target from realizing a transition.}
 If you want to force $a'$ to be the same as $a''$, then it's strong realizability;
 however, strong realizability and progress preservation have a very different computational content:
 with progress preservation, the evaluation is driven by the concrete implementation,
@@ -1799,8 +1710,7 @@ the lower implementation also preserves progress, choosing $b'$;
 yet the composite makes no progress in $A$.
 
 Either of two hypotheses suffices for composition.
-\TODO{(Towers) Spell out both tests in progressCompose (Towers.Progress.Properties).
-The chosen lift of a progressing transition must itself make progress.}
+\TODO{Specify both tests in the progress composition proof.}
 One is that the lower implementation is strongly realizable for progressing transitions:
 it then realizes exactly the transition chosen by the upper implementation.
 The other is that the upper implementation also reflects progress,
@@ -2028,8 +1938,7 @@ and that for implementing the recovery suffix of the upper implementation.
 Concurrent garbage collection is a case in point (see section~\ref{ss:Garbage Collection}).
 
 
-\TODO{Discuss related work for bounded observability: interrupt and preemption latency,
-bounded time to safe points in real-time garbage collectors.}
+\TODO{Compare bounded observation with interrupt latency.}
 
 \subsubsection{Deterministic Observability}
 
@@ -2069,8 +1978,7 @@ This extension resembles a refinement mapping~\cite{Abadi1991}.
 
 \subsection{Contrasting Observability with Other Properties}
 
-\TODO{(Towers) Revisit which legs these properties depend on.
-Soundness concerns j, and liveness also tests progress in A via the other leg.}
+\TODO{Check the dependence on the two legs.}
 Some previous properties, like soundness and strong realizability,
 only involved observable elements of the concrete system:
 they only concerned relative properties of $O$ and $A$,
@@ -2361,9 +2269,7 @@ has real-time behavior during normal use as modeled by $C'$ having real-time liv
 but not in the general case exceptional situations may arise
 (e.g. packet drop, disconnection, power loss, etc.)
 such that $C$ as a whole does not have that property.
-\TODO{Explain how this example can model fault tolerance. Link to the section
-on fault tolerance once it exists. Give other applications of inclusion
-of implementations.}
+\TODO{Connect this example to fault tolerance.}
 % Proposed label: ss:Fault Tolerance
 
 
@@ -2616,157 +2522,80 @@ but no weaker.
 \section{Skew Implementations}
 \label{s:Skew Implementations}
 
-Where we can observe the abstract computation and where we can resume
-the concrete computation need not coincide.
-For instance, a debugger may read a bytecode state from the machine
-halfway through a source statement. A bytecode interpreter can finish
-the statement before reporting the source state. To resume on the machine,
-it may have to advance to yet another bytecode boundary.
+A debugger stops a machine halfway through a source statement.
+It can read the bytecode state, but the source debugger only knows
+how to display variables at a statement boundary. The bytecode
+interpreter finishes the statement. Now the programmer edits a
+variable and asks to resume. The machine may need the interpreter
+to run a little further before it knows where to put the new value.
 
-\TODO{Update the two-span presentation below to match
-\texttt{Towers.Skew.Base}. Start from one history span
-$A \xleftarrow{\phi} W \xrightarrow{j} C$ and two families of marked points
-mapping into the objects of $W$. Pull back the hom-sets along those maps
-to obtain the cospan $O \to W \leftarrow R$. A witness may serve either
-purpose, both or neither. No abstract state need be chosen for every
-intermediate machine state. Reserve the independent spans for the
-auxiliary notion called \texttt{CrossingPair} in Towers.}
+\paragraph{One history, two kinds of safe point.}
+Think of a log in which each entry pairs a source state with the
+machine state that represents it. Mark an entry $O$ if we can
+\emph{observe} the source state there. Mark it $R$ if we can
+\emph{realize} the source state there and resume the machine.
+An entry can carry both marks. We can account for a whole run without
+giving every intervening machine instruction a source meaning.
 
-\TODO{Distinguish the two inclusions into $W$ from the concrete legs.
-Both inclusions are fully faithful by construction. Unique endpoints
-make the maps on objects injective within each kind, since equal history
-witnesses project to equal concrete states. When the objects of $W$
-form a set, both inclusions are thus full embeddings, in particular under
-strong interpretability. Explain the set hypothesis in Cubical Agda.
-Recovering an equality need not recover a particular path.}
+A \bydef{Skew Implementation}~\cite{Rideau2026Towers} describes all
+such possible runs in one history $W$. It need not store a physical log.
+The two projections of $A \xleftarrow{\phi} W \xrightarrow{j} C$
+read the abstract and concrete accounts of each run.
+Selecting the marked entries gives $O \to W \leftarrow R$.
+In each case we keep every transition between the selected entries.
+For an aligned implementation every entry serves both purposes.%
+\footnote{For the four kinds of transition between marked entries,
+compare the descriptions by spans of sets~\cite{Niefield2010} and
+distributors~\cite[Section 7]{Benabou2000}, and the two alternating
+compositions in Morita contexts~\cite{ElKaoutit2008,Lack2014}.}
 
-\TODO{Derive both mixed correspondences from history arrows.
-For $r$ in $R$ and $o$ in $O$, retain the arrow $t:i_R r \to i_O o$
-and the evidence that $j(t)=f$ and $\phi(t)=h$. Treat the reverse
-excursion similarly. A concrete identity can account for a nonidentity
-abstract effect between distinct witnesses. Functors preserve the
-identity of a witness. Any demand that a switch be invisible to a
-particular observer needs a separate specification.}
+Start the machine at $r$ and stop it at $o$. What did the run $f$
+accomplish in the source program? An answer consists of a source
+transition $h$ together with a run $t$ in $W$ from the entry marked
+by $r$ to the one marked by $o$, with $j(t)=f$ and $\phi(t)=h$.
+The same history answers the reverse question. If we stop the machine,
+execute a loop in the source interpreter and resume, which machine
+transition accounts for that excursion from $O$ to $R$?
+In either direction, successive runs compose when their witness
+endpoints match. The ability to stop gives no guarantee that we can
+resume from that very entry.
+\TODO{Check the symmetry of excursions and budgets.}
 
-\TODO{Relate the four kinds of transition to the literature.
-Tag the selected points by their roles, copying a shared point once
-for each role. For sets of points compare the spans of transitions
-over the indiscrete category on two objects~\cite{Niefield2010}
-with the distributor presentation~\cite[Section 7]{Benabou2000}.
-Compare the alternating compositions with Morita
-contexts~\cite{ElKaoutit2008,Lack2014}. Explain which data the two
-projections to $A$ and $C$ add and what changes for general object types.}
+\paragraph{What happens between the two stops?}
+In the debugger example, the extra bytecode run needed to reach a
+safe point is called \emph{slack}. It may perform real work.
+If it finishes a store, the source account must include that store.
+We can set different budgets for the work allowed on the way to
+an observation and on the way to a realization.
 
-A \bydef{Skew Implementation}~\cite{Rideau2026Towers} therefore uses two spans,
-$C \leftarrow O \rightarrow A$ for observation and
-$A \leftarrow R \rightarrow C$ for realization.
-An aligned implementation uses the same span in opposite directions.
-When composing layers, we record the intervening transition in the middle
-computation. We call that transition \emph{slack}. This gives a comma
-category in each direction. We may set separate budgets for observation
-and realization. A budget limits which transitions we allow as slack.
+To interpret a machine run through two layers, first obtain its
+bytecode account. Prepend the slack used to resume the machine and
+append the slack used to reach the source observation. Interpret
+the entire bytecode run as one source transition. Both stretches
+of slack are already fixed by the supplied endpoint witnesses.
+This is why weak, ordinary and faithful interpretability each survive
+stacking without any further uniqueness requirement on slack.
+\TODO{Draw the four equations for stacking histories.}
 
-\TODO{Develop this into at least a footnote, perhaps a subsection.
-One advantage of taking spans as primitive surprised me by its extent.
-How much of the theory of implementations depends on knowing
-which computation is abstract and which concrete?
-Consider a debugger that observes the state of a suspended machine,
-executes a loop in the source interpreter, then realizes the resulting
-state back on the machine. What machine transition accounts for
-the whole excursion? Now start in the interpreter, hand the loop
-to the machine, then observe the result. What source transition
-accounts for the whole excursion?
-In either case we go from home to away, perform a transition away,
-and come home. The choice of home tells us which question we are asking.
-Even the proof that bounds on excursions compose through a tower
-does double duty. Exchange the computations, take the layers in
-the opposite order, and exchange the two slack budgets.
-What we had to allow for on the way out we must now allow for
-on the way home. Time still goes forward throughout.
-The same symmetry applies to one-way trips and to round trips
-where we ask to come straight back.
-Why was this so easy to miss? Starting with a partial functor
-from $C$ to $A$ builds in the requirement that the leg into $C$
-be a full embedding. In the two spans above this is the left leg
-of $O$ and the right leg of $R$. Reversing these partial functors would
-require the corresponding legs into $A$ to be full embeddings,
-which we have no reason to expect.
-Interpretability in Towers asks a directional question.
-Given this way to realize the input and this way to observe the result,
-does every concrete transition in between admit an abstract interpretation?
-That is weak interpretability. Ordinary interpretability additionally
-requires the abstract answer to be unique, even when the evidence is not.
-Faithful interpretability makes the evidence unique too.
-So far we have supplied the realization and observation witnesses.
-Strong interpretability additionally requires each concrete state
-to admit at most one realization and at most one observation.
-They need not designate the same abstract state.
-For the strong grade under skew composition we also require \emph{unique slack}.
-Fix the tests for observation and realization in each layer.
-From any concrete state, there is at most one admissible way forward
-to an observation and at most one admissible way back to a realization.
-Each choice includes the safe point witness, the transition and evidence
-that it meets the budget. Looking back does not require undoing any work.
-Existence is a separate question.
-A concrete computation can do internal work whose abstract interpretation
-is the identity. Reversing the question would require the abstract
-identity to determine just which internal work took place.
-With spans we can prove the symmetric properties once and impose
-interpretability separately in the direction we need.}
+\paragraph{Can we discard the record of the stops?}
+Consider two layers that both represent a flag by itself.
+Suppose the debugger may read the flag immediately or first execute
+an instruction that sets it. From the same unset machine flag it
+can then report either value. Even a perfect account of the intervening
+run cannot tell us which observation policy the debugger used.
 
-\TODO{Explain how stacking preserves the common history.
-Pair the layer histories with the directed middle slack at each endpoint.
-Draw the two ordinary commuting squares and the two mixed equations
-of \texttt{Fits}. Show how all eight triples of endpoint kinds compose,
-counting shared slack once without reversing it. Relate the resulting
-mixed arrows to the old composite correspondence by the isomorphisms
-in \texttt{Towers.Skew.Coherence.Correspondence}. Retain the middle
-transition evidence even when several explanations are possible.}
+Strong interpretability therefore also asks for \emph{unique slack}.
+From each concrete state there is at most one admissible way forward
+to an observation and at most one way back to a previous realization.
+Each choice includes the witness, the intervening transition and
+evidence that it meets the budget. Looking back does not undo the
+transition. Neither choice need exist.
 
-\TODO{Explain the composition proof in Towers.Skew.Interpretability.
-For a fixed realization and observation of the stack, first interpret
-the machine transition as bytecode. Prepend the realization slack and
-append the observation slack. Interpret the resulting bytecode transition
-as source. Both slack transitions are already fixed, so agreement on the bytecode
-transition suffices for agreement on the source transition.
-For faithful interpretability the lower layer also determines the evidence
-for the bytecode transition. The upper layer then determines the evidence
-for the source transition. Together these give the unique evidence for
-the stack. Weak, ordinary and faithful interpretability thus compose.
-With a shared span and its induced correspondence, these properties
-recover their aligned definitions. For strong interpretability we
-also specialize both tests to identity slack. Aligned composition
-matches safe points directly. Once the concrete state determines
-the witness, the identity supplies the only possible transition.
-Thus the extra uniqueness requirement follows from the others,
-and strong interpretability reduces to full embedding of $j$.
-Contrast two identity layers on a flag that can be set but never cleared.
-If the observation slack may set the flag, the same unset machine flag can
-be reported as unset or set. Thus requiring full embeddings of both
-concrete legs fails to compose under unrestricted slack.
-Discuss separately what ensures compatibility of successive observations
-when the observation witnesses vary.}
-
-\TODO{Explain why strong interpretability under skew composition needs unique slack even when
-both layers are aligned. Allowing either observation in the flag
-example violates this hypothesis on the upper layer.
-In the flag example the stack retains faithful interpretability,
-but the unset flag does not tell us which observation we made.
-The observation witness records whether the slack sets the flag.
-When the lower layer has unique endpoint witnesses, the stack has
-unique endpoint witnesses exactly when each lower witness has at
-most one extension in its direction. An extension includes
-the slack, evidence that it meets its budget and the upper witness.
-Explain what the caller can retain when several extensions are possible.}
-
-Strong interpretability composes. Use the upper layer's tests
-to restrict the slack between the two layers.
-In either direction the machine state determines the lower choice
-whenever it exists. That choice supplies the bytecode state at which
-the upper policy applies. Thus the stack inherits unique slack
-with the lower layer's tests. If both layers always admit exactly one
-choice in each direction, so does the stack.
-
-\TODO{(Towers) Develop excursions and their composition, explain what
-permits resumption after observation, and compare the exact and skew
-composition laws. Give an example with no common safe point.}
+When stacking two strongly interpretable layers, use the upper
+layer's budgets at the interface. The machine state determines
+the lower choice whenever it exists, and that choice determines
+the bytecode state at which the upper policy applies. Thus the
+stack inherits unique slack with the lower layer's budgets.
+For aligned layers with identity slack, knowing the endpoint witness
+already fixes the intervening identity transition.
+\TODO{Compare exact and skew composition.}

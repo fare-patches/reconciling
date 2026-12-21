@@ -352,8 +352,7 @@ is necessary to improve on that type.
 
 We can express progress in running the computation
 with some notion of progress, as per section \ref{ss:Progress}.
-\TODO{(Towers) Distinguish the executable decision procedure assumed here from
-Towers.Progress.Base, where isProgress need not be decidable.}
+\TODO{Identify where the protocol needs decidable progress.}
 We can formalize this notion with a function that can decide
 whether a transition makes progress or stutters:
 
@@ -453,15 +452,7 @@ then clearly there is a difference between simulating a computation
 based on a first-class representation and actually running the computation
 on the actual computer system it's supposed to run on.
 
-\TODO{Ask in what sense an effect has already been reflected into
-the environment. A bank has credited the recipient. To resume service
-we might query the balance and keep no local witness of the transfer.
-To settle a dispute, the very fact that money changed hands may be
-why we want an independent audit trail. Which account can the observer
-read, how long does it persist, and whose account will the parties trust?
-A balance alone cannot distinguish a payment followed by a refund
-from no payment at all. Distinguish inspecting evidence from repeating
-an effect when replaying a computation.}
+\TODO{When does a receipt suffice as evidence?}
 
 Inherent in the notion of first-class computation, therefore,
 is the fact that these first-class computations,
@@ -689,46 +680,21 @@ In the span presentation, both legs are functors.
 The downward leg into the concrete computation must in addition
 embed states and be fully faithful.
 
-\TODO{Relate this protocol to the grades of interpretability in
-Section~\ref{ss:Soundness}. Fix the witnesses for both safe points.
-Weak interpretability asserts that some witness explains the run.
-Even if the witness describes a log, its mere existence supplies
-neither a chosen explanation nor a stored record.
-Ordinary interpretability lets the debugger recover the abstract
-transition without reconstructing a particular log.
-Faithful interpretability determines the witness itself for fixed
-endpoints. Say what the witness records before claiming we can
-reconstruct a physical log.
-Strong interpretability also lets us recover the endpoint witnesses
-from the concrete safe points, as the partial functor below assumes.
-A reflective debugger might use the log to change the running implementation.
-Compare the cost of recording it with the costs of maintaining enough
-information to reconstruct it and doing so on demand.
-Say who supplies the endpoint witnesses
-when the protocol works without that assumption.
-Distinguish these requirements from termination soundness.}
+\TODO{Identify which witnesses each protocol must retain.}
 
-\TODO{Separate the choice of an explanation from the promise to
-stand by it. Two overlapping writes store 1 and 2 in a register.
-Both have returned. Either order may explain the history so far.
-A subsequent read of 1 with no intervening write rules out placing
-the write of 2 last. Remembering that order cannot make it extendible.
-Compare the existence of a legal sequential explanation respecting
-real-time precedence~\cite{Herlihy1990} with a prefix-preserving
-choice of such explanations~\cite{Golab2011}. Spell out the treatment
-of pending operations and per-process histories before claiming a
-formal correspondence. Strong interpretability in Towers concerns
-recoverability, a different question.}
+Suppose two overlapping writes store 1 and 2 in a register.
+Both finish before the first read. A debugger might report that the
+write of 1 came first. If the next read returns 1 without an intervening
+write, the debugger must retract its report. Saving a choice lets us
+repeat it. Standing by it requires that later observations respect it.
+The distinction also arises in concurrency. Each history can admit a legal
+sequential explanation respecting real-time precedence~\cite{Herlihy1990}
+even when no choice of explanations preserves all prefixes~\cite{Golab2011}.
 
-\TODO{Work out the protocol of a persistent observer in
-Section~\ref{s:Skew Implementations}. Saving the abstract transition
-records the effect we announced. Saving the full answer also records
-how we justified it. A history in $W$ composes at matching witnesses.
-After an observation, what supplies the next $O\to O$ interval or
-the $O\to R$ bridge before another $R\to O$ excursion?
-Existence of explanations for individual excursions does not by
-itself supply a continuation. Compare logging the choices with
-recomputing them when several observers must agree.}
+\TODO{When can an observer extend a chosen history?}
+
+The following protocol assumes that the concrete state at a safe point
+determines its witness.
 
 \begin{agda}
   record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
@@ -791,10 +757,7 @@ It can be extracted as follows, dropping the corresponding law:
 
 But it suggests that even without totality, you probably want a partial function:
 
-\TODO{Identify what \Qt{try-implement-∙} and \Qt{implement-∙} witness.
-We have no name for this property yet.
-Their real reflective content needs a notion of computation with staging,
-where one computation evaluates the representations of another.}
+\TODO{Specify what the two implementation operations witness.}
 \begin{agda}
   try-implement-∙ : Abstract.State ↛ Concrete.State
   try-implement-∙-left-inverse-of-interpret :
@@ -999,9 +962,7 @@ something that intrinsically requires one to use \Qt{⇢} instead of merely \Qt{
 Formally, it would look like that, where the dashed arrow is analogous to
 that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 
-\TODO{(Towers) Reconcile live with TraceLiveness in Towers.Liveness.Trace.
-Which transition is observed? Here h interprets f, leaving g unused.
-Account for the initial slack and the residual in the protocol.}
+\TODO{Compare the executable test with trace liveness.}
 \begin{agda}
   live :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
@@ -1093,9 +1054,7 @@ for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
 
 \subsubsection{Progress Preservation}
 
-\TODO{(Towers) Update the status of DeadEndFreedom. Towers.Progress.Base defines
-it and Towers.Progress.Properties uses ProgressOrEnabled to derive it
-from observability and progress preservation. Explain what to extract.}
+\TODO{Describe the mechanized proof of dead-end freedom.}
 We'll skip dead-end freedom, which was a conceptual stepping stone
 from termination soundness to observability but on its own
 is a bit too complex to formalize, and its computational contents
@@ -1108,9 +1067,7 @@ The diagram for progress preservation was as follows:
 
 It can be formalized as follows:
 
-\TODO{(Towers) Restore the missing binder for $a''$ and require Concrete.isProgress g
-as well as Abstract.isProgress h, as in ProgressPreservationFor.
-Explain when the choice of g can ignore the abstract input f.}
+\TODO{Check the binder and both progress conditions.}
 \begin{agda}
   progressPreserving :
     ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
@@ -1141,9 +1098,7 @@ has the following diagram:
 
 It can be formalized as follows:
 
-\TODO{(Towers) Identify stuttering as one choice of the simple suffix test in
-Towers.Observation.Base. Justify choosing g from $c'$ alone below.
-ObservabilityFrom also receives the starting observation and prefix.}
+\TODO{Relate stuttering to the test on the final steps.}
 \begin{agda}
   observable :
     ∀ {c : Concrete.State} {a : Abstract.State} {c interpret.↦ a}
@@ -1175,8 +1130,7 @@ and we assume the returned values are correct.
 
 We can then define the following utility functions:
 
-\TODO{(Towers) Fix \Qt{\&observe.⇒} below. Compose \Qt{\&observable} applied to the endpoint
-of f with f. \Qt{\&observe.∙} returns a state, not a transition.}
+\TODO{Compose the original run with the recovery transition.}
 \begin{agda}
   &observe.∙ : &Concrete.State → &Concrete.State
   &observe.∙ c = (&Concrete.&codomain (&observable c))
@@ -1203,9 +1157,7 @@ all simple recoveries from the same reachable state to observable states
 agree on the abstract meaning of their destinations,
 up to the chosen equivalence.
 
-\TODO{(Towers) Replace this forecast with the parameters of RestrictedObservability,
-BoundedObservability and DeterministicObservability in Towers.Observation.Base.
-No minimality condition there requires the nearest safe point.}
+\TODO{State which observation policies the protocol supports.}
 Formalizing these variants logically will require a lot of additional formalism,
 such as a definition of correct program,
 or a notion of length for concrete computations,
@@ -1238,26 +1190,22 @@ all the nice properties we may require from an implementation,
 it appears they constitute a protocol for Abstractive Reflection
 (see section \ref{s:Three Axes of Reflection}).
 
-Indeed, underlying Totality and Strong Realizability,
-or even partiality and failure of strong realizability, is an implementation protocol:
-specifications for choosing concrete representatives and transitions with \Qt{implement}
-and its extraction as functions \Qt{\&implement.∙} and \Qt{\&implement.⇒}.
-And underlying Soundness, combined with Observability,
-is an interpretation protocol:
-specifications for a partial functor \Qt{interpret}
-and its extraction as functions \Qt{\&interpret.∙} and \Qt{\&interpret.⇒}.
-The computational content of these properties is the ability
-to navigate up and down the levels of a tower of abstraction.
+Going down a layer, we choose representations of states and transitions.
+Totality and strong realizability tell us when we can make those choices.
+The protocol \Qt{implement} exposes them through \Qt{\&implement.∙}
+for states and \Qt{\&implement.⇒} for transitions.
+Going up a layer, observability lets us reach a safe point.
+With the soundness assumption used here, \Qt{interpret} gives us
+\Qt{\&interpret.∙} and \Qt{\&interpret.⇒} to recover the abstract state
+and transition.
 
-\TODO{Let the client of reflection specify the precision it needs.
-Compare a monitor asking for a net balance change, a debugger asking
-which payments occurred, a client requiring some linearization, and
-an auditor asking which order we previously reported and why.
-Which applications care about a sequential order at all?
-For each, identify what the client can forget, what it can recover
-from the machine or the environment, and what it must arrange to
-record before switching implementations. Relate these choices to
-the projection $q$ in Section~\ref{ss:Soundness}.}
+How much do we need to recover? A balance monitor may read the balance
+directly from the bank. After a lost reply, a client about to retry
+a payment needs to know whether that particular payment went through.
+An auditor may want both the bank's receipt and the client's own record
+of who authorized the transfer. The same external effect that lets the
+monitor dispense with a local log gives the auditor a reason to keep one.
+\TODO{Compare the precision needed by different clients.}
 
 \subsection{Lifting Evaluative Reflection Protocols}
 

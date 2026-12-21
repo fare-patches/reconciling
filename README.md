@@ -89,6 +89,32 @@ Compile
 	make pdf	# build/thesis.pdf, with pdflatex (`make pdf-dvips` for the dvips route)
 
 
+The default PDF hides editorial reminders. Longer notes live in
+[TODO.md](TODO.md). To see the short reminders, change
+`\showtodosfalse` to `\showtodostrue` in `fare.sty` and rebuild, or run
+the following from the repository root after `make pdf`. The subshell
+uses a separate directory so the two editions keep independent page
+numbers and cross-references.
+
+```sh
+(
+  set -e
+  mkdir -p build/annotated
+  cp *.tex *.sty thesis.bib build/out.tex build/version.tex build/annotated/
+  cd build/annotated
+  typeset_thesis() {
+    pdflatex -halt-on-error -interaction=nonstopmode -jobname=thesis '\def\ShowTodos{1}\input{thesis.tex}'
+  }
+  typeset_thesis
+  bibtex thesis
+  typeset_thesis
+  typeset_thesis
+  typeset_thesis
+)
+```
+
+The annotated PDF is `build/annotated/thesis.pdf`.
+
 Use
 ---
 

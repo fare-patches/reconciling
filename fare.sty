@@ -43,8 +43,9 @@
 \newcommand{\legende}[1]{{\scriptsize #1}}
 \newcommand{\ToDo}[1]{{\slshape \sffamily %\scriptsize
                 {#1}}}
-\newcommand{\TODO}[1]{{\ToDo{#1%\flushright
-                }}}
+\newif\ifshowtodos
+\showtodosfalse
+\newcommand{\TODO}[1]{\ifshowtodos\ToDo{#1}\fi}
 \newcommand{\NB}[1]{{\em Nota Bene :}{#1}}
 
 
