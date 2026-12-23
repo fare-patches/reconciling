@@ -13,13 +13,13 @@ was runtime evaluative reflection,
 the non-trivial part of which is
 the \Qt{simulate} functions (both on states and on transitions).
 Now what good is a simulation of a concrete computation state for?
-Most obviously, interpreting it up into an abstract computation state.
+Most obviously, observing it as an abstract computation state.
 And what good is an abstract computation state for?
 Most obviously, implementing it down into a concrete computation state.
 Of course if it's being implemented back the very same way,
 nothing was changed, nothing was gained, and it's just a waste of effort.
 However, the implementation going down can be different
-from the inverse of the interpretation going up,
+from the implementation going up,
 at which point a very useful application is achieved:
 \bydef{Migration}.
 
@@ -66,15 +66,18 @@ with the state $k$ of a different implementation $K$,
 and $K$ is run until it finishes or is interrupted.
 
 Note that this diagram is just the same as Observability
-for the implementation $\Inv\Phi$ of $A$ with $C$,
-followed by Totality for the implementation $\Inv\Psi$ of $A$ with $K$
-(at least, restricted to the domain of $\Inv\Phi$),
-followed by running the implementation $K$:
+for the implementation $\Phi$ of $A$ with $C$,
+followed by Totality for the implementation $\Psi$ of $A$ with $K$
+(at least, restricted to the abstract states that we can observe with $\Phi$),
+followed by running the implementation $K$.
+Given the bridge state from which $C$ started and the concrete transition so far,
+we obtain a bridge state from which to run $K$:
 
 \begin{agda}
   &migrate : ∀ {A C K : Computation} {Φ : Implementation A C}
-    {Ψ : Implementation A K} C.State ⇢ K.State
-  &migrate = Ψ.&run ∘ Ψ.&implement-∙ ∘ Φ.&interpret.∙ ∘ Φ.&observe.∙
+    {Ψ : Implementation A K} Φ.Bridge.State → C.Transition ⇢ Ψ.Bridge.State
+  &migrate b f = let b' = Φ.&Bridge.&codomain (Φ.&observe b f) in
+    Ψ.&implement-∙ (Φ.&abstractState b')
 \end{agda}
 
 
@@ -208,17 +211,9 @@ That arrow is an association arrow, as indicated by
 its vertical bar at the beginning (as in $↦$).
 The arrow is also squiggly, indicating that $M$
 is not just partial but also non-deterministic.
-Indeed, $M = \Inv\Psi \circ \Phi$,
-and while interpretation $\Phi$ from $C$ to $A$
-is a (deterministic, but partial) function,
-$\Inv\Psi$ on the other hand,
-as the inverse of a function that is not (known to be) injective,
-is non-deterministic:
-there may be many ways to implement a state or transition in $A$
-with one in $K$ that are consistent with
-inversing the partial application $\Psi$.
-association of one element to another by a function,
-rather relation of one set to another by a function.
+Indeed, $M$ goes up $\Phi$ then down $\Psi$.
+Given its bridge state, $c''$ has a definite meaning $a''$ in $A$,
+but there may be many ways to implement $a''$ in $K$.
 
 For instance, the initial concrete computation $C$ might
 consist in interpreting some function as bytecode;
@@ -731,16 +726,16 @@ Components must be such that for every morphism $f : a → a'$ in $A$ we have:
 $$η_{a'} \circ \phi(f) = \psi(f) \circ η_{a}$$
 
 The notion has to be generalized a little bit to apply to implementations,
-that are inverse of \emph{partial} functors
-(that in category theory can be viewed as spans or as profunctors).
-Let $\Inv\Phi$ and $\Inv\Psi$ be implementations of $A$ with $C$,
-then a natural transformation $η$ from $\Inv\Phi$ to $\Inv\Psi$ is
+that are not functors but spans of functors
+(that in category theory are closely related to profunctors).
+Let $\Phi$ and $\Psi$ be implementations of $A$ with $C$,
+then a natural transformation $η$ from $\Phi$ to $\Psi$ is
 a family of morphisms that satisfy two requirements.
 The natural transformation must associate to every abstract state $a$ in $A$
-a morphism $η_a : \Inv\Phi(a) → \Inv\Psi(a)$ between objects of $C$.
-Or more precisely, since $\Inv\Phi$ is non-deterministic,
-for every $c$ such that $\Phi(c) = a$,
-there exists $d$ in $C$ such that $\Psi(d) = a$ (we write $d = η_{a,c}(c)$), and
+a morphism $η_a : \Phi(a) → \Psi(a)$ between objects of $C$.
+Or more precisely, since $\Phi$ is non-deterministic,
+for every $c$ that implements $a$ by $\Phi$,
+there exists $d$ in $C$ that implements $a$ by $\Psi$ (we write $d = η_{a,c}(c)$), and
 there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   Note how the quantifier for $d$ is existential and not universal.
   Indeed, if $\Phi$ adds some state constraining transitions such that
@@ -753,7 +748,7 @@ there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   $d$ only makes sense from $c$ if their $\Phi$- and $\Psi$- states are compatible,
   and $d'$ only makes sense from $c'$ if their $\Phi$- and $\Psi$- states are compatible.
 
-  Also note how this existential quantifier means that $\Psi$ is defined wherever $\Phi$ is defined,
+  Also note how this existential quantifier means that $\Psi$ can implement whatever $\Phi$ does,
   and that underlying it is a function.
   We could weaken that by defining ``partial natural transformations'', or
   ``natural pro-transformations'', where the transformation is a partial functor or a profunctor,
@@ -776,18 +771,18 @@ there is a $η_{a,c} : c → d$, the component of $η$ at $a,c$.\footnote{
   (hence the op, so that indeed the variance is correct).
 }
 Components must be such that for every transition $f : a → a'$ in $A$, we have:
-$$η_{a'} ∘ \Inv\Phi(f) ⊆ \Inv\Psi(f) ∘ η_a$$
-More precisely if $g : c → c'$ and $\Phi(g) = f$
-there exists $h : d → d'$ with $\Psi(h) = f$, such that
+$$η_{a'} ∘ \Phi(f) ⊆ \Psi(f) ∘ η_a$$
+More precisely if $g : c → c'$ implements $f$ by $\Phi$
+there exists $h : d → d'$ that implements $f$ by $\Psi$, such that
 $d = η_{a,c}(c)$), $d' = η_{a',c'}(c')$, and $η_{a',c'} ∘ g = h ∘ η_{a,c}$.
 The transformation is surjective if the converse condition holds, that
-if $h : d → d'$ and $\Psi(h) = f$
-there exists $g : c → c'$ with $\Phi(g) = f$, such that
+if $h : d → d'$ implements $f$ by $\Psi$
+there exists $g : c → c'$ that implements $f$ by $\Phi$, such that
 $d = η_{a,c}(c)$), $d' = η_{a',c'}(c')$, and $η_{a',c'} ∘ g = h ∘ η_{a,c}$.
 
 The component of $η$ at $a,c$ represents the removing
-the effects that $\Inv\Phi$ has that $\Inv\Psi$ doesn't have,
-and adding the effects that $\Inv\Psi$ has that $\Inv\Phi$ doesn't have.
+the effects that $\Phi$ has that $\Psi$ doesn't have,
+and adding the effects that $\Psi$ has that $\Phi$ doesn't have.
 However, in the case of total deterministic natural transformations
 (the classic notion from category theory),
 any adding of effect must be trivial (cannot add information),
@@ -798,15 +793,13 @@ Said otherwise, a code instrumentation usually isn't a natural transformation,
 but the forgetful functor that erases a code instrumentation is.
 
 Also note that remarkably, these dual of natural transformations are
-between implementations, with are dual of interpretation (partial) functors:
-indeed in all our implementation properties,
-we previously emphasized how it was the inverse of an implementation that was functorial,
-and as far as specifying correctness goes, we mostly followed the interpretation arrows
-``up'' from concrete to abstract;
-but with these natural transformations,
-we actually follow the implementation arrows ``down'' from abstract to concrete
+between implementations taken downwards, from abstract to concrete,
+whereas interpretability, on which correctness rests,
+takes them ``up'' from concrete to abstract.
+With these natural transformations,
+we follow the implementation arrows ``down''
 then apply the inverse of a natural transformation
-between two such downward implementation profunctors.
+between two such implementations.
 Thus in the ``cone'' $a,c,d$ the common origin is the abstract state $a$
 and the two distinct images are the concrete states $c$ and $d$ (via distinct implementations).
 The instrumentation is the inverse of the natural transformation,
@@ -930,8 +923,8 @@ Of course, there may be infinitely many interesting notions for what ``a step'' 
 One view may see the evaluation of some function as a single step,
 whereas another view might see it as decomposed into millions of steps.
 
-Given any implementation with a Strong Step Preservation property
-(see \ref{ss:Strong Step Preservation}),
+Given any implementation with a Strong Step Liveness property
+(see \ref{ss:Strong Step Liveness}),
 there is a simple Natural Transformation from the initial implementation
 to one that requests input between every step,
 on a channel that is invisible to the abstract program.
@@ -2021,9 +2014,9 @@ but all the other applications suggested in this thesis.
 \subsection{Optimization}
 
 Many optimization passes can be viewed as natural transformations of implementations:
-take an implementation $\Inv\Phi$ of an abstract computation $A$
+take an implementation $\Phi$ of an abstract computation $A$
 with a concrete computation $C$,
-and identify a ``better'' implementation $\Inv\Psi$, that minimizes some metric,
+and identify a ``better'' implementation $\Psi$, that minimizes some metric,
 applies some normalization strategy, some local rewrites,
 some change in representation, etc.
 The order of evaluations is locally modified, but

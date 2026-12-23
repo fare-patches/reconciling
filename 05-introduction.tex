@@ -37,17 +37,30 @@ During this rewrite, important changes compared to previously circulated early d
 \item Using category theory to generalize an initial work on rewrite systems
 with internal state changes only but without external side-effects.
 \item Over time, changing the nomenclature for some concepts so that
-“soundness” and “observability” are now the respective names for
-properties previously dubbed “safety” and “soundness” in early drafts~\cite{Rideau2018Climbing}.
+“interpretability” and “observability” are now the respective names for
+properties dubbed “safety” and “soundness” in the 1999 drafts.
+“Interpretability” was itself called “soundness” from 2016 to 2026~\cite{Rideau2018Climbing}.
 \item Also, distinguishing the three independent axes of reflection, and the according nomenclature
 for “implement”, etc., instead of “reify” and “reflect”~\cite{Rideau2026Creators}.
 \item Identifying code instrumentations as the opposites of natural transformations.
 \item Later, while mechanizing these properties in Cubical Agda~\cite{Rideau2026Towers},
-fixing the definitions of liveness and bounded liveness,
-which used to require the observation to be on the run itself,
-so that the properties could not be applied again to their own conclusions;
-and renaming “fullness”, “weak completeness” and “relevance”
-to “local totality”, “weak realizability” and “dead-end freedom”.
+  \begin{itemize}
+  \item no longer requiring that the interpretation be a partial function
+    from concrete to abstract states:
+    an implementation is now a span of functors through a \emph{bridge},
+    that can be followed in either direction,
+    and how precisely it determines the meaning of a concrete computation
+    is one property among others, with several grades;
+  \item generalizing implementations so that one may observe and realize at different points
+    (\emph{skew} implementations, by contrast with the original \emph{straight} ones),
+    so that layers written without coordination still compose;
+  \item renaming “fullness”, “completeness” and “weak completeness”
+    to “local totality”, “strong realizability” and “weak realizability”,
+    “termination soundness” to “halted soundness”,
+    “relevance” then “dead-end freedom” to “running preservation”,
+    “progress preservation” to “progress realizability”,
+    and “strong step preservation” to “strong step liveness”.
+  \end{itemize}
 \end{itemize}
 
 I gave talks based on this work at the BostonHaskell meeting of May 2016
@@ -729,7 +742,7 @@ to the level of semantics the source program
 }
 We say that a hypo-program \emph{implements} a hyper-program, and
 that the hyper-program is implemented by the hypo-program,
-or is the interpretation of the hypo-program, or that
+or is an interpretation of the hypo-program, or that
 we can \emph{interpret} (a state of) the hypo-program
 as having for meaning (a corresponding state of) the hyper-program.
 

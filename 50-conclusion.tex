@@ -22,16 +22,18 @@ in which the most salient points I made were as follows:
   though they remain available to who knows how to use them.
 \item
   (Part I, Chapter 3)
-  I formalized a notion of Implementation as the opposite of (Abstract) Interpretation,
-  itself \emph{a partial functor} between two categories of computation.
+  I formalized a notion of Implementation as a correspondence
+  between an abstract computation and a concrete computation,
+  that preserves the structure of their states and transitions:
+  a \emph{span of functors} that can be followed either way.
   I showed how many common concepts can be expressed in this formalism
   using simple bicolored diagrams.
   My one innovative concept was a notion of \emph{observability}
   that generalizes the notions of safe-points and PCLSRing.
   The theory has since been mechanized in Cubical Agda~\cite{Rideau2026Towers},
-  with implementations as spans of functors;
-  this corrected several definitions,
-  notably that of liveness, which requires staggered observations to compose.
+  which corrected and clarified several definitions,
+  and led to a more general notion of \emph{skew} implementation,
+  that allows layers developed independently to compose.
 \item
   (Part II, Chapter 4)
   From the previous formalism, I used the Curry-Howard Isomorphism to extract

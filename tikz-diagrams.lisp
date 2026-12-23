@@ -10,6 +10,8 @@
 ;;;;   a  association     bar at the origin (maps-to)
 ;;;;   n  nondeterministic wavy line, which can follow a curve
 ;;;;   p  partial         harpoon head, the usual notation for partial maps
+;;;;   r  relation        bar across the middle, for implementations; labels
+;;;;                      trade sides, as these arrows are drawn downwards
 ;;;;   f  functor         filled triangular head
 ;;;;   i  injective       tail at the origin
 ;;;;   s  surjective      double head
@@ -219,7 +221,8 @@ enters TO. STYLE is a line style such as :DOTTED."
                       (list (and (member #\c features) "fig conclusion")
                             (and (member #\0 features) "fig invisible")
                             (and (member #\n features) "fig nondet")
-                            (and (member #\p features) "fig partial"))
+                            (and (member #\p features) "fig partial")
+                            (and (member #\r features) "fig relation"))
                       (unless (zerop curvature)
                         (list (if (plusp curvature)
                                   (strcat "bend left=" (fmt-num curvature))
@@ -230,9 +233,11 @@ enters TO. STYLE is a line style such as :DOTTED."
       (with-output-to-string (s)
         (format s "\\draw[~{~A~^, ~}] (~A) to" options (node-tag from))
         (when label
-          (format s " node[fig label] {~A}" (math label)))
+          (format s " node[fig label~:[~;, swap~]] {~A}"
+                  (member #\r features) (math label)))
         (when catlabel
-          (format s " node[fig catlabel] {~A}" (math catlabel)))
+          (format s " node[fig ~:[~;relation ~]catlabel] {~A}"
+                  (member #\r features) (math catlabel)))
         (format s " (~A);~%" (node-tag to))))))
 
 (defun tikz-figure (figure)
@@ -252,7 +257,7 @@ enters TO. STYLE is a line style such as :DOTTED."
 
 (defun prefix ()
   "Definitions needed by the figures. Load tikz with the libraries
-arrows.meta, decorations.pathmorphing and bending before this."
+arrows.meta, decorations.pathmorphing, decorations.markings and bending before this."
   (strcat
    "%BEGIN IMAGE
 \\definecolor{conclusioncolor}{rgb}{" (rgb =conclusion-color-rgb=) "}
@@ -271,10 +276,15 @@ arrows.meta, decorations.pathmorphing and bending before this."
   fig conclusion/.style={dashed, color=conclusioncolor},
   fig invisible/.style={color=almostwhitecolor},
   fig partial/.style={},
+  fig relation/.style={postaction={decorate, decoration={markings,
+    mark=at position 0.5 with {\\draw[solid, -, shorten <=0pt, shorten >=0pt]
+      (0,-3pt) -- (0,3pt);}}}},
   fig nondet/.style={solid, decorate, decoration={snake, amplitude=0.5mm,
     segment length=1.6mm, pre length=0.5mm, post length=1.5mm}},
   fig label/.style={auto, inner sep=3.5pt, font=\\scriptsize},
   fig catlabel/.style={auto, swap, inner sep=3.5pt, font=\\scriptsize,
+    text=black},
+  fig relation catlabel/.style={auto, inner sep=3.5pt, font=\\scriptsize,
     text=black},
 }
 %END IMAGE
@@ -285,7 +295,7 @@ arrows.meta, decorations.pathmorphing and bending before this."
   "\\documentclass[border=2pt]{standalone}
 \\usepackage{amsmath,amstext,amssymb}
 \\usepackage{tikz}
-\\usetikzlibrary{arrows.meta,decorations.pathmorphing,bending}
+\\usetikzlibrary{arrows.meta,decorations.pathmorphing,decorations.markings,bending}
 ")
 
 ;;; ---------------------------------------------------------------------------

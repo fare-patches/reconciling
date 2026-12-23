@@ -11,7 +11,7 @@ Expand on refinements? See also the Vienna Development Method
 
 ### Which adjunction recovers the compiled program?
 
-Specify which adjoint to the interpretation on O is meant
+Specify which adjoint of which leg is meant
 and what ensures that interpreting the compiled program recovers
 the given program. An adjunction alone need not give this round trip.
 
@@ -24,33 +24,17 @@ For example, a debugger may only have to resume from designated safe points,
 yet have to report a consistent state within a bounded number of steps
 after an interrupt. Specify the corresponding restrictions on realizability
 and observability. A user may also require liveness, perhaps in the form
-of bounded progress preservation. State which guarantee is needed and
+of a bound on progress. State which guarantee is needed and
 check the hypotheses relating these notions. Keep the narrower safety
 claim about answers actually obtained distinct from the whole contract,
 which may include liveness.
 
-### Check which proofs require unique endpoint witnesses
-
-Audit the use of the partial functor throughout the chapter. The table now distinguishes the four grades. Which arguments require the concrete state to determine its witness, and which need only agreement on the abstract effect?
-
-### Review the names of the interpretability grades
-
-Give existence full standing as a specification in its own right.
-For each use of soundness, ask whether some explanation suffices,
-whether we must produce one, or whether we must recover a previous one.
-A choice of lift (`SplitFull` in Towers) supplies evidence even
-when different lifts disagree. Conversely, when all lifts agree on the
-abstract transition we can compute it without choosing a lift.
-Consider calling existence “interpretability” and the current ordinary
-case “determinate interpretability”. Check which grade each proof and
-protocol uses before changing the terminology.
-
 ### Specify which effects the observer needs to distinguish
 
 Parameterize the question by what the reflective computation
-wants to know. Given a functor $q:A \to B$, replace $\phi$ by $q\circ\phi$.
-For parallel witness transitions $t,u$ with $j(t)=j(u)$, we may have
-$q(\phi(t))=q(\phi(u))$ even though $\phi(t)\ne\phi(u)$.
+wants to know. Given a functor $q:A \to B$, replace $\phi_A$ by $q\circ\phi_A$.
+For parallel witness transitions $t,u$ with $\phi_C(t)=\phi_C(u)$, we may have
+$q(\phi_A(t))=q(\phi_A(u))$ even though $\phi_A(t)\ne\phi_A(u)$.
 With existence, agreement after projection for every such pair gives
 determinacy at the coarser level. Work out the case where only the net
 transfer matters. What can a later audit still recover from that answer?
@@ -72,7 +56,7 @@ before claiming equivalence.
 
 ### Characterize maps that extend the observable domain
 
-For sound spans S and T over the same A and C, does a span map $S \to T$
+For strongly interpretable spans S and T over the same A and C, does a span map $S \to T$
 embed observable states and be fully faithful? Characterize such maps as
 extensions of the observable domain in C that agree with the interpretation
 on the old states and transitions, keeping the paths witnessing agreement.
@@ -91,15 +75,9 @@ where the caller fixes a direction and the implementation may overshoot.
 
 ### Check which properties of length the argument uses
 
-Relate real lengths to Towers.Progress.Measure. ProgressMeasure
+Relate real lengths to Towers.Liveness.Measure. ProgressMeasure
 uses natural numbers, assigns zero to identities and never decreases
 under extension on either side. Subadditivity alone allows a decrease.
-
-### State the hypothesis relating bounded liveness to liveness
-
-State the LongEnough hypothesis of $\mathit{boundedLive}\to\mathit{live}$ in
-Towers.Liveness.Bounds.Properties. Positive real steps of lengths
-1/2, 1/4, ... can run forever without reaching a threshold of 1.
 
 ### Which safe points must a trace preserve?
 
@@ -114,22 +92,14 @@ Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
 The former counts steps. To use $\mathit{measured}\to\mathit{counted}$, show that some fixed
 number of progressing steps always reaches the required measure.
 
-### Compare strong step preservation with simulations
+### Compare strong step liveness with simulations
 
-Discuss related work for (bounded) strong step preservation: lock-step simulation,
+Discuss related work for (bounded) strong step liveness: lock-step simulation,
 Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).
 
-### Check the contraposition for stuttering prefixes
+### Compare halted soundness with termination preservation
 
-Rework this contraposition against Towers.Progress.Base.
-TerminationSoundness covers every prefix, including stuttering ones,
-and requires a terminal abstract meaning at the endpoint. The proposed
-condition misses even an unobservable terminal reached from a state
-whose meaning was already terminal.
-
-### Compare termination soundness with termination preservation
-
-Discuss related work for termination soundness: termination-preserving
+Discuss related work for halted soundness: termination-preserving
 and termination-sensitive refinement; preservation of termination in CompCert.
 
 ### Formalize relevance for interacting computations
@@ -140,24 +110,14 @@ and a model of authority.
 
 ### Distinguish reaching a target from realizing a transition
 
-Compare with Towers.Realizability.Base. Matching the target alone
+Compare with Towers.Straight.Realizability. Matching the target alone
 can select a different transition with different effects. Strong Realizability
 also lifts the requested transition and covers non-progressing requests.
-
-### Specify both tests in the progress composition proof
-
-Spell out both tests in progressCompose (Towers.Progress.Properties).
-The chosen lift of a progressing transition must itself make progress.
 
 ### Compare bounded observation with interrupt latency
 
 Discuss related work for bounded observability: interrupt and preemption latency,
 bounded time to safe points in real-time garbage collectors.
-
-### Check the dependence on the two legs
-
-Revisit which legs these properties depend on.
-Soundness concerns j, and liveness also tests progress in A via the other leg.
 
 ### Connect this example to fault tolerance
 
@@ -165,25 +125,21 @@ Explain how this example can model fault tolerance. Link to the section
 on fault tolerance once it exists. Give other applications of inclusion
 of implementations.
 
-### Compare marked histories with independent crossings
-
-**Background.** The chapter now derives both crossings from one history. Keep the independent pair only for results that really need separate spans.
-
 ### State the set hypothesis for embeddings of marked points
 
-Distinguish the two inclusions into $W$ from the concrete legs.
+Distinguish the two inclusions into $B$ from the concrete legs.
 Both inclusions are fully faithful by construction. Unique endpoints
-make the maps on objects injective within each kind, since equal history
-witnesses project to equal concrete states. When the objects of $W$
+make the maps on objects injective within each kind, since equal bridge
+states project to equal concrete states. When the objects of $B$
 form a set, both inclusions are thus full embeddings, in particular under
 strong interpretability. Explain the set hypothesis in Cubical Agda.
 Recovering an equality need not recover a particular path.
 
 ### Distinguish identity runs from changes of witness
 
-Derive both mixed correspondences from history arrows.
+Derive both mixed correspondences from transitions of the bridge.
 For $r$ in $R$ and $o$ in $O$, retain the arrow $t:i_R r \to i_O o$
-and the evidence that $j(t)=f$ and $\phi(t)=h$. Treat the reverse
+and the evidence that $\phi_C(t)=f$ and $\phi_A(t)=h$. Treat the reverse
 excursion similarly. A concrete identity can account for a nonidentity
 abstract effect between distinct witnesses. Functors preserve the
 identity of a witness. Any demand that a switch be invisible to a
@@ -223,96 +179,28 @@ The same symmetry applies to one-way trips and to round trips
 where we ask to come straight back.
 Why was this so easy to miss? Starting with a partial functor
 from $C$ to $A$ builds in the requirement that the leg into $C$
-be a full embedding. In the two derived spans this is the left leg
-of $O$ and the right leg of $R$. Reversing these partial functors would
-require the corresponding legs into $A$ to be full embeddings,
+be a full embedding. Reversing the partial functor would
+require the leg into $A$ to be a full embedding,
 which we have no reason to expect.
 Interpretability in Towers asks a directional question.
 Given this way to realize the input and this way to observe the result,
 does every concrete transition in between admit an abstract interpretation?
-That is weak interpretability. Ordinary interpretability additionally
+That is weak interpretability. Plain interpretability additionally
 requires the abstract answer to be unique, even when the evidence is not.
 Faithful interpretability makes the evidence unique too.
 So far we have supplied the realization and observation witnesses.
-Strong interpretability additionally requires each concrete state
-to admit at most one realization and at most one observation.
-They need not designate the same abstract state.
-For the strong grade under skew composition we also require *unique slack*.
-Fix the tests for observation and realization in each layer.
-From any concrete state, there is at most one admissible way forward
-to an observation and at most one admissible way back to a realization.
-Each choice includes the safe point witness, the transition and evidence
-that it meets the budget. Looking back does not require undoing any work.
-Existence is a separate question.
 A concrete computation can do internal work whose abstract interpretation
 is the identity. Reversing the question would require the abstract
 identity to determine just which internal work took place.
 With spans we can prove the symmetric properties once and impose
 interpretability separately in the direction we need.
 
-### Draw the four equations for stacking histories
-
-Explain how stacking preserves the common history.
-Pair the layer histories with the directed middle slack at each endpoint.
-Draw the two ordinary commuting squares and the two mixed equations
-of `Fits`. Show how all eight triples of endpoint kinds compose,
-counting shared slack once without reversing it. Relate the resulting
-mixed arrows to the old composite correspondence by the isomorphisms
-in `Towers.Skew.Coherence.Correspondence`. Retain the middle
-transition evidence even when several explanations are possible.
-
-### Expand the proof of composition for each grade
-
-Explain the composition proof in Towers.Skew.Interpretability.
-For a fixed realization and observation of the stack, first interpret
-the machine transition as bytecode. Prepend the realization slack and
-append the observation slack. Interpret the resulting bytecode transition
-as source. Both slack transitions are already fixed, so agreement on the bytecode
-transition suffices for agreement on the source transition.
-For faithful interpretability the lower layer also determines the evidence
-for the bytecode transition. The upper layer then determines the evidence
-for the source transition. Together these give the unique evidence for
-the stack. Weak, ordinary and faithful interpretability thus compose.
-With a shared span and its induced correspondence, these properties
-recover their aligned definitions. For strong interpretability we
-also specialize both tests to identity slack. Aligned composition
-matches safe points directly. Once the concrete state determines
-the witness, the identity supplies the only possible transition.
-Thus the extra uniqueness requirement follows from the others,
-and strong interpretability reduces to full embedding of $j$.
-Contrast two identity layers on a flag that can be set but never cleared.
-If the observation slack may set the flag, the same unset machine flag can
-be reported as unset or set. Thus requiring full embeddings of both
-concrete legs fails to compose under unrestricted slack.
-Discuss separately what ensures compatibility of successive observations
-when the observation witnesses vary.
-
-### Characterize when the lower witness determines the slack
-
-Explain why strong interpretability under skew composition needs unique slack even when
-both layers are aligned. Allowing either observation in the flag
-example violates this hypothesis on the upper layer.
-In the flag example the stack retains faithful interpretability,
-but the unset flag does not tell us which observation we made.
-The observation witness records whether the slack sets the flag.
-When the lower layer has unique endpoint witnesses, the stack has
-unique endpoint witnesses exactly when each lower witness has at
-most one extension in its direction. An extension includes
-the slack, evidence that it meets its budget and the upper witness.
-Explain what the caller can retain when several extensions are possible.
-
-### Compare exact and skew composition
-
-Develop excursions and their composition, explain what
-permits resumption after observation, and compare the exact and skew
-composition laws. Give an example with no common safe point.
-
 ## [Protocol](20-protocol.tex)
 
 ### Identify where the protocol needs decidable progress
 
 Distinguish the executable decision procedure assumed here from
-Towers.Progress.Base, where isProgress need not be decidable.
+Towers.Liveness.Progress, where isProgress need not be decidable.
 
 ### When does a receipt suffice as evidence?
 
@@ -325,27 +213,6 @@ read, how long does it persist, and whose account will the parties trust?
 A balance alone cannot distinguish a payment followed by a refund
 from no payment at all. Distinguish inspecting evidence from repeating
 an effect when replaying a computation.
-
-### Identify which witnesses each protocol must retain
-
-Relate this protocol to the grades of interpretability in
-[Soundness](10-semantics.tex). Fix the witnesses for both safe points.
-Weak interpretability asserts that some witness explains the run.
-Even if the witness describes a log, its mere existence supplies
-neither a chosen explanation nor a stored record.
-Ordinary interpretability lets the debugger recover the abstract
-transition without reconstructing a particular log.
-Faithful interpretability determines the witness itself for fixed
-endpoints. Say what the witness records before claiming we can
-reconstruct a physical log.
-Strong interpretability also lets us recover the endpoint witnesses
-from the concrete safe points, as the partial functor in the protocol assumes.
-A reflective debugger might use the log to change the running implementation.
-Compare the cost of recording it with the costs of maintaining enough
-information to reconstruct it and doing so on demand.
-Say who supplies the endpoint witnesses
-when the protocol works without that assumption.
-Distinguish these requirements from termination soundness.
 
 ### Distinguish choosing an order from committing to it
 
@@ -366,7 +233,7 @@ recoverability, a different question.
 Work out the protocol of a persistent observer in
 [Skew Implementations](10-semantics.tex). Saving the abstract transition
 records the effect we announced. Saving the full answer also records
-how we justified it. A history in $W$ composes at matching witnesses.
+how we justified it. A history in $B$ composes at matching witnesses.
 After an observation, what supplies the next $O\to O$ interval or
 the $O\to R$ bridge before another $R\to O$ excursion?
 Existence of explanations for individual excursions does not by
@@ -386,33 +253,22 @@ Reconcile live with TraceLiveness in Towers.Liveness.Trace.
 Which transition is observed? Here h interprets f, leaving g unused.
 Account for the initial slack and the residual in the protocol.
 
-### Describe the mechanized proof of dead-end freedom
+### Describe the mechanized proof of running preservation
 
-Update the status of DeadEndFreedom. Towers.Progress.Base defines
-it and Towers.Progress.Properties uses ProgressOrEnabled to derive it
-from observability and progress preservation. Explain what to extract.
-
-### Check the binder and both progress conditions
-
-Restore the missing binder for $a''$ and require Concrete.isProgress g
-as well as Abstract.isProgress h, as in ProgressPreservationFor.
-Explain when the choice of g can ignore the abstract input f.
+Towers.Liveness.Progress defines RunningPreservation.
+Towers.Straight.Progress derives it from observability, progress
+realizability and RunningUntilProgress. Explain what to extract.
 
 ### Relate stuttering to the test on the final steps
 
 Identify stuttering as one choice of the simple suffix test in
-Towers.Observation.Base. Justify choosing g from $c'$ alone below.
+Towers.Straight.Observability. Justify choosing g from $c'$ alone below.
 ObservabilityFrom also receives the starting observation and prefix.
-
-### Compose the original run with the recovery transition
-
-Fix `&observe.⇒` below. Compose `&observable` applied to the endpoint
-of f with f. `&observe.∙` returns a state, not a transition.
 
 ### State which observation policies the protocol supports
 
 Replace this forecast with the parameters of RestrictedObservability,
-BoundedObservability and DeterministicObservability in Towers.Observation.Base.
+BoundedObservability and DeterministicObservability in Towers.Straight.Observability.
 No minimality condition there requires the nearest safe point.
 
 ### Compare the precision needed by different clients

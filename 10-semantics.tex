@@ -10,10 +10,11 @@
 \subsection{Intent}
 
 A computation has states and transitions between them.
-An implementation is a correspondence between these computations
-(a mathematical relation between them),
-that explains how an abstract computation can be simulated by a concrete computation,
-such that the observable effects experienced by running the concrete computation
+An implementation is a correspondence between the states and transitions
+of an abstract computation and those of a concrete computation,
+that explains how the former can be simulated by the latter.
+A correct implementation further ensures that
+the observable effects experienced by running the concrete computation
 are always effects you could have experienced running the abstract computation directly.
 
 By “computation”, we mean the process of running
@@ -144,35 +145,39 @@ structure-preserving correspondence between completely different systems,
 the states of which may be described in completely different ways.
 
 A structure preserving correspondence $\Phi$
-from a computation $C$ to a computation $A$
-will be called an \bydef{interpretation} of $C$ as $A$,
-while the inverse correspondence
+between a computation $A$ and a computation $C$
 will be called an \bydef{implementation} of $A$ with $C$.
-
-Given such an interpretation or implementation, we will say that
+We will then say that
 $C$ is the concrete computation, or that it is low-level
 and $A$ is the abstract computation, or that it is high-level.
 In the context of several implementations that may be composed,
 we may also say that $C$ is more concrete or lower-level than $A$,
 or that $A$ is more abstract or higher-level than $C$.
-We will draw a diagram with $C$ at the bottom and $A$ on top as follows:
+We will draw a diagram with $A$ on top and $C$ at the bottom as follows:
 
 \thfig{\implementationxI}
 
-The reason the line is dashed is because
-these correspondences are \emph{partial} functions,
-rather than total functions.
-In other words, an interpretation of $C$ as $A$
-is a total function from a \emph{subset} of $C$ to $A$.
-See % below \ref{appendix:Formalisms} or
-next chapter \ref{ch:Implementations} for details.
+The bar across the arrow is there because
+an implementation is a correspondence, not a function.
+The same abstract state may be represented by many concrete states, or by none.
+Conversely, a concrete state reached in the middle of an operation may represent
+no abstract state at all.
+We can follow the correspondence in either direction.
+Going down, we \bydef{realize} an abstract state or transition with a concrete one.
+Going up, we \bydef{observe} a concrete state or transition as an abstract one,
+and call the result its \bydef{interpretation}.
+See next chapter \ref{ch:Implementations} for details.
 
-Computations and interpretations are themselves the objects and morphisms
-of a larger category, the \bydef{category of computations}.
-Implementations are the morphisms of the \bydef{opposite}, dual, category.
-Viewed as functions, they would in general be
-non-deterministic partial functions (i.e. relations),
-mapping abstract computations to the many concrete computations that may implement them.
+In earlier versions of this thesis, I started from the interpretation instead,
+and required it to be a partial function from $C$ to $A$.
+Many implementations do possess this property.
+It is now but one of several properties one may require of an implementation
+(see subsection \ref{ss:Interpretability}).
+
+Computations and implementations are themselves the objects and morphisms
+of a larger category, the \bydef{category of computations},
+as long as we do not distinguish implementations
+that differ only in how we name the evidence relating states and transitions.
 
 
 \subsection{Internal and External State}
@@ -324,7 +329,7 @@ the concrete computation lying about what the abstract computation can do.
 In an extreme case, a computation with one state and transitions of every label from itself to itself
 can trivially simulate any other computation;
 but it cannot implement anything but a superset of itself
-except with an empty (and useless) implementation that has no observable state.
+except with an empty (and useless) implementation that has no safe point.
 On the other hand, implementations do not have to satisfy the basic soundness criterion
 for simulations, and generally do not, for an implementation is allowed
 to optimize away and skip intermediate abstract states.
@@ -452,11 +457,9 @@ but considered from opposite directions.
 Given a programming language, we may ask what it means
 in a more abstract computation, or how to implement it
 in a more concrete computation.
-In either case it is the interpretation that goes from concrete to abstract.
-In our formalism, we can likewise present an Abstract Interpretation
-as a partial functor between two categories,
-from one embodying a concrete computation
-to another one embodying an abstract computation.
+An Abstract Interpretation is a partial functor from the concrete computation
+to the abstract one.
+An implementation is a correspondence that can be followed either way.
 However, there are usually important differences in traditional usages
 of Abstract Interpretation and (Concrete) Implementation.
 
@@ -467,18 +470,16 @@ of Abstract Interpretation and (Concrete) Implementation.
   but Abstract Interpretation goes “up” from that language to a more abstract one,
   whereas (Concrete) Implementation goes “down” from that language to a more concrete one.
 \item
-  The underlying partial functor from concrete to abstract
-  must preserve structure, must be deterministic, and may be lossy (forget information).
-  In the span $A \xleftarrow{\phi} O \xrightarrow{j} C$ of a sound implementation,
-  both legs preserve identities and composition.
-  What makes interpretation a partial function is that the downward leg $j$
-  is a full embedding. It embeds states and is fully faithful on transitions.
-  Read the relation the other way around, from abstract to concrete.
-  It may be partial (an abstract state or transition may fail to be implemented),
+  An Abstract Interpretation is a function.
+  It must preserve structure, must be deterministic, and may be lossy (forget information).
+  An implementation is a relation that preserves structure.
+  Read from abstract to concrete,
+  it may be partial (an abstract state or transition may fail to be implemented),
   non-deterministic (an abstract state or transition may be implemented by multiple concrete ones),
   and noisy (it may add new information or noise that is irrelevant to the abstract computation).
-  It is injective in the sense that each observable concrete state
-  or transition implements a single abstract one.
+  Read from concrete to abstract, it may be partial too.
+  Whether it is deterministic is a property that we may or may not require
+  (see subsection \ref{ss:Interpretability}).
   Thus an Abstract Interpretation usually makes approximations
   whereas a (Concrete) Implementation adds new implementation details.
   For instance, the implementation may add a notion of memory addresses, execution time,
@@ -521,10 +522,10 @@ of Abstract Interpretation and (Concrete) Implementation.
   An Abstract Interpretation usually has an adjunct functor going the other way,
   associating to each approximation the set of values it includes;
   this is an artefact of the approximation used.
-  In the case of a (Concrete) Implementation, reading the interpretation
-  backwards gives us a relation. A compiler may choose one representation
+  A (Concrete) Implementation only gives us a relation.
+  A compiler may choose one representation
   for each program it accepts. Such choices need not form a functor,
-  let alone an adjoint to the interpretation.
+  let alone an adjoint to anything.
   When an adjoint does choose a representation of each abstract state
   and transition, it gives us a \emph{canonical} way (up to isomorphism)
   to implement an abstract computation using a concrete computation.
@@ -700,16 +701,20 @@ The names of properties in this chapter are the same as in that mechanization.
 There, a computation is a category whose objects are \emph{states}
 and whose morphisms are \emph{transitions}, identified by their effects;
 states need not form a set, and transitions need not be generated by atomic steps.
-An implementation of $A$ with $C$ is a span of functors $A \leftarrow O \rightarrow C$,
-the partial functor $\Phi$ of this chapter being the case
-where the leg to $C$ is the inclusion of a full subcategory of observable states.
+An implementation of $A$ with $C$ is a span of functors
+$A \leftarrow B \rightarrow C$ through a \emph{bridge} computation $B$.
+Earlier versions of this thesis only considered the case
+where the leg to $C$ is the inclusion of a full subcategory,
+which makes the implementation a partial functor from $C$ to $A$ read backwards.
 Properties asserting existence come in two forms:
 one where the implementation supplies a choice of witness,
 and one where existence is merely asserted separately for each request.
 
 \TODO{Rewrite the below better}
 Several of our names also have other meanings in the literature.
-Our soundness is not type soundness, which includes progress;
+Our interpretability has nothing to do with explaining the decisions of machine learning models,
+nor with interpreting one logical theory in another;
+our soundness is not type soundness, which includes progress;
 our realizability concerns implementing transitions, whereas logical realizability
 concerns computational evidence for propositions.
 Our older term “completeness” referred to the ability to implement transitions,
@@ -730,19 +735,21 @@ not equality under reduction as in the lambda calculus.
 
 Given a higher-level “abstract” computation $A$
 and a lower-level “concrete” computation $C$,
-an implementation of $A$ with $C$ is the converse relation $\Inv\Phi$ of
-a partial functor $\Phi$ from $C$ to $A$.
-It is then said that $\Inv\Phi$ implements $A$,
+an \bydef{implementation} $\Phi$ of $A$ with $C$
+is a correspondence between the states and transitions of $A$ and those of $C$
+that preserves identities and composition.
+It is then said that $\Phi$ implements $A$,
 or by extension that $C$ implements $A$ (using $\Phi$, which may be implicit).
-$\Phi$ being a (partial) functor means that it preserves
-the observational semantics of the abstract computation:
-observations done on the concrete computation $C$
-are consistent with observations that would have been done “directly”
-on the abstract computation $A$.
-The interpretation $\Phi$ goes by many names in the literature:
+Preserving composition means that if we can account for two successive concrete runs,
+and the two accounts agree on the state where the runs meet,
+then together they account for the whole run.
+
+In the literature, such a correspondence is usually a function from concrete to abstract,
+that goes by many names:
 abstraction function~\cite{Hoare1972}, refinement mapping~\cite{Abadi1991},
 retrieve function, or abstraction $\alpha$ of abstract interpretation~\cite{Cousot1977}.
 \TODO{Cite VDM for retrieve functions.}
+Ours need not be a function in either direction.
 
 In one class of implementations of interest,
 the abstract computation is a modern high-level programming language,
@@ -779,8 +786,7 @@ at which point a whole lot of irrelevant details can be omitted.
 
 \subsection{Partiality}
 
-The interpretation $\Phi$ is a \emph{partial} functor.
-It is defined on a full subcategory of the concrete computation.
+An implementation is \emph{partial} in both directions.
 Some concrete states may have no abstract meaning, and some abstract states
 may have no concrete representation. We need this latitude because
 the operations that are atomic in the abstract computation
@@ -804,33 +810,71 @@ Yet the concrete computation reaches an end state which can be interpreted as
 having had all the specified effects of the abstract computation.
 
 
+\subsection{Implementations as Spans}
+\label{ss:Implementations as Spans}
+
+It is not enough to know \emph{that} a concrete state represents an abstract state.
+A debugger or a garbage collector also needs to know \emph{how} it does:
+which register holds which variable, or which source activations
+were inlined into the current stack frame.
+We therefore let this evidence be part of the implementation.
+
+The \bydef{bridge} $B$ of an implementation $\Phi$ is a computation
+that keeps track of both sides at once.
+Each of its states $b$ says how a concrete state $\phi_C(b)$
+represents an abstract state $\phi_A(b)$.
+Each of its transitions says how a concrete transition
+carries out an abstract transition.
+An implementation is thus a \bydef{span of functors}:
+
+\thfig{\implementationxII}
+
+When $\phi_A(b) = a$ and $\phi_C(b) = c$, we say that
+$b$ is a \bydef{witness} that $c$ implements $a$:
+
+\thfig{\bridgeState}
+
+We similarly say that a transition of $B$ is a witness
+that its concrete projection implements its abstract projection.
+
+The bridge need not exist as a data structure at runtime.
+It is what someone who understands the implementation could say about it.
+When a metaprogram does have to act on that knowledge, however,
+it has to keep a record of the bridge state, or to be able to reconstruct it.
+
+Nothing in this definition privileges one direction over the other.
+Exchange the two legs, and you get an implementation of $C$ with $A$.
+Many properties thus come in pairs, one for going up and one for going down,
+and a single proof serves for both~\cite{Rideau2026Towers}.
+What distinguishes the abstract computation from the concrete one
+is what we require of them.
+The abstract computation is a specification
+that the concrete computation must respect.
+That is the role of Interpretability below.
+
+Some particular cases of spans are well known under other names.
+When $\phi_C$ embeds states and is fully faithful,
+we can identify $B$ with a full subcategory of $C$,
+and following the span upwards is a partial functor from $C$ to $A$.
+This is how I presented all implementations until 2026~\cite{Rideau2018Climbing}.
+It is a case of the standard presentation of partial maps
+as spans one leg of which is a monomorphism~\cite{Robinson1988},
+whose structure restriction categories axiomatize~\cite{Cockett2002}.
+When instead $\phi_A$ is surjective on states and fully faithful,
+following the span downwards is an anafunctor from $A$ to $C$
+in the sense of Makkai~\cite{Makkai1996}, see also Roberts~\cite{Roberts2012}.
+He and Hoare already studied data refinement in a categorical setting~\cite{He1990}.
+
 \subsection{Bicolor Diagrams}
 
-We depict the implementation $\Inv\Phi$ of $A$ with $C$
-by drawing its interpretation $\Phi$ from $C$ to $A$,
-where the dashed line indicates partiality:
+We depict the implementation $\Phi$ of $A$ with $C$
+as an arrow from $A$ down to $C$, with a bar across:
 
 \thfig{\implementationxI}
 
 In traditional category diagrams, arrows usually represent total functors.
-Thus we have to draw the following diagram to represent the same thing,
-where $O$ is the full subcategory of $C$ the elements of which are
-“observable” by having a meaning in $A$,
-$j$ is the canonical inclusion of $O$ in $C$
-(the arrow tail signifies that $j$ is injective),
-and $\phi$ is a total functor from $O$ to $A$:
-
-\thfig{\implementationxII}
-
-Now we can \emph{define} a partial functor as being just the above and draw it in a dashed line.
-The pair $(\phi, j)$ is a span of functors;
-when $j$ is moreover surjective on objects,
-it is an anafunctor from $C$ to $A$ in the sense of Makkai~\cite{Makkai1996},
-see also Roberts~\cite{Roberts2012}.
-A span whose leg into $C$ is a monomorphism is the standard presentation
-of a partial map from $C$ to $A$~\cite{Robinson1988},
-whose structure restriction categories axiomatize~\cite{Cockett2002};
-He and Hoare already studied data refinement in a categorical setting~\cite{He1990}.
+We \emph{define} the barred arrow as standing for a span of functors
+through a bridge that we do not draw.
 The logical \emph{introduction rule} for such a diagram would look like this:
 
 \thfig{\implementationxIII}
@@ -841,25 +885,22 @@ Thus, the above introduction rule we will more simply draw as follows:
 
 \thfig{\implementationxIV}
 
-Similarly, we can \emph{define} element association by a “partial function”
-in terms of element association by the underlying function and injection,
-with the following diagram:
+Similarly, a barred arrow from a state $a$ to a state $c$
+stands for a bridge state $b$ that relates them.
+Between two such barred arrows, a transition of $A$ and a transition of $C$
+drawn in parallel are the two projections of a single transition of $B$.
+We will not usually give names to these states and transitions of the bridge,
+but they are there.
+Two barred arrows between the same $a$ and $c$
+may well stand for two different witnesses.
 
-\thfig{\observableStatexI}
-
-Note that in the above diagram, $j$ is notionally an inclusion,
-and thus $o$ is \emph{equal} to $c$, at least morally: $o = c$.
-In this thesis, we usually speak only of $c$;
-we omit to explicitly distinguish $o$ as a separate entity.
-We similarly also only speak of $\Phi$ or $\Inv\Phi$, and
-leave $\phi$ and $j$ implicit unless when specifically needed in formulas.
-
-Given a state $c$ of $C$ we say that it is \bydef{observable}
-when there exists an element $o$ of $O$ that is equal to $c$;
+Given a state $c$ of $C$ we say that it is \bydef{observable},
+or that it is a \bydef{safe point},
+when there exists a bridge state $b$ such that $\phi_C(b) = c$;
 otherwise we say that $c$ is not observable.
-We similarly extend the notion of being observable to transitions of $C$.
-$O$ being a full subcategory of $C$, a transition is observable if and only if
-its domain and co-domain (starting and ending states) are both observable.
+We similarly say that a transition of $C$ is observable
+when it is the projection of a transition of $B$.
+Its starting and ending states are then both observable.
 When an observable transition in $C$ can be decomposed as the product of two transitions,
 then the state where those two transitions meet is called
 an \bydef{intermediate} computation state,
@@ -888,17 +929,9 @@ etc.
 
 \subsection{Soundness}
 \label{ss:Soundness}
-\TODO{
-  Rename and reclassify.
-  What I called Soundness 2016-2026 and Safety 1998-2016
-  I call (Strong) Interpretability (2026-).
-  Let's requalify Soundness as whichever criterion the user will care about,
-  which will definitely include *some* form of Interpretability,
-  but not necessarily the Strong kind, nor the default kind I now propose;
-  and it may include other properties, e.g. about termination.
-
 
 The most essential property for an implementation is to never give wrong answers.
+We call an implementation \bydef{sound} when it possesses that property.
 
 It's often acceptable for an implementation to fail to give a correct answer:
 the computation might take too much time, or consume too much memory,
@@ -913,98 +946,10 @@ of the computing system to do what it was supposed to do.
 
 Now what qualifies as correct or wrong depends on the context,
 and the exact criterion to use is in the eye of the beholder.
-So I will propose a family of properties, Interpretability,
-that embodies the main conditions that one may require for Soundness.
-}
-
-Suppose a print service accepts a request for one copy.
-The printer may run out of paper before it finishes.
-But if the service reports success after printing two copies,
-something has gone wrong. Checking the final state alone can miss
-the error. The printer is idle again either way.
-
-\thfig{\soundness}
-
-We call an implementation \bydef{sound} when every result we can observe,
-including an intermediate result, is allowed by the abstract computation.
-For the print service, the abstract transition must account for the
-copies printed. A guarantee that the service will eventually answer
-is a separate matter.
-
-\paragraph{What must we remember?}
-Imagine stopping the printer driver at two safe points.
-At each point a witness tells us how the machine state represents
-the state of the service. A \emph{lift} of the run between those points
-is a witnessed account of how the device commands carried out the
-abstract work. Two accounts might agree on the number of copies and
-still group the commands into jobs differently.
-
-Towers~\cite{Rideau2026Towers} distinguishes four grades of interpretability.
-Consider concrete runs between safe points. For the first three grades,
-we supply a witness at each end and ask about lifts between those
-two witnesses. For the fourth, we can recover the witnesses too.%
-\footnote{For the span $A \xleftarrow{\phi} O \xrightarrow{j} C$,
-weak interpretability is fullness of $j$. Ordinary interpretability
-adds local injectivity of the span: all lifts of the same run between
-the same witnesses have the same image under~$\phi$.
-Faithful interpretability is full faithfulness of $j$.
-Strong interpretability makes $j$ a full embedding.}
-
-\begin{center}
-\small
-\begin{tabular}{@{}p{.16\linewidth}p{.36\linewidth}p{.40\linewidth}@{}}
-\hline
-\textbf{Grade} & \textbf{What we know about the run} & \textbf{Condition} \\
-\hline
-Weak & We know the run has an explanation. &
-Every run has at least one lift. \\[3pt]
-Ordinary & We can recover the abstract transition. &
-Every run has a lift, and all its lifts agree on the abstract transition. \\[3pt]
-Faithful & We can also recover the lift itself. &
-Every run has exactly one lift. \\[3pt]
-Strong & We can also recover the witnesses at known safe points. &
-Every run has exactly one lift, and each safe point has exactly one witness. \\
-\hline
-\end{tabular}
-\end{center}
-
-A customer who wants to know how many copies were printed can use
-ordinary interpretability. All lifts agree on the abstract transition.
-A debugger that also needs the grouping of commands can either save
-the chosen lift or rely on faithful interpretability to reconstruct it.
-Even then, if two log entries describe the same machine state, that
-state alone cannot tell us which entry we used.
-
-Weak interpretability leaves room for several legitimate explanations.
-Knowing that one exists does not tell the debugger which one to display.
-Conversely, a debugger can choose and record an explanation even when
-another debugger could legitimately choose a different one.
-\TODO{Review the names of the interpretability grades.}
-
-\paragraph{The assumption used in this chapter.}
-Our partial functor assumes the strong grade.
-For a run between observable states, $j$ lets us recover its witnesses
-and its lift. Applying $\phi$ gives the abstract transition.
-The resulting interpretation $\Phi = \phi \circ j^{-1}$ on the observable
-part of $C$ preserves identities and composition. This does not tell us
-whether an arbitrary machine state is observable.
-\TODO{Check which proofs require unique endpoint witnesses.}
-
-With this assumption, interpretation determines a meaning going up,
-while implementation allows a choice of representation going down.
-That is why we call the approach \emph{decompositional}.
-We start with a concrete computation and ask what structure we can
-recover by interpreting it. Abstract interpretation and static analysis
-also go from concrete to abstract, but seek an approximation of the
-computation we study.
-
-\TODO{Characterize maps that extend the observable domain.}
-
-Soundness is a \bydef{composable} property:
-	if $\Inv\Phi$ is a sound implementation of $A$ with $C$,
-	and $\Inv\Psi$ is a sound implementation of $C$ with $D$,
-	then $\Inv\Psi \circ \Inv\Phi$
-	is a sound implementation of $A$ with $D$.
+Soundness is thus whichever criterion the user will care about.
+It will always include some form of the property we call Interpretability,
+defined below, though not always the same form.
+It may also include other properties, for instance about termination.
 
 To illustrate the difference between sound and unsound,
 	consider computations on natural numbers,
@@ -1017,25 +962,152 @@ An implementation with fixed-precision integers that silently wraps
         (at least, not in the eventuality of such overflow),
 	and may yield wrong results when initial conditions
 	imply too large numbers during computation.
-Note that soundness does not mandate termination.
-Verified compilers likewise only guarantee executions that do not exhaust resources,
-unless resource bounds are established separately~\cite{Carbonneaux2014}.
-It only mandates that in case of termination or legal observation,
-	the implementation must yield a correct result.
-It is always sound (according to this definition)
-	for an implementation to fail to answer;
-	of course, answers are desirable when possible,
-	but misleading incorrect answers are worse than no answer.
 For example, a tool for designing mission-critical systems can be sound
 even if it produces no design at all. It is unsound if it produces
 a design that could kill people under the intended conditions of use.
 
-This notion of soundness is well established under this name
+\subsection{Interpretability and its variants}
+\label{ss:Interpretability}
+
+Suppose a print service accepts a request for one copy.
+The printer may run out of paper before it finishes.
+But if the service reports success after printing two copies,
+something has gone wrong. Checking the final state alone can miss
+the error. The printer is idle again either way.
+
+\bydef{Interpretability} and its variants ensure that
+a concrete transition between two safe points
+can be interpreted as an abstract transition that it implements:
+
+\thfig{\interpretability}
+
+Every sequence of observable effects from executing the concrete computation
+(inputs, outputs, printouts, packets emitted or received, missiles launched, etc.)
+must be interpretable as a valid effect that could have been observed
+had the abstract computation been running directly.
+For the print service, the abstract transition must account for the copies printed.
+A guarantee that the service will eventually answer is a separate matter.
+
+\subsubsection{Six grades of Interpretability}
+
+Different users will want different guarantees, depending on their application.
+Stronger guarantees tend to cost more.
+Let us call \bydef{lift} of a concrete transition, between two given bridge states,
+a transition of the bridge between those states that projects to it.
+A lift is a full account, or \emph{transcript}, of how the concrete transition
+carried out the abstract one.%
+\footnote{In terms of the span $A \xleftarrow{\phi_A} B \xrightarrow{\phi_C} C$,
+weak interpretability is fullness of $\phi_C$.
+Plain interpretability adds that two bridge transitions
+with the same ends and the same image by $\phi_C$ have the same image by $\phi_A$.
+Faithful interpretability is full faithfulness of $\phi_C$.
+Strong interpretability adds that $\phi_C$ embeds states.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.15\linewidth}p{.38\linewidth}p{.39\linewidth}@{}}
+\hline
+\textbf{Grade} & \textbf{What you get} & \textbf{Condition} \\
+\hline
+Weak & You know that the run has an explanation. &
+Every run has at least one lift. \\[3pt]
+Split Weak & You get an explanation. &
+The implementation chooses a lift for every run. \\[3pt]
+(Plain) & You get \emph{the} abstract transition. &
+Every run has a lift, and all its lifts agree on the abstract transition. \\[3pt]
+Split & You also get a transcript. &
+The implementation chooses a lift for every run,
+and all lifts agree on the abstract transition. \\[3pt]
+Faithful & You get \emph{the} transcript. &
+Every run has exactly one lift. \\[3pt]
+Strong & You get all that from the concrete run alone. &
+Every run has exactly one lift, and each safe point has exactly one bridge state. \\
+\hline
+\end{tabular}
+\end{center}
+
+For all but the strong grade, you must supply the bridge states
+at both ends of the run.
+
+With \bydef{Weak Interpretability}, there always exists some explanation of the run.
+But you aren't given one. If you need to recover the abstract transition itself,
+this guarantee alone won't suffice.
+
+With \bydef{Split Weak Interpretability}, you are given an explanation,
+but it may be any of many that are possible.
+Suppose a dancer faces left at every safe point,
+and the machine remembers nothing of how many turns she made in between.
+We can always answer “one turn”. Asked about two successive runs, we account for two turns.
+Asked about the same two runs taken together, we still answer “one turn”.
+
+With plain \bydef{Interpretability}, everyone who agrees
+on the initial and final bridge states
+agrees on what the concrete transition means.
+This is the variant that most people will want by default.
+
+With \bydef{Split Interpretability}, you also get a transcript.
+That transcript may not be canonical, but the abstract transition you extract from it is.
+A debugger can display it, and a migration can use it to locate
+the live variables of an inlined call.
+
+With \bydef{Faithful Interpretability}, the concrete transition
+and the two bridge states determine the transcript uniquely.
+There is no separate “split” variant,
+since what is unique can be computed from the mere proof that it exists.
+
+With \bydef{Strong Interpretability}, you can reconstruct everything
+from the concrete transition alone, provided both its ends are safe points.
+This is the case when following the implementation upwards
+is a partial functor from $C$ to $A$.
+
+Except with Strong Interpretability, do not lose your bridge state.
+And whenever you have a choice of interpretations,
+remember which interpretation strategy you chose.
+
+\paragraph{Interpretability is not enough.}
+Even Strong Interpretability can tell us very little.
+Every computation strongly implements the computation with one state and no effects.
+Every computation is strongly implemented by the computation with no states.
+And it is strongly implemented by a collection of core dumps,
+a computation that has all its states but none of its transitions.
+These implementations never lie, but they are useless~\cite{Rideau2026Towers}.
+That is why the properties of the next section matter.
+
+\paragraph{Decomposition.}
+Interpretation gives a meaning to what runs,
+while implementation allows a choice of representation.
+That is why we call the approach \emph{decompositional}.
+We start with a concrete computation and ask what structure we can
+recover by interpreting it. Abstract interpretation and static analysis
+also go from concrete to abstract, but seek an approximation of the
+computation we study.
+
+\TODO{Characterize maps that extend the observable domain.}
+
+\subsubsection{Properties of Interpretability}
+
+Each of the six grades of Interpretability is a \bydef{composable} property:
+	if $\Phi$ is an implementation of $A$ with $C$ that possesses it,
+	and $\Psi$ is an implementation of $C$ with $D$ that possesses it,
+	then so does $\Psi \circ \Phi$, the implementation of $A$ with $D$
+	that goes from $A$ down to $C$ then from $C$ down to $D$~\cite{Rideau2026Towers}.
+
+Note that Interpretability does not mandate termination.
+Verified compilers likewise only guarantee executions that do not exhaust resources,
+unless resource bounds are established separately~\cite{Carbonneaux2014}.
+It only mandates that in case of termination or legal observation,
+	the implementation must yield a correct result.
+It is always acceptable (according to this property)
+	for an implementation to fail to answer;
+	of course, answers are desirable when possible,
+	but misleading incorrect answers are worse than no answer.
+
+This property is well established under the name of soundness
 	in computational logic~\cite{Hannan1992}.
 	Lamport distinguishes \emph{safety} properties, asserting that nothing bad ever happens,
 	from \emph{liveness} properties, asserting that something good eventually happens~\cite{Lamport1988};
-	soundness is a safety property, one where the bad thing is an observable wrong result,
-	but not every safety property is soundness, and Lamport's safety concerns
+	Interpretability is a safety property, one where the bad thing is an observable wrong result,
+	but not every safety property is Interpretability, and Lamport's safety concerns
 	a single system rather than a relation between two.
 	Goerigk called it “partial correctness”~\cite{Goerigk1995},
 	where, as in Hoare logic, “partial” means that termination is not guaranteed:
@@ -1045,15 +1117,15 @@ This notion of soundness is well established under this name
 	Abadi and Lamport's refinement mappings~\cite{Abadi1991}, and implementation as
 	implication after hiding internal state in TLA~\cite{Lamport1994},
 	also map every concrete state, using history and prophecy variables where needed,
-	whereas $\Phi$ is only defined on observable states.
+	whereas our implementations only relate safe points.
 	Putnam argued that under naive mapping accounts,
 	every open physical system implements every finite automaton~\cite{Putnam1988};
 	Chalmers answered by requiring implementation mappings
 	to respect counterfactual and causal structure~\cite{Chalmers1996}.
-	Functoriality of $\Phi$ is our version of that requirement:
+	That both legs of the span are functors is our version of that requirement:
 	the structure of transitions, not just of states, must be preserved.
 
-The computational content of soundness is that
+The computational content of Interpretability is that
 we can use (partial) operational execution of the concrete computing system
 as a valid substitution (modulo translation via $\Phi$)
 to (partial) operational execution of the abstract computing system ---
@@ -1074,9 +1146,9 @@ to the concrete computation;
 \bydef{liveness} and its many variants are properties that tell
 how progress in the concrete computation guarantees progress
 in the abstract computation.
-\bydef{termination soundness} and its many variants are properties that tell
-how termination in the concrete computation guarantees termination
-in the abstract computation.
+\bydef{halted soundness} and its many variants are properties that tell
+what the abstract computation can still do
+when the concrete computation can make no more progress.
 We will use them as benchmarks to illustrate how our formalism
 can help reason about these common concerns that implementers face.
 
@@ -1112,13 +1184,14 @@ as concrete pixels on a screen that change color with time.
 But that's an issue with the limits of mathematical formalization in general,
 not with this particular approach.
 
-In the rest of this section, we'll consider as defined above
-an implementation $\Inv\Phi$
+In the rest of this section, we'll consider
+an implementation $\Phi$
 	of an abstract computing system $A$ with a concrete system $C$,
-	given by $\Phi = \phi \circ \Inv j$ where
-		$O$ is the subcategory of observable states
-		with a canonical injection $j : O \longrightarrow C$,
-		and an interpretation function $\phi: O \longrightarrow A$.
+	given by a span $A \xleftarrow{\phi_A} B \xrightarrow{\phi_C} C$.
+We will suppose that we can both observe the concrete computation
+and resume it at every state of the bridge.
+We call this a \bydef{Straight Implementation}.
+Section \ref{s:Skew Implementations} will separate the two abilities.
 
 
 \subsection{Realizability and its variants}
@@ -1171,10 +1244,10 @@ illustrated by the following diagram.
 \thfig{\strongRealizability}
 
 Informally, if you currently start from a concrete computation state $c$
-that is observable and has meaning $a$, and if you consider a transition
+that implements $a$, and if you consider a transition
 from $a$ to $a'$ in the abstract computation $A$
 (with whatever side-effects allowed in $A$),
-then there is a state $c'$ that is observable and has meaning $a'$,
+then there is a state $c'$ that implements $a'$,
 and a transition from $c$ to $c'$ in the concrete computation $C$
 (the side-effects of which map into the side-effects
 of the previous abstract transition).
@@ -1193,7 +1266,7 @@ strong realizability means that the implementation is a simulation
 
 Strong Realizability can also be required relative to subsets $A^s$ of $A$ and $C^s$ of $C$
 of \emph{simple} transitions:
-every simple abstract transition from the meaning of $c$
+every simple abstract transition from the state that $c$ implements
 must be implemented by a simple concrete transition from $c$.
 This is how strong realizability is used together with observability below,
 and how it is stated in our mechanization~\cite{Rideau2026Towers}.
@@ -1223,7 +1296,7 @@ at proof time only~\cite{Gu2015}.
 \bydef{Totality} is an even simpler variant in that theme, as defined by the diagram below:
 \thfig{\totality}
 
-This property “just” means that $\phi$ is surjective,
+This property “just” means that $\phi_A$ is surjective,
 when considered as a map from states to states.
 In other words, any given abstract computation state $a$
 can be implemented as a concrete computation state $c$.
@@ -1248,7 +1321,7 @@ both totality and local totality (see Convertibility below).
 
 \bydef{Local Totality} (called \emph{fullness} in earlier drafts)
 is being able to implement all transitions between implementable states.
-This means that $\phi$ is a full functor,
+This means that $\phi_A$ is a full functor,
 i.e. it is surjective when restricted to transitions between any two objects.
 The corresponding diagram is as follows:
 \thfig{\localTotality}
@@ -1263,8 +1336,8 @@ So, any path-dependence or non-deterministic choice in representation
 must be reversible inside the system.
 
 
-Local totality is the fullness of $\phi$ as a functor
-(not to be confused with the fullness of the inclusion $j$, which soundness requires)~\cite{MacLane1998}.
+Local totality is the fullness of $\phi_A$ as a functor
+(not to be confused with the fullness of $\phi_C$, which is Weak Interpretability)~\cite{MacLane1998}.
 
 \subsubsection{Convertibility}
 
@@ -1364,6 +1437,8 @@ Only the recovery suffix from $m''$ to $m'''$ needs to be simple;
 neither overshoot does.
 Without upper observability, composition can fail even when both implementations are total,
 since the lower implementation may overshoot to a state that is unobservable above.
+Skew implementations lift these requirements
+(see section \ref{s:Skew Implementations}).
 
 
 \TODO{Look for prior work on weak realizability.}
@@ -1429,6 +1504,15 @@ etc.
 Transitions that do not affect the considered abstract view of the system
 are then not considered as “progressing”.
 
+We say that a state of a computation is \bydef{running}
+when some progressing transition starts from it,
+and \bydef{halted} when none does.
+A running computation may still never make any progress:
+whether it eventually does is a question of liveness.
+A halted computation may still take non-progressing transitions.
+Once a computation has halted, it remains halted,
+since any later progress would have counted as progress from the start.
+
 Non-progressing transitions play the role of the stuttering steps of TLA~\cite{Lamport1994},
 or of the internal $\tau$-steps of weak bisimulation~\cite{Milner1989}
 and branching bisimulation~\cite{vanGlabbeek1996}.
@@ -1446,48 +1530,47 @@ is a different notion.
 We will define it formally with the following diagram:
 \thfig{\liveness}
 
-The property starts from an observable concrete state $c_0$ with meaning $a$,
-and from a point $c$ that the concrete computation has reached from $c_0$.
+The property starts from a concrete state $c$ that implements $a$.
 For any infinite sequence of progressing concrete transitions from $c$,
-there is an integer $m$ and an observable state $c_0'$ reachable from $c_0$,
-such that the run reaches $c_m$ by way of $c_0'$,
-and the meaning $a'$ of $c_0'$ is reached from $a$ by a progressing abstract transition.
+there is an integer $m$ and a safe point $c'$ reachable from $c$,
+such that the run reaches $c_m$ by way of $c'$,
+and $c'$ implements a state $a'$ reached from $a$ by a progressing abstract transition.
 The concrete computation thus spontaneously “goes past”
 abstract states further along as it itself progresses.
 
-The observation is \emph{staggered} and may describe an earlier state of the run,
-both in the hypothesis, where $c_0$ precedes $c$, and in the conclusion,
-where $c_0'$ precedes $c_m$; neither need lie on the run itself.
+The safe point $c'$ need not be any of the $c_k$:
+it may be reached partway through one of the transitions of the sequence.
 This is essential, for given the hypotheses,
 it is not usually possible to guarantee that any of the $c_k$ will be observable.
 Indeed, unless all (or most) elements of $C$ are observable,
 then it is possible to select every $c_k$ so that they are all non-observable intermediate states.
-Because the conclusion has the same shape as the hypothesis,
-with $c_0'$, $a'$ and $c_m$ in place of $c_0$, $a$ and $c$,
-liveness can be applied again from there,
-and yields an infinite sequence of abstract progress steps along any infinite concrete run.
-Earlier versions of this definition, including in \cite{Rideau2018Climbing},
-required the observable starting state to be the start of the run itself,
-whereas their conclusion only provides an observable state that the run went past,
-so the property could not be applied again to its own conclusion.
 For a stronger property where observable states do lie on the run, see Strong Liveness below.
 
-Liveness composes when implementations are stacked with staggered observations,
-the lower implementation providing progress in the middle computation
-according to a criterion that the upper implementation accepts.
-If instead the composite only observes states that both implementations observe,
-as when composing implementations by matching their observations exactly,
-liveness is not composable, for bounded intervals as well as infinite runs:
-two live implementations may keep observing states one step apart,
-so that after the first one they never observe a common state,
+Liveness supplies one abstract accomplishment for each safe point we start from.
+In a straight implementation, we can start again from $c'$:
+the rest of the interrupted transition, followed by the next one,
+is itself a progressing transition from $c'$.
+We thus obtain an infinite sequence of abstract progress steps
+along any infinite concrete run.
+For the same reason, it does not matter if the concrete computation
+had already run ahead of $c$ when we started counting its progress.
+
+Liveness of both layers does not suffice for liveness of a straight composite.
+Two live implementations may keep using safe points one step apart,
+so that after the first one they never agree on a state of the middle computation,
 and their composite is not live~\cite{Rideau2026Towers}.
+It suffices for the upper implementation to be strongly live (see below),
+accepting any progress that the lower implementation makes as a step.
+Section \ref{s:Skew Implementations} explains how to compose liveness
+without requiring that the two layers agree.
+
 If we look at temporal logic statements on transitions,
-liveness ensures preservation of increasing “must eventually” statements by $\Inv\Phi$:
+liveness ensures preservation of increasing “must eventually” statements by $\Phi$:
 if after sufficient progress, the state of the abstract computation
 must eventually satisfy some invariant, then after sufficient progress,
 the state of the concrete computation that implements it will satisfy it
 (more precisely, at some point, any observable concrete state reachable from that point
-will be mapped by $\Phi$ to an abstract state that satisfies the predicate).
+will implement an abstract state that satisfies the predicate).
 
 
 Classically, liveness is a property of traces,
@@ -1515,26 +1598,23 @@ Real-time liveness is then the following property:
 \thfig{\boundedLiveness}
 
 In other words, there are an abstract length $l_a$ and a concrete length $l_c$
-such that, given an observable concrete state $c_0$ with meaning $a$
-and a concrete transition $h : c_0 \longrightarrow c$,
-if $f : c \longrightarrow c'$ is a concrete transition of length no less than $l_c$,
-then $f \circ h = g \circ k$ for some transitions $k : c_0 \longrightarrow c_0'$
-and $g : c_0' \longrightarrow c'$,
-where $c_0'$ is observable, with a meaning $a'$
+such that, given a concrete state $c$ that implements $a$,
+if $f : c \longrightarrow c''$ is a concrete transition of length no less than $l_c$,
+then $f = g \circ k$ for some transitions $k : c \longrightarrow c'$
+and $g : c' \longrightarrow c''$,
+where $c'$ implements a state $a'$
 reached from $a$ by an abstract transition of length no less than $l_a$.
-As with liveness, the observation is staggered and may describe an earlier point in the run
-both before and after, so that the property can be applied again from $c_0'$ and $c'$.
 (NB: in the subadditive case, we have to modify the sentence above so that
 $l_a$ is universally quantified rather than existentially quantified.)
 
-Bounded liveness composes likewise, with staggered observations,
-choosing for the lower implementation an output length
+In a skew composition, bounded liveness composes without any further hypothesis:
+choose for the lower implementation an output length
 that meets the input length required by the upper implementation.
-The length requirement applies to the fresh concrete progress from $c$ to $c'$ only,
-excluding the initial slack from $c_0$ to $c$.
-\TODO{State the hypothesis relating bounded liveness to liveness.}
-Bounded liveness implies liveness where progressing corresponds to
-a transition having strictly positive length.
+Bounded liveness implies liveness provided that
+every infinite sequence of progressing concrete transitions
+eventually reaches the length $l_c$.
+A bound expressed in packets emitted is of little use
+if the concrete computation can run forever without emitting a packet.
 
 
 \TODO{Cite related work on bounded liveness and real-time bounded response properties.}
@@ -1556,9 +1636,11 @@ when $C$ is a sequential (single threaded) computation,
 where you prove that the implementation will spontaneously
 reach observable “safe points” at which e.g. garbage collection may happen.
 
-Strong Liveness composes with exact matches of observations,
-given a progress criterion for the middle computation shared by both implementations,
-and it implies Liveness.
+Strong Liveness composes in a straight composite,
+provided the upper implementation accepts as a step
+any transition that the lower implementation counts as progress.
+It implies Liveness when every progressing concrete transition
+starts with an atomic one.
 On the other hand, Strong Liveness will not usually be preserved when considering
 the product of two computations (i.e. running two or more computations in parallel),
 whereas Liveness will.
@@ -1596,11 +1678,11 @@ in which case only its two endpoints are candidates for the observation.
 Bounded Strong Liveness implies Strong Liveness.
 
 
-\subsubsection{(Bounded) Strong Step Preservation}
-\label{ss:Strong Step Preservation}
-\TODO{Mechanize (Bounded) Strong Step Preservation, its implications and composition.}
+\subsubsection{(Bounded) Strong Step Liveness}
+\label{ss:Strong Step Liveness}
 
-\bydef{Strong Step Preservation} is a variant of Strong Liveness
+\bydef{Strong Step Liveness} (called \emph{strong step preservation} in earlier drafts)
+is a variant of Strong Liveness
 assuming that we have notions of “atomic” computations for $A$ as well as for $C$,
 and requiring that the transition from $a$ to $a'$ be atomic (in $A_1$ rather than merely $A^+$).
 This is useful for straightforward implementations of “virtual machines”.
@@ -1611,132 +1693,141 @@ would require atomicity on both sides, one concrete step for each abstract step.
 Nor is it strong step realizability, whereby each designated abstract step
 is implemented by a concrete transition of arbitrary length,
 from a given representative~\cite{Rideau2026Towers}.
-Strong Step Preservation implies Strong Liveness.
+Strong Step Liveness implies Strong Liveness when atomic abstract transitions make progress.
+It composes in a straight composite when the two implementations
+agree on what counts as an atomic transition of the middle computation.
 
-Similarly, \bydef{Bounded Strong Step Preservation} will offer the same guarantee
+Similarly, \bydef{Bounded Strong Step Liveness} will offer the same guarantee
 with a static time bound.
-Bounded Strong Step Preservation implies
-Strong Step Preservation and Bounded Strong Liveness.
-Unlike the other properties of this section, these two have not been mechanized,
-and we have not established under which hypotheses they compose.
+Bounded Strong Step Liveness implies
+Strong Step Liveness and Bounded Strong Liveness.
 
 
-\TODO{Compare strong step preservation with simulations.}
+\TODO{Compare strong step liveness with simulations.}
 
-\subsection{Termination Soundness and its variants}
+\subsection{Halted Soundness and its variants}
+\label{ss:Halted Soundness}
 
 \subsubsection{Yet another family of properties}
 
 Liveness and its variants provided guarantees that the abstract computation makes progress
-when the concrete computation makes progress;
-termination soundness provides guarantees that the abstract computation terminates
-when the concrete computation terminates.
-Termination soundness complements liveness:
+when the concrete computation makes progress.
+Halted soundness provides guarantees that the abstract computation has halted
+when the concrete computation has halted.
+Halted soundness complements liveness:
 liveness says that concrete computations are relevant when they keep making progress;
-termination soundness says that concrete computations are relevant when they stop making progress.
+halted soundness says that concrete computations are relevant when they stop making progress.
 
 
-\subsubsection{Termination Soundness}
+\subsubsection{Halted Soundness}
 
-We'll call \bydef{Termination Soundness} (called \emph{co-liveness} in earlier drafts) the property according to which
-if a concrete evaluation terminates, then it is observable,
-and its meaning also terminates in the abstract computation.
-
-Here, terminates means that there are no progressing transitions starting from where the evaluation stops.
+We'll call \bydef{Halted Soundness}
+(called \emph{co-liveness} then \emph{termination soundness} in earlier drafts)
+the property according to which
+if a concrete evaluation halts, then it is observable,
+and its meaning is also halted in the abstract computation.
 A concrete evaluation here is any concrete transition starting from an observable state.
 
-Interestingly, our formalism so far does not allow for a nice of insightful diagram
-for termination soundness as defined above.
-\TODO{Check the contraposition for stuttering prefixes.}
-However, the (equivalent) contraposition of termination soundness could almost be a simple diagram:
-it says that if there is a progressing abstract transition from the meaning of a concrete state,
-then a progressing concrete transition starting from that state
-must either have progressing transitions that continue it, or it must be observable.
-If we devised some way of representing negation, or at least negation of a simple existential,
-or disjunction, or higher-order diagrams, we could represent the property and/or its contraposition.
-But we will leave devising such a graphical representations as an exercise for the reader.
-Instead, we will find variants of termination soundness that do possess simple yet interesting diagrams
+Interestingly, our formalism so far does not allow for a nice or insightful diagram
+for halted soundness as defined above.
+We would need some way of representing negation, or at least negation of a simple existential,
+or higher-order diagrams.
+But we will leave devising such a graphical representation as an exercise for the reader.
+Instead, we will find related properties that do possess simple yet interesting diagrams
 in our formalism.
 
+Halted soundness follows from three simpler properties:
+\begin{itemize}
+\item
+  Every halted state that can be reached from a safe point is itself a safe point.
+\item
+  \emph{Progress Realizability} (see below):
+  when the abstract computation is running, some transition of the bridge advances it.
+\item
+  \bydef{Progress Preservation}:
+  any transition of the bridge that makes abstract progress also makes concrete progress.
+\end{itemize}
+Indeed, if progress were still possible in the abstract computation,
+progress realizability would supply a transition of the bridge that advances it,
+and by progress preservation the concrete computation would advance too,
+contradicting its having halted.
+Progress preservation is not to be taken for granted,
+for a compiler may eliminate work,
+and account for an abstract transition without any concrete transition at all.
 
-\TODO{Compare termination soundness with termination preservation.}
+The first condition may be too strong.
+A machine with no work left may still need a few non-progressing transitions
+to reach a safe point where we can read its result.
+If we allow for these transitions, then observability can replace the first condition.
 
-\subsubsection{Dead-End Freedom}
+\TODO{Compare halted soundness with termination preservation.}
 
-\bydef{Dead-End Freedom} (called \emph{relevance} in earlier drafts) is the notion that unless an abstract state is terminal,
-any concrete transition from a state implementing it
-will make progress “toward” some abstract transition.
+\subsubsection{Running Preservation}
+
+\bydef{Running Preservation}
+(called \emph{relevance} then \emph{dead-end freedom} in earlier drafts)
+is the notion that if the abstract computation is running,
+then however far the concrete computation has run since,
+it can still make progress “toward” some abstract transition.
 It corresponds to the following diagram:
-\thfig{\deadEndFreedom}
+\thfig{\runningPreservation}
 
-The diagram supposes that the abstract computation state $a$ isn't terminal,
-i.e. that progress in the abstract computation is possible from $a$,
+The diagram supposes that the abstract computation state $a$ is running,
 as posited by the otherwise unused transition from $a$ to $a'''$,
 being in the progressing subset $A^+$.
 It further supposes that some concrete state $c$ implementing $a$
 and some concrete transition $f$ from $c$ to $c'$ that “starts computing from there”.
 It then requires that this transition be a prefix to a larger computation $h = g \circ f$
-from $c$ to $c''$, that is progressing in $C$, that is observable, and
-the meaning $\Phi(h)$ of which is progressing in $A$ from $a$ to some state $a''$.
+from $c$ to $c''$, that is observable, and that implements
+an abstract transition that is progressing in $A$ from $a$ to some state $a''$.
 In informal terms, no concrete transition leads to a dead end:
 any concrete transition is part of
 the implementation of a larger observable abstract transition.
+The progress may already have been made by $f$.
+And only abstract progress is required:
+nothing says that the concrete computation counts $h$ as progress.
 
-Dead-end freedom alone does not imply termination soundness:
-when the meaning $a$ of $c$ is terminal, dead-end freedom says nothing,
-yet a concrete transition from $c$ may still reach a terminal state that is not observable.
-Termination soundness instead follows from observability and progress preservation (see below),
-\emph{assuming that $C^0$ reflects observation},
-i.e. that if there is a transition from $c'$ to $c''$
-in the non-progressing subset $C^0$ of $C$ and $c''$ is observable, then $c'$ is also observable.
-Note the direction: observability is carried back from the target of the transition to its source.
-Indeed, consider a concrete evaluation from an observable state $c$
-that terminates at a state $c'$.
-Observability yields a non-progressing transition from $c'$ to an observable state $c''$,
-so $c'$ is observable, with some meaning $a'$, since $C^0$ reflects observation.
-If progress were possible from $a'$, then progress preservation
-would yield a progressing transition from $c'$, contradicting termination;
-so $a'$ is terminal too.
-Reflection of observation alone does not suffice:
-observability is still needed to obtain an observation from which to reason backward.
+Running preservation alone does not imply halted soundness:
+when $a$ is halted, running preservation says nothing,
+yet a concrete transition from $c$ may still reach a halted state that is not observable.
 
-The diagram for dead-end freedom is complex and ugly,
+The diagram for running preservation is complex and ugly,
 yet it still has an intuitive interpretation.
 Now, we can simplify things a bit by separating the concerns in two:
-\emph{progress preservation} for the case where $c' = c$ and we require progress
+\emph{progress realizability} for the case where $c' = c$
 (the diagram above removing $c'$),
 and \emph{observability} for the case $c'$ is arbitrary and we do not require progress
-(the diagram above removing $a'''$, the curved arrow, and the remaining $A^+$ restriction).
-These two properties imply dead-end freedom only under an additional hypothesis.
+(the diagram above removing $a'''$ and the $A^+$ restriction).
+These two properties imply running preservation only under an additional hypothesis.
 After observability recovers an observation from the end of an arbitrary concrete transition,
 either the abstract computation has already made progress, and we are done,
 or progress must still be possible from the recovered meaning,
-so that progress preservation applies.
-The hypothesis, which we call \bydef{progress or enabled},
-requires that recovering an observation either makes progress on both sides
-or leaves abstract progress enabled;
+so that progress realizability applies.
+The hypothesis, which we call \bydef{Running Until Progress},
+requires that any transition of the bridge that starts with a running abstract computation
+either makes abstract progress or leaves the abstract computation running;
 it excludes the third possibility:
 a non-progressing transition that silently disables the last possibility of abstract progress.
 
 
-Dead-end freedom resembles deadlock freedom,
+Running preservation resembles deadlock freedom,
 relative to an abstract computation:
 a concrete computation must never commit to a path that the abstract computation could not complete.
 It is also close to the requirement of branching bisimulation
 that intermediate states preserve the branching potential of the computation~\cite{vanGlabbeek1996}.
 \TODO{Cite deadlock freedom.}
 
-Termination soundness and dead-end freedom are independent~\cite{Rideau2026Towers}.
-On the one hand, when the abstract state is terminal, dead-end freedom holds vacuously,
-yet a concrete transition may reach an invisible terminal state,
-violating termination soundness.
+Halted soundness and running preservation are independent~\cite{Rideau2026Towers}.
+On the one hand, when the abstract state is halted, running preservation holds vacuously,
+yet a concrete transition may reach an unobservable halted state,
+violating halted soundness.
 On the other hand, a repeatable concrete event interpreted as an identity
-satisfies termination soundness, since no concrete state is terminal;
+satisfies halted soundness, since no concrete state is halted;
 yet if the abstract computation could make progress,
 an implementation that keeps repeating that event never makes it,
-violating both dead-end freedom and liveness.
+violating both running preservation and liveness.
 
-Dead-end freedom only excludes dead ends:
+Running preservation only excludes dead ends:
 it does not require each concrete transition to contribute to the abstract computation.
 A stronger notion of \emph{relevance} would require every transition to contribute positively,
 as measured by the work remaining;
@@ -1749,17 +1840,20 @@ waste if relevant to none, and theft if relevant to an unauthorized one.
 \TODO{Formalize relevance for interacting computations.}
 \TODO{Cite Event-B for relative deadlock freedom, and deadlock freedom in general.}
 
-\subsubsection{Progress Preservation}
+\subsubsection{Progress Realizability}
 
-\bydef{Progress Preservation} is the property that if progress is possible in $A$,
-then progress is possible by evaluating in $C$.
+\bydef{Progress Realizability} (called \emph{progress preservation} in earlier drafts,
+a name that now means something else, see above)
+is the property that if the abstract computation is running,
+then the concrete computation can make it progress.
 
 The diagram is as follows:
-\thfig{\progressPreservation}
+\thfig{\progressRealizability}
 
 In other words, if progress from $a$ is possible in $A$,
-and $c$ implements $a$, then progress is possible in $C$ starting from $c$,
-in a way that observably makes progress in $A$.
+and $c$ implements $a$, then there is a transition in $C$ starting from $c$
+that observably makes progress in $A$.
+Running preservation implies progress realizability, by considering an empty run.
 
 Note that in the above diagram, $a''$ is a priori unrelated to $a'$ ---
 that is, if the system can make progress, it will,
@@ -1768,17 +1862,17 @@ it may be following a path completely different
 from any particular path one might desire.
 \TODO{Distinguish reaching a target from realizing a transition.}
 If you want to force $a'$ to be the same as $a''$, then it's strong realizability;
-however, strong realizability and progress preservation have a very different computational content:
-with progress preservation, the evaluation is driven by the concrete implementation,
+however, strong realizability and progress realizability have a very different computational content:
+with progress realizability, the evaluation is driven by the concrete implementation,
 which is the whole point of an implementation indeed;
 by contrast, with strong realizability, the evaluation is driven by the abstract implementation,
 which as a regular evaluation strategy would defeat the purpose of implementation.
 However, if $A$ is (a) deterministic and sequential or at least (b) confluent,
-then indeed the difference between strong realizability and progress preservation is minor,
+then indeed the difference between strong realizability and progress realizability is minor,
 since in a way, there is no real choice left to the implementation
 on where to take the computation.
 
-Progress preservation as such isn't composable, because
+Progress realizability as such isn't composable, because
 if an implementation of $A$ with $C$ and an implementation of $C$ with $D$ have it,
 then you can make progress in $C$ thanks to the implementation in $D$,
 but that isn't enough to guarantee progress in $A$.
@@ -1790,26 +1884,18 @@ Second, even when every state of $C$ is observable,
 the lower implementation may choose a different transition than the upper one.
 For instance, suppose the middle computation $C$ can make progress from a state either to $b$,
 with a meaning that makes progress in $A$, or to $b'$, with a meaning that does not.
-The upper implementation preserves progress, choosing $b$;
-the lower implementation also preserves progress, choosing $b'$;
+The upper implementation realizes progress, choosing $b$;
+the lower implementation also realizes progress, choosing $b'$;
 yet the composite makes no progress in $A$.
 
-Either of two hypotheses suffices for composition.
-\TODO{Specify both tests in the progress composition proof.}
-One is that the lower implementation is strongly realizable for progressing transitions:
+It suffices for the lower implementation to be strongly realizable for all transitions:
 it then realizes exactly the transition chosen by the upper implementation.
-The other is that the upper implementation also reflects progress,
-every progressing transition of $C$ between observable states
-meaning a progressing transition of $A$,
-and that the lower implementation preserves progress
-to states that the upper implementation observes.
-Whichever transition the lower implementation chooses
-then lifts to the upper implementation
-(in our setting, where observable states form a full subcategory),
-and its meaning makes progress.
+Alternatively, instead of progress realizability, consider running preservation
+in a skew composition, where the lower implementation
+need only be observable and realizable (see section \ref{s:Skew Implementations}).
 
 
-\TODO{Discuss related work for progress preservation.}
+\TODO{Discuss related work for progress realizability.}
 
 \subsection{Observability}
 \label{ss:Observability}
@@ -1822,9 +1908,9 @@ a last family of properties in this series, but not the least.
 Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
-We saw above that, combined with progress preservation,
-it implies termination soundness when non-progressing transitions reflect observation,
-and dead-end freedom when non-progressing transitions cannot disable abstract progress.
+We saw above that, combined with progress realizability,
+it implies halted soundness when abstract progress requires concrete progress,
+and running preservation when non-progressing transitions cannot disable abstract progress.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
@@ -1846,17 +1932,13 @@ as Illustrated with Concurrent Garbage Collection”
 \cite{Rideau1999} (unpublished),
 where we originally dubiously dubbed observability “soundness”.
 In the same article we called the requirement on the validity of answers
-“safety”, after Lamport~\cite{Lamport1988}. We later called it “soundness”
-in this thesis. In Towers~\cite{Rideau2026Towers} we now call the part
-concerned with interpreting transitions “interpretability”.
-Ordinary interpretability allows several lifts to explain the same
-abstract transition. Faithful interpretability makes the lift unique
-once the endpoint witnesses are fixed. Strong interpretability also
-determines those witnesses from the concrete states at safe points,
-as the partial functor used here does.
+“safety”, after Lamport~\cite{Lamport1988}. We called it “soundness”
+in this thesis from 2016 to 2026.
+Now that it comes in several grades (see subsection \ref{ss:Interpretability}),
+we call it “interpretability”.
 This property of “observability” corresponds closely to a reachability objective
 (sometimes called “safety” in blockchain applications, but not to be confused
-with the safety properties of Lamport, which include the narrower soundness claim above)
+with the safety properties of Lamport, which include interpretability)
 in multiplayer games where a player (in this case, the implementation)
 wants to be able to reach a “safe” point (in this case, one that is observable)
 regardless of what the other players do
@@ -1893,12 +1975,11 @@ Compare the diagram for Weak Realizability
 (see subsubsection~\ref{sss:Weak Realizability}).
 The roles of abstract and concrete transitions are exchanged,
 with a simplicity requirement on the concrete suffix here.
-The full embedding is still $j$ into $C$.
-Exchanging the roles in the lifting problem gives us no such guarantee about $\phi$.
+Exchanging the two computations turns the one property into the other.
 
 Note however that the notion of progress used with Observability
 is often different from the notion of progress used in other contexts
-(e.g. as used for Liveness or Termination Soundness):
+(e.g. as used for Liveness or Halted Soundness):
 often, when considering Liveness, a wide view of state and I/O is considered,
 where any change to any aspect of the computation is considered as progressing;
 by contrast, often, when considering Observability,
@@ -1928,11 +2009,11 @@ of evolving into an observable state, of “stabilizing”,
 in a way that doesn't require the special knowledge by the external world.
 
 Observability by itself is \emph{not} a composable property:
-given an observable implementations $\Inv\Phi$ of program $P$ with abstract computation $A$,
-and $\Inv\Psi$ of $A$ with concrete computation $C$,
+given an observable implementation $\Phi$ of program $P$ with abstract computation $A$,
+and $\Psi$ of $A$ with concrete computation $C$,
 we can from an interrupted concrete state $c'$ extract a stable abstract state $a''$,
 and from there an abstract program state $p'''$ --- but at that point,
-we haven't identified a concrete state $c'''$ that has $p'''$ as image,
+we haven't identified a concrete state $c'''$ that implements $p'''$,
 and so we do not satisfy the condition for an observable implementation of $P$ with $C$:
 \thfig{\observabilityxII}
 
@@ -2036,7 +2117,7 @@ up to the chosen equivalence on abstract states.
 What must be deterministic is the meaning we report.
 How we get to a safe point may well be non-deterministic.
 
-More formally, for each state $c$ of $C$ reachable from $O$,
+More formally, for each state $c$ of $C$ reachable from a safe point,
 consider all the simple transitions in $C^s$ from $c$ to an observable state.
 Each such transition yields an \emph{interpretation} of $c$,
 namely the abstract meaning of its destination.
@@ -2055,27 +2136,27 @@ part, which may itself branch less richly than the abstract computation.
 
 When identity transitions are simple, an observable state is already
 one of its own possible recovery points.
-Thus the interpretation obtained by recovery agrees with $\phi$ on $O$
-and extends it, up to the chosen equivalence,
-to every concrete state reachable from $O$.
+Thus the interpretation obtained by recovery
+agrees with the interpretations given by the bridge at safe points
+and extends them, up to the chosen equivalence,
+to every concrete state reachable from a safe point.
 This extension resembles a refinement mapping~\cite{Abadi1991}.
 \TODO{Establish this correspondence formally.}
 
 \subsection{Contrasting Observability with Other Properties}
 
-\TODO{Check the dependence on the two legs.}
-Some previous properties, like soundness and strong realizability,
-only involved observable elements of the concrete system:
-they only concerned relative properties of $O$ and $A$,
-notwithstanding any relationship between $C$ and $O$;
-they were property of $\phi$ alone, independently of $j$.
-By contrast, liveness and observability really involve
-relative properties of $O$ and $C$,
-notwithstanding any relationship between $O$ and $A$;
-they were property of $j$ alone, independently of $\phi$.
+Some previous properties, like Totality, Local Totality, or Strong Realizability,
+only depend on the relationship between the bridge $B$ and $A$,
+notwithstanding any relationship between $B$ and $C$:
+they are properties of the leg $\phi_A$ alone,
+except for any test on the cost of the concrete transitions involved.
+By contrast, Observability, like Weak or Faithful Interpretability,
+only depends on the relationship between $B$ and $C$:
+it is a property of the leg $\phi_C$ alone.
+Other properties, like Liveness or plain Interpretability, involve both legs.
 
 Also note the temporal dissymmetry of Observability, Liveness or Strong Realizability,
-whereas e.g. Soundness and Local Totality were symmetric with respect
+whereas e.g. Interpretability and Local Totality were symmetric with respect
 to the direction of transitions.
 The notion of implementation is meant to formalize
 efficient (or at least adequate) means
@@ -2118,56 +2199,50 @@ A most common way to combine implementations is to compose them,
 and a most common way to analyze them is to decompose them.
 In our diagrams, this corresponds to introducing more implementations along the vertical axis.
 We saw in the previous chapter that Computations constitute a Category
-where Interpretations are morphisms (or, reversing them, Implementations).
-The full diagram for the composition of Interpretations (and thus, Implementations)
-is as follows:
+where Implementations are morphisms.
+The full diagram for the composition of Implementations is as follows:
 
 \thfig{\implementationComposition}
 
-Formally, if $\Inv\Phi = j_\phi \circ \Inv\phi$
-is an implementation of an abstract computation $A$
-with a middle computation $M$ through observable subset $O^A_M$,
-and $\Inv\Psi = j_\psi \circ \Inv\psi$
-is an implementation of middle computation $M$
-with a concrete computation $C$ through observable subset $O^M_C$,
-then $\Inv\Xi = \Inv\Psi \circ \Inv\Phi = \Inv{(\Phi \circ \Psi)}$
-is an implementation of $A$ with $C$ through an observable subset $O^A_C$,
+Formally, if $\Phi$ is an implementation of an abstract computation $A$
+with a middle computation $M$, with bridge $B_\Phi$,
+and $\Psi$ is an implementation of $M$
+with a concrete computation $C$, with bridge $B_\Psi$,
+then $\Xi = \Psi \circ \Phi$ is an implementation of $A$ with $C$, with bridge $B_\Xi$,
 as constructed below.
 
-$O^A_C$ is the full subcategory of $O^M_C$ such that on objects
-$O^A_C = \Inv \psi ( j_\phi(O^A_M) )$;
-$j_o$ is the canonical embedding of $O^A_C$ into $O^M_C$ (itself a full category of C);
-and $\psi_o = \Inv{j_\phi} \circ \psi \circ j_o$.
-If we define $j_\xi = j_\psi \circ j_o$ and $\xi = \phi \circ \psi_o$
-then $\Inv{\Xi} = j_\xi \circ \Inv \xi$ is the implementation sought after.
-Checking that this construction behaves correctly on morphisms (soundness)
-is left as an exercise to the reader,
-as the formal details of such demonstrations are not essential to this thesis;
-however, note that the fullness of $j_\phi$ is essential in establishing
-that the above construction for $\xi$ actually leads to a functor.
+A state of $B_\Xi$ is a pair of a state of $B_\Phi$ and a state of $B_\Psi$
+that agree on the state of $M$.
+A transition of $B_\Xi$ is a pair of a transition of $B_\Phi$ and a transition of $B_\Psi$
+that agree on the transition of $M$, including all its effects.
+In categorical terms, $B_\Xi$ is the \emph{pullback} of $\phi_M$ and $\psi_M$.
+Its leg to $A$ is $\phi_A \circ \pi_\Phi$ and its leg to $C$ is $\psi_C \circ \pi_\Psi$.
 
-Of course, in practice, we will use partial functions,
-elide the details about total functions involving an observable subcategory,
+This is the composition of Straight Implementations.
+It requires both layers to be at a safe point at the same time,
+and with the same idea of the state of $M$.
+Section \ref{s:Skew Implementations} explains what to do when they are not.
+
+Of course, in practice, we will
+elide the details about the bridges,
 and only write the simpler:
 \thfig{\decomposing}
 
 Now, most of the properties and conjunction of properties we previously discussed
 are \bydef{composable}:
-if $\Inv\Phi$ is an implementation of $A$ with $M$ that has all properties in a conjunction, and
-$\Inv\Psi$ is an implementation of $M$ with $C$ that has the same properties,
-then $\Inv\Phi\circ\Inv\Psi$ is an implementation of $A$ with $C$ that also has those properties.
+if $\Phi$ is an implementation of $A$ with $M$ that has all properties in a conjunction, and
+$\Psi$ is an implementation of $M$ with $C$ that has the same properties,
+then $\Psi\circ\Phi$ is an implementation of $A$ with $C$ that also has those properties.
 Therefore, Computations, equipped with additional features like progress or length, where appropriate,
 also constitute a (somewhat different) Category,
 where the morphisms are Implementations having those properties.
-As for soundness, it's a property we require of all Interpretations,
-so the Category of Computations with sound interpretations is the same
-as the Category of Computations.
+For instance, computations and plainly interpretable implementations constitute such a category.
 
 
 \subsubsection{Decomposing Implementations}
 
 The above composition diagram is most often used with decomposition as an intent:
-the object of ultimate interest is the implementation $\Inv\Xi$
+the object of ultimate interest is the implementation $\Xi$
 of some abstract computation $A$ with some concrete computation $C$,
 where $A$ and $C$ are given as well as constraints on $\Xi$.
 When synthesizing $\Xi$, the intermediate entities $M$, $\Phi$, $\Psi$
@@ -2220,7 +2295,7 @@ and add a program $P$ \emph{on top}:
 \thfig{\composingUp}
 
 With this change in point of view, $A$ and $C$ are given
-as well as the implementation $\Inv\Psi$ of $A$ with $C$,
+as well as the implementation $\Psi$ of $A$ with $C$,
 and we are exploring the programs implemented on top of
 the programming language or programmable system $A$.
 Then it becomes apparent that the interesting properties
@@ -2235,7 +2310,7 @@ to the useful properties that an implementation may have.
 Providing such an interface is the topic of the next chapter.
 Then, casual users, rather than advanced compiler writers,
 can also ensure that their program $P$
-has an implementation $\Inv\Xi$ with the properties they desire.
+has an implementation $\Xi$ with the properties they desire.
 Otherwise, to achieve the same effect they'll have to use ugly design patterns
 to implement on top of $A$ a virtual machine $V$ that provides the hard way
 all the properties they wanted from $\Psi$ that were not exposed,
@@ -2310,11 +2385,11 @@ yet in useful and relevant ways.
 \subsubsection{Inclusion}
 \label{sss:Inclusion}
 
-A most obvious way for the semantics of an implementation $\Inv\Phi$
-to be preserved when one instead considers an implementation $\Inv{\Phi'}$
-is when $\Inv{\Phi'}$ is included in $\Inv\Phi$.
-If $\Inv\Phi$ is an implementation of $A$ with $C$ and
-$\Inv{\Phi'}$ is an implementation of $A'$ with $C'$, then
+A most obvious way for the semantics of an implementation $\Phi$
+to be preserved when one instead considers an implementation $\Phi'$
+is when $\Phi'$ is included in $\Phi$.
+If $\Phi$ is an implementation of $A$ with $C$ and
+$\Phi'$ is an implementation of $A'$ with $C'$, then
 $A'$ is included in $A$, $C'$ is included in $C$,
 and $\Phi'$ is included in $\Phi$.
 
@@ -2345,7 +2420,7 @@ to override this heuristic or force different choice.
 
 Many of the desirable properties listed in the previous section
 need only be proven
-for either one of $\Inv\Phi$ or $\Inv{\Phi'}$ (depending on the property)
+for either one of $\Phi$ or $\Phi'$ (depending on the property)
 and be easily deduced for the other.
 On the other hand, the two implementations will usually have been distinguished
 precisely because one will have properties that the other has not:
@@ -2362,8 +2437,8 @@ such that $C$ as a whole does not have that property.
 \label{sss:Selection}
 
 Selection is particular case of multiple inclusion,
-whereby the sum of a family of implementations $(\Inv{\Phi_x})_{x \in X}$
-is included into a common implementation $\Inv\Phi$ of $A$ with $C$.
+whereby the sum of a family of implementations $(\Phi_x)_{x \in X}$
+is included into a common implementation $\Phi$ of $A$ with $C$.
 (Note that, in the terms of Category Theory, this sum, being constrained,
 is a pushout, rather than a co-product.)
 Additional transitions may then allow the computation to select between these sub-implementations.
@@ -2374,10 +2449,10 @@ the selection is internally controlled
 by an algorithm inside the implementation itself.
 
 This models the fact that at every moment that the computation $A$ is being implemented
-by one of the sub-implementations $\Inv{\Phi_x}$ in the sum, that sub-implementation
+by one of the sub-implementations $\Phi_x$ in the sum, that sub-implementation
 has been selected to implement the current state of computation.
 But, with additional transitions,
-at some times the computation may switch to another implementation $\Inv{\Phi_y}$
+at some times the computation may switch to another implementation $\Phi_y$
 (and, with additional states, if the inclusion is not surjective on states,
 the computation may switch to parts not included in the sum).
 Such change in the current sub-implementation
@@ -2389,8 +2464,8 @@ of an overall computation in several local phases,
 or one that reflects a change in the execution environment.
 
 In such a setting, we are usually interested in establishing properties
-of the complete implementation $\Inv\Phi$,
-by studying the partial implementations $\Inv{\Phi_x}$,
+of the complete implementation $\Phi$,
+by studying the partial implementations $\Phi_x$,
 and the additional transitions.
 
 Selection is a very useful tool,
@@ -2403,13 +2478,12 @@ as described below in chapter \ref{ch:Migration}.
 \subsubsection{Stopping}
 \label{sss:Stopping}
 
-To stop the implementation $\Inv\Phi$, keep the concrete states
+To stop the implementation $\Phi$, keep the concrete states
 and retain only identity transitions.
-Restrict $O$ in the same way, leaving the abstract computation $A$ unchanged.
-The stopped interpretation $\Phi_{stopped}$ assigns the same meaning
-as $\Phi$ to each observable state.
-The downward leg still includes a full subcategory of the stopped computation.
-Deleting transitions from $O$ alone would in general destroy fullness.
+In the bridge $B$, keep all the states, and only those transitions
+that project to a concrete identity.
+Leave the abstract computation $A$ unchanged.
+The stopped implementation $\Phi_{stopped}$ relates the same states as $\Phi$.
 
 The inclusions of the stopped computations into the original ones
 commute with both legs of the span.
@@ -2496,7 +2570,7 @@ made of several communicating parallel subcomputations $A_i$.
 In categorical terms, $A$ is a pullback of the product $\Pi_{i \in I} A_i$,
 where various states or interactions have been identified in the way natural for $A$.
 We want a “modular” implementation of $A$,
-based on combining separate implementations $\Inv{\Phi_i}$
+based on combining separate implementations $\Phi_i$
 of each $A_i$ with a concrete computation $C_i$.
 However, for parallelism to mean anything at all,
 we want to \emph{run} the concrete computations $C_i$ in parallel
@@ -2607,93 +2681,139 @@ but no weaker.
 \section{Skew Implementations}
 \label{s:Skew Implementations}
 
-A debugger stops a machine halfway through a source statement.
-It can read the bytecode state, but the source debugger only knows
-how to display variables at a statement boundary. The bytecode
-interpreter finishes the statement. Now the programmer edits a
-variable and asks to resume. The machine may need the interpreter
-to run a little further before it knows where to put the new value.
+A Straight Implementation lets us observe the concrete computation
+and resume it from the very same safe points.
+This is a good model for a sequential program
+compiled by a single team that controls all the layers.
+But when we stack two such implementations,
+the composite can only be observed when both layers are at a safe point at the same time.
+Nothing ensures that this ever happens
+when the layers were developed by independent teams without coordination,
+or when several threads make progress at different speeds.
+We saw what this costs:
+Observability and Weak Realizability only compose
+if the lower layer is strongly realizable;
+Liveness and Running Preservation may be lost altogether.
 
-\paragraph{One history, two kinds of safe point.}
-Think of a log in which each entry pairs a source state with the
-machine state that represents it. Mark an entry $O$ if we can
-\emph{observe} the source state there. Mark it $R$ if we can
-\emph{realize} the source state there and resume the machine.
-An entry can carry both marks. We can account for a whole run without
-giving every intervening machine instruction a source meaning.
+A \bydef{Skew Implementation}~\cite{Rideau2026Towers} lifts these limits
+by allowing us to observe and to realize at different points,
+each time after some extra work called \bydef{slack}.
 
-A \bydef{Skew Implementation} $I$~\cite{Rideau2026Towers} describes all
-such possible runs in one history $W$. It need not store a physical log.
-The category of \emph{witnesses} $W$ is also the \emph{waist} of $I$,
-the common apex of the following span and cospan.
-\[
-  A \xleftarrow{\phi} W \xrightarrow{j} C
-  \qquad\qquad
-  O \longrightarrow W \longleftarrow R.
-\]
-The span reads the abstract and concrete accounts of each run.
-The cospan selects the marked entries, keeping every transition
-between entries of the same kind.%
-\footnote{When each leg of the cospan is injective on objects,
+\paragraph{Crossing points.}
+A skew implementation $\Phi$ of $A$ with $C$ has a bridge $B$ like any other.
+In addition, it marks some of the states of the bridge as \bydef{observation points} $O$,
+where we can read an abstract state,
+and some as \bydef{realization points} $R$,
+where we can start or resume the concrete computation:
+
+\thfig{\skewImplementation}
+
+Both are \bydef{crossing points}.
+A state of the bridge may be marked as either, both or neither.
+An unmarked state still accounts for a run underway, but we cannot cross there.
+$O$ and $R$ inherit all the transitions of $B$ between the states that they mark.%
+\footnote{When each inclusion into $B$ is injective on objects,
 Bubenik, de Silva and Scott~\cite[Sections 2.7 and 4.2]{Bubenik2017}
-call this a \emph{pairwise embedding}. The observation and realization
-functors into $A \times C$ are then \emph{$W$-interleaved} because
-both are restrictions of $\langle\phi,j\rangle$ on $W$.}
-When comparing implementations we write $W_I$, $O_I$, $R_I$,
-$\phi_I$ and $j_I$ for the parts of $I$.
-For an aligned implementation every entry serves both purposes.%
-\footnote{For the four kinds of transition between marked entries,
+call this cospan a \emph{pairwise embedding}. The observation and realization
+functors into $A \times C$ are then \emph{interleaved} because
+both are restrictions of $\langle\phi_A,\phi_C\rangle$ on $B$.
+For the four kinds of transition between marked states,
 compare the descriptions by spans of sets~\cite{Niefield2010} and
 distributors~\cite[Section 7]{Benabou2000}, and the two alternating
 compositions in Morita contexts~\cite{ElKaoutit2008,Lack2014}.}
+A straight implementation is the case where every state of the bridge
+serves as both an observation point and a realization point,
+which makes it a safe point.
 
-Start the machine at $r$ and stop it at $o$. What did the run $f$
-accomplish in the source program? An answer consists of a source
-transition $h$ together with a run $t$ in $W$ from the entry marked
-by $r$ to the one marked by $o$, with $j(t)=f$ and $\phi(t)=h$.
-The same history answers the reverse question. If we stop the machine,
-execute a loop in the source interpreter and resume, which machine
-transition accounts for that excursion from $O$ to $R$?
-In either direction, successive runs compose when their witness
-endpoints match. The ability to stop gives no guarantee that we can
-resume from that very entry.
-\TODO{Check the symmetry of excursions and budgets.}
+\paragraph{Roundtrips.}
+Start the machine at a realization point $r$, run it, and stop it at an observation point $o$.
+What did the concrete run $f$ accomplish in the abstract computation?
+A transition $t$ of the bridge from $r$ to $o$ such that $\phi_C(t) = f$
+gives us an answer, $\phi_A(t)$.
+The same bridge answers the reverse question.
+Suppose we stop the machine at $o$, execute a loop in a source interpreter,
+then resume the machine at $r$.
+A transition of the bridge from $o$ to $r$ tells us
+what the machine would have had to do to get there by itself.
+The ability to stop gives no guarantee that we can
+resume from that very point.
 
-\paragraph{What happens between the two stops?}
-In the debugger example, the extra bytecode run needed to reach a
-safe point is called \emph{slack}. It may perform real work.
-If it finishes a store, the source account must include that store.
-We can set different budgets for the work allowed on the way to
-an observation and on the way to a realization.
+The properties of the previous sections now become:
+\begin{itemize}
+\item
+  \emph{Observability}: after any concrete run from a realization point,
+  some simple concrete transition leads to an observation point,
+  and the bridge accounts for the whole run, slack included.
+\item
+  \emph{Realizability}: after any abstract run from an observation point,
+  some simple abstract transition leads to a realization point,
+  and the bridge accounts for the whole run, slack included.
+\item
+  \emph{Interpretability}, in its first five grades:
+  as before, but only for concrete runs from a realization point to an observation point.
+\item
+  \emph{Strong Interpretability}: Faithful Interpretability,
+  and from any concrete state there is at most one way to reach the next observation point
+  by a simple transition.
+  The caller must still remember the realization point.
+\end{itemize}
 
-To interpret a machine run through two layers, first obtain its
-bytecode account. Prepend the slack used to resume the machine and
-append the slack used to reach the source observation. Interpret
-the entire bytecode run as one source transition. Both stretches
-of slack are already fixed by the supplied endpoint witnesses.
-This is why weak, ordinary and faithful interpretability each survive
-stacking without any further uniqueness requirement on slack.
-\TODO{Draw the four equations for stacking histories.}
+\paragraph{Stacking through a common future.}
+Suppose that $\Phi$ implements $A$ with $M$ and $\Psi$ implements $M$ with $C$.
+The two layers may disagree about the current state of $M$.
+For instance, the machine may have stopped halfway through a source statement:
+the bytecode debugger can read the bytecode state,
+but the source debugger needs the statement to finish before it can display variables.
+Instead of requiring that the layers agree,
+the bridge of $\Psi \circ \Phi$ records a \bydef{common future}:
+a state $z$ of $M$, together with a transition to $z$ from the state of $M$
+according to each layer,
+\[ \phi_M(b) \longrightarrow z \longleftarrow \psi_M(d). \]
+These two transitions are the slack between the layers.
+As the computation proceeds, the common future may advance, but it cannot be revised.
+Straight composition is the case where both slacks are identities.
 
-\paragraph{Can we discard the record of the stops?}
-Consider two identity layers over a one-bit flag.
-Suppose the debugger may read the flag immediately or first execute
-an instruction that sets it. From the same unset machine flag it
-can then report either value. Even a perfect account of the intervening
-run cannot tell us which observation policy the debugger used.
+To realize, the upper layer advances in $M$ to where the lower layer can take over.
+To observe, the lower layer advances in $M$ to where the upper layer can take over:
 
-Strong interpretability therefore also asks for \emph{unique slack}.
-For each concrete state, there is at most one admissible observation
-reachable from it by slack and at most one admissible realization
-from which it was reached by slack. Each choice includes the witness,
-the intervening transition and evidence that it meets the budget.
-Neither choice need exist.
+\thfig{\skewComposition}
 
-When stacking two strongly interpretable layers, use the upper
-layer's budgets at the interface. The machine state determines
-the lower choice whenever it exists, and that choice determines
-the bytecode state at which the upper policy applies. Thus the
-stack inherits unique slack with the lower layer's budgets.
-For aligned layers with identity slack, knowing the endpoint witness
-already fixes the intervening identity transition.
-\TODO{Compare exact and skew composition.}
+Here the concrete computation runs from $c$ to $c'$.
+The lower layer reaches $c''$, and interprets the whole run
+as a transition from $m_2$ to $m_4$.
+The upper layer then interprets the transition from $m_1$ to $m_5$,
+which starts with the slack from realization and ends with the slack from observation.
+Each direction has its own test for which slack is simple.
+
+This construction is why skew implementations compose so well.
+All six grades of Interpretability compose, as with straight implementations.
+Observability and Realizability each compose without any further hypothesis:
+the lower layer need not execute the slack between $m_4$ and $m_5$.
+It suffices to record it.
+Bounded Liveness composes without any further hypothesis as well.
+If only the upper implementation has a bound, the lower one need only be live.
+If neither has a bound, the lower implementation must be live
+not only from its realization points,
+but also from every state of its bridge that a run may reach.
+Running Preservation composes
+provided the lower implementation is observable and realizable.
+
+\paragraph{What it costs.}
+We can no longer simply resume where we observed.
+We must first reach a realization point.
+Meanwhile, the machine state alone no longer tells us where we are:
+the slack is part of the crossing point, and we must remember it.
+
+Consider two identity layers over a one-bit flag that can be set but never cleared.
+Suppose that the debugger may read the flag immediately,
+or first account for an instruction of the middle computation that sets it.
+From the same unset machine flag it can then report either value.
+Even a perfect account of the intervening run
+cannot tell us which of the two observations the debugger made.
+Strong Interpretability excludes this situation
+by allowing at most one next observation in each layer.
+
+Finally, choosing a common future is a commitment.
+If the slack assumes the value of an input still to come,
+it may rule out what the machine then actually does.
+To keep every choice open, the slack must stop short of that input.

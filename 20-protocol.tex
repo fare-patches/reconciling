@@ -361,18 +361,18 @@ whether a transition makes progress or stutters:
 \end{agda}
 
 For reasoning, we can define the following predicates,
-where a state is \Qt{Enabled} if some progress is possible from it,
-and \Qt{Terminal} if none is:
+where a state is \Qt{Running} if some progress is possible from it,
+and \Qt{Halted} if none is:
 
 \begin{agda}
   isProgress : ∀ {A B} (A ⇒ B) → Set a
   isProgress f = (isProgress? f ≡ true)
   isStuttering : ∀ {A B} (A ⇒ B) → Set a
   isStuttering f = ¬ (isProgress f)
-  Enabled : State → Set (n ⊔ a)
-  Enabled A = ∃₂ (λ {B : State} (f : A ⇒ B) → isProgress f)
-  Terminal : State → Set (n ⊔ a)
-  Terminal A = ¬ (Enabled A)
+  Running : State → Set (n ⊔ a)
+  Running A = ∃₂ (λ {B : State} (f : A ⇒ B) → isProgress f)
+  Halted : State → Set (n ⊔ a)
+  Halted A = ¬ (Running A)
 \end{agda}
 
 The following laws hold for \Qt{isProgress}:
@@ -391,18 +391,18 @@ which side-effects are represented using the meta-language arrow \Qt{⇢}:
 
 \begin{agda}
   step : (A : State) →
-    ∃₂ (λ {B : State} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
+    ∃₂ (λ {B : State} (f : A ⇒ B) → (Halted A) ⊎ (isProgress f))
   progress : (A : State) ⇢
-    ∃₂ (λ {B : State} (f : A ⇒ B) → (Terminal A) ⊎ (isProgress f))
+    ∃₂ (λ {B : State} (f : A ⇒ B) → (Halted A) ⊎ (isProgress f))
 \end{agda}
 
 The simplified API function in a non-dependent setting
-would make progress and terminality runtime predicates returning a boolean,
+would make progress and halting runtime predicates returning a boolean,
 and would omit \Qt{B} and the correctness proofs:
 
 \begin{agda}
   &isProgress? : Transition → Bool
-  &isTerminal? : State → Bool
+  &isHalted? : State → Bool
   &step : State → Transition
   &progress : State ⇢ Transition
 \end{agda}
@@ -410,13 +410,13 @@ and would omit \Qt{B} and the correctness proofs:
 
 \subsubsection{Evaluation}
 
-Given the notions of progress and terminal states above,
+Given the notions of progress and halted states above,
 we can define a function with the following type,
 that will keep running the computation and making progress
-until it completes and reaches a terminal state:
+until it completes and reaches a halted state:
 
 \begin{agda}
-  eval : (A : State) ⇢ ∃₂ (λ {B : State} (f : A ⇒ B) → Terminal B)
+  eval : (A : State) ⇢ ∃₂ (λ {B : State} (f : A ⇒ B) → Halted B)
 \end{agda}
 
 The extracted API function would simply have the following type:
@@ -551,8 +551,8 @@ without virtualizing the entire machine,
 because there is otherwise no way to capture
 all the side-effects of all the libraries
 that your code may indirectly depend upon.
-On the observable part of the machine, a simulation that serves as
-an interpretation must preserve identities and composition.
+On the observable part of the machine, a simulation must preserve
+identities and composition.
 Its components have the following signatures:
 
 \begin{agda}
@@ -666,21 +666,79 @@ explicitly instantiating a separate process.
 
 \section{A Protocol for Implementations}
 
-\subsection{Soundness Protocol}
+\subsection{Interpretability Protocol}
+\label{ss:Interpretability Protocol}
 
 Having seen how to extract a protocol from a specification
 using the Computations as an illustration,
 we can now apply the same to Implementations.
 
-For the sound implementations considered here, we can specify
-the interpretation by a partial functor from the concrete hypo-computation
-to the abstract hyper-computation.
-The soundness requirement is built into the domain of this partial functor.
-In the span presentation, both legs are functors.
-The downward leg into the concrete computation must in addition
-embed states and be fully faithful.
+An implementation is a span of functors from a bridge computation
+to the abstract hyper-computation and to the concrete hypo-computation
+(see subsection \ref{ss:Implementations as Spans}):
 
-\TODO{Identify which witnesses each protocol must retain.}
+\begin{agda}
+  record Implementation (ao aa bo ba co ca : Level) :
+      Set (suc (ao ⊔ aa ⊔ bo ⊔ ba ⊔ co ⊔ ca)) where
+    Abstract : Category ao aa
+    Bridge : Category bo ba
+    Concrete : Category co ca
+    abstractLeg : Functor Bridge Abstract
+    concreteLeg : Functor Bridge Concrete
+\end{agda}
+
+We write \Qt{abstractState b} and \Qt{concreteState b}
+for the two states related by a bridge state \Qt{b},
+and \Qt{abstractTransition t} and \Qt{concreteTransition t}
+for the two transitions related by a bridge transition \Qt{t}.
+The computational contents are as follows:
+
+\begin{agda}
+  record &Implementation : Set₀ where
+    &Abstract : &Category
+    &Bridge : &Category
+    &Concrete : &Category
+    &abstractState : &Bridge.State → &Abstract.State
+    &concreteState : &Bridge.State → &Concrete.State
+    &abstractTransition : &Bridge.Transition → &Abstract.Transition
+    &concreteTransition : &Bridge.Transition → &Concrete.Transition
+\end{agda}
+
+Interpretability (see subsection \ref{ss:Interpretability}) then tells us
+what the concrete transition between two safe points means.
+For split interpretability, we are given a bridge transition,
+as a function of the two bridge states and of the concrete transition between them:
+
+\begin{agda}
+  interpret : ∀ (b b' : Bridge.State)
+    (f : concreteState b Concrete.⇒ concreteState b') →
+    ∃ (λ (t : b Bridge.⇒ b') → concreteTransition t ≡ f)
+  interpretationsAgree : ∀ {b b' : Bridge.State} (t t' : b Bridge.⇒ b') →
+    concreteTransition t ≡ concreteTransition t' →
+    abstractTransition t ≡ abstractTransition t'
+\end{agda}
+
+And its computational contents are:
+
+\begin{agda}
+  &interpret : &Bridge.State → &Bridge.State → &Concrete.Transition → &Bridge.Transition
+\end{agda}
+
+The caller must supply the bridge states.
+Whoever runs the concrete computation must therefore remember
+the bridge state from which it started.
+Only with strong interpretability can we instead recompute it from the concrete state.
+What we need is then a partial function,
+where \Qt{X ↛ Y} denotes a partial function from \Qt{X} to \Qt{Y},
+which could be expressed as \Qt{X → Maybe Y}
+or something equivalent in the target language:
+
+\begin{agda}
+  &safePoint : &Concrete.State ↛ &Bridge.State
+\end{agda}
+
+In the rest of this section, we will write equalities between states
+where a formal development would have to transport transitions along them.
 
 Suppose two overlapping writes store 1 and 2 in a register.
 Both finish before the first read. A debugger might report that the
@@ -693,42 +751,6 @@ even when no choice of explanations preserves all prefixes~\cite{Golab2011}.
 
 \TODO{When can an observer extend a chosen history?}
 
-The following protocol assumes that the concrete state at a safe point
-determines its witness.
-
-\begin{agda}
-  record Implementation (ao aa co ca : Level) : Set (suc (ao ⊔ aa ⊔ co ⊔ ca)) where
-    Abstract : Category ao aa
-    Concrete : Category co ca
-    interpret : PartialFunctor Concrete Abstract
-\end{agda}
-
-This partial functor from \Qt{Concrete} to \Qt{Abstract} is the same as
-a (total) functor from a full sub-category \Qt{Observable} of \Qt{Concrete}
-to \Qt{Abstract}.
-Thus an observable concrete state determines its abstract meaning,
-and every concrete transition between observable states determines
-an abstract transition.
-We write \Qt{↦} for the resulting relation on states
-and \Qt{⤇} for the relation on transitions.
-Reading these relations backwards leaves us a choice of implementations
-whenever several representations have the same meaning.
-
-It can be extracted as follows, where
-\Qt{X ↛ Y} denotes a partial function from \Qt{X} to \Qt{Y},
-which could be expressed as \Qt{X → Maybe Y}
-or something equivalent in the target language;
-such a partial function \Qt{f} would define a relation \Qt{f.↦}
-between objects in \Qt{X} and in \Qt{Y}:
-
-\begin{agda}
-  record &Implementation : Set₀ where
-    &Abstract : &Category
-    &Concrete : &Category
-    &interpret.∙ : &Concrete.State ↛ &Abstract.State
-    &interpret.⇒ : &Concrete.Transition ↛ &Abstract.Transition
-\end{agda}
-
 \subsection{Totality Protocol}
 
 Recall the diagram for totality:
@@ -737,54 +759,53 @@ Recall the diagram for totality:
 The specification for totality is that
 given what's in black, i.e. the abstract state $a$,
 we can deduce what's in blue, i.e. the concrete state $c$,
-with the constraint that $a = \Phi(c)$.
+together with a witness that $c$ implements $a$.
 In Agda, we can formalize it as
-a total function \Qt{splitTotal} from \Qt{Abstract.State} to \Qt{Concrete.State},
+a total function \Qt{splitTotal} from \Qt{Abstract.State} to \Qt{Bridge.State},
 with an additional law:
 
 \begin{agda}
-  splitTotal : Abstract.State → Concrete.State
-  splitTotalInterprets :
-    ∀ {a : Abstract.State} {c : Concrete.State}
-    (splitTotal a = c) → (c interpret.↦ a)
+  splitTotal : Abstract.State → Bridge.State
+  splitTotalImplements :
+    ∀ (a : Abstract.State) → abstractState (splitTotal a) ≡ a
 \end{agda}
 
 It can be extracted as follows, dropping the corresponding law:
 
 \begin{agda}
-  &splitTotal : &Abstract.State → &Concrete.State
+  &splitTotal : &Abstract.State → &Bridge.State
 \end{agda}
 
 But it suggests that even without totality, you probably want a partial function:
 
 \TODO{Specify what the two implementation operations witness.}
 \begin{agda}
-  try-implement-∙ : Abstract.State ↛ Concrete.State
-  try-implement-∙-left-inverse-of-interpret :
-    ∀ {a : Abstract.State} {c : Concrete.State}
-    (a try-implement-∙.↦ c) → (c interpret.↦ a)
+  try-implement-∙ : Abstract.State ↛ Bridge.State
+  try-implement-∙-implements :
+    ∀ {a : Abstract.State} {b : Bridge.State}
+    (a try-implement-∙.↦ b) → abstractState b ≡ a
 \end{agda}
 
 Or instead with arbitrary meta-level side-effects
 (e.g. partiality, non-determinism, exceptions, etc.):
 
 \begin{agda}
-  implement-∙ : Abstract.State ⇢ Concrete.State
-  implement-∙-left-inverse-of-interpret :
-    ∀ {a : Abstract.State} {c : Concrete.State}
-    (a implement-∙.↦ c) → (c interpret.↦ a)
+  implement-∙ : Abstract.State ⇢ Bridge.State
+  implement-∙-implements :
+    ∀ {a : Abstract.State} {b : Bridge.State}
+    (a implement-∙.↦ b) → abstractState b ≡ a
 \end{agda}
 
 Which extract as:
 
 \begin{agda}
-  &try-implement-∙ : &Abstract.State ↛ &Concrete.State
+  &try-implement-∙ : &Abstract.State ↛ &Bridge.State
 \end{agda}
 
 And:
 
 \begin{agda}
-  &implement-∙ : &Abstract.State ⇢ &Concrete.State
+  &implement-∙ : &Abstract.State ⇢ &Bridge.State
 \end{agda}
 
 \subsection{Strong Realizability Protocol}
@@ -793,70 +814,44 @@ Now recall the diagram for strong realizability:
 \thfig{\strongRealizability}
 
 The specification for strong realizability is that
-given what's in black, i.e. a concrete state $c$ that interprets into abstract state $a$,
+given what's in black, i.e. a witness $b$ that a concrete state $c$ implements an abstract state $a$,
 and an abstract transition $f$ from $a$ to some $a'$,
 we can deduce what's in blue, i.e. a concrete transition $g$ from $c$ to some state $c'$,
-with the constraint that $f = \Phi(g)$.
-In other words, we have total function \Qt{stronglyRealizeAll} from
-\Qt{Concrete.State} and \Qt{Abstract.\_⇒\_} to \Qt{Concrete.\_⇒\_}:
+together with a witness that $g$ implements $f$.
+In other words, we have a total function \Qt{stronglyRealizeAll} from
+\Qt{Bridge.State} and \Qt{Abstract.\_⇒\_} to \Qt{Bridge.\_⇒\_}:
 
 \begin{agda}
   stronglyRealizeAll :
-    ∀ (c : Concrete.State) {a a' : Abstract.State}
-      {c interpret.↦ a} (a Abstract.⇒ a') →
-      ∃ (λ {c' : Concrete.State} → (c Concrete.⇒ c'))
-  stronglyRealizeAllInterprets :
-    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
-      {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f stronglyRealizeAll.⤇ g) → (g interpret.⤇ f)
+    ∀ (b : Bridge.State) {a' : Abstract.State}
+      (f : abstractState b Abstract.⇒ a') →
+      ∃₂ (λ (b' : Bridge.State) (t : b Bridge.⇒ b') →
+      (abstractState b' ≡ a') × (abstractTransition t ≡ f))
 \end{agda}
 
 Omitting proofs and implicit arguments that can be deduced from the explicit ones,
 it can be extracted more simply as:
 
 \begin{agda}
-  &stronglyRealizeAll : &Concrete.State → &Abstract.Transition → &Concrete.Transition
+  &stronglyRealizeAll : &Bridge.State → &Abstract.Transition → &Bridge.Transition
 \end{agda}
 
 
 But as with totality, this suggests that even without strong realizability,
-you probably want a partial function:
+you probably want a partial function,
+or instead a function with arbitrary meta-level side-effects
+(e.g. partiality, non-determinism, exceptions, etc.),
+with the same law about the results that they do return.
+They extract as:
 
 \begin{agda}
-  try-implement-⇒ :
-    ∀ (c : Concrete.State) {a a' : Abstract.State}
-      {c interpret.↦ a} (a Abstract.⇒ a') ↛
-      ∃ (λ {c' : Concrete.State} → (c Concrete.⇒ c'))
-  try-implement-⇒-left-inverse-of-interpret :
-    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
-      {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-      (f try-implement-⇒.↦ g) → (g interpret.⤇ f)
-\end{agda}
-
-Or instead with arbitrary meta-level side-effects
-(e.g. partiality, non-determinism, exceptions, etc.):
-
-\begin{agda}
-  implement-⇒ :
-    ∀ (c : Concrete.State) {a a' : Abstract.State}
-      {c interpret.↦ a} (a Abstract.⇒ a') ⇢
-      ∃ (λ {c' : Concrete.State} → (c ⇒ c'))
-  implement-⇒-left-inverse-of-interpret :
-    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
-      {f : a Abstract.⇒ a'} {g : c Concrete.⇒ c'} →
-      (f implement-⇒.↦ g) → (g interpret.⤇ f)
-\end{agda}
-
-Which extract as:
-
-\begin{agda}
-  &try-implement-⇒ : &Concrete.State → &Abstract.Transition ↛ &Concrete.Transition
+  &try-implement-⇒ : &Bridge.State → &Abstract.Transition ↛ &Bridge.Transition
 \end{agda}
 
 And:
 
 \begin{agda}
-  &implement-⇒ : &Concrete.State → &Abstract.Transition ⇢ &Concrete.Transition
+  &implement-⇒ : &Bridge.State → &Abstract.Transition ⇢ &Bridge.Transition
 \end{agda}
 
 \subsection{Local Totality Protocol}
@@ -870,17 +865,12 @@ that we'll omit.
 
 \begin{agda}
   splitLocallyTotal :
-    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
-      {c interpret.↦ a} {c' interpret.↦ a'} (a Abstract.⇒ a') →
-      (c Concrete.⇒ c'))
-  splitLocallyTotalInterprets :
-    ∀ (c c' : Concrete.State) {a a' : Abstract.State}
-      {c interpret.↦ a} {c' interpret.↦ a'}
-      {f : a ⇒ a'} {g : c ⇒ c'} →
-      (f splitLocallyTotal.↦ g) → (g interpret.⤇ f)
+    ∀ (b b' : Bridge.State)
+      (f : abstractState b Abstract.⇒ abstractState b') →
+      ∃ (λ (t : b Bridge.⇒ b') → abstractTransition t ≡ f)
 
   &splitLocallyTotal :
-    &Concrete.State → &Concrete.State → &Abstract.Transition → &Concrete.Transition
+    &Bridge.State → &Bridge.State → &Abstract.Transition → &Bridge.Transition
 \end{agda}
 
 We now see how we could deduce Strong Realizability from Totality and Local Totality.
@@ -888,34 +878,34 @@ The computational content of it would be equivalent
 to defining \Qt{\&stronglyRealizeAll} as follows:
 
 \begin{agda}
-  &stronglyRealizeAll c f =
-    let c' = &splitTotal (&codomain f) in &splitLocallyTotal c c' f
+  &stronglyRealizeAll b f =
+    let b' = &splitTotal (&codomain f) in &splitLocallyTotal b b' f
 \end{agda}
 
 And then we see that if there are any
 non-deterministic choices in implementation,
 this will be very inefficient when the choices made
-for \Qt{c' = (\&splitTotal (\&codomain f))}
-don't match those made for \Qt{c},
+for \Qt{b' = (\&splitTotal (\&codomain f))}
+don't match those made for \Qt{b},
 whereas an efficient implementation of \Qt{\&stronglyRealizeAll}
-could let the choices made in \Qt{c} plus a path-dependence on \Qt{f}
-determine the choices made in \Qt{c'}.
-Implementing Strong Realizability via Totality and Local Totality is over-constraining \Qt{c'}
-without taking into account the information in \Qt{c} and \Qt{f};
+could let the choices made in \Qt{b} plus a path-dependence on \Qt{f}
+determine the choices made in \Qt{b'}.
+Implementing Strong Realizability via Totality and Local Totality is over-constraining \Qt{b'}
+without taking into account the information in \Qt{b} and \Qt{f};
 and \Qt{\&splitTotal} can be much more expensive than implementing \Qt{f}
-by following steps from a previously computed implementation \Qt{c}.
+by following steps from a previously computed implementation \Qt{b}.
 
 The extra cost is that of convertibility, which can be extracted separately:
 
 \begin{agda}
-  &convertible : &Concrete.State → &Concrete.State → &Concrete.Transition
+  &convertible : &Bridge.State → &Bridge.State → &Bridge.Transition
 \end{agda}
 
-Given two concrete representations \Qt{c} and \Qt{c'} of a same abstract state,
-\Qt{\&convertible c c'} returns a concrete transition from \Qt{c} to \Qt{c'}
+Given two representations \Qt{b} and \Qt{b'} of a same abstract state,
+\Qt{\&convertible b b'} returns a transition from \Qt{b} to \Qt{b'}
 the meaning of which is the identity.
-Conversely, \Qt{\&splitLocallyTotal c c' f} can be defined as
-\Qt{\&convertible (\&codomain g) c' \&Concrete.∘ g} where \Qt{g = \&stronglyRealizeAll c f}:
+Conversely, \Qt{\&splitLocallyTotal b b' f} can be defined as
+\Qt{\&convertible (\&codomain t) b' \&Bridge.∘ t} where \Qt{t = \&stronglyRealizeAll b f}:
 an efficient implementation realizes the requested transition first, and converts only when
 a specific representative is actually needed.
 
@@ -930,20 +920,16 @@ Recall the diagram:
 A direct formalization goes something like this,
 assuming an appropriate definition for \Qt{StrictMonotonicFunction},
 where \Qt{r.upTo m} is the composite of the first \Qt{m} transitions of the run \Qt{r},
-where the initial slack \Qt{d} leads from the observation \Qt{c₀} to the start \Qt{c} of the run,
-and the remaining slack \Qt{e} leads from the new observation \Qt{c₀'} to \Qt{r m}:
+and where the remaining slack \Qt{e} leads from the new safe point \Qt{b'} to \Qt{r m}:
 
 \begin{agda}
   liveness :
-    ∀ {a : Abstract.State} {c₀ c : Concrete.State} {c₀ interpret.↦ a}
-      (d : c₀ Concrete.⇒ c)
-      {r : StrictMonotonicFunction ℕ.< Concrete.isProgress} {0 r.↦ c} →
-      ∃₂ (λ (m : ℕ) (c₀' : Concrete.State) →
-      ∃₂ (λ (k : c₀ Concrete.⇒ c₀') (e : c₀' Concrete.⇒ r m) →
-      ∃₂ (λ (a' : Abstract.State) (h : a Abstract.⇒ a') →
-      ∃ (λ (c₀' interpret.↦ a') →
-      (k interpret.⤇ h) × Abstract.isProgress h ×
-      (e Concrete.∘ k ≡ r.upTo m Concrete.∘ d)))))
+    ∀ (b : Bridge.State)
+      {r : StrictMonotonicFunction ℕ.< Concrete.isProgress} {0 r.↦ concreteState b} →
+      ∃₂ (λ (m : ℕ) (b' : Bridge.State) →
+      ∃₂ (λ (t : b Bridge.⇒ b') (e : concreteState b' Concrete.⇒ r m) →
+      Abstract.isProgress (abstractTransition t) ×
+      (e Concrete.∘ concreteTransition t ≡ r.upTo m)))
 \end{agda}
 
 Now, positing an infinite sequence of progressing concrete steps isn't very constructive;
@@ -965,15 +951,12 @@ that of \Qt{progress} in subsection \ref{sss:Running Computations}:
 \TODO{Compare the executable test with trace liveness.}
 \begin{agda}
   live :
-    ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a} ⇢
-      ∃₂ (λ (c' c'' : Concrete.State) →
-      ∃₂ (λ (f : c Concrete.progress.↦ c') (g : c' Concrete.⇒ c'') →
-      ∃₂ (λ (a' : Abstract.State) (h : a Abstract.⇒ a') →
-      ∃ (λ (f interpret.⤇ h) →
-      Abstract.isProgress h))))
+    ∀ (b : Bridge.State) ⇢
+      ∃₂ (λ (b' : Bridge.State) (t : b Bridge.⇒ b') →
+      Abstract.isProgress (abstractTransition t))
 \end{agda}
 
-The formula above just says that you can achieve abstract progress from \Qt{a}
+The formula above just says that you can achieve abstract progress from \Qt{b}
 (the final term of the dependent product)
 by a meta-level computation (the first, dashed, arrow, after the hypotheses)
 starting from a concrete implementation of the abstract computation.
@@ -982,17 +965,16 @@ a way to emulate the abstract computation's \Qt{\&Abstract.\&progress}
 just by acting on the concrete computation:
 
 \begin{agda}
-  &live : &Concrete.State ⇢ &Concrete.Transition
+  &live : &Bridge.State ⇢ &Bridge.Transition
 \end{agda}
 
 The implicit contract (lost during extraction) being that
-the result implements progress in the concrete computation
-that goes past (a concrete transition that interprets as)
-progress in the abstract computation.
+the result accounts for progress in the abstract computation,
+even though the concrete computation may have to go past it.
 
 \subsubsection{Variants of Liveness}
 
-Bounded Liveness, Strong Liveness, Bounded Strong Liveness, Strong Step Preservation
+Bounded Liveness, Strong Liveness, Bounded Strong Liveness, Strong Step Liveness
 (see subsection \ref{ss:Liveness}) have stronger contracts than Liveness,
 that make them more usable in many ways.
 A proper formalization of their respective contracts would require more effort
@@ -1006,10 +988,10 @@ Interestingly, though, when you extract the computational content of these prope
 you still get the same type after erasing the logical part of the contract:
 
 \begin{agda}
-  &boundedLive : &Concrete.State ⇢ &Concrete.Transition
-  &stronglyLive : &Concrete.State ⇢ &Concrete.Transition
-  &boundedStronglyLive : &Concrete.State ⇢ &Concrete.Transition
-  &boundedStrongStepPreserving : &Concrete.State ⇢ &Concrete.Transition
+  &boundedLive : &Bridge.State ⇢ &Bridge.Transition
+  &stronglyLive : &Bridge.State ⇢ &Bridge.Transition
+  &boundedStronglyLive : &Bridge.State ⇢ &Bridge.Transition
+  &boundedStrongStepLive : &Bridge.State ⇢ &Bridge.Transition
 \end{agda}
 
 It's just that these variants have slightly different requirements and guarantees
@@ -1020,73 +1002,71 @@ the common spirit of these many properties, their common computational content,
 precisely without imposing any overly specific guarantee.
 
 
-\subsection{Termination Soundness Protocol}
+\subsection{Halted Soundness Protocol}
 
-Termination soundness was not expressible as a diagram in our simple language of diagrams,
+Halted soundness was not expressible as a diagram in our simple language of diagrams,
 because that language cannot directly deal with
 either negation or logical disjunction,
-and therefore couldn't express either the predicate of being terminal
+and therefore couldn't express either the predicate of having halted
 or its relationship with progress.
 (That language of diagrams could of course be extended
 to support one kind of logical ``or'' or another,
 but that's a different issue).
 The logical language of Agda has no such limitation, and
-it can express termination soundness simply as follows,
-where \Qt{Terminal} is the same as in subsection \ref{sss:Running Computations}:
+it can express halted soundness simply as follows,
+where \Qt{Halted} is the same as in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
-  terminationSound :
-    ∀ (c c' : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
-    (c Concrete.⇒ c') → Concrete.Terminal c' →
-    ∃₂ (λ (a' : Abstract.State) {c' interpret.↦ a'} → Abstract.Terminal a')
+  haltedSound :
+    ∀ (b : Bridge.State) {c' : Concrete.State}
+    (concreteState b Concrete.⇒ c') → Concrete.Halted c' →
+    ∃ (λ (b' : Bridge.State) →
+    (concreteState b' ≡ c') × Abstract.Halted (abstractState b'))
 \end{agda}
 
-Here is a case where there is no computational contents to extract:
-termination soundness is a promise made that a logical constraint is respected,
-which leaves nothing to express when you drop logical constraints.
-It just means that the function \Qt{\&Concrete.\&isTerminal?},
-when it returns \Qt{true} on a state that results from running the computation,
-ensures that that state has an observable meaning
-for which \Qt{\&Abstract.\&isTerminal?} also returns \Qt{true}
-(and itself satisfies the specification for being \Qt{Terminal}).
+There is little computational content to extract:
+a bridge state for the halted concrete state.
+The rest is a promise made that a logical constraint is respected.
+It means that when the function \Qt{\&Concrete.\&isHalted?}
+returns \Qt{true} on a state that results from running the computation,
+that state has an observable meaning
+for which \Qt{\&Abstract.\&isHalted?} would also return \Qt{true}
+(and itself satisfies the specification for being \Qt{Halted}).
 
 %\TODO{more...}
 
-\subsubsection{Progress Preservation}
+\subsubsection{Progress Realizability}
 
-\TODO{Describe the mechanized proof of dead-end freedom.}
-We'll skip dead-end freedom, which was a conceptual stepping stone
-from termination soundness to observability but on its own
+\TODO{Describe the mechanized proof of running preservation.}
+We'll skip running preservation, which was a conceptual stepping stone
+from halted soundness to observability but on its own
 is a bit too complex to formalize, and its computational contents
 accordingly awkward to use.
 Instead, we will directly extract the computational contents
-of progress preservation and observability, that better factor the concept.
+of progress realizability and observability, that better factor the concept.
 
-The diagram for progress preservation was as follows:
-\thfig{\progressPreservation}
+The diagram for progress realizability was as follows:
+\thfig{\progressRealizability}
 
 It can be formalized as follows:
 
-\TODO{Check the binder and both progress conditions.}
 \begin{agda}
-  progressPreserving :
-    ∀ (c : Concrete.State) {a : Abstract.State} {c interpret.↦ a}
-    {a' : Abstract.State} {f : a Abstract.⇒ a'} (Abstract.isProgress f) →
-    ∃₂ (λ (c'' : Concrete.State) (g : c Concrete.⇒ c'') →
-    ∃₂ (λ {c'' interpret.↦ a''} {h : a Abstract.⇒ a''} →
-    ∃ (λ {g interpret.⤇ h} →
-    Abstract.isProgress h)))
+  progressRealizable :
+    ∀ (b : Bridge.State)
+    {a' : Abstract.State} {f : abstractState b Abstract.⇒ a'} (Abstract.isProgress f) →
+    ∃₂ (λ (b' : Bridge.State) (t : b Bridge.⇒ b') →
+    Abstract.isProgress (abstractTransition t))
 \end{agda}
 
 But in the end, the extraction has the same type as for liveness:
-given a concrete state for which the abstract computation isn't done,
-return a concrete transition from that state that has an abstract meaning
+given a bridge state for which the abstract computation isn't done,
+return a transition from that state
 that makes progress in the abstract computation.
 As usual the subtle difference in meaning is left implicit
 in the poorer extraction target type system.
 
 \begin{agda}
-  &progressPreserving : &Concrete.State → &Concrete.Transition
+  &progressRealizable : &Bridge.State → &Bridge.Transition
 \end{agda}
 
 
@@ -1101,49 +1081,35 @@ It can be formalized as follows:
 \TODO{Relate stuttering to the test on the final steps.}
 \begin{agda}
   observable :
-    ∀ {c : Concrete.State} {a : Abstract.State} {c interpret.↦ a}
-    (c' : Concrete.State) {f : c Concrete.⇒ c'} →
-    ∃₂ (λ (c'' : Concrete.State) (g : c' Concrete.⇒ c'') →
-    ∃₂ (λ (a'' : Abstract.State) {h : a Abstract.⇒ a''} →
-    ∃ (λ (Concrete.isStuttering g) →
-    (g Concrete.∘ f) interpret.⤇ h)))
+    ∀ (b : Bridge.State)
+    {c' : Concrete.State} (f : concreteState b Concrete.⇒ c') →
+    ∃₂ (λ (b' : Bridge.State) (g : c' Concrete.⇒ concreteState b') →
+    ∃ (λ (t : b Bridge.⇒ b') →
+    Concrete.isStuttering g × (concreteTransition t ≡ g Concrete.∘ f)))
 \end{agda}
 
 Its computational contents can then be reduced to the following:
 
 \begin{agda}
   &observable : &Concrete.State → &Concrete.Transition
+  &observe : &Bridge.State → &Concrete.Transition → &Bridge.Transition
 \end{agda}
 
-The function takes a concrete state \Qt{c'}
+The function \Qt{\&observable} takes an arbitrary concrete state \Qt{c'}
 and returns a stuttering transition \Qt{g}
-from \Qt{c'} to an observable state \Qt{c'{}'}.
+from \Qt{c'} to a safe point.
+Running \Qt{g} synchronizes the concrete computation.
 
-Note how we're not passing any of \Qt{c} or \Qt{a} or \Qt{f} as parameters,
-or returning any of \Qt{a'{}'} or \Qt{h}, anymore than the correctness proofs:
-we assume that they are part of the prerequisite logical constraints
-excised during the extraction.
-Indeed, in practice we assume that the protocol function \Qt{\&observable}
+The function \Qt{\&observe} takes the bridge state \Qt{b} where the run started
+and the concrete transition \Qt{f} so far,
+and accounts for \Qt{f} followed by \Qt{g}.
+From the result we can extract the abstract transition that was accomplished,
+and the bridge state that was reached.
+
+In practice we assume that these functions
 will only be called on a state \Qt{c'} that is indeed
-the interrupted intermediate state of a computation;
-and we assume the returned values are correct.
-
-We can then define the following utility functions:
-
-\TODO{Compose the original run with the recovery transition.}
-\begin{agda}
-  &observe.∙ : &Concrete.State → &Concrete.State
-  &observe.∙ c = (&Concrete.&codomain (&observable c))
-
-  &observe.⇒ : &Concrete.Transition → &Concrete.Transition
-  &observe.⇒ f = (&observe.∙ (&Concrete.&codomain f)) &Concrete.∘ f
-\end{agda}
-
-\Qt{\&observe.∙} synchronizes a concrete state to a safe point that is observable.
-\Qt{\&observe.⇒} takes a concrete transition \Qt{f} from an observable state \Qt{c}
-to an arbitrary state \Qt{c'}, and returns
-a transition from \Qt{c} to an observable state \Qt{c'{}'}
-that is the composition of a stuttering transition \Qt{g} with \Qt{f}.
+the interrupted intermediate state of a computation started at \Qt{b}.
+These are logical constraints excised during the extraction.
 
 \subsection{Variants of Observability}
 
@@ -1151,7 +1117,7 @@ There again, Observability has many variants,
 such as Observability for correct programs,
 Bounded Observability, or Deterministic Observability
 (see subsection~\ref{ss:Observability}).
-Deterministic Observability leaves the protocol signature unchanged.
+Deterministic Observability leaves the protocol signatures unchanged.
 It requires that whichever simple recovery \Qt{\&observable} chooses,
 all simple recoveries from the same reachable state to observable states
 agree on the abstract meaning of their destinations,
@@ -1192,12 +1158,11 @@ it appears they constitute a protocol for Abstractive Reflection
 
 Going down a layer, we choose representations of states and transitions.
 Totality and strong realizability tell us when we can make those choices.
-The protocol \Qt{implement} exposes them through \Qt{\&implement.∙}
-for states and \Qt{\&implement.⇒} for transitions.
+The protocol \Qt{implement} exposes them through \Qt{\&implement-∙}
+for states and \Qt{\&implement-⇒} for transitions.
 Going up a layer, observability lets us reach a safe point.
-With the soundness assumption used here, \Qt{interpret} gives us
-\Qt{\&interpret.∙} and \Qt{\&interpret.⇒} to recover the abstract state
-and transition.
+There, \Qt{\&observe} accounts for the run in terms of a bridge transition,
+from which we recover the abstract state and transition.
 
 How much do we need to recover? A balance monitor may read the balance
 directly from the bank. After a lost reply, a client about to retry
@@ -1214,24 +1179,35 @@ the Concrete computation's evaluative reflection protocol
 into an evaluative reflection protocol for the Abstract computation.
 For simplicity, we will only show how to lift the extracted versions.
 
+The runtime system must know the bridge state
+of the last safe point of the computation it controls.
+It may keep a record of it, or, with strong interpretability,
+recompute it from the machine state using \Qt{\&safePoint}.
+Either way, let us call \Qt{\&bridgeState} the function that recovers it:
+
+\begin{agda}
+  &bridgeState : MachineState → &Bridge.State
+\end{agda}
+
 First we can lift the abstract perform and simulate functions
 from the concrete ones:
 
 \begin{agda}
   &Abstract.&perform.∙ : &Abstract.State → MachineState
-  &Abstract.&perform.∙ a = &Concrete.&perform.∙ (&splitTotal a)
+  &Abstract.&perform.∙ a =
+    &Concrete.&perform.∙ (&concreteState (&splitTotal a))
 
   &Abstract.&perform.⇒ : &Abstract.Transition → MachineState ⇢ MachineState
   &Abstract.&perform.⇒ f s =
-    let c = (&Concrete.&simulate.∙ s) in
-      &Concrete.&perform.⇒ (&stronglyRealizeAll c f) s
+    let t = &stronglyRealizeAll (&bridgeState s) f in
+      &Concrete.&perform.⇒ (&concreteTransition t) s
 
   &Abstract.&simulate.∙ : MachineState → &Abstract.State
-  &Abstract.&simulate.∙ s = &interpret.∙ (&Concrete.&simulate.∙ s)
+  &Abstract.&simulate.∙ s = &abstractState (&bridgeState s)
 
   &Abstract.&simulate.⇒ : MachineState → (MachineState ⇢ MachineState) ⇢ &Abstract.Transition
-  &Abstract.&simulate.⇒ s a =
-    &interpret.⇒ (&observe.⇒ (&Concrete.&perform s a))
+  &Abstract.&simulate.⇒ s f =
+    &abstractTransition (&observe (&bridgeState s) (&Concrete.&simulate.⇒ s f))
 \end{agda}
 
 Then we can lift the \Qt{\&run} and sibling functions:
@@ -1239,20 +1215,21 @@ Then we can lift the \Qt{\&run} and sibling functions:
 \begin{agda}
   &Abstract.&run : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&run a =
-    &interpret.⇒ (&observe.⇒ (&Concrete.&run (&splitTotal a)))
+    let b = &splitTotal a in
+      &abstractTransition (&observe b (&Concrete.&run (&concreteState b)))
 
   &Abstract.&step : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&step a =
-    &interpret.⇒ (&boundedStrongStepPreserving (&splitTotal a))
+    &abstractTransition (&boundedStrongStepLive (&splitTotal a))
 
   &Abstract.&progress : &Abstract.State ⇢ &Abstract.Transition
   &Abstract.&progress a =
-    &interpret.⇒ (&observe.⇒ (&live (&splitTotal a)))
+    &abstractTransition (&live (&splitTotal a))
 
   &Abstract.&eval : &Abstract.State ⇢ &Abstract.Transition
-  &Abstract.&eval s =
-    &interpret.⇒ (&Concrete.&eval s)
-
+  &Abstract.&eval a =
+    let b = &splitTotal a in
+      &abstractTransition (&observe b (&Concrete.&eval (&concreteState b)))
 \end{agda}
 
 Finally with the help of a helper function \Qt{!observe},
@@ -1267,18 +1244,20 @@ we can lift the evaluatively reflected function \Qt{!run} and its siblings:
 
   &Abstract.!step : MachineState ⇢ MachineState
   &Abstract.!step s =
-    &Concrete.&perform
-      (&boundedStrongStepPreserving (&Concrete.&simulate.∙ s)) s
+    &Concrete.&perform.⇒
+      (&concreteTransition (&boundedStrongStepLive (&bridgeState s))) s
 
   &Abstract.!progress : MachineState ⇢ MachineState
   &Abstract.!progress s =
-    !observe
-      (&Concrete.&perform
-        (&live (&Concrete.&simulate.∙ s)) s)
+    &Concrete.&perform.⇒
+      (&concreteTransition (&live (&bridgeState s))) s
 
   &Abstract.!eval : MachineState ⇢ MachineState
   &Abstract.!eval s = &Concrete.!eval s
 \end{agda}
+
+If the runtime system keeps a record of the bridge state,
+then \Qt{!observe} must also update that record, using \Qt{\&observe}.
 
 Note that the above definitions equality are meant as a specification,
 but not as a naive computational recipe:
@@ -1411,16 +1390,15 @@ A compiler chooses a concrete program in $C$ for each abstract program
 in $A$ that it accepts. Several machine programs can implement the same
 source program. Each must have the intended meaning.
 
-Our diagrams draw the interpretation $\Phi$ from $C$ to $A$.
-The compiler goes from $A$ to $C$ by choosing a representative
-in the converse relation $\Inv\Phi$.
+In our diagrams, a compiler follows the implementation $\Phi$ from $A$ down to $C$,
+by choosing one representative for each abstract program.
 \thfig{\compilationxI}
 
 And the signature would be:
 
 \begin{agda}
   compile : {A C} Implementation A C → (A.State ⇢ C.State)
-  compile I a = I.&implement.∙ a
+  compile I a = I.&concreteState (I.&implement-∙ a)
 \end{agda}
 
 Of course, this compiler may be made of many \emph{passes},
@@ -1471,7 +1449,8 @@ And the signature would be:
 \begin{agda}
   compile : {S A C} Implementation A S → Implementation A C →
             (S.State ⇢ C.State)
-  compile IAS IAC = IAC.&implement.∙ ∘ IAC.&interpret.∙
+  compile IAS IAC =
+    IAC.&concreteState ∘ IAC.&implement-∙ ∘ IAS.&abstractState ∘ IAS.&safePoint
 \end{agda}
 
 
@@ -1523,7 +1502,8 @@ And the signature would be:
 \begin{agda}
   compile : {S U C} Implementation U S → Implementation U C →
             (S.State ⇢ C.State)
-  compile IUS IUC = IUC.&implement.∙ ∘ IUC.&interpret.∙
+  compile IUS IUC =
+    IUC.&concreteState ∘ IUC.&implement-∙ ∘ IUS.&abstractState ∘ IUS.&safePoint
 \end{agda}
 
 
