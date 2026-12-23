@@ -2800,12 +2800,19 @@ not only from its realization points,
 but also from every state of its bridge that a run may reach.
 Running Preservation composes
 provided the lower implementation is observable and realizable.
+Stacking is also associative: however we group the layers,
+the same requests get the same answers~\cite{Rideau2026Towers}.
 
 \paragraph{What it costs.}
 We can no longer simply resume where we observed.
 We must first reach a realization point.
 Meanwhile, the machine state alone no longer tells us where we are:
 the slack is part of the crossing point, and we must remember it.
+To reconstruct a run through both layers, it suffices to record
+the run in the bridge of the lower layer,
+and how both layers advance to their common future.
+If the upper layer has Strong Interpretability,
+that record determines the rest~\cite{Rideau2026Towers}.
 
 Consider two identity layers over a one-bit flag that can be set but never cleared.
 Suppose that the debugger may read the flag immediately,
