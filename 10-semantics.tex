@@ -42,13 +42,13 @@ and remain elementary throughout.
 
 Readers new to category theory may picture a category as a graph,
 where the nodes are called \emph{objects}, and
-the arrows or vertices between them are called \emph{morphisms} or \emph{homorphisms}.
-Each morphism goes from an object, its \emph{codomain}, to another, its \emph{domain}.
-Furthermore, you can uniquely \emph{compose} two morphism $f$ and $g$
-such that the codomain of $g$ is the domain of $f$,
+the arrows between them are called \emph{morphisms} or \emph{homomorphisms}.
+Each morphism goes from an object, its \emph{domain}, to another, its \emph{codomain}.
+Furthermore, you can \emph{compose} two morphisms $f$ and $g$
+whenever the codomain of $f$ is the domain of $g$,
 yielding a composed morphism $g \circ f$ (written right-to-left in “functional order”),
 also written $f ; g$ (written left-to-right in “diagrammatic order”).
-Composition is associative, and for every object there is a identity endomorphism
+Composition is associative, and for every object there is an identity endomorphism
 (\emph{endomorphism} meaning morphism from an object to itself),
 that cancels on both sides of the composition.
 
@@ -57,9 +57,9 @@ and of \emph{states} and \emph{transitions} for the categories that are computat
 I use “object” in its other computer science meanings only where the context is clear.
 
 Now, a \emph{functor} is a map from one category to another,
-a total function from the codomain category's objects to the domain category's objects,
-and a total function from the codomain category's morphisms to the domain category's morphisms,
-such that the structure of the composition of morphisms is preserved.
+a total function from the domain category's objects to the codomain category's objects,
+and a total function from the domain category's morphisms to the codomain category's morphisms,
+such that identities and the composition of morphisms are preserved.
 Functors can in turn be viewed as the morphisms of a higher category of categories.
 
 A \emph{span} between two objects, the first “on the left” and the second “on the right”
@@ -68,26 +68,29 @@ with the left leg from the apex to the left object, and
 the right leg from the apex to the right object.
 A \emph{span of functors} is just a span between two categories, whose legs are functors,
 that preserve the structure of the categories at stake.
-Spans in turn constitute a category.
+You can compose a span between $X$ and $Y$ with a span between $Y$ and $Z$,
+by pairing the elements of the two apexes that agree on $Y$ (a \emph{pullback}).
+Spans in turn constitute a category,
+as long as you do not distinguish spans that only differ by a renaming of the apex.
 
 A \emph{cospan} between two objects, is the “dual” of a span,
 with an apex in the middle and two legs,
 morphisms going the opposite direction compared to a span,
 from the left object to the apex, and from the right object to the apex.
 
-Where the legs are total functions, you can view a span as a logical relation
-between the antecedents on the left and the images on the right;
+Where the legs are total functions, you can view a span as a relation
+between the elements on the left and the elements on the right;
 the objects in the apex are “witnesses” of the relation.
 One is usually not interested in distinguishing between multiple such witnesses,
 and may treat all such witnesses as equivalent.
-Occasionally, however, it can be useful to view the span as a logical relation
+Occasionally, however, it can be useful to view the span as a relation
 enriched with this extra witness information whose distinctions matter.
 Where these total functions are themselves functors, the apex itself is a category,
 and its objects and morphisms have a structure that is preserved by both legs
 and connects the structures on the two sides.
 
 \TODO{Insert diagrams
-  Explain full, faithfull, fully faithful
+  Explain full, faithful, fully faithful
   Explain our colored esquisses
   Make subsubsections with more diagrams
 }
@@ -97,7 +100,7 @@ and connects the structures on the two sides.
 
 When viewing computations as categories,
 the objects express the internal state of the system.
-The many transitions between two states express the valid computation
+The many transitions between two states express the valid computations
 that lead from one state to the other, as distinguished by
 their observable \emph{effects}.
 Distinct transitions will represent distinct interactions,
@@ -493,7 +496,7 @@ of Abstract Interpretation and (Concrete) Implementation.
   The first step is then to consider the (usually non computable)
   way that programs operate on sets of values (rather than just values).
   The typical static Abstract Interpretation must \emph{simultaneously}
-  be interpret each and every computation involving the program.
+  interpret each and every computation involving the program.
   Then, to itself yield computable answers in finite time
   about potentially infinite computations in an infinite number of contexts
   (and not being able to solve the halting problem),
