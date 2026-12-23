@@ -299,13 +299,17 @@ is broadly related to the familiar notions of \emph{simulation} and \emph{bisimu
 between labelled state-transition systems, yet distinct from either of them,
 as it fulfills very distinct purposes.
 
-Bisimulations fulfill much stronger criteria than implementations:
-they try to model some observational equivalence between computations
+Two states are bisimilar when each can match whatever the other does,
+with the same visible effects, and reach states that are bisimilar again.
+Bisimulations thus try to model some observational equivalence between computations
 (i.e. whatever you may observe about one, you may observe about the other),
 whereas implementations model observational inclusion of the concrete computation
 in the abstract computation (i.e. whatever you may observe about the concrete computation
 is indeed valid about the abstract computation).
-Indeed, an implementation can make (implementation) choices
+Neither notion implies the other.
+
+On the one hand, bisimulation is too strict: it rejects many correct implementations.
+First, an implementation can make (implementation) choices
 such that the set of potential observable behaviors of the concrete computation
 is a strict subset of the set of potential observable behaviors of abstract system.
 For instance, the abstract computation may leave some evaluation order unspecified
@@ -320,28 +324,53 @@ the names and passwords of users, etc.,
 when some concrete computation might either choose specific values for these parameters
 or merely refine the constraints on them.
 
-\TODO{Does an interpretation make the abstract computation a simulation of the concrete one?}
-As for simple simulations, they have limited purpose beside being used
-as half the specification of a bisimulation.
-They do not have to satisfy
-the basic soundness criterion for implementations (see subsection \ref{ss:Soundness}),
-whereas implementations do not have to satisfy theirs.
-On the one hand, a computation can have many more transitions than the computation it simulates,
-whereas for an implementation cannot, as that would be considered
-the concrete computation lying about what the abstract computation can do.
+Second, bisimulation has no room for intermediate states.
+Every state that the concrete computation can reach must be related to some abstract state,
+that can match all it may do from there.
+Consider a machine that transfers money from one account to another,
+by debiting the first before it credits the second.
+We may relate its state in between to the abstract state before the transfer,
+but only as long as the machine could still do anything else that was possible then.
+Once the machine is committed to the transfer, but has not completed it,
+neither the state before nor the state after will do.
+With an implementation, we can simply say that this state
+has no abstract meaning (see subsection \ref{ss:Partiality}).
+
+On the other hand, bisimulation is too lax:
+it accepts implementations that lack properties we may care about~\cite{Rideau2026Towers}.
+It only compares visible effects,
+and does not say how a given concrete run carries out a given abstract run,
+which a debugger needs to know.
+It does not tell at which states we can stop the concrete computation or resume it.
+It lets the concrete computation fall behind or run ahead by an amount of silent work
+that grows without bound.
+And in its usual weak form, it does not notice that the concrete computation
+may do silent work forever while the abstract computation waits to make progress.
+Some variants do distinguish computations that can diverge in this way.
+\TODO{Cite divergence-sensitive bisimulations and interaction trees.}
+
+A simulation is one half of a bisimulation, and there are two directions to consider.
+In a forward simulation, the concrete computation can match whatever the abstract computation does.
+This is how compilers like CompCert are verified~\cite{Leroy2009},
+though for a deterministic target language, where it also implies the converse.
+In general, forward simulation says nothing about
+what else the concrete computation may do.
 In an extreme case, a computation with one state and transitions of every label from itself to itself
-can trivially simulate any other computation;
-but it cannot implement anything but a superset of itself
-except with an empty (and useless) implementation that has no safe point.
-On the other hand, implementations do not have to satisfy the basic soundness criterion
-for simulations, and generally do not, for an implementation is allowed
-to optimize away and skip intermediate abstract states.
-The property of an implementation that guarantees simulation
+can trivially simulate any other computation,
+yet it is not a correct implementation of a computation that allows fewer behaviors.
+The property of an implementation that guarantees forward simulation
 in the sense of labelled transition systems,
 we call Strong Realizability (see subsection~\ref{ss:Realizability}).%
 \footnote{Versions of this thesis before 2026 used “completeness”
 for what we now call “strong realizability” and “weak completeness”
 for what we now call “weak realizability”.}
+Implementations need not possess it,
+for an implementation is allowed to optimize away and skip intermediate abstract states.
+In a backward simulation, the abstract computation can match whatever the concrete computation does.
+This is closer to soundness (see subsection \ref{ss:Soundness}),
+but as we saw above, it requires that every reachable concrete state be observable.
+We only require an interpretation between safe points
+(see subsection \ref{ss:Interpretability}).
 
 In our categorical setting, labels can be expressed as
 a \bydef{labelling} functor from the category $S$ to a monoid $\Lambda$ of labels.
@@ -788,6 +817,7 @@ in a small fragment of a larger computation,
 at which point a whole lot of irrelevant details can be omitted.
 
 \subsection{Partiality}
+\label{ss:Partiality}
 
 An implementation is \emph{partial} in both directions.
 Some concrete states may have no abstract meaning, and some abstract states
