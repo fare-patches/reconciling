@@ -10,13 +10,11 @@
 \subsection{Intent}
 
 A computation has states and transitions between them.
-An implementation explains how one computation represents another.
-For example, a debugger can tell us that a value in a machine register
-represents the current value of a source variable.
-A \emph{witness} pairs an abstract state with a concrete state
-that represents it. A witnessed run likewise tells us
-what happened at both levels. We call the two ways of reading those witnesses
-and runs a \emph{span of functors}.
+An implementation is a correspondence between these computations
+(a mathematical relation between them),
+that explains how an abstract computation can be simulated by a concrete computation,
+such that the observable effects experienced by running the concrete computation
+are always effects you could have experienced running the abstract computation directly.
 
 By “computation”, we mean the process of running
 any kind of a program in any programming language,
@@ -35,30 +33,81 @@ identified by their effects.
 %a short but sufficient description of the formalisms we use,
 %including the little we use of Category Theory.
 
-Readers new to category theory may picture a category as a graph,
-with nodes (here, objects) and arrows (here, morphisms) between them,
-and an associative composition of consecutive arrows.
-In this thesis, we speak of \emph{objects} and \emph{morphisms} for categories in general,
-and of \emph{states} and \emph{transitions} for the categories that are computations;
-we use “object” in its other computer science meanings only where the context is clear.
-We call “functor” a map from one category to another
-that preserves identities and the composition of morphisms.
-
-We require no prior knowledge of category theory,
+I require no prior knowledge of category theory,
 and remain elementary throughout.
 
+\subsection{Crash Course in Category Theory}
+\label{ss:Crash Course in Category Theory}
+
+Readers new to category theory may picture a category as a graph,
+where the nodes are called \emph{objects}, and
+the arrows or vertices between them are called \emph{morphisms} or \emph{homorphisms}.
+Each morphism goes from an object, its \emph{codomain}, to another, its \emph{domain}.
+Furthermore, you can uniquely \emph{compose} two morphism $f$ and $g$
+such that the codomain of $g$ is the domain of $f$,
+yielding a composed morphism $g \circ f$ (written right-to-left in “functional order”),
+also written $f ; g$ (written left-to-right in “diagrammatic order”).
+Composition is associative, and for every object there is a identity endomorphism
+(\emph{endomorphism} meaning morphism from an object to itself),
+that cancels on both sides of the composition.
+
+In this thesis, I speak of \emph{objects} and \emph{morphisms} for categories in general,
+and of \emph{states} and \emph{transitions} for the categories that are computations.
+I use “object” in its other computer science meanings only where the context is clear.
+
+Now, a \emph{functor} is a map from one category to another,
+a total function from the codomain category's objects to the domain category's objects,
+and a total function from the codomain category's morphisms to the domain category's morphisms,
+such that the structure of the composition of morphisms is preserved.
+Functors can in turn be viewed as the morphisms of a higher category of categories.
+
+A \emph{span} between two objects, the first “on the left” and the second “on the right”
+is the data of a middle object, the \emph{apex}, and two morphisms, the \emph{legs},
+with the left leg from the apex to the left object, and
+the right leg from the apex to the right object.
+A \emph{span of functors} is just a span between two categories, whose legs are functors,
+that preserve the structure of the categories at stake.
+Spans in turn constitute a category.
+
+A \emph{cospan} between two objects, is the “dual” of a span,
+with an apex in the middle and two legs,
+morphisms going the opposite direction compared to a span,
+from the left object to the apex, and from the right object to the apex.
+
+Where the legs are total functions, you can view a span as a logical relation
+between the antecedents on the left and the images on the right;
+the objects in the apex are “witnesses” of the relation.
+One is usually not interested in distinguishing between multiple such witnesses,
+and may treat all such witnesses as equivalent.
+Occasionally, however, it can be useful to view the span as a logical relation
+enriched with this extra witness information whose distinctions matter.
+Where these total functions are themselves functors, the apex itself is a category,
+and its objects and morphisms have a structure that is preserved by both legs
+and connects the structures on the two sides.
+
+\TODO{Insert diagrams
+  Explain full, faithfull, fully faithful
+  Explain our colored esquisses
+  Make subsubsections with more diagrams
+}
 
 \subsection{Computations as Categories}
 \label{ss:Computations as Categories}
 
 When viewing computations as categories,
-states express the internal state of the system;
-transitions between two states express computation paths
-that lead from one state to the other.
-Side-effects and other interactions with the external world (if any)
-are encoded in these transitions,
-and distinct transitions will represent distinct interactions,
-whereas indistinguishable interactions will be represented by identical transitions.
+the objects express the internal state of the system.
+The many transitions between two states express the valid computation
+that lead from one state to the other, as distinguished by
+their observable \emph{effects}.
+Distinct transitions will represent distinct interactions,
+whereas indistinguishable interactions
+will be represented by identical transitions.
+
+For instance, the effects of a computation that a logical model may track or not track
+can include inputs and outputs, changes on disk, messages sent and received on the network,
+a printer printing pages, nuclear missiles launched, time spent, heat dissipated;
+any visible or less visible but meaningful effect on the environment.
+He who models the computation may decide which effects to take into account, and which not to.
 
 At the level of abstraction offered by typical computer hardware,
 computations constitute a category where
@@ -442,6 +491,8 @@ of Abstract Interpretation and (Concrete) Implementation.
   and must be approximated by a set of all possible evaluation contexts.
   The first step is then to consider the (usually non computable)
   way that programs operate on sets of values (rather than just values).
+  The typical static Abstract Interpretation must \emph{simultaneously}
+  be interpret each and every computation involving the program.
   Then, to itself yield computable answers in finite time
   about potentially infinite computations in an infinite number of contexts
   (and not being able to solve the halting problem),
@@ -645,6 +696,7 @@ and a generalization of its concept to computations with I/O.
 Most of these properties have since been mechanized in Cubical Agda~\cite{Rideau2026Towers},
 which led to several corrections, noted below.
 The names of properties in this chapter are the same as in that mechanization.
+
 There, a computation is a category whose objects are \emph{states}
 and whose morphisms are \emph{transitions}, identified by their effects;
 states need not form a set, and transitions need not be generated by atomic steps.
@@ -654,6 +706,8 @@ where the leg to $C$ is the inclusion of a full subcategory of observable states
 Properties asserting existence come in two forms:
 one where the implementation supplies a choice of witness,
 and one where existence is merely asserted separately for each request.
+
+\TODO{Rewrite the below better}
 Several of our names also have other meanings in the literature.
 Our soundness is not type soundness, which includes progress;
 our realizability concerns implementing transitions, whereas logical realizability
@@ -734,7 +788,7 @@ are not generally available as atomic operations in the concrete computation,
 and {\it vice versa},
 as illustrated in the diagram below:
 
-\thfig{\resizebox{\linewidth}{!}{\partiality}}
+\thfig{\resizebox{\linewidth}{!}{\partiality}} % TODO why resizebox? Investigate, may tweak figure
 
 In this diagram, a computation in a hypothetical C-like language
 is implemented by computation in a hypothetical stack machine language.
@@ -834,6 +888,34 @@ etc.
 
 \subsection{Soundness}
 \label{ss:Soundness}
+\TODO{
+  Rename and reclassify.
+  What I called Soundness 2016-2026 and Safety 1998-2016
+  I call (Strong) Interpretability (2026-).
+  Let's requalify Soundness as whichever criterion the user will care about,
+  which will definitely include *some* form of Interpretability,
+  but not necessarily the Strong kind, nor the default kind I now propose;
+  and it may include other properties, e.g. about termination.
+
+
+The most essential property for an implementation is to never give wrong answers.
+
+It's often acceptable for an implementation to fail to give a correct answer:
+the computation might take too much time, or consume too much memory,
+or run out of some other scarce resource;
+some malfunction or external event may cause the computer to crash.
+But a wrong answer may cascade into other computations and
+cause a wider downstream computation to fail,
+and cascade to the user with potentially catastrophic results:
+some human may take the wrong decision, some device may cause a deadly accident.
+Even in more day to day scenarios, every wrong answer is a failure
+of the computing system to do what it was supposed to do.
+
+Now what qualifies as correct or wrong depends on the context,
+and the exact criterion to use is in the eye of the beholder.
+So I will propose a family of properties, Interpretability,
+that embodies the main conditions that one may require for Soundness.
+}
 
 Suppose a print service accepts a request for one copy.
 The printer may run out of paper before it finishes.
@@ -1791,7 +1873,7 @@ any ongoing system call would be either completed, or restarted,
 or interrupted in such a way that it could be resumed from state purely in userland
 (e.g. with registers pointing to the end of a partially read or written buffer
 before restart of the system call).
-The metaphor used by ITS hackers was that a process could never be caught "with its pants down".
+The metaphor used by ITS hackers was that a process could never be caught “with its pants down”.
 
 
 \subsubsection{Observability}
