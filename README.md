@@ -87,6 +87,10 @@ Compile
 	make dvi
 	make ps
 	make pdf	# build/thesis.pdf, with pdflatex (`make pdf-dvips` for the dvips route)
+	make figures	# each figure as build/fig/NAME.pdf and build/fig/NAME.svg
+
+Use `make figures FIGURES="observability liveness"` to select some figures.
+This needs `pdfinfo` and `pdftocairo`, from poppler-utils.
 
 
 The default PDF hides editorial reminders. Longer notes live in

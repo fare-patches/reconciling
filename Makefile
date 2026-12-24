@@ -12,7 +12,7 @@ tps: build/test.ps
 tx: test.x
 tv: test.v
 
-.PHONY: dvi ps pdf pdf-dvips x v a xdvi WC tps tx fig \
+.PHONY: dvi ps pdf pdf-dvips x v a xdvi WC tps tx fig figures \
 	build/thesis.x build/thesis.acro \
 	links \
 	target.dir
@@ -117,6 +117,11 @@ build/out.tex: $(wildcard *.lisp) | build.dir
 	$(CL) $(CLFLAGS) -sm fare-phd/figures
 
 build/version.tex: build/out.tex
+
+# Each figure in its own file, build/fig/NAME.pdf and build/fig/NAME.svg.
+# Use FIGURES="NAME ..." to select some of them.
+figures: $(COMMONTEX) common.sty
+	./figures.sh $(FIGURES)
 
 thesis.x: ps
 	view.sh build/thesis.ps
