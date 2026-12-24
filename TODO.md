@@ -92,6 +92,24 @@ Separate BoundedStrongLiveness from MeasuredStrongLiveness here.
 The former counts steps. To use $\mathit{measured}\to\mathit{counted}$, show that some fixed
 number of progressing steps always reaches the required measure.
 
+### Explain why one direction of slack suffices in the liveness proof
+
+Straight composition synchronizes the two accounts of the intermediate
+computation $M$ by pullback. For the inner legs $F$ and $G$, a comma
+category $F ↓ G$ allows one advance $F(u) → G(l)$. The skew bridge
+$(F × G) ↓ Δ_M$ allows both accounts to advance to a common future
+$F(u) → m ← G(l)$. Explain this form of lax pullback as the pullback
+of $F ↓ 1_M$ and $G ↓ 1_M$ over $M$. The two sides agree both on $m$
+and on how it advances.
+
+Trace `stackLiveness` in `Towers.Skew.Liveness`. We follow concrete
+progress back up the tower. At each layer we need only account for
+how far its concrete computation has run ahead of the bridge.
+Show how `withSlack` records that advance by comma composition with
+an identity span, `afterAdvance` counts progress since departure,
+and `composeAt` then applies straight composition to the two enriched
+bridges. Distinguish this proof device from the skew stack itself.
+
 ### Compare strong step liveness with simulations
 
 Discuss related work for (bounded) strong step liveness: lock-step simulation,
