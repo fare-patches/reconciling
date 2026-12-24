@@ -1352,10 +1352,30 @@
   doi={10.1145/1538788.1538814},
   url={https://xavierleroy.org/publi/compcert-CACM.pdf},
   note={
-    CompCert: simulation-based compiler correctness, preserving trace properties
-    but not hyperproperties. Simulation diagrams allow stuttering under a
-    decreasing measure. The implementation relation is proved once, at compile
-    time, and is not available to the running program.}}
+    CompCert, for a general audience: if the source program is safe, then every
+    behavior of the compiled program is a behavior of the source program. This
+    preserves trace properties but not hyperproperties. The implementation relation
+    is proved once, at compile time, and is not available to the running program.
+    See Leroy2009Backend for the simulations used in the proof.}}
+
+@Article{Leroy2009Backend,
+  author={Xavier Leroy},
+  title={A Formally Verified Compiler Back-end},
+  journal={Journal of Automated Reasoning},
+  volume={43},
+  number={4},
+  pages={363--446},
+  year={2009},
+  month=dec,
+  doi={10.1007/s10817-009-9155-4},
+  eprint={0902.2137},
+  archivePrefix={arXiv},
+  url={https://xavierleroy.org/publi/compcert-backend.pdf},
+  note={
+    Section 2.1 defines forward and backward simulation as inclusions of
+    behaviors, and derives the latter from the former when the target is
+    deterministic. Section 3.7 gives the simulation diagrams. A source step may be
+    matched by no target step at all, but only if a measure decreases.}}
 
 @InProceedings{Dearle2010,
   author={Dearle, Alan and Kirby, Graham N. C. and Morrison, Ron},
@@ -1730,6 +1750,19 @@
     The {Service Weaver} programming model lets developers express logical
     component boundaries independently of deployment across processes. Colocated
     components can communicate by local calls.}}
+
+@Misc{CompCert2026,
+  author={{Inria and AbsInt}},
+  title={The {CompCert} Verified Compiler: Commented {Coq} Development, Version 3.18, Module {Smallstep}},
+  year={2026},
+  month=aug,
+  url={https://compcert.org/doc/html/compcert.common.Smallstep.html},
+  note={
+    Defines forward and backward simulations between small-step semantics, step by
+    step and with a well-founded order against stuttering. The theorem
+    forward\_to\_backward\_simulation requires a receptive source and a determinate
+    target. Its relation f2b\_match\_states accounts for a target state between two
+    matching points by counting the steps that remain.}}
 
 @Misc{Rideau2026Creators,
   author={François-René Rideau},

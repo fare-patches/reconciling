@@ -351,8 +351,10 @@ Some variants do distinguish computations that can diverge in this way.
 
 A simulation is one half of a bisimulation, and there are two directions to consider.
 In a forward simulation, the concrete computation can match whatever the abstract computation does.
-This is how compilers like CompCert are verified~\cite{Leroy2009},
-though for a deterministic target language, where it also implies the converse.
+This is how most passes of the CompCert compiler are verified~\cite{Leroy2009Backend}.
+There, the target language is deterministic,
+and so the converse follows
+(see subsubsection \ref{sss:Simulations in CompCert}).
 In general, forward simulation says nothing about
 what else the concrete computation may do.
 In an extreme case, a computation with one state and transitions of every label from itself to itself
@@ -360,7 +362,7 @@ can trivially simulate any other computation,
 yet it is not a correct implementation of a computation that allows fewer behaviors.
 The property of an implementation that guarantees forward simulation
 in the sense of labelled transition systems,
-we call Strong Realizability (see subsection~\ref{ss:Realizability}).%
+we call Strong Realizability (for all transitions, see subsection~\ref{ss:Realizability}).%
 \footnote{Versions of this thesis before 2026 used “completeness”
 for what we now call “strong realizability” and “weak completeness”
 for what we now call “weak realizability”.}
@@ -1313,13 +1315,23 @@ and strong realizability for simple transitions says nothing of other abstract t
 
 Strong Realizability is a categorical, effectful formulation
 of a forward simulation of $A$ by $C$, in the sense of Milner~\cite{Milner1971},
-as used for instance in the verified compiler CompCert~\cite{Leroy2009},
-with two differences:
-transitions are morphisms identified by their effects, rather than single steps;
-and the concrete transition may be arbitrarily long,
-with no requirement that the two computations proceed in lock step.
+as used for instance in the verified compiler CompCert~\cite{Leroy2009Backend},
+with two differences.
+First, a transition of the bridge says how the concrete transition carries out the abstract one,
+whereas a simulation only compares the visible effects of the two.
+Second, simulations as in CompCert must also ensure that
+an abstract computation that runs forever
+is not matched by a concrete computation that does nothing.
+Strong realizability alone allows that,
+and we treat it as a separate question of progress
+(see subsubsection \ref{sss:Simulations in CompCert}).
 Data refinement relates abstract and concrete computations
-by forward and backward simulations, which are together complete~\cite{He1986,Lynch1995};
+by forward and backward simulations, which are together complete~\cite{He1986,Lynch1995}%
+\footnote{Beware that these words do not mean the same thing in CompCert.
+Here, a backward simulation starts from the \emph{end} of a transition
+and looks for a matching start.
+In CompCert, it starts from the \emph{target} program and looks for a matching source transition,
+which these authors would call a forward simulation of the target by the source.};
 the refinement calculus orders programs and specifications by refinement~\cite{Back1978,BackvonWright1998};
 and certified abstraction layers compose such refinements into towers of implementations,
 at proof time only~\cite{Gu2015}.
@@ -1611,8 +1623,9 @@ that something good eventually happens;
 our liveness is instead a property of implementations,
 that progress in the concrete computation implies progress in the abstract computation.
 Trace-based compiler correctness, as in CompCert~\cite{Leroy2009},
-preserves the observable behaviors of whole executions,
-including divergence, but does not relate their intermediate states.
+preserves the observable behaviors of whole executions, including divergence.
+Its statement does not relate their intermediate states, though its proof does
+(see subsubsection \ref{sss:Simulations in CompCert}).
 
 \TODO{Cite Lamport 1977 and Alpern and Schneider 1985 for the definition of liveness properties.}
 
@@ -2117,6 +2130,77 @@ When such a language, directly or indirectly,
 Observability and other useful implementation properties are only guaranteed
 if not otherwise triggering one of these cases of “undefined behavior”.
 
+
+\subsubsection{Simulations in CompCert}
+\label{sss:Simulations in CompCert}
+
+Leroy's proof of the CompCert compiler~\cite{Leroy2009Backend,CompCert2026}
+relates to both realizability and observability.
+In short, forward simulation is realizability,
+backward simulation is observability,
+and CompCert mostly obtains the latter from the former
+because its target machine has no choice.
+
+\paragraph{Forward simulation} starts from the source program.
+Given a source state related to a target state, and a step of the source program,
+some run of the target program has the same visible effects
+and reaches a related state.
+This is Strong Realizability for all transitions,
+except that it compares effects instead of keeping a witness.
+The run of the target may be empty,
+but then a measure must decrease, that cannot decrease forever.
+So if the source program runs forever, then so does the target program.
+It is a form of liveness, but in the direction opposite to ours:
+from progress in the abstract computation
+to progress in the concrete computation.
+
+\paragraph{Backward simulation} starts from the target program.
+Any step of the target must be matched by a run of the source,
+from the current related states to other related states.
+This is Observability without any slack:
+every target state that can be reached is related to some source state.
+The measure now ensures that if the target program runs forever, so does the source program,
+which is our Liveness.
+Two more conditions cover a target program that stops.
+If it returns a result, then the source program can reach the same result by silent steps,
+as in Halted Soundness, but with slack on the abstract side.
+And it may not get stuck, for as long as the source program is safe,
+that is, cannot go wrong by silent steps.
+Backward simulation as a whole is only promised for safe source programs,
+as in Observability for correct programs above.
+
+\paragraph{From forward to backward.}
+It is backward simulation that ensures that a compiled program never gives wrong answers.
+But it is harder to prove, since the target program may be interrupted
+halfway through the implementation of a source step.
+CompCert therefore proves forward simulation, then derives backward simulation
+from two hypotheses:
+the target is \emph{determinate}, i.e. its next state only depends on
+its current state and on the inputs that it receives,
+and the source is \emph{receptive}, i.e. it can accept any input that the target may receive.
+We can explain the argument in our terms.
+Realize what the source program does next, if it isn't done yet.
+Since the target has no choice, the run obtained is the very run that the machine follows.
+Therefore, if we interrupt the machine, it is somewhere along that run,
+and the rest of the run leads to a safe point.
+For determinate targets, realizability thus gives us observability.
+The rest of the run is what we call slack.
+Since backward simulation leaves no room for slack,
+the proof hides it inside a larger relation between states:
+an interrupted target state is related to a source state
+if a known number of steps remain, either until the next visible event,
+or, after that event, until a pair of states related by the original simulation.
+
+We do not take this shortcut, because it fails for the computations that interest us.
+A concurrent machine is not determinate:
+knowing one run that would implement what the program does next
+says nothing about the run that the scheduler actually chose.
+Observability must then be established for its own sake.
+And even for a determinate machine, CompCert proves that a related state exists,
+once and for all, before the program runs.
+It is not meant to tell a debugger how to reach that state.
+
+\TODO{Formalize the relation with CompCert's simulations.}
 
 \subsubsection{Bounded Observability}
 

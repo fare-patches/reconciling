@@ -97,6 +97,11 @@ number of progressing steps always reaches the required measure.
 Discuss related work for (bounded) strong step liveness: lock-step simulation,
 Lipton's reduction of concrete step sequences to atomic abstract steps (Lipton1975).
 
+### Formalize the relation with CompCert's simulations
+
+Section "Simulations in CompCert" explains it informally. See the entry on
+CompCert in the TODO.md of Towers for the theorems to prove. Then cite them.
+
 ### Compare halted soundness with termination preservation
 
 Discuss related work for halted soundness: termination-preserving
