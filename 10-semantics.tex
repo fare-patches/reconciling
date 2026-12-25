@@ -3118,11 +3118,14 @@ The machine has nothing left to do: it has halted from the outset.
 Yet the program we start is not done, since its flag is still clear.
 With a straight implementation, the state where we start is also a safe point,
 where we may observe that the machine has halted before the program is done.
-Halted Soundness fails, and no straight implementation can avoid it.
+Halted Soundness fails.
+And this is not the fault of a badly chosen bridge:
+no straight implementation of this program by a machine that does nothing
+can both represent the initial state and satisfy Halted Soundness~\cite{Rideau2026Towers}.
 With a skew implementation, we can keep the very same bridge,
 but only realize the initial state, and only observe the final one.
 We then always observe the completed result, without executing any instruction,
-and Halted Soundness holds~\cite{Rideau2026Towers}.
+and Halted Soundness holds.
 
 \paragraph{What it costs.}
 In exchange for accommodating computations that are not synchronized,
