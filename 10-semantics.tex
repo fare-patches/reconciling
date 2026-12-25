@@ -1201,25 +1201,35 @@ This notion is crucial to the rest of this thesis,
 in which we will argue that having formalized it trivializes
 a variety of so-far difficult applications.
 
-In practice, you will want your implementation to have
-some variant of each of the following properties:
+In practice, you will require specific properties of your implementation
+to address each of the following concerns:
 \begin{itemize}
 \item
-  \emph{Interpretability} (see subsection \ref{ss:Interpretability}),
-  for every concrete transition between two safe points,
-  so that the answers you get are correct.
+  \emph{What does it mean?}
+  You will need some variant of \emph{Interpretability} (see subsection \ref{ss:Interpretability}),
+  so that every concrete transition between two safe points has an abstract meaning.
+  This is the property that allows you to claim that
+  the concrete computation implements the abstract one, rather than the opposite
+  (though it could be both), or something altogether different.
 \item
-  \emph{Realizability}, at least for simple transitions
-  from any abstract state that fits in the memory of your computer,
-  so that you can start the concrete computation, then keep controlling it.
-  If you can afford to start a fresh concrete computation every time,
+  \emph{How do I start or resume it?}
+  You will need some variant of \emph{Realizability}, at least for simple transitions
+  from any abstract state that fits in the memory of your computer.
+  If you can start a fresh concrete computation every time,
+  rather than continue an existing one,
   it is enough that each of these states have a representative.
 \item
-  \emph{Observability}, for all the concrete transitions
-  that you have the time and memory to run,
-  so that you can always get an answer out of the concrete computation.
+  \emph{How do I get results?}
+  You will need some variant of \emph{Observability}, for all the concrete transitions
+  that you have the time and memory to run.
+  Interpretability guarantees an abstract meaning
+  for whichever roundtrip you make through the concrete computation.
+  Observability helps you complete such a roundtrip
+  from wherever you may interrupt the concrete computation.
 \item
-  \emph{Liveness}, so that a concrete computation that runs long enough
+  \emph{Will it get anything done?}
+  You will probably want some variant of \emph{Liveness},
+  so that a concrete computation that runs long enough
   achieves something in the abstract computation.
 \end{itemize}
 If the computation may stop, you will also care about Halted Soundness.
@@ -2816,6 +2826,33 @@ The set of state of the system will thus be a pullback
 not of $\Pi_{i \in I} C_i$ but of $K \times \Pi_{i \in I} (C_i + C_{i,stopped})$.
 
 
+\subsubsection{Independent Computations}
+
+Between two communication events, the threads run independently.
+We can then reason about each of them separately.
+Implement each $A_i$ with $C_i$ through a bridge $B_i$.
+Then the product of the $B_i$ is the bridge of an implementation
+of $\Pi_{i \in I} A_i$ with $\Pi_{i \in I} C_i$.
+To observe it, let each component finish its own outstanding work,
+then report the results together.
+To realize, do the same in the other direction.
+Thus, the product is observable if each component is,
+and realizable if each component is,
+as long as each component pays for its own slack.
+It is also interpretable if the implementation of each component
+supplies its interpretations~\cite{Rideau2026Towers}.
+
+Similarly, the kernel can synchronize some of the threads and leave the others alone.
+The selected threads each reach a safe point,
+while the other ones, which may be anywhere, needn't take a single step.
+A garbage collector can thus stop only the threads that matter to it.
+
+This model says nothing of how threads are scheduled,
+of the memory that they may share,
+or of the relative order of events in different threads.
+Threads thus constrained are not independent anymore, and dealing with it is the kernel's business.
+
+
 \subsubsection{Observability in Existing Concurrent Systems}
 
 Synchronizing to a safe point is a well-known issue
@@ -3019,6 +3056,36 @@ Running Preservation composes
 provided the lower implementation is observable and realizable.
 Stacking is also associative: however we group the layers,
 the same requests get the same answers~\cite{Rideau2026Towers}.
+
+\paragraph{Running in parallel.}
+Suppose that several independent tasks are each implemented in two layers.
+We can run all the upper layers in parallel, and all the lower layers in parallel,
+then stack the two.
+Or we can stack the two layers of each task, then run the stacks in parallel.
+It makes no difference: we get the same runs, the same crossing points,
+and the same answers~\cite{Rideau2026Towers}.
+It does not matter that the upper layer be ahead in one task and the lower layer in another:
+each task has its own common future.
+
+With straight implementations, the two orders agree as well,
+but both can lose the ability to observe and to realize.
+Consider two tasks, each with a flag in the middle computation
+that can be set and cleared at will.
+In the first task, the lower layer represents this flag by a flag of the machine
+that cannot be cleared once it is set,
+and the upper layer has a safe point only when the middle flag is clear.
+The second task is the first one upside down:
+the flag that cannot be cleared is the abstract one,
+and it is the lower layer that has a safe point only when the middle flag is clear.
+Each layer of each task is both observable and realizable.
+Now stack them as straight implementations.
+Set the flag of the machine in the first task, and we can never observe again.
+Set the abstract flag in the second task, and we can never resume.
+No amount of slack can help,
+since the two layers only agree when the flag that cannot be cleared is clear.
+With skew implementations, it suffices to clear the flag of the middle computation,
+and to record that we did.
+The two flags that cannot be cleared remain set.
 
 \paragraph{What it costs.}
 In exchange for accommodating computations that are not synchronized,
