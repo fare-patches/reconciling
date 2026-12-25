@@ -1804,10 +1804,22 @@ halted soundness says that concrete computations are relevant when they stop mak
 
 We'll call \bydef{Halted Soundness}
 (called \emph{co-liveness} then \emph{termination soundness} in earlier drafts)
-the property according to which
-if a concrete evaluation halts, then it is observable,
-and its meaning is also halted in the abstract computation.
-A concrete evaluation here is any concrete transition starting from an observable state.
+the property that whenever we observe a concrete computation that has halted,
+the abstract computation has halted too.
+In other words, if $b$ is a safe point and $\phi_C(b)$ is halted, then $\phi_A(b)$ is halted.
+
+Earlier drafts also required that every halted state be observable.
+That is a separate concern, and we now leave it to Observability
+(see subsection \ref{ss:Observability}).
+A machine with no work left may still need a few transitions
+to reach a safe point where we can read its result.
+Observability lets it take them.
+Since the machine has halted, these transitions cannot be progressing,
+and it is still halted when it reaches the safe point.
+Halted soundness then tells us that the abstract computation has halted.
+Together, the two properties thus guarantee that after any run that halts,
+we can observe that the program is done.
+On its own, halted soundness promises nothing about a halt that we cannot observe.
 
 Interestingly, our formalism so far does not allow for a nice or insightful diagram
 for halted soundness as defined above.
@@ -1817,10 +1829,8 @@ But we will leave devising such a graphical representation as an exercise for th
 Instead, we will find related properties that do possess simple yet interesting diagrams
 in our formalism.
 
-Halted soundness follows from three simpler properties:
+Halted soundness follows from two simpler properties:
 \begin{itemize}
-\item
-  Every halted state that can be reached from a safe point is itself a safe point.
 \item
   \emph{Progress Realizability} (see below):
   when the abstract computation is running, some transition of the bridge advances it.
@@ -1836,10 +1846,17 @@ Progress preservation is not to be taken for granted,
 for a compiler may eliminate work,
 and account for an abstract transition without any concrete transition at all.
 
-The first condition may be too strong.
-A machine with no work left may still need a few non-progressing transitions
-to reach a safe point where we can read its result.
-If we allow for these transitions, then observability can replace the first condition.
+The mirror image of halted soundness is \bydef{Halted Preservation}:
+whenever we realize an abstract computation that has halted,
+the concrete computation has halted too.
+The machine may still take some non-progressing transitions,
+but it does not keep working for a program that is done.
+
+Both properties compose without any further hypothesis~\cite{Rideau2026Towers}.
+With straight implementations, the two layers agree on the state of the middle computation,
+so one layer passes the halt on to the other.
+This still works with skew implementations (see section \ref{s:Skew Implementations}),
+because once the middle computation has halted, no slack can bring it back to life.
 
 \TODO{Compare halted soundness with termination preservation.}
 
@@ -1869,8 +1886,8 @@ And only abstract progress is required:
 nothing says that the concrete computation counts $h$ as progress.
 
 Running preservation alone does not imply halted soundness:
-when $a$ is halted, running preservation says nothing,
-yet a concrete transition from $c$ may still reach a halted state that is not observable.
+when the concrete computation has halted,
+the abstract computation may still be able to progress at no concrete cost.
 
 The diagram for running preservation is complex and ugly,
 yet it still has an intuitive interpretation.
@@ -1899,8 +1916,12 @@ that intermediate states preserve the branching potential of the computation~\ci
 \TODO{Cite deadlock freedom.}
 
 Halted soundness and running preservation are independent~\cite{Rideau2026Towers}.
-On the one hand, when the abstract state is halted, running preservation holds vacuously,
-yet a concrete transition may reach an unobservable halted state,
+On the one hand, suppose that a compiler eliminates all the work of a program.
+The machine has halted from the outset, yet every abstract transition
+can be accounted for by doing nothing.
+Running preservation holds, and so do observability and liveness.
+But if we observe the program before its first transition,
+we find a machine that has halted and a program that hasn't,
 violating halted soundness.
 On the other hand, a repeatable concrete event interpreted as an identity
 satisfies halted soundness, since no concrete state is halted;
@@ -1989,9 +2010,10 @@ a last family of properties in this series, but not the least.
 Observability guarantees that some observable abstract meaning
 can always be extracted from an intermediate concrete computation state.
 
-We saw above that, combined with progress realizability,
-it implies halted soundness when abstract progress requires concrete progress,
-and running preservation when non-progressing transitions cannot disable abstract progress.
+We saw above that, combined with halted soundness,
+it guarantees that we can tell that the program is done whenever the machine halts;
+and that, combined with progress realizability,
+it implies running preservation when non-progressing transitions cannot disable abstract progress.
 But it is a much more general property with many important applications,
 from garbage collection to process migration.
 
@@ -3054,6 +3076,7 @@ not only from its realization points,
 but also from every state of its bridge that a run may reach.
 Running Preservation composes
 provided the lower implementation is observable and realizable.
+Halted Soundness and Halted Preservation compose without any further hypothesis.
 Stacking is also associative: however we group the layers,
 the same requests get the same answers~\cite{Rideau2026Towers}.
 
@@ -3086,6 +3109,20 @@ since the two layers only agree when the flag that cannot be cleared is clear.
 With skew implementations, it suffices to clear the flag of the middle computation,
 and to record that we did.
 The two flags that cannot be cleared remain set.
+
+\paragraph{Even with a single layer.}
+Skew implementations are useful even without stacking or concurrency.
+Consider a program whose only instruction is to set a flag.
+The compiler knows the final value of the flag, and eliminates the instruction.
+The machine has nothing left to do: it has halted from the outset.
+Yet the program we start is not done, since its flag is still clear.
+With a straight implementation, the state where we start is also a safe point,
+where we may observe that the machine has halted before the program is done.
+Halted Soundness fails, and no straight implementation can avoid it.
+With a skew implementation, we can keep the very same bridge,
+but only realize the initial state, and only observe the final one.
+We then always observe the completed result, without executing any instruction,
+and Halted Soundness holds~\cite{Rideau2026Towers}.
 
 \paragraph{What it costs.}
 In exchange for accommodating computations that are not synchronized,

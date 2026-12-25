@@ -1027,20 +1027,19 @@ where \Qt{Halted} is the same as in subsection \ref{sss:Running Computations}:
 
 \begin{agda}
   haltedSound :
-    ∀ (b : Bridge.State) {c' : Concrete.State}
-    (concreteState b Concrete.⇒ c') → Concrete.Halted c' →
-    ∃ (λ (b' : Bridge.State) →
-    (concreteState b' ≡ c') × Abstract.Halted (abstractState b'))
+    ∀ (b : Bridge.State) →
+    Concrete.Halted (concreteState b) → Abstract.Halted (abstractState b)
 \end{agda}
 
-There is little computational content to extract:
-a bridge state for the halted concrete state.
-The rest is a promise made that a logical constraint is respected.
+There is no computational content to extract:
+it is a promise made that a logical constraint is respected.
 It means that when the function \Qt{\&Concrete.\&isHalted?}
-returns \Qt{true} on a state that results from running the computation,
-that state has an observable meaning
-for which \Qt{\&Abstract.\&isHalted?} would also return \Qt{true}
-(and itself satisfies the specification for being \Qt{Halted}).
+returns \Qt{true} on a state that we observe,
+then \Qt{\&Abstract.\&isHalted?} would also return \Qt{true} on its meaning
+(which itself satisfies the specification for being \Qt{Halted}).
+To use it after a run that halted anywhere,
+first call the protocol of Observability to reach a state that we can observe:
+if the machine had halted before, then it still has.
 
 %\TODO{more...}
 
