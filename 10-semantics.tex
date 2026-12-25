@@ -2342,8 +2342,8 @@ Moreover, not every property has a useful mirror image, for the following two re
 Every concrete transition from a safe point to another
 must correspond to some abstract transition.
 Otherwise, the concrete computation \emph{went wrong}:
-it yields bad results, has harmful side-effects,
-or lets an enemy control the machine.
+it goes into la-la land, or worse, yields wrong results, has harmful side-effects,
+or lets the Enemy control your machine.
 In categorical terms, the leg $\phi_C$ must be full, which is Weak Interpretability.
 It is even better if it is also faithful,
 so that there is only one way to account for the transition
@@ -2364,9 +2364,11 @@ Interpretability and Local Totality would still make sense
 if we reversed the direction of all transitions.
 Observability, Realizability and Liveness would not.
 
-These principles help us find proofs, and also reject bad ideas.
-A definition that requires meaning to flow down or time to go backward
-may well be consistent, yet it is computationally meaningless.
+These principles help us find proofs:
+exchange abstract and concrete, and get two theorems for the price of one.
+They also help us reject bad ideas.
+Oh, your definition requires meaning to flow down, or time to go backward?
+It may well be consistent, yet it is computationally meaningless.
 
 
 \TODO{Should the section on combining implementations become a chapter of its own?}
@@ -2874,6 +2876,8 @@ but no weaker.
 \section{Skew Implementations}
 \label{s:Skew Implementations}
 
+\exergue{Always Be Computing, Definitely Ever Forward!}
+
 A Straight Implementation lets us observe the concrete computation
 and resume it from the very same safe points.
 This is a good model for a sequential program
@@ -2983,9 +2987,11 @@ As the computation proceeds, the common future may advance, but it cannot be rev
 Straight composition is the case where both slacks are identities.
 In categorical terms, instead of the pullback of $\phi_M$ and $\psi_M$,
 we take the pullback over $z$
-of the two comma categories $\phi_M \downarrow M$ and $\psi_M \downarrow M$.
+of the two comma categories $\phi_M \downarrow M$ and $\psi_M \downarrow M$ (gesundheit).
 Equivalently, the bridge is the comma category $(\phi_M \times \psi_M) \downarrow \Delta_M$,
-where $\Delta_M : M \to M \times M$ is the diagonal functor.
+where $\Delta_M : M \to M \times M$ is the diagonal functor.%
+\footnote{If you do not speak the Black Speech of Category Theory, do not worry, neither do I.
+The beginning of this paragraph says the same thing in the Common Tongue.}
 
 To realize, the upper layer advances in $M$ to where the lower layer can take over.
 To observe, the lower layer advances in $M$ to where the upper layer can take over:
