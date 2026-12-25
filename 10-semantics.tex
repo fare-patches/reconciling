@@ -2140,13 +2140,16 @@ In short, forward simulation is realizability,
 backward simulation is observability,
 and CompCert mostly obtains the latter from the former
 because its target machine has no choice.
+We have mechanized this correspondence~\cite{Rideau2026Towers},
+for the matching of steps but not for initial states and final results.
 
 \paragraph{Forward simulation} starts from the source program.
 Given a source state related to a target state, and a step of the source program,
 some run of the target program has the same visible effects
 and reaches a related state.
 This is Strong Realizability for all transitions,
-except that it compares effects instead of keeping a witness.
+if we take as transitions of the bridge all the pairs of runs with the same visible effects
+between related states.
 The run of the target may be empty,
 but then a measure must decrease, that cannot decrease forever.
 So if the source program runs forever, then so does the target program.
@@ -2174,33 +2177,49 @@ It is backward simulation that ensures that a compiled program never gives wrong
 But it is harder to prove, since the target program may be interrupted
 halfway through the implementation of a source step.
 CompCert therefore proves forward simulation, then derives backward simulation
-from two hypotheses:
+from two main hypotheses:
 the target is \emph{determinate}, i.e. its next state only depends on
 its current state and on the inputs that it receives,
 and the source is \emph{receptive}, i.e. it can accept any input that the target may receive.
 We can explain the argument in our terms.
-Realize what the source program does next, if it isn't done yet.
+Realize what the source program does next, given the inputs that the target has received.
+The source must have a next step whenever the target does:
+this holds if the source program is safe,
+and if the target stops when the source is done.
 Since the target has no choice, the run obtained is the very run that the machine follows.
 Therefore, if we interrupt the machine, it is somewhere along that run,
 and the rest of the run leads to a safe point.
 For determinate targets, realizability thus gives us observability.
 The rest of the run is what we call slack.
+
+This slack is not always simple, though.
+Suppose that the target implements a write in two steps,
+a silent one to prepare the write, then the write itself.
+If we interrupt the machine between the two,
+the only way forward to a safe point is to do the write.
+Nor does anything bound how long the rest of the run may be.
+We thus obtain Observability only if we count all transitions as simple,
+even those with visible effects.
 Since backward simulation leaves no room for slack,
 the proof hides it inside a larger relation between states:
 an interrupted target state is related to a source state
 if a known number of steps remain, either until the next visible event,
 or, after that event, until a pair of states related by the original simulation.
+In the first case, the source state is the one before the event,
+and the source step remains pending until the event happens.
+In our example, the interrupted target still means “about to write”,
+and we needn't write anything to say so.
 
-We do not take this shortcut, because it fails for the computations that interest us.
+We do not rely on this shortcut, because it fails for the computations that interest us.
 A concurrent machine is not determinate:
 knowing one run that would implement what the program does next
 says nothing about the run that the scheduler actually chose.
+If the scheduler can suspend our program forever,
+then no slack, however long, will lead back to a safe point.
 Observability must then be established for its own sake.
 And even for a determinate machine, CompCert proves that a related state exists,
 once and for all, before the program runs.
 It is not meant to tell a debugger how to reach that state.
-
-\TODO{Formalize the relation with CompCert's simulations.}
 
 \subsubsection{Bounded Observability}
 
