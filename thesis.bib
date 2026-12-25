@@ -1708,6 +1708,21 @@
     safe points; soundness is functoriality. Extracts a runtime reflection
     protocol from proofs of completeness, liveness and observability.}}
 
+@InProceedings{Attiya2019,
+  author={Hagit Attiya and Constantin Enea},
+  title={Putting Strong Linearizability in Context: Preserving Hyperproperties in Programs That Use Concurrent Objects},
+  booktitle={33rd International Symposium on Distributed Computing (DISC 2019)},
+  series={Leibniz International Proceedings in Informatics},
+  volume={146},
+  pages={2:1--2:17},
+  year={2019},
+  doi={10.4230/LIPIcs.DISC.2019.2},
+  url={https://doi.org/10.4230/LIPIcs.DISC.2019.2},
+  note={
+    Proves strong observational refinement, which generalizes strong
+    linearizability~\cite{Golab2011}, equivalent to the existence of a forward
+    simulation, the counterpart of history variables~\cite{Lynch1995}.}}
+
 @PhdThesis{Lyerly2019,
   author={Robert F. Lyerly},
   title={{Popcorn Linux}: A Compiler and Runtime for Execution Migration Between Heterogeneous-{ISA} Architectures},
@@ -1732,6 +1747,19 @@
     The {Service Weaver} programming model lets developers express logical
     component boundaries independently of deployment across processes. Colocated
     components can communicate by local calls.}}
+
+@Misc{Clarke2024,
+  author={Bryce Clarke},
+  title={Lifting twisted coreflections against delta lenses},
+  year={2024},
+  eprint={2401.17250},
+  archiveprefix={arXiv},
+  primaryclass={math.CT},
+  url={https://arxiv.org/abs/2401.17250},
+  note={
+    Definition 2.2 gives the laws of a delta lens: a choice of lifts along a
+    functor that preserves identities and composition. We apply them to the
+    abstract leg of the bridge.}}
 
 @Misc{CompCert2026,
   author={{Inria and AbsInt}},
@@ -1775,6 +1803,12 @@
     the core, but not as closely the Appendix, Examples and Experiments.
     See Towers.Appendix.CompCert for the relation with the simulations of
     CompCert~\cite{Leroy2009Backend}, Towers.Appendix.Parallel for independent
-    computations, Towers.Examples.Parallel for the two tasks that straight
-    implementations fail to stack, and Towers.Examples.HaltedSoundness for the
-    program whose only instruction is eliminated.}}
+    computations, Towers.Appendix.Refinement for history and prophecy variables,
+    and Towers.Appendix.DeltaLens, ResidualLenses and SpendingSlack for batched
+    requests. Among the examples, see Towers.Examples.Observability.Parallel for
+    the two tasks that straight implementations fail to stack,
+    Towers.Examples.Progress.EliminatedWork for the program whose only
+    instruction is eliminated, Towers.Examples.DeltaLens for the light and its
+    dial, Towers.Examples.Prophecy for the machine that counts up to a digit,
+    Towers.Examples.RememberedReply for the forgotten result, and
+    Towers.Examples.BranchChoice.PrematureChoice for the two identity layers.}}

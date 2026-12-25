@@ -1152,7 +1152,8 @@ This property is well established under the name of soundness
 	Abadi and Lamport's refinement mappings~\cite{Abadi1991}, and implementation as
 	implication after hiding internal state in TLA~\cite{Lamport1994},
 	also map every concrete state, using history and prophecy variables where needed,
-	whereas our implementations only relate safe points.
+	whereas our implementations only relate safe points
+	(see subsubsection \ref{sss:History, Prophecy and Waiting}).
 	Putnam argued that under naive mapping accounts,
 	every open physical system implements every finite automaton~\cite{Putnam1988};
 	Chalmers answered by requiring implementation mappings
@@ -1521,6 +1522,52 @@ Skew implementations lift these requirements
 
 \TODO{Look for prior work on weak realizability.}
 
+\subsubsection{Batching Requests}
+\label{sss:Batching Requests}
+
+Does it matter whether we send two requests one by one, or batch them into a single one?
+Realizability doesn't say.
+It promises an answer to each request, including the batch,
+but nothing relates the answer to the batch and the answers to its parts.
+
+Suppose that a user may toggle a light,
+and that we implement each toggle by a quarter turn of a dial, one way or the other.
+The light only depends on whether the number of quarter turns is odd or even.
+Every request can be realized exactly, yet no strategy survives batching.
+Two toggles cancel each other, so that batching them requests nothing at all,
+to which the only consistent answer is not to turn the dial.
+But if we answer each toggle by the same quarter turn, the dial makes a half turn.
+What we need is to turn the dial one way, then the other,
+and for that we must remember which way we went last.
+Give the bridge one bit of memory, and the same dial now implements the same light
+however we batch the requests:
+\emph{the memory of a strategy belongs in the bridge}.%
+\footnote{A choice of realizations that preserves empty requests and batching
+is known as a \emph{delta lens}~\cite{Clarke2024}, here on the leg $\phi_A$.}
+
+The problem arises because the abstract computation satisfies an equation:
+two toggles make no toggle.
+If a request is merely a sequence of elementary steps, all is well:
+choose how to realize each elementary step,
+and realize any sequence one step at a time.
+Also, if two implementations each survive batching, then so does the composite.
+
+The same questions arise when there is slack.
+If we have already advanced past the last request,
+we can use that advance to answer the next ones.
+But how long can we keep that up?
+In the case of the light, forever:
+we can absorb every toggle into the slack, which only ever alternates between two values,
+and never turn the dial.
+Every request is answered consistently, the slack remains bounded, and no work gets done.
+Bounded slack is thus no substitute for Liveness.
+Such laziness is only possible because toggles cancel each other.
+Assume instead that we can count the work requested, and that these counts add up,
+as when we count instructions.
+If we are $k$ instructions ahead,
+then we can answer at most $k$ requests of one instruction each
+before we must do some more work~\cite{Rideau2026Towers}.
+
 \subsection{Liveness and its variants}
 \label{ss:Liveness}
 
@@ -1857,6 +1904,10 @@ With straight implementations, the two layers agree on the state of the middle c
 so one layer passes the halt on to the other.
 This still works with skew implementations (see section \ref{s:Skew Implementations}),
 because once the middle computation has halted, no slack can bring it back to life.
+
+Halted Soundness catches errors that we cannot detect by comparing
+the visible effects of finite runs
+(see subsubsection \ref{sss:History, Prophecy and Waiting}).
 
 \TODO{Compare halted soundness with termination preservation.}
 
@@ -2336,6 +2387,77 @@ to every concrete state reachable from a safe point.
 This extension resembles a refinement mapping~\cite{Abadi1991}.
 \TODO{Establish this correspondence formally.}
 
+\subsubsection{History, Prophecy and Waiting}
+\label{sss:History, Prophecy and Waiting}
+
+A refinement mapping gives an abstract meaning to \emph{every} concrete state.
+Often, the concrete state alone doesn't determine that meaning.
+Abadi and Lamport then add auxiliary variables to the concrete computation:
+\bydef{history variables} remember its past, and
+\bydef{prophecy variables} predict its future~\cite{Abadi1991}.
+In our terms, the bridge is the concrete computation with its auxiliary variables,
+$\phi_C$ forgets these variables, and $\phi_A$ is the refinement mapping.
+
+With history, any concrete step from a represented state can be followed by a step of the bridge.
+By following one step after the other, we get Observability without any slack,
+and conversely.
+From a given initial state, history suffices precisely
+when we can explain every run in such a way that
+we never have to revise the explanation as the run continues~\cite{Rideau2026Towers}.
+Strong linearizability~\cite{Golab2011} makes the same demand on concurrent objects,
+and is indeed equivalent to the existence of a forward simulation~\cite{Attiya2019}.
+With prophecy, we work backward: from a represented state at the end of the run,
+we find a state of the bridge before the last step, then before the previous one,
+until we reach the beginning.
+
+Consider their example of a machine that produces a digit
+by counting up from zero until it decides to stop,
+whereas the abstract computation picks a digit $n$ at the start, then counts $n$ times.
+What did the abstract computation pick?
+If we control the machine, then 3 is a \emph{plan}:
+count three times, then stop.
+If the machine decides, and we must answer when it starts, then 3 is a \emph{prophecy}.
+But if we wait for the machine to stop, then 3 is a \emph{fact} of history.
+All three describe the same transition of the bridge.
+What differs is what we know when we commit to it.
+
+A proof may work backward from the end of a run, but a debugger cannot,
+for it must answer while the program runs.
+What it can do is wait for a safe point, where there is nothing left to predict.
+The proof that waiting works uses the prophecy, but the debugger needn't know it:
+\emph{prophecy in the proof, waiting in the program}.
+History, on the other hand, can be kept while the program runs,
+and even from one safe point to the next.
+Thus, after a call has returned, the machine may forget the result,
+while the observer still remembers it.
+The very same state of the machine then has as many meanings as there are possible results,
+all of them reachable~\cite{Rideau2026Towers}.
+
+How long must we wait? It depends on who decides.
+If we may steer the machine, as Observability allows,
+a single step suffices: tell it to stop.
+If we can only watch, then we must wait for up to nine more counts and a stop.
+And if the machine may count without limit,
+then it may never stop, and no prediction made at the start accounts for all that we see.
+
+Finally, suppose that the user sees the machine count, but not stop.
+Then we need no prophecy after all:
+always pick 9, and ignore the stop.
+Every finite run of the machine shows the user what some run of the abstract computation would.
+But this is cheating:
+the machine may have stopped at 3, while the abstract computation still has six counts to go.
+This is precisely what Halted Soundness forbids.
+Require it, and no history suffices anymore,
+whereas waiting for the machine to stop still works~\cite{Rideau2026Towers}.
+Comparing what the user has seen so far is not enough:
+we must also ask whether there is anything left to see.
+
+Our results only concern finite runs.
+Abadi and Lamport also treat infinite runs, and prove that under suitable hypotheses
+history and prophecy variables always suffice.
+Conversely, they do not ask whether the user can request an abstract transition:
+without further conditions, a machine that does nothing refines everything.
+
 \subsection{Contrasting Observability with Other Properties}
 
 Some previous properties, like Totality, Local Totality, or Strong Realizability,
@@ -2392,6 +2514,8 @@ When we stop at a state where we can neither observe nor realize,
 all we can do is to compute some more until we can.
 Even to back out of an interrupted system call is to compute forward,
 to a state that means the same as an earlier one.
+Proofs are free to work backward, as with prophecy
+(see subsubsection \ref{sss:History, Prophecy and Waiting}), but programs are not.
 Interpretability and Local Totality would still make sense
 if we reversed the direction of all transitions.
 Observability, Realizability and Liveness would not.
@@ -3151,5 +3275,9 @@ by allowing at most one next observation in each layer.
 
 Finally, choosing a common future is a commitment.
 If the slack assumes the value of an input still to come,
-it may rule out what the machine then actually does.
+it may rule out what the machine then actually does,
+or what the user then requests.
+This may happen even when we stack two identity layers,
+each of which always answers exactly what is asked,
+if the slack between them has already taken a branch~\cite{Rideau2026Towers}.
 To keep every choice open, the slack must stop short of that input.
