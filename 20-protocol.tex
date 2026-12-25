@@ -24,6 +24,15 @@ and the fact that thanks to its type system having dependent types, it is
 simultaneously a programming language and a proof verification environment.
 We could as well have used Coq or Idris.
 
+Our mechanization~\cite{Rideau2026Towers} uses Cubical Agda,
+where a proof that two types are equivalent is itself a program:
+it can turn data, functions and proofs about the one
+into data, functions and proofs about the other.
+The proofs that an implementation is correct are then
+not just certificates to check once and throw away.
+They contain what we need to realize abstract computations,
+to observe concrete ones, and to migrate running programs between implementations.
+
 Second, we can omit logical constraints,
 that in Agda are resolved at compiled time,
 and approximate away type dependencies,

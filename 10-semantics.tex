@@ -1201,6 +1201,29 @@ This notion is crucial to the rest of this thesis,
 in which we will argue that having formalized it trivializes
 a variety of so-far difficult applications.
 
+In practice, you will want your implementation to have
+some variant of each of the following properties:
+\begin{itemize}
+\item
+  \emph{Interpretability} (see subsection \ref{ss:Interpretability}),
+  for every concrete transition between two safe points,
+  so that the answers you get are correct.
+\item
+  \emph{Realizability}, at least for simple transitions
+  from any abstract state that fits in the memory of your computer,
+  so that you can start the concrete computation, then keep controlling it.
+  If you can afford to start a fresh concrete computation every time,
+  it is enough that each of these states have a representative.
+\item
+  \emph{Observability}, for all the concrete transitions
+  that you have the time and memory to run,
+  so that you can always get an answer out of the concrete computation.
+\item
+  \emph{Liveness}, so that a concrete computation that runs long enough
+  achieves something in the abstract computation.
+\end{itemize}
+If the computation may stop, you will also care about Halted Soundness.
+
 The properties in this section do not in any way exhaust the range of
 what one may find interesting about implementations.
 For instance, some programmers will care a lot about some kind of side-effects,
@@ -1582,6 +1605,8 @@ such that the run reaches $c_m$ by way of $c'$,
 and $c'$ implements a state $a'$ reached from $a$ by a progressing abstract transition.
 The concrete computation thus spontaneously “goes past”
 abstract states further along as it itself progresses.
+By the time we can observe this abstract progress,
+the concrete computation may already have run further ahead.
 
 The safe point $c'$ need not be any of the $c_k$:
 it may be reached partway through one of the transitions of the sequence.
@@ -2291,25 +2316,57 @@ only depends on the relationship between $B$ and $C$:
 it is a property of the leg $\phi_C$ alone.
 Other properties, like Liveness or plain Interpretability, involve both legs.
 
-Also note the temporal dissymmetry of Observability, Liveness or Strong Realizability,
-whereas e.g. Interpretability and Local Totality were symmetric with respect
-to the direction of transitions.
-The notion of implementation is meant to formalize
-efficient (or at least adequate) means
-of executing abstract computations with more concrete computations.
-Observability is a property that is definitely oriented toward
-proper evaluation of computations,
-notwithstanding other properties of computations.
-If we wanted to capture the pure and perfect semantics
-of the abstract computation,
-we would just stick to the pristine source in the original language,
-or go “upwards” toward more abstract concepts;
-going “downwards” toward more concrete implementations
-is done for execution purpose only or mainly.
-
 All in all, Observability is an essential notion for implementations,
 that involves the very essence of what to implement is about.
 It was the main contribution of our 1999 article\cite{Rideau1999}.
+
+
+\subsection{One Symmetry and Two Asymmetries}
+\label{ss:One Symmetry and Two Asymmetries}
+
+\paragraph{We can exchange the two computations.}
+Observability and Realizability are mirror images of each other:
+exchange abstract and concrete, and one becomes the other.
+In both cases, we leave home, perform some transition away,
+and may need some more work there before we can come home
+with an account of everything we did.
+With Observability, home is the abstract computation, and we return from the concrete one.
+With Realizability, it is the other way around.
+A single proof thus serves for both~\cite{Rideau2026Towers}.
+But the two are not used in the same way.
+We choose what to realize, and we can restrict ourselves to simple transitions;
+whereas we must be able to observe whatever the machine did.
+Moreover, not every property has a useful mirror image, for the following two reasons.
+
+\paragraph{Meaning goes up.}
+Every concrete transition from a safe point to another
+must correspond to some abstract transition.
+Otherwise, the concrete computation \emph{went wrong}:
+it yields bad results, has harmful side-effects,
+or lets an enemy control the machine.
+In categorical terms, the leg $\phi_C$ must be full, which is Weak Interpretability.
+It is even better if it is also faithful,
+so that there is only one way to account for the transition
+once we know the two states of the bridge.
+The mirror image of this requirement is that the leg $\phi_A$ be full,
+which is Local Totality.
+That one is optional:
+an implementation needn't be able to realize every abstract transition
+between the states that it represents.
+
+\paragraph{Time goes forward.}
+There is no computational meaning in going back in time.
+When we stop at a state where we can neither observe nor realize,
+all we can do is to compute some more until we can.
+Even to back out of an interrupted system call is to compute forward,
+to a state that means the same as an earlier one.
+Interpretability and Local Totality would still make sense
+if we reversed the direction of all transitions.
+Observability, Realizability and Liveness would not.
+
+These principles help us find proofs, and also reject bad ideas.
+A definition that requires meaning to flow down or time to go backward
+may well be consistent, yet it is computationally meaningless.
 
 
 \TODO{Should the section on combining implementations become a chapter of its own?}
@@ -2834,6 +2891,20 @@ Liveness and Running Preservation may be lost altogether.
 A \bydef{Skew Implementation}~\cite{Rideau2026Towers} lifts these limits
 by allowing us to observe and to realize at different points,
 each time after some extra work called \bydef{slack}.
+This matters most for concurrent computations, but not only for them:
+even in a sequential computation, layers often have no safe points in common.
+
+Slack takes us forward from the state that we want
+to realize (if it is abstract) or to observe (if it is concrete)
+to a state from which we can cross to the other computation.
+This extra work must be simple enough.
+Typically, it has no externally visible I/O, and it fits within a short time limit,
+say a hundred microseconds after we add up the slack of all the layers.
+A straight implementation may also need slack to reach a safe point.
+But at a safe point the two computations are synchronized,
+and we can cross back without advancing either of them.
+With a skew implementation, we cannot count on that:
+time moves forward even as we observe and realize.
 
 \paragraph{Crossing points.}
 A skew implementation $\Phi$ of $A$ with $C$ has a bridge $B$ like any other.
@@ -2906,8 +2977,15 @@ a state $z$ of $M$, together with a transition to $z$ from the state of $M$
 according to each layer,
 \[ \phi_M(b) \longrightarrow z \longleftarrow \psi_M(d). \]
 These two transitions are the slack between the layers.
+The layers are thus related by a common possible future,
+rather than by a common present.
 As the computation proceeds, the common future may advance, but it cannot be revised.
 Straight composition is the case where both slacks are identities.
+In categorical terms, instead of the pullback of $\phi_M$ and $\psi_M$,
+we take the pullback over $z$
+of the two comma categories $\phi_M \downarrow M$ and $\psi_M \downarrow M$.
+Equivalently, the bridge is the comma category $(\phi_M \times \psi_M) \downarrow \Delta_M$,
+where $\Delta_M : M \to M \times M$ is the diagonal functor.
 
 To realize, the upper layer advances in $M$ to where the lower layer can take over.
 To observe, the lower layer advances in $M$ to where the upper layer can take over:
@@ -2937,6 +3015,8 @@ Stacking is also associative: however we group the layers,
 the same requests get the same answers~\cite{Rideau2026Towers}.
 
 \paragraph{What it costs.}
+In exchange for accommodating computations that are not synchronized,
+we get a runtime protocol that is weaker and more complex.
 We can no longer simply resume where we observed.
 We must first reach a realization point.
 Meanwhile, the machine state alone no longer tells us where we are:

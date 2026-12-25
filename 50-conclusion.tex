@@ -225,11 +225,10 @@ the challenge was to complete a formalization of First-class Implementations.
 This has now been done in Cubical Agda~\cite{Rideau2026Towers},
 where implementations are spans of functors,
 the properties of this thesis are defined and proven to compose under stated hypotheses,
-and composable properties induce categories of the implementations satisfying them.
+composable properties induce categories of the implementations satisfying them,
+and skew implementations compose even when layers developed independently
+do not agree on when observations are possible.
 Several challenges remain:
-implementations whose observation and realization are not inverses of each other,
-so that layers developed independently need not agree on when observations are possible
-(“skew implementations”);
 conditions under which convertibility composes;
 a measure of the relevance of transitions;
 the protocol extraction of chapter~\ref{ch:From Semantics to Protocol}, mechanized rather than sketched;

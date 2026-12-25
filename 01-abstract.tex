@@ -18,7 +18,9 @@ I study common composable properties that implementations may have;
 these notably include a key yet often neglected property that I dub \bydef{Observability},
 by which a state of the abstract computation can be recovered
 from the interrupted state of concrete computation implementing it.
-These properties and their composition have been mechanized in Cubical Agda.
+These properties and their composition have been mechanized in Cubical Agda,
+including for implementations developed independently,
+that do not agree on when they can be observed.
 
 Second, I use the Curry-Howard Correspondence to systematically extract from the previous formalism
 a protocol to manipulate implementations as \bydef{first-class} entities at runtime.
